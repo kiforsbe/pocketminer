@@ -110,6 +110,123 @@ function Draw-LinePath {
   }
 }
 
+function Read-TerrainManifestModule {
+  param([string]$ManifestModulePath)
+
+  $moduleText = (Get-Content -Path $ManifestModulePath -Raw).TrimStart([char]0xFEFF)
+  $jsonText = [regex]::Replace($moduleText, '^\s*export const TERRAIN_ATLAS_MANIFEST\s*=\s*', '')
+  $jsonText = [regex]::Replace($jsonText, ';\s*$', '')
+  return $jsonText | ConvertFrom-Json
+}
+
+function Draw-CenteredLabel {
+  param(
+    [System.Drawing.Graphics]$Graphics,
+    [string]$Text,
+    [double]$X,
+    [double]$Y,
+    [double]$Width,
+    [double]$Height,
+    [float]$FontSize,
+    [System.Drawing.Color]$Color
+  )
+
+  $font = [System.Drawing.Font]::new('Segoe UI', $FontSize, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
+  $brush = [System.Drawing.SolidBrush]::new($Color)
+  $format = [System.Drawing.StringFormat]::new()
+  $format.Alignment = [System.Drawing.StringAlignment]::Center
+  $format.LineAlignment = [System.Drawing.StringAlignment]::Center
+  try {
+    $Graphics.DrawString(
+      $Text,
+      $font,
+      $brush,
+      [System.Drawing.RectangleF]::new([float]$X, [float]$Y, [float]$Width, [float]$Height),
+      $format
+    )
+  }
+  finally {
+    $format.Dispose()
+    $brush.Dispose()
+    $font.Dispose()
+  }
+}
+
+function New-TerrainAtlasLookupImage {
+  param(
+    [string]$ManifestModulePath,
+    [System.Drawing.Bitmap]$AtlasBitmap,
+    [string]$DestinationPath
+  )
+
+  $manifest = Read-TerrainManifestModule $ManifestModulePath
+  $tileSize = [int]$manifest.meta.tileSize
+  $tileHeight = [int]$manifest.meta.tileHeight
+  $atlasPixelSize = [int]$manifest.meta.atlasPixelSize
+  $atlasColumns = [int]($atlasPixelSize / $tileSize)
+  $atlasRows = [int]($atlasPixelSize / $tileHeight)
+  $lookupScale = 4
+  $cellWidth = $tileSize * $lookupScale
+  $cellHeight = $tileHeight * $lookupScale
+
+  $lookupBitmap = [System.Drawing.Bitmap]::new(
+    $atlasColumns * $cellWidth,
+    $atlasRows * $cellHeight,
+    [System.Drawing.Imaging.PixelFormat]::Format32bppArgb
+  )
+  $graphics = [System.Drawing.Graphics]::FromImage($lookupBitmap)
+  $graphics.Clear($(New-HexColor '#11161d'))
+  $graphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::NearestNeighbor
+  $graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality
+  $graphics.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+  $graphics.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::ClearTypeGridFit
+
+  try {
+    for ($row = 0; $row -lt $atlasRows; $row += 1) {
+      for ($column = 0; $column -lt $atlasColumns; $column += 1) {
+        $cellColor = if ((($row + $column) % 2) -eq 0) {
+          New-RgbaColor 23 31 41
+        }
+        else {
+          New-RgbaColor 18 24 33
+        }
+        Fill-Rect $graphics $cellColor ($column * $cellWidth) ($row * $cellHeight) $cellWidth $cellHeight
+        Draw-Rect $graphics (New-RgbaColor 255 255 255 20) ($column * $cellWidth) ($row * $cellHeight) ($cellWidth - 1) ($cellHeight - 1) 1
+      }
+    }
+
+    foreach ($entryProperty in $manifest.entries.PSObject.Properties) {
+      $key = $entryProperty.Name
+      $entry = $entryProperty.Value
+      $sourceX = [int][Math]::Round([double]$entry.x)
+      $sourceY = [int][Math]::Round([double]$entry.y)
+      $column = [int][Math]::Floor($sourceX / $tileSize)
+      $row = [int][Math]::Floor($sourceY / $tileHeight)
+      $destX = $column * $cellWidth
+      $destY = $row * $cellHeight
+
+      $graphics.DrawImage(
+        $AtlasBitmap,
+        [System.Drawing.Rectangle]::new($destX, $destY, $cellWidth, $cellHeight),
+        [System.Drawing.Rectangle]::new($sourceX, $sourceY, $tileSize, $tileHeight),
+        [System.Drawing.GraphicsUnit]::Pixel
+      )
+      Fill-Rect $graphics (New-RgbaColor 9 14 20 138) $destX ($destY + $cellHeight * 0.5) $cellWidth ($cellHeight * 0.5)
+
+      $labelLines = $key -split ':'
+      $labelText = [string]::Join([Environment]::NewLine, $labelLines)
+      $fontSize = if ($labelLines.Count -ge 4) { 13 } elseif ($labelLines.Count -eq 3) { 15 } else { 17 }
+      Draw-CenteredLabel $graphics $labelText ($destX + 8) ($destY + 8) ($cellWidth - 16) ($cellHeight - 16) $fontSize (New-RgbaColor 244 239 229)
+    }
+
+    $lookupBitmap.Save($DestinationPath, [System.Drawing.Imaging.ImageFormat]::Png)
+  }
+  finally {
+    $graphics.Dispose()
+    $lookupBitmap.Dispose()
+  }
+}
+
 function Build-BaseTileKey {
   param(
     [string]$Type,
@@ -475,17 +592,17 @@ function Draw-RockCap {
     $spire = New-HexColor '#5b6577'
     Fill-Polygon $Graphics $spire @(
       [System.Drawing.PointF]::new([float]($X + 4), [float]($Y + 4)),
-      [System.Drawing.PointF]::new([float]($X + 7), [float]($Y - 1)),
+      [System.Drawing.PointF]::new([float]($X + 7), [float]$Y),
       [System.Drawing.PointF]::new([float]($X + 10), [float]($Y + 4))
     )
     Fill-Polygon $Graphics $spire @(
       [System.Drawing.PointF]::new([float]($X + 14), [float]($Y + 4)),
-      [System.Drawing.PointF]::new([float]($X + 17), [float]($Y - 3)),
+      [System.Drawing.PointF]::new([float]($X + 17), [float]$Y),
       [System.Drawing.PointF]::new([float]($X + 20), [float]($Y + 4))
     )
     Fill-Polygon $Graphics $spire @(
       [System.Drawing.PointF]::new([float]($X + 23), [float]($Y + 4)),
-      [System.Drawing.PointF]::new([float]($X + 26), [float]$Y),
+      [System.Drawing.PointF]::new([float]($X + 26), [float]($Y + 1)),
       [System.Drawing.PointF]::new([float]($X + 29), [float]($Y + 4))
     )
   }
@@ -640,12 +757,13 @@ function Draw-SurfaceTreatment {
 $root = Split-Path -Parent $PSCommandPath
 $tilesDir = Join-Path $root 'assets/tiles'
 $terrainAtlasPath = Join-Path $tilesDir 'terrain-atlas.png'
+$terrainLookupPath = Join-Path $tilesDir 'terrain-atlas-lookup.png'
 $terrainManifestPath = Join-Path $tilesDir 'terrain-atlas-manifest.json'
 $terrainManifestModulePath = Join-Path $tilesDir 'terrain-atlas-manifest.js'
 
 $tileSize = 32
-$overflowTop = 4
-$tileHeight = $tileSize + $overflowTop
+$overflowTop = 0
+$tileHeight = $tileSize
 $magmaFrameCount = 6
 $magmaAnimationFps = 6
 $crackLevelCount = 4
@@ -853,6 +971,7 @@ Add-EntriesToLayout $layoutEntries $debrisEntriesByType.sapphire 6 7 3
       $manifestJson,
       ';'
     )
+    New-TerrainAtlasLookupImage -ManifestModulePath $terrainManifestModulePath -AtlasBitmap $atlasBitmap -DestinationPath $terrainLookupPath
   }
   finally {
     $graphics.Dispose()
@@ -860,5 +979,6 @@ Add-EntriesToLayout $layoutEntries $debrisEntriesByType.sapphire 6 7 3
   }
 
 Write-Host "Generated terrain atlas: $terrainAtlasPath"
+Write-Host "Generated terrain atlas lookup: $terrainLookupPath"
 Write-Host "Generated terrain manifest: $terrainManifestPath"
 Write-Host "Generated terrain manifest module: $terrainManifestModulePath"

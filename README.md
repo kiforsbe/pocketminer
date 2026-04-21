@@ -185,6 +185,7 @@ Regenerate bomb visuals and bomb audio with:
 That script writes:
 
 - `assets/tiles/terrain-atlas.png`
+- `assets/tiles/terrain-atlas-lookup.png`
 - `assets/tiles/terrain-atlas-manifest.json`
 - `assets/tiles/terrain-atlas-manifest.js`
 
