@@ -2,19 +2,25 @@ import { ITEM_DEFINITIONS } from "./inventory.js";
 import { ORE_TILE_TYPES, TILE_SIZE, TILE_TYPES } from "./tile.js";
 import { Vector2d } from "./vector.js";
 
-const ATTRACT_SCAN_RADIUS_X_TILES = 12;
-const ATTRACT_SCAN_RADIUS_Y_TILES = 8;
+export const ATTRACT_SCAN_RADIUS_X_TILES = 32;
+export const ATTRACT_SCAN_RADIUS_Y_TILES = 20;
 const ATTRACT_MINING_RANGE_TILES = 3;
+export const ATTRACT_PLAN_SCAN_RADIUS_X_TILES = 80;
+export const ATTRACT_PLAN_SCAN_RADIUS_Y_TILES = 48;
 const ATTRACT_LOOKAHEAD_WAYPOINTS_MIN = 3;
 const ATTRACT_LOOKAHEAD_WAYPOINTS_MAX = 5;
-const ATTRACT_WAYPOINT_BEAM_WIDTH = 6;
-const ATTRACT_WAYPOINT_CANDIDATE_LIMIT = 12;
+const ATTRACT_WAYPOINT_BEAM_WIDTH = 8;
+const ATTRACT_WAYPOINT_CANDIDATE_LIMIT = 24;
 const ATTRACT_PLAN_REFRESH_SECONDS = 0.45;
 const ATTRACT_STATE_REFRESH_SECONDS = 0.16;
 const ATTRACT_STATE_DWELL_SECONDS = 0.35;
+const ATTRACT_JUMP_COOLDOWN_SECONDS = 0.45;
 const ATTRACT_EMPTY_STEP_THRESHOLD = TILE_SIZE * 0.4;
+const ATTRACT_CLUSTER_MAX_SIZE_TILES = 6;
+const ATTRACT_CLUSTER_VISUAL_LIMIT = 10;
 const ATTRACT_STATE = Object.freeze({
   SEEKING: "seeking",
+  MOVING: "moving",
   MINING: "mining",
 });
 
@@ -44,7 +50,15 @@ export class AttractModePlayerController {
     this.jumpHoldRemaining = 0;
     this.mineHoldRemaining = 0;
     this.stateDwellRemaining = 0;
+    this.jumpDecisionRemaining = 0;
     this.pointerWorld = null;
+    this.miningTargetWorld = null;
+    this.clusterScanOrigin = null;
+    this.clusterScanBounds = null;
+    this.clusterCache = [];
+    this.clusterCacheDirty = true;
+    this.worldTileChangeUnsubscribe = null;
+    this.clusterScans = [];
     this.movementVector = new Vector2d();
     this.actionsDown = new Set();
     this.actionsPressed = new Set();
@@ -56,6 +70,11 @@ export class AttractModePlayerController {
   }
 
   setSession({ world, template, player } = {}) {
+    if (this.worldTileChangeUnsubscribe) {
+      this.worldTileChangeUnsubscribe();
+      this.worldTileChangeUnsubscribe = null;
+    }
+
     this.world = world ?? this.world;
     this.template = template ?? this.template;
     this.player = player ?? this.player;
@@ -67,15 +86,55 @@ export class AttractModePlayerController {
     this.jumpHoldRemaining = 0;
     this.mineHoldRemaining = 0;
     this.stateDwellRemaining = 0;
+    this.jumpDecisionRemaining = 0;
     this.pointerWorld = null;
+    this.miningTargetWorld = null;
+    this.clusterScanOrigin = this.player ? this.#getPlayerTile() : null;
+    this.clusterScanBounds = this.clusterScanOrigin ? this.#getScanBounds(this.clusterScanOrigin) : null;
+    this.clusterCache = [];
+    this.clusterCacheDirty = true;
+    this.clusterScans = [];
     this.movementVector.set(0, 0);
     this.actionsDown.clear();
     this.actionsPressed.clear();
     this.actionsReleased.clear();
+
+    if (this.world?.onTileChanged) {
+      this.worldTileChangeUnsubscribe = this.world.onTileChanged((change) => this.#handleWorldTileChanged(change));
+    }
+
+    this.#refreshClusterCache();
   }
 
   reset() {
-    this.setSession({ world: null, template: null, player: null });
+    if (this.worldTileChangeUnsubscribe) {
+      this.worldTileChangeUnsubscribe();
+      this.worldTileChangeUnsubscribe = null;
+    }
+
+    this.world = null;
+    this.template = null;
+    this.player = null;
+    this.currentTarget = null;
+    this.currentPlan = null;
+    this.routeIndex = 0;
+    this.state = ATTRACT_STATE.SEEKING;
+    this.planRefreshRemaining = 0;
+    this.jumpHoldRemaining = 0;
+    this.mineHoldRemaining = 0;
+    this.stateDwellRemaining = 0;
+    this.jumpDecisionRemaining = 0;
+    this.pointerWorld = null;
+    this.miningTargetWorld = null;
+    this.clusterScanOrigin = null;
+    this.clusterScanBounds = null;
+    this.clusterCache = [];
+    this.clusterCacheDirty = true;
+    this.clusterScans = [];
+    this.movementVector.set(0, 0);
+    this.actionsDown.clear();
+    this.actionsPressed.clear();
+    this.actionsReleased.clear();
   }
 
   update(player = this.player, dt = 0, world = this.world) {
@@ -87,16 +146,23 @@ export class AttractModePlayerController {
     if (!this.player || !this.world) {
       this.actionsDown.clear();
       this.pointerWorld = null;
+      this.miningTargetWorld = null;
+      this.clusterScans = [];
       this.movementVector.set(0, 0);
       return;
+    }
+
+    if (this.clusterCacheDirty) {
+      this.#refreshClusterCache();
     }
 
     this.jumpHoldRemaining = Math.max(0, this.jumpHoldRemaining - dt);
     this.mineHoldRemaining = Math.max(0, this.mineHoldRemaining - dt);
     this.planRefreshRemaining = Math.max(0, this.planRefreshRemaining - dt);
     this.stateDwellRemaining = Math.max(0, this.stateDwellRemaining - dt);
+    this.jumpDecisionRemaining = Math.max(0, this.jumpDecisionRemaining - dt);
 
-    if (!this.currentPlan || this.planRefreshRemaining <= 0 || this.#isPlanStale()) {
+    if (!this.currentPlan || this.#isPlanStale()) {
       this.#rebuildPlan();
     }
 
@@ -109,7 +175,12 @@ export class AttractModePlayerController {
     const focusCenter = focusStep ? this.#getTileCenter(focusStep.column, focusStep.row) : null;
     const focusDistance = focusCenter ? Math.hypot(focusCenter.x - playerCenter.x, focusCenter.y - playerCenter.y) : Number.POSITIVE_INFINITY;
     const inMiningRange = Boolean(focusTile?.solid && focusTile.mineable && focusDistance <= TILE_SIZE * ATTRACT_MINING_RANGE_TILES);
-    const nextState = inMiningRange ? ATTRACT_STATE.MINING : ATTRACT_STATE.SEEKING;
+    const shouldKeepMining = Boolean(focusStep && this.mineHoldRemaining > 0);
+    const nextState = shouldKeepMining || inMiningRange
+      ? ATTRACT_STATE.MINING
+      : focusStep
+      ? ATTRACT_STATE.MOVING
+      : ATTRACT_STATE.SEEKING;
     const stateChanged = nextState !== this.state && this.stateDwellRemaining <= 0;
     if (stateChanged) {
       this.state = nextState;
@@ -121,24 +192,26 @@ export class AttractModePlayerController {
       const direction = Math.sign(focusCenter.x - playerCenter.x);
       nextMovement.x = direction;
 
-      if (this.state === ATTRACT_STATE.MINING) {
+      const canMineFocus = Boolean(focusTile?.solid && focusTile.mineable);
+      const miningSwingInterval = this.player?.miningSystem?.getMiningSwingInterval?.(this.player) ?? 0.6;
+      const desiredMineHold = Math.max(ATTRACT_STATE_DWELL_SECONDS, miningSwingInterval * 5);
+      if (canMineFocus) {
         this.pointerWorld = { x: focusCenter.x, y: focusCenter.y };
-        this.mineHoldRemaining = Math.max(this.mineHoldRemaining, 0.18);
+        this.miningTargetWorld = { x: focusCenter.x, y: focusCenter.y };
+        this.mineHoldRemaining = Math.max(this.mineHoldRemaining, desiredMineHold);
       } else {
-        this.pointerWorld = null;
+        this.miningTargetWorld = null;
       }
 
-      if (this.state === ATTRACT_STATE.MINING && this.mineHoldRemaining > 0) {
+      if ((inMiningRange || shouldKeepMining || this.state === ATTRACT_STATE.MINING) && this.mineHoldRemaining > 0) {
         nextActionsDown.add("mine");
       }
 
-      const shouldJump = this.state === ATTRACT_STATE.SEEKING && this.#shouldJumpTowardsTarget(direction, focusCenter.y);
-      if (shouldJump) {
-        this.jumpHoldRemaining = Math.max(this.jumpHoldRemaining, 0.12);
-      }
-
-      if (this.jumpHoldRemaining > 0) {
+      const shouldJump = (this.state === ATTRACT_STATE.SEEKING || this.state === ATTRACT_STATE.MOVING) && this.#shouldJumpTowardsTarget(direction, focusCenter.y);
+      if (shouldJump && this.jumpDecisionRemaining <= 0) {
         nextActionsDown.add("jump");
+        this.actionsPressed.add("jump");
+        this.jumpDecisionRemaining = ATTRACT_JUMP_COOLDOWN_SECONDS;
       }
 
       if (shouldJump && !this.actionsDown.has("jump")) {
@@ -146,6 +219,7 @@ export class AttractModePlayerController {
       }
     } else {
       this.pointerWorld = null;
+      this.miningTargetWorld = null;
     }
 
     this.currentTarget = focusStep;
@@ -186,6 +260,10 @@ export class AttractModePlayerController {
     return this.pointerWorld;
   }
 
+  getMiningAimWorld() {
+    return this.miningTargetWorld;
+  }
+
   getPlacementAimWorld() {
     return null;
   }
@@ -202,11 +280,23 @@ export class AttractModePlayerController {
       target: this.currentTarget ? { ...this.currentTarget } : null,
       goal: this.currentPlan?.goal ? { ...this.currentPlan.goal } : null,
       waypoints: this.currentPlan?.waypoints?.map((waypoint, index) => ({ ...waypoint, index })) ?? [],
+      clusterScans: this.clusterScans.map((cluster) => ({ ...cluster })),
       route: this.currentPlan?.route?.map((step) => ({ ...step })) ?? [],
       score: this.currentPlan?.score ?? 0,
       tileCount: this.currentPlan?.tileCount ?? 0,
       totalWorth: this.currentPlan?.totalWorth ?? 0,
       exposedCount: this.currentPlan?.exposedCount ?? 0,
+      mineDown: this.actionsDown.has("mine"),
+      jumpDown: this.actionsDown.has("jump"),
+      mineHoldRemaining: this.mineHoldRemaining,
+      pointerWorld: this.pointerWorld ? { ...this.pointerWorld } : null,
+      miningTargetWorld: this.miningTargetWorld ? { ...this.miningTargetWorld } : null,
+      focusTile: this.currentTarget ? this.world?.getTile(this.currentTarget.column, this.currentTarget.row)?.definition?.label ?? null : null,
+      currentMiningTarget: this.player?.actions?.currentMiningTarget ? {
+        column: this.player.actions.currentMiningTarget.column,
+        row: this.player.actions.currentMiningTarget.row,
+      } : null,
+      mineCooldown: this.player?.actions?.mineCooldown ?? 0,
     };
   }
 
@@ -240,20 +330,22 @@ export class AttractModePlayerController {
     }
 
     const origin = this.#getPlayerTile();
-    const bounds = this.#getSearchBounds(origin);
-    const clusters = this.#collectClusters(bounds);
+    const planBounds = this.#getPlanBounds(origin);
+    const clusters = this.clusterCache;
 
-    let bestPlan = this.#findWaypointPlan(origin, clusters, bounds);
+    let bestPlan = this.#findWaypointPlan(origin, clusters, planBounds);
 
     if (!bestPlan) {
-      bestPlan = this.#findFallbackPlan(origin, bounds);
+      bestPlan = this.#findFallbackPlan(origin, planBounds);
+      this.clusterScans = this.#buildFallbackClusterScans(origin, this.clusterScanBounds, bestPlan);
     }
 
     this.currentPlan = bestPlan;
     this.routeIndex = bestPlan?.route?.length > 1 ? 1 : 0;
     this.currentTarget = this.#getFocusStep();
     this.state = this.#determineState();
-    this.planRefreshRemaining = this.state === ATTRACT_STATE.MINING ? ATTRACT_STATE_REFRESH_SECONDS : ATTRACT_PLAN_REFRESH_SECONDS;
+    const waypointCount = Math.max(1, bestPlan?.waypoints?.length ?? 0);
+    this.planRefreshRemaining = Math.max(ATTRACT_PLAN_REFRESH_SECONDS, waypointCount * 1.25);
   }
 
   #findWaypointPlan(origin, clusters, bounds) {
@@ -264,7 +356,7 @@ export class AttractModePlayerController {
     const candidates = clusters
       .map((cluster) => ({
         ...cluster,
-        score: this.#scoreCluster(cluster),
+        score: this.#scoreCluster(cluster, origin),
       }))
       .sort((left, right) => right.score - left.score)
       .slice(0, ATTRACT_WAYPOINT_CANDIDATE_LIMIT);
@@ -297,7 +389,7 @@ export class AttractModePlayerController {
             continue;
           }
 
-          const goals = cluster.boundaryTiles.length > 0 ? cluster.boundaryTiles : cluster.tiles;
+          const goals = this.#getFarthestClusterTargets(cluster, state.position);
           const routePlan = this.#findRouteToTargets(state.position, goals, bounds);
           if (!routePlan) {
             continue;
@@ -307,6 +399,7 @@ export class AttractModePlayerController {
           const waypointScore = cluster.score - routePlan.cost * 16;
           const waypointInfo = this.#createWaypointInfo(cluster, routePlan, state.waypoints.length);
           const waypoint = {
+            clusterKey,
             column: routePlan.goal.column,
             row: routePlan.goal.row,
             routeIndex: route.length - 1,
@@ -348,14 +441,32 @@ export class AttractModePlayerController {
       ...(bestState && bestState.waypoints.length >= ATTRACT_LOOKAHEAD_WAYPOINTS_MIN ? [bestState] : []),
     ];
 
-    const chosenState = viableStates.sort((left, right) => this.#rankWaypointPlan(right) - this.#rankWaypointPlan(left))[0]
+    const chosenState = viableStates
+      .sort((left, right) => {
+        const leftWaypoints = left.waypoints?.length ?? 0;
+        const rightWaypoints = right.waypoints?.length ?? 0;
+        if (rightWaypoints !== leftWaypoints) {
+          return rightWaypoints - leftWaypoints;
+        }
+
+        return this.#rankWaypointPlan(right) - this.#rankWaypointPlan(left);
+      })[0]
       ?? bestState
       ?? beam[0]
       ?? null;
 
     if (!chosenState || chosenState.waypoints.length === 0) {
+      this.clusterScans = this.#limitClusterScans(
+        clusters.map((cluster) => this.#createClusterScanDebug(cluster, origin, bounds, [], new Set(), candidates)),
+      );
       return null;
     }
+
+    const selectedWaypoints = chosenState.waypoints;
+    const selectedKeys = new Set(selectedWaypoints.map((waypoint) => waypoint.clusterKey));
+    this.clusterScans = this.#limitClusterScans(
+      clusters.map((cluster) => this.#createClusterScanDebug(cluster, origin, bounds, selectedWaypoints, selectedKeys, candidates)),
+    );
 
     return {
       tiles: chosenState.waypoints.map((waypoint) => ({ column: waypoint.column, row: waypoint.row })),
@@ -370,10 +481,136 @@ export class AttractModePlayerController {
     };
   }
 
-  #scoreCluster(cluster) {
+  #scoreCluster(cluster, origin) {
+    const clusterCenter = this.#getClusterCenter(cluster);
+    const distance = clusterCenter
+      ? Math.abs(clusterCenter.column - origin.column) + Math.abs(clusterCenter.row - origin.row)
+      : 0;
+
     return cluster.totalWorth * 24
       + cluster.tileCount * 10
-      + cluster.exposedCount * 14;
+      + cluster.exposedCount * 14
+      + distance * 35;
+  }
+
+  #buildFallbackClusterScans(origin, bounds, bestPlan) {
+    const fallbackTarget = bestPlan?.goal ? [bestPlan.goal] : [];
+    const fallbackCluster = fallbackTarget.length > 0
+      ? [{
+        tiles: fallbackTarget,
+        tileCount: fallbackTarget.length,
+        totalWorth: bestPlan?.totalWorth ?? 0,
+        exposedCount: bestPlan?.exposedCount ?? 0,
+      }]
+      : [];
+
+    return this.#limitClusterScans(fallbackCluster.map((cluster) => this.#createClusterScanDebug(cluster, origin, bounds, [], new Set(), [])));
+  }
+
+  #createClusterScanDebug(cluster, origin, bounds, selectedWaypoints, selectedKeys, candidates) {
+    const clusterKey = this.#getClusterKey(cluster);
+    const clusterCenter = this.#getClusterCenter(cluster) ?? this.#getTileCenter(origin.column, origin.row);
+    const bbox = this.#getClusterBounds(cluster);
+    const candidateIndex = candidates.findIndex((candidate) => this.#getClusterKey(candidate) === clusterKey);
+    const isSelected = Boolean(selectedKeys?.has?.(clusterKey));
+    const routeFromOrigin = this.#findRouteToTargets(origin, this.#getFarthestClusterTargets(cluster, origin), bounds);
+    const status = isSelected
+      ? "selected"
+      : candidateIndex < 0
+      ? "not-top"
+      : routeFromOrigin
+      ? "rejected"
+      : "blocked";
+    const reason = isSelected
+      ? `on waypoint ${this.#getWaypointIndexForCluster(clusterKey, selectedWaypoints) + 1}`
+      : candidateIndex < 0
+      ? "below candidate cut"
+      : routeFromOrigin
+      ? "lost to stronger chain"
+      : "no route";
+
+    return {
+      clusterKey,
+      column: clusterCenter.column,
+      row: clusterCenter.row,
+      radiusTiles: Math.max(1.5, this.#getClusterRadiusTiles(bbox)),
+      tileCount: cluster.tileCount ?? cluster.tiles?.length ?? 0,
+      totalWorth: cluster.totalWorth ?? 0,
+      score: cluster.score ?? this.#scoreCluster(cluster, origin),
+      status,
+      reason,
+      candidateIndex,
+      waypointIndex: this.#getWaypointIndexForCluster(clusterKey, selectedWaypoints),
+    };
+  }
+
+  #getWaypointIndexForCluster(clusterKey, selectedWaypoints) {
+    if (!selectedWaypoints?.length) {
+      return -1;
+    }
+
+    return selectedWaypoints.findIndex((waypoint) => waypoint.clusterKey === clusterKey);
+  }
+
+  #getClusterBounds(cluster) {
+    if (!cluster?.tiles?.length) {
+      return null;
+    }
+
+    let minColumn = Number.POSITIVE_INFINITY;
+    let maxColumn = Number.NEGATIVE_INFINITY;
+    let minRow = Number.POSITIVE_INFINITY;
+    let maxRow = Number.NEGATIVE_INFINITY;
+
+    for (const cell of cluster.tiles) {
+      if (cell.column < minColumn) minColumn = cell.column;
+      if (cell.column > maxColumn) maxColumn = cell.column;
+      if (cell.row < minRow) minRow = cell.row;
+      if (cell.row > maxRow) maxRow = cell.row;
+    }
+
+    return { minColumn, maxColumn, minRow, maxRow };
+  }
+
+  #getClusterRadiusTiles(bounds) {
+    if (!bounds) {
+      return 1.5;
+    }
+
+    const width = bounds.maxColumn - bounds.minColumn + 1;
+    const height = bounds.maxRow - bounds.minRow + 1;
+    return Math.max(width, height) * 0.5;
+  }
+
+  #getClusterCenter(cluster) {
+    if (!cluster?.tiles?.length) {
+      return null;
+    }
+
+    const total = cluster.tiles.reduce((accumulator, cell) => ({
+      column: accumulator.column + cell.column,
+      row: accumulator.row + cell.row,
+      count: accumulator.count + 1,
+    }), { column: 0, row: 0, count: 0 });
+
+    if (total.count === 0) {
+      return null;
+    }
+
+    return {
+      column: total.column / total.count,
+      row: total.row / total.count,
+    };
+  }
+
+  #getFarthestClusterTargets(cluster, origin) {
+    const orderedCells = [...(cluster?.tiles ?? [])].sort((left, right) => {
+      const leftDistance = Math.abs(left.column - origin.column) + Math.abs(left.row - origin.row);
+      const rightDistance = Math.abs(right.column - origin.column) + Math.abs(right.row - origin.row);
+      return rightDistance - leftDistance;
+    });
+
+    return orderedCells;
   }
 
   #createWaypointInfo(cluster, routePlan, sequenceIndex) {
@@ -471,9 +708,14 @@ export class AttractModePlayerController {
     }
 
     const waypointCount = plan.waypoints?.length ?? 0;
-    const waypointBonus = Math.min(waypointCount, ATTRACT_LOOKAHEAD_WAYPOINTS_MAX) * 220;
-    const minimumBonus = waypointCount >= ATTRACT_LOOKAHEAD_WAYPOINTS_MIN ? 1200 : 0;
-    return plan.score + waypointBonus + minimumBonus;
+    const waypointBonus = waypointCount * 2200;
+    const chainBonus = waypointCount >= 2 ? waypointCount * waypointCount * 500 : 0;
+    const minimumBonus = waypointCount >= ATTRACT_LOOKAHEAD_WAYPOINTS_MIN ? 8000 : 0;
+    const firstWaypointDistance = waypointCount > 0
+      ? Math.abs(plan.waypoints[0].column - this.#getPlayerTile().column) + Math.abs(plan.waypoints[0].row - this.#getPlayerTile().row)
+      : 0;
+
+    return plan.score + waypointBonus + chainBonus + minimumBonus + firstWaypointDistance * 50;
   }
 
   #mergeRouteSegments(route, segment) {
@@ -519,7 +761,7 @@ export class AttractModePlayerController {
       }
 
       if (!tile.solid) {
-        if (this.#isRouteStepReached(step, playerCenter)) {
+        if (this.#isRouteStepReached(step, playerCenter) || this.mineHoldRemaining > 0) {
           this.routeIndex += 1;
           advanced = true;
           continue;
@@ -549,10 +791,10 @@ export class AttractModePlayerController {
 
     const focusTile = this.world.getTile(focusStep.column, focusStep.row);
     if (!focusTile?.solid || !focusTile.mineable) {
-      return ATTRACT_STATE.SEEKING;
+      return ATTRACT_STATE.MOVING;
     }
 
-    return this.#isStepInMiningRange(focusStep, playerCenter) ? ATTRACT_STATE.MINING : ATTRACT_STATE.SEEKING;
+    return this.#isStepInMiningRange(focusStep, playerCenter) ? ATTRACT_STATE.MINING : ATTRACT_STATE.MOVING;
   }
 
   #findFallbackPlan(origin, bounds) {
@@ -626,6 +868,10 @@ export class AttractModePlayerController {
           tileCount: 0,
           totalWorth: 0,
           exposedCount: 0,
+          minColumn: column,
+          maxColumn: column,
+          minRow: row,
+          maxRow: row,
         };
         const queue = [{ column, row }];
         visited.add(key);
@@ -640,6 +886,10 @@ export class AttractModePlayerController {
           cluster.tiles.push(current);
           cluster.tileCount += 1;
           cluster.totalWorth += getTargetValue(currentTile);
+          if (current.column < cluster.minColumn) cluster.minColumn = current.column;
+          if (current.column > cluster.maxColumn) cluster.maxColumn = current.column;
+          if (current.row < cluster.minRow) cluster.minRow = current.row;
+          if (current.row > cluster.maxRow) cluster.maxRow = current.row;
 
           let isBoundary = false;
           for (const neighbor of this.#getNeighborCells(current.column, current.row)) {
@@ -652,6 +902,10 @@ export class AttractModePlayerController {
             const neighborTile = this.world.getTile(neighbor.column, neighbor.row);
             if (!this.#isClusterTile(neighborTile)) {
               isBoundary = true;
+              continue;
+            }
+
+            if (this.#wouldClusterExceedSize(cluster, neighbor)) {
               continue;
             }
 
@@ -672,6 +926,16 @@ export class AttractModePlayerController {
     }
 
     return clusters;
+  }
+
+  #wouldClusterExceedSize(cluster, cell) {
+    const minColumn = Math.min(cluster.minColumn, cell.column);
+    const maxColumn = Math.max(cluster.maxColumn, cell.column);
+    const minRow = Math.min(cluster.minRow, cell.row);
+    const maxRow = Math.max(cluster.maxRow, cell.row);
+    const width = maxColumn - minColumn + 1;
+    const height = maxRow - minRow + 1;
+    return width > ATTRACT_CLUSTER_MAX_SIZE_TILES || height > ATTRACT_CLUSTER_MAX_SIZE_TILES;
   }
 
   #findRouteToTargets(origin, goals, bounds) {
@@ -789,12 +1053,51 @@ export class AttractModePlayerController {
     };
   }
 
-  #getSearchBounds(origin) {
+  #limitClusterScans(clusterScans) {
+    return [...clusterScans]
+      .sort((left, right) => (right.score ?? 0) - (left.score ?? 0))
+      .slice(0, ATTRACT_CLUSTER_VISUAL_LIMIT);
+  }
+
+  #refreshClusterCache() {
+    if (!this.clusterScanBounds) {
+      this.clusterCache = [];
+      this.clusterCacheDirty = false;
+      return;
+    }
+
+    this.clusterCache = this.#collectClusters(this.clusterScanBounds);
+    this.clusterCacheDirty = false;
+  }
+
+  #handleWorldTileChanged(change) {
+    if (!this.clusterScanBounds || !change) {
+      return;
+    }
+
+    if (!this.#isWithinBounds(change.column, change.row, this.clusterScanBounds)) {
+      return;
+    }
+
+    this.clusterCacheDirty = true;
+    this.planRefreshRemaining = 0;
+  }
+
+  #getScanBounds(origin) {
     return {
       startColumn: Math.max(0, origin.column - ATTRACT_SCAN_RADIUS_X_TILES),
       endColumn: Math.min(this.world.columns - 1, origin.column + ATTRACT_SCAN_RADIUS_X_TILES),
       startRow: Math.max(this.world.surfaceRow + 1, origin.row - ATTRACT_SCAN_RADIUS_Y_TILES),
       endRow: Math.min(this.world.rows - 1, origin.row + ATTRACT_SCAN_RADIUS_Y_TILES),
+    };
+  }
+
+  #getPlanBounds(origin) {
+    return {
+      startColumn: Math.max(0, origin.column - ATTRACT_PLAN_SCAN_RADIUS_X_TILES),
+      endColumn: Math.min(this.world.columns - 1, origin.column + ATTRACT_PLAN_SCAN_RADIUS_X_TILES),
+      startRow: Math.max(this.world.surfaceRow + 1, origin.row - ATTRACT_PLAN_SCAN_RADIUS_Y_TILES),
+      endRow: Math.min(this.world.rows - 1, origin.row + ATTRACT_PLAN_SCAN_RADIUS_Y_TILES),
     };
   }
 
@@ -868,18 +1171,7 @@ export class AttractModePlayerController {
       return false;
     }
 
-    const player = this.player;
-    const world = this.world;
-    const frontX = direction > 0
-      ? player.transform.x + player.transform.width + 4
-      : player.transform.x - 4;
-    const frontColumn = Math.floor(frontX / TILE_SIZE);
-    const footRow = Math.floor((player.transform.y + player.transform.height + 1) / TILE_SIZE);
-    const headRow = Math.floor((player.transform.y + 4) / TILE_SIZE);
-    const bodyBlocked = world.isSolid(frontColumn, footRow) || world.isSolid(frontColumn, headRow);
-    const needsVerticalGain = targetCenterY < player.getCenter().y - TILE_SIZE * 0.75;
-
-    return bodyBlocked || needsVerticalGain;
+    return targetCenterY < this.player.getCenter().y - TILE_SIZE * 0.75;
   }
 }
 

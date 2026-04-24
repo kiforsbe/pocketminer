@@ -1264,7 +1264,8 @@ function update(dt, timeSeconds) {
     return;
   }
 
-  if (input.isDown("mine")) {
+  const mineHeld = input.isDown("mine") || player.controller?.isDown?.("mine");
+  if (mineHeld) {
     const miningResult = player.mine(dt, world);
     if (miningResult.active) {
       gameState.miningResult = miningResult;

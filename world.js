@@ -245,6 +245,7 @@ export class World {
     this.pixelHeight = rows * TILE_SIZE;
     this.entityRegistry = new EntityRegistry({ chests: [], debris: [] });
     this.chestMap = new Map();
+    this.tileChangeListeners = new Set();
     World.#bindRegistryGroupProperty(this, this.entityRegistry, "chests", "chests");
     World.#bindRegistryGroupProperty(this, this.entityRegistry, "fallingDebris", "debris");
     this.noiseOffsets = Object.freeze({
@@ -701,6 +702,27 @@ export class World {
     return row * TILE_SIZE + PLATFORM_SURFACE_OFFSET;
   }
 
+  onTileChanged(listener) {
+    if (typeof listener !== "function") {
+      return () => {};
+    }
+
+    this.tileChangeListeners.add(listener);
+    return () => {
+      this.tileChangeListeners.delete(listener);
+    };
+  }
+
+  #notifyTileChanged(change) {
+    if (!this.tileChangeListeners.size) {
+      return;
+    }
+
+    for (const listener of this.tileChangeListeners) {
+      listener(change);
+    }
+  }
+
   damageTile(column, row, amount, bonuses = {}) {
     const tile = this.getTile(column, row);
 
@@ -725,6 +747,7 @@ export class World {
     this.#clearDebrisAt(column, row);
     this.#clearDebrisAbove(column, row);
     tile.setType(TILE_TYPES.EMPTY);
+    this.#notifyTileChanged({ column, row, previousType: brokenType, nextType: TILE_TYPES.EMPTY, tile });
     const magmaFlowed = this.#flowMagmaIntoColumn(column, row);
     if (!magmaFlowed) {
       this.#dropDebris(column, row, brokenType);
@@ -776,7 +799,9 @@ export class World {
         break;
       }
 
+      const previousType = tile.type;
       tile.setType(TILE_TYPES.MAGMA);
+      this.#notifyTileChanged({ column, row, previousType, nextType: TILE_TYPES.MAGMA, tile });
       this.removeEntity("debris", (debris) => debris.transform.column === column && debris.debris.targetRow === row);
       flowed = true;
     }

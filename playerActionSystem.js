@@ -18,9 +18,9 @@ export class PlayerActionSystem {
     const jumpHeld = input.isDown("jump");
     const movementVector = input.getMovementVector?.() ?? Vector2d.zero();
     const pointerWorld = input.getPointerWorld?.(player.rendererContext);
+    const miningAimWorld = input.getMiningAimWorld?.();
     const pointerIsInPlayArea = Boolean(pointerWorld);
-    const directionalMining = input.isDown("mine") && !pointerIsInPlayArea;
-    const suppressJumpForMining = directionalMining && movementVector.y < 0;
+    const suppressJumpForMining = input.isDown("mine") && movementVector.y < 0;
     const wasGrounded = motion.grounded;
 
     let direction = 0;
@@ -67,11 +67,12 @@ export class PlayerActionSystem {
 
     const pointerTarget = player.getMiningTarget(world, pointerWorld);
     const mining = input.isDown("mine");
-    const directionalMiningTarget = mining && !pointerIsInPlayArea
+    const aimTarget = pointerTarget ?? player.getMiningTarget(world, miningAimWorld);
+    const directionalMiningTarget = mining
       ? player.getDirectionalMiningTarget(world, movementVector)
       : null;
-    const activeMiningTarget = pointerTarget ?? directionalMiningTarget;
-    const hoverTarget = mining ? activeMiningTarget ?? pointerTarget : pointerTarget;
+    const activeMiningTarget = aimTarget ?? directionalMiningTarget;
+    const hoverTarget = mining ? activeMiningTarget ?? aimTarget ?? directionalMiningTarget : aimTarget ?? pointerTarget;
     if (hoverTarget) {
       motion.facing = hoverTarget.column * TILE_SIZE + TILE_SIZE * 0.5 >= player.getCenter().x ? 1 : -1;
     }

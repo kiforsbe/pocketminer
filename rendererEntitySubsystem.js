@@ -1,4 +1,8 @@
 import { ITEM_DEFINITIONS } from "./inventory.js";
+import {
+  ATTRACT_PLAN_SCAN_RADIUS_X_TILES,
+  ATTRACT_SCAN_RADIUS_X_TILES,
+} from "./attractModePlayerController.js";
 import { RendererSubsystem } from "./rendererSubsystem.js";
 import { TILE_SIZE } from "./tile.js";
 
@@ -145,10 +149,97 @@ class AiDebugRenderer extends EntityTypeRenderer {
     this.ctx.lineJoin = "round";
     this.ctx.lineCap = "round";
 
+    this.#drawSeekRange(player);
+    this.#drawClusterScans(aiDebug);
     this.#drawPath(aiDebug, player);
     this.#drawWaypoints(aiDebug);
     this.#drawStateLabel(aiDebug, player);
 
+    this.ctx.restore();
+  }
+
+  #drawClusterScans(aiDebug) {
+    const clusters = aiDebug.clusterScans ?? [];
+    if (clusters.length === 0) {
+      return;
+    }
+
+    this.ctx.save();
+    this.ctx.font = "600 9px 'Segoe UI'";
+    this.ctx.textAlign = "center";
+    this.ctx.textBaseline = "middle";
+
+    for (const cluster of clusters) {
+      const centerX = cluster.column * TILE_SIZE - this.camera.x;
+      const centerY = cluster.row * TILE_SIZE - this.camera.y;
+      const radius = Math.max(1.5, cluster.radiusTiles ?? 1.5) * TILE_SIZE;
+      const isSelected = cluster.status === "selected";
+      const isBlocked = cluster.status === "blocked";
+      const strokeColor = isSelected
+        ? "rgba(118, 255, 186, 0.92)"
+        : isBlocked
+        ? "rgba(255, 110, 110, 0.72)"
+        : cluster.status === "rejected"
+        ? "rgba(112, 202, 255, 0.38)"
+        : "rgba(181, 188, 198, 0.34)";
+
+      this.ctx.beginPath();
+      this.ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+      this.ctx.fillStyle = isSelected
+        ? "rgba(118, 255, 186, 0.08)"
+        : isBlocked
+        ? "rgba(255, 110, 110, 0.05)"
+        : "rgba(112, 202, 255, 0.04)";
+      this.ctx.fill();
+      this.ctx.lineWidth = isSelected ? 2.5 : 1.5;
+      this.ctx.setLineDash(isSelected ? [6, 4] : [4, 4]);
+      this.ctx.strokeStyle = strokeColor;
+      this.ctx.stroke();
+      this.ctx.setLineDash([]);
+
+      const label = `${cluster.tileCount} ${cluster.status}`;
+      const details = `${cluster.score?.toFixed?.(0) ?? "0"} | ${cluster.reason ?? ""}`;
+      const boxWidth = Math.max(this.ctx.measureText(label).width, this.ctx.measureText(details).width) + 16;
+      const boxHeight = 28;
+      const boxX = centerX - boxWidth * 0.5;
+      const boxY = centerY - radius - boxHeight - 8;
+
+      this.ctx.fillStyle = "rgba(11, 15, 21, 0.72)";
+      this.ctx.strokeStyle = strokeColor;
+      this.ctx.lineWidth = 1;
+      this.ctx.beginPath();
+      this.ctx.roundRect(boxX, boxY, boxWidth, boxHeight, 6);
+      this.ctx.fill();
+      this.ctx.stroke();
+
+      this.ctx.fillStyle = isSelected ? "#abffd0" : isBlocked ? "#ff9b9b" : "#d8ecff";
+      this.ctx.fillText(label, centerX, boxY + 10);
+      this.ctx.fillStyle = "rgba(235, 243, 255, 0.8)";
+      this.ctx.fillText(details, centerX, boxY + 19);
+    }
+
+    this.ctx.restore();
+  }
+
+  #drawSeekRange(player) {
+    if (!player?.transform) {
+      return;
+    }
+
+    const playerCenter = player.getCenter();
+    const radiusTiles = Math.max(ATTRACT_SCAN_RADIUS_X_TILES, 1);
+    const radius = radiusTiles * TILE_SIZE;
+
+    this.ctx.save();
+    this.ctx.beginPath();
+    this.ctx.arc(playerCenter.x - this.camera.x, playerCenter.y - this.camera.y, radius, 0, Math.PI * 2);
+    this.ctx.fillStyle = "rgba(112, 202, 255, 0.05)";
+    this.ctx.fill();
+    this.ctx.lineWidth = 2;
+    this.ctx.setLineDash([8, 6]);
+    this.ctx.strokeStyle = "rgba(112, 202, 255, 0.45)";
+    this.ctx.stroke();
+    this.ctx.setLineDash([]);
     this.ctx.restore();
   }
 
@@ -299,9 +390,22 @@ class AiDebugRenderer extends EntityTypeRenderer {
   #drawStateLabel(aiDebug, player) {
     const playerTransform = player.transform;
     const labelX = playerTransform.x - this.camera.x + playerTransform.width * 0.5;
-    const labelY = playerTransform.y - this.camera.y - 26;
+    const labelY = playerTransform.y - this.camera.y + playerTransform.height + 12;
     const stateLabel = aiDebug.state ? aiDebug.state.toUpperCase() : "IDLE";
-    const details = `P:${aiDebug.planRefreshRemaining?.toFixed?.(2) ?? "0.00"} W:${aiDebug.waypoints?.length ?? 0} S:${aiDebug.score?.toFixed?.(0) ?? "0"}`;
+    const details = [
+      `P:${aiDebug.planRefreshRemaining?.toFixed?.(2) ?? "0.00"}`,
+      `W:${aiDebug.waypoints?.length ?? 0}`,
+      `S:${aiDebug.score?.toFixed?.(0) ?? "0"}`,
+      `M:${aiDebug.mineDown ? "1" : "0"}`,
+      `H:${aiDebug.mineHoldRemaining?.toFixed?.(2) ?? "0.00"}`,
+      `C:${aiDebug.mineCooldown?.toFixed?.(2) ?? "0.00"}`,
+    ].join(" ");
+
+    const targetLabel = aiDebug.currentMiningTarget
+      ? `TARGET:${aiDebug.currentMiningTarget.column},${aiDebug.currentMiningTarget.row}`
+      : aiDebug.miningTargetWorld
+      ? `AIM:${Math.round(aiDebug.miningTargetWorld.x / 32)},${Math.round(aiDebug.miningTargetWorld.y / 32)}`
+      : "TARGET:none";
 
     this.ctx.save();
     this.ctx.font = "700 12px 'Segoe UI'";
@@ -317,6 +421,9 @@ class AiDebugRenderer extends EntityTypeRenderer {
     this.ctx.fillStyle = "rgba(235, 243, 255, 0.92)";
     this.ctx.strokeText(details, labelX, labelY + 12);
     this.ctx.fillText(details, labelX, labelY + 12);
+    this.ctx.fillStyle = "rgba(235, 243, 255, 0.82)";
+    this.ctx.strokeText(targetLabel, labelX, labelY + 24);
+    this.ctx.fillText(targetLabel, labelX, labelY + 24);
     this.ctx.restore();
   }
 
