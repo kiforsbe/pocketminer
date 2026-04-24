@@ -61,6 +61,8 @@ export class AttractModePlayerController {
     this.clusterScanBounds = null;
     this.clusterCache = [];
     this.clusterCacheDirty = true;
+    this.clusterCacheRevision = 0;
+    this.routePlanCache = new Map();
     this.worldTileChangeUnsubscribe = null;
     this.activeClusterKey = null;
     this.activeClusterTarget = null;
@@ -100,6 +102,8 @@ export class AttractModePlayerController {
     this.clusterScanBounds = this.clusterScanOrigin ? this.#getScanBounds(this.clusterScanOrigin) : null;
     this.clusterCache = [];
     this.clusterCacheDirty = true;
+    this.clusterCacheRevision = 0;
+    this.routePlanCache = new Map();
     this.clusterScans = [];
     this.activeClusterKey = null;
     this.activeClusterTarget = null;
@@ -140,6 +144,8 @@ export class AttractModePlayerController {
     this.clusterScanBounds = null;
     this.clusterCache = [];
     this.clusterCacheDirty = true;
+    this.clusterCacheRevision = 0;
+    this.routePlanCache = new Map();
     this.activeClusterKey = null;
     this.activeClusterTarget = null;
     this.activeClusterInitialValue = 0;
@@ -417,8 +423,7 @@ export class AttractModePlayerController {
             continue;
           }
 
-          const goals = this.#getFarthestClusterTargets(cluster, state.position);
-          const routePlan = this.#findRouteToTargets(state.position, goals, bounds);
+          const routePlan = this.#findRouteToCluster(state.position, cluster, bounds);
           if (!routePlan) {
             continue;
           }
@@ -544,7 +549,7 @@ export class AttractModePlayerController {
     const bbox = this.#getClusterBounds(cluster);
     const candidateIndex = candidates.findIndex((candidate) => this.#getClusterKey(candidate) === clusterKey);
     const isSelected = Boolean(selectedKeys?.has?.(clusterKey));
-    const routeFromOrigin = this.#findRouteToTargets(origin, this.#getFarthestClusterTargets(cluster, origin), bounds);
+    const routeFromOrigin = this.#findRouteToCluster(origin, cluster, bounds);
     const status = isSelected
       ? "selected"
       : candidateIndex < 0
@@ -1189,11 +1194,14 @@ export class AttractModePlayerController {
     if (!this.clusterScanBounds) {
       this.clusterCache = [];
       this.clusterCacheDirty = false;
+      this.routePlanCache.clear();
       return;
     }
 
     this.clusterCache = this.#collectClusters(this.clusterScanBounds);
     this.clusterCacheDirty = false;
+    this.clusterCacheRevision += 1;
+    this.routePlanCache.clear();
   }
 
   #handleWorldTileChanged(change) {
@@ -1225,6 +1233,30 @@ export class AttractModePlayerController {
       startRow: Math.max(this.world.surfaceRow + 1, origin.row - ATTRACT_PLAN_SCAN_RADIUS_Y_TILES),
       endRow: Math.min(this.world.rows - 1, origin.row + ATTRACT_PLAN_SCAN_RADIUS_Y_TILES),
     };
+  }
+
+  #getBoundsKey(bounds) {
+    if (!bounds) {
+      return "none";
+    }
+
+    return `${bounds.startColumn}:${bounds.endColumn}:${bounds.startRow}:${bounds.endRow}`;
+  }
+
+  #findRouteToCluster(origin, cluster, bounds) {
+    const clusterKey = this.#getClusterKey(cluster);
+    if (!clusterKey) {
+      return null;
+    }
+
+    const cacheKey = `${this.clusterCacheRevision}|${this.#getBoundsKey(bounds)}|${origin.column},${origin.row}|${clusterKey}`;
+    if (this.routePlanCache.has(cacheKey)) {
+      return this.routePlanCache.get(cacheKey);
+    }
+
+    const routePlan = this.#findRouteToTargets(origin, this.#getFarthestClusterTargets(cluster, origin), bounds);
+    this.routePlanCache.set(cacheKey, routePlan);
+    return routePlan;
   }
 
   #isClusterTile(tile) {
