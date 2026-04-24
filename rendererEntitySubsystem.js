@@ -170,26 +170,32 @@ class AiDebugRenderer extends EntityTypeRenderer {
     this.ctx.textBaseline = "middle";
 
     for (const cluster of clusters) {
+      if (cluster.minedOut) {
+        continue;
+      }
+
       const centerX = cluster.column * TILE_SIZE - this.camera.x;
       const centerY = cluster.row * TILE_SIZE - this.camera.y;
       const radius = Math.max(1.5, cluster.radiusTiles ?? 1.5) * TILE_SIZE;
+      const minedRatio = Math.max(0, Math.min(1, cluster.minedRatio ?? 0));
+      const valueColor = this.#getClusterValueColor(minedRatio);
       const isSelected = cluster.status === "selected";
       const isBlocked = cluster.status === "blocked";
       const strokeColor = isSelected
-        ? "rgba(118, 255, 186, 0.92)"
+        ? valueColor
         : isBlocked
         ? "rgba(255, 110, 110, 0.72)"
         : cluster.status === "rejected"
         ? "rgba(112, 202, 255, 0.38)"
-        : "rgba(181, 188, 198, 0.34)";
+        : valueColor;
 
       this.ctx.beginPath();
       this.ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
       this.ctx.fillStyle = isSelected
-        ? "rgba(118, 255, 186, 0.08)"
+        ? this.#getClusterValueFillColor(minedRatio, 0.08)
         : isBlocked
         ? "rgba(255, 110, 110, 0.05)"
-        : "rgba(112, 202, 255, 0.04)";
+        : this.#getClusterValueFillColor(minedRatio, 0.04);
       this.ctx.fill();
       this.ctx.lineWidth = isSelected ? 2.5 : 1.5;
       this.ctx.setLineDash(isSelected ? [6, 4] : [4, 4]);
@@ -197,8 +203,10 @@ class AiDebugRenderer extends EntityTypeRenderer {
       this.ctx.stroke();
       this.ctx.setLineDash([]);
 
-      const label = `${cluster.tileCount} ${cluster.status}`;
-      const details = `${cluster.score?.toFixed?.(0) ?? "0"} | ${cluster.reason ?? ""}`;
+      const initialValue = Number(cluster.initialValue ?? cluster.totalWorth ?? 0);
+      const remainingValue = Number(cluster.remainingValue ?? initialValue);
+      const label = `${this.#formatClusterValue(remainingValue)} / ${this.#formatClusterValue(initialValue)} ${cluster.status}`;
+      const details = `${Math.round(minedRatio * 100)}% mined | ${cluster.score?.toFixed?.(0) ?? "0"} | ${cluster.reason ?? ""}`;
       const boxWidth = Math.max(this.ctx.measureText(label).width, this.ctx.measureText(details).width) + 16;
       const boxHeight = 28;
       const boxX = centerX - boxWidth * 0.5;
@@ -212,7 +220,7 @@ class AiDebugRenderer extends EntityTypeRenderer {
       this.ctx.fill();
       this.ctx.stroke();
 
-      this.ctx.fillStyle = isSelected ? "#abffd0" : isBlocked ? "#ff9b9b" : "#d8ecff";
+      this.ctx.fillStyle = strokeColor;
       this.ctx.fillText(label, centerX, boxY + 10);
       this.ctx.fillStyle = "rgba(235, 243, 255, 0.8)";
       this.ctx.fillText(details, centerX, boxY + 19);
@@ -325,6 +333,33 @@ class AiDebugRenderer extends EntityTypeRenderer {
       };
 
     return `rgba(${blend.r}, ${blend.g}, ${blend.b}, 0.95)`;
+  }
+
+  #getClusterValueColor(minedRatio) {
+    const ratio = Math.max(0, Math.min(1, minedRatio ?? 0));
+    const start = { r: 118, g: 255, b: 186 };
+    const end = { r: 255, g: 110, b: 110 };
+    const lerp = (left, right, t) => Math.round(left + (right - left) * t);
+    return `rgba(${lerp(start.r, end.r, ratio)}, ${lerp(start.g, end.g, ratio)}, ${lerp(start.b, end.b, ratio)}, 0.92)`;
+  }
+
+  #getClusterValueFillColor(minedRatio, alpha = 0.06) {
+    const ratio = Math.max(0, Math.min(1, minedRatio ?? 0));
+    const start = { r: 118, g: 255, b: 186 };
+    const end = { r: 255, g: 110, b: 110 };
+    const lerp = (left, right, t) => Math.round(left + (right - left) * t);
+    const fillAlpha = Math.max(0.02, alpha * (1 - ratio * 0.25));
+    return `rgba(${lerp(start.r, end.r, ratio)}, ${lerp(start.g, end.g, ratio)}, ${lerp(start.b, end.b, ratio)}, ${fillAlpha})`;
+  }
+
+  #formatClusterValue(value) {
+    const numericValue = Math.max(0, Number(value) || 0);
+    if (numericValue >= 1000) {
+      const scaled = numericValue / 1000;
+      return `${scaled.toFixed(scaled >= 10 ? 0 : 1).replace(/\.0$/, "")}k`;
+    }
+
+    return `${Math.round(numericValue)}`;
   }
 
   #drawWaypoints(aiDebug) {

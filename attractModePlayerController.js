@@ -311,7 +311,7 @@ export class AttractModePlayerController {
       target: this.currentTarget ? { ...this.currentTarget } : null,
       goal: this.currentPlan?.goal ? { ...this.currentPlan.goal } : null,
       waypoints: this.currentPlan?.waypoints?.map((waypoint, index) => ({ ...waypoint, index })) ?? [],
-      clusterScans: this.clusterScans.map((cluster) => ({ ...cluster })),
+      clusterScans: this.clusterScans.map((cluster) => this.#decorateClusterScanForDebug(cluster)),
       route: this.currentPlan?.route?.map((step) => ({ ...step })) ?? [],
       routeCosts: this.currentPlan?.route?.map((step) => this.#getRouteStepCost(step)) ?? [],
       score: this.currentPlan?.score ?? 0,
@@ -495,7 +495,7 @@ export class AttractModePlayerController {
       return null;
     }
 
-    const selectedWaypoints = chosenState.waypoints;
+    const selectedWaypoints = this.#orderWaypointsNearestToFarthest(chosenState.waypoints);
     const selectedKeys = new Set(selectedWaypoints.map((waypoint) => waypoint.clusterKey));
     this.clusterScans = this.#limitClusterScans(
       clusters.map((cluster) => this.#createClusterScanDebug(cluster, origin, bounds, selectedWaypoints, selectedKeys, candidates)),
@@ -586,6 +586,40 @@ export class AttractModePlayerController {
     }
 
     return selectedWaypoints.findIndex((waypoint) => waypoint.clusterKey === clusterKey);
+  }
+
+  #decorateClusterScanForDebug(clusterScan) {
+    if (!clusterScan) {
+      return null;
+    }
+
+    const currentCluster = this.#getClusterByKey(clusterScan.clusterKey);
+    const initialValue = Number(clusterScan.totalWorth ?? 0);
+    const remainingValue = currentCluster ? this.#getRemainingClusterValue(currentCluster) : 0;
+    const remainingTileCount = currentCluster?.tileCount ?? 0;
+    const minedRatio = initialValue > 0 ? Math.max(0, Math.min(1, 1 - (remainingValue / initialValue))) : 1;
+
+    return {
+      ...clusterScan,
+      initialValue,
+      remainingValue,
+      remainingTileCount,
+      minedRatio,
+      minedOut: remainingValue <= 0 || remainingTileCount === 0,
+    };
+  }
+
+  #orderWaypointsNearestToFarthest(waypoints) {
+    const origin = this.#getPlayerTile();
+    return [...(waypoints ?? [])].sort((left, right) => {
+      if ((left.routeIndex ?? 0) !== (right.routeIndex ?? 0)) {
+        return (left.routeIndex ?? 0) - (right.routeIndex ?? 0);
+      }
+
+      const leftDistance = Math.abs((left.column ?? origin.column) - origin.column) + Math.abs((left.row ?? origin.row) - origin.row);
+      const rightDistance = Math.abs((right.column ?? origin.column) - origin.column) + Math.abs((right.row ?? origin.row) - origin.row);
+      return leftDistance - rightDistance;
+    });
   }
 
   #getClusterBounds(cluster) {
