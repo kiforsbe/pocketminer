@@ -7,6 +7,7 @@ const ATTRACT_SCAN_RADIUS_Y_TILES = 8;
 const ATTRACT_MINING_RANGE_TILES = 3;
 const ATTRACT_PLAN_REFRESH_SECONDS = 0.45;
 const ATTRACT_STATE_REFRESH_SECONDS = 0.16;
+const ATTRACT_STATE_DWELL_SECONDS = 0.35;
 const ATTRACT_EMPTY_STEP_THRESHOLD = TILE_SIZE * 0.4;
 const ATTRACT_STATE = Object.freeze({
   SEEKING: "seeking",
@@ -38,6 +39,7 @@ export class AttractModePlayerController {
     this.planRefreshRemaining = 0;
     this.jumpHoldRemaining = 0;
     this.mineHoldRemaining = 0;
+    this.stateDwellRemaining = 0;
     this.pointerWorld = null;
     this.movementVector = new Vector2d();
     this.actionsDown = new Set();
@@ -60,6 +62,7 @@ export class AttractModePlayerController {
     this.planRefreshRemaining = 0;
     this.jumpHoldRemaining = 0;
     this.mineHoldRemaining = 0;
+    this.stateDwellRemaining = 0;
     this.pointerWorld = null;
     this.movementVector.set(0, 0);
     this.actionsDown.clear();
@@ -87,6 +90,7 @@ export class AttractModePlayerController {
     this.jumpHoldRemaining = Math.max(0, this.jumpHoldRemaining - dt);
     this.mineHoldRemaining = Math.max(0, this.mineHoldRemaining - dt);
     this.planRefreshRemaining = Math.max(0, this.planRefreshRemaining - dt);
+    this.stateDwellRemaining = Math.max(0, this.stateDwellRemaining - dt);
 
     if (!this.currentPlan || this.planRefreshRemaining <= 0 || this.#isPlanStale()) {
       this.#rebuildPlan();
@@ -102,10 +106,11 @@ export class AttractModePlayerController {
     const focusDistance = focusCenter ? Math.hypot(focusCenter.x - playerCenter.x, focusCenter.y - playerCenter.y) : Number.POSITIVE_INFINITY;
     const inMiningRange = Boolean(focusTile?.solid && focusTile.mineable && focusDistance <= TILE_SIZE * ATTRACT_MINING_RANGE_TILES);
     const nextState = inMiningRange ? ATTRACT_STATE.MINING : ATTRACT_STATE.SEEKING;
-
-    if (nextState !== this.state) {
+    const stateChanged = nextState !== this.state && this.stateDwellRemaining <= 0;
+    if (stateChanged) {
       this.state = nextState;
-      this.planRefreshRemaining = Math.min(this.planRefreshRemaining || ATTRACT_PLAN_REFRESH_SECONDS, ATTRACT_STATE_REFRESH_SECONDS);
+      this.stateDwellRemaining = ATTRACT_STATE_DWELL_SECONDS;
+      this.planRefreshRemaining = Math.max(this.planRefreshRemaining, ATTRACT_STATE_DWELL_SECONDS);
     }
 
     if (focusStep && focusCenter) {
@@ -123,7 +128,7 @@ export class AttractModePlayerController {
         nextActionsDown.add("mine");
       }
 
-      const shouldJump = this.#shouldJumpTowardsTarget(direction, focusCenter.y);
+      const shouldJump = this.state === ATTRACT_STATE.SEEKING && this.#shouldJumpTowardsTarget(direction, focusCenter.y);
       if (shouldJump) {
         this.jumpHoldRemaining = Math.max(this.jumpHoldRemaining, 0.12);
       }
@@ -189,6 +194,7 @@ export class AttractModePlayerController {
       planRefreshRemaining: this.planRefreshRemaining,
       jumpHoldRemaining: this.jumpHoldRemaining,
       mineHoldRemaining: this.mineHoldRemaining,
+      stateDwellRemaining: this.stateDwellRemaining,
       target: this.currentTarget ? { ...this.currentTarget } : null,
       goal: this.currentPlan?.goal ? { ...this.currentPlan.goal } : null,
       route: this.currentPlan?.route?.map((step) => ({ ...step })) ?? [],

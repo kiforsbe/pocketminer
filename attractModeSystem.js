@@ -12,7 +12,7 @@ import {
   DEFAULT_TOOL_ID,
 } from "./tools.js";
 
-const ATTRACT_MODE_IDLE_TIMEOUT_SECONDS = 30;
+const ATTRACT_MODE_IDLE_TIMEOUT_SECONDS = 5;
 
 const ATTRACT_TEMPLATES = Object.freeze([
   Object.freeze({
@@ -386,7 +386,15 @@ export class AttractModeSystem {
   }
 
   shouldReturnToTitleOnInput() {
-    return this.gameState.attractMode.active && this.hasAnyUserActivity();
+    if (!this.gameState.attractMode.active) {
+      return false;
+    }
+
+    if (this.input.isDown?.("toggleAiDebug") || this.input.wasPressed?.("toggleAiDebug")) {
+      return false;
+    }
+
+    return this.hasAnyUserActivity();
   }
 
   syncBanner() {
