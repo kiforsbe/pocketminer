@@ -1,5 +1,6 @@
 import { ITEM_DEFINITIONS } from "./inventory.js";
 import { RendererSubsystem } from "./rendererSubsystem.js";
+import { TILE_SIZE } from "./tile.js";
 
 const PLAYER_FRAME_WIDTH = 32;
 const PLAYER_FRAME_HEIGHT = 32;
@@ -131,6 +132,97 @@ class PlayerRenderer extends EntityTypeRenderer {
 
     this.ctx.fillStyle = "#e2a94b";
     this.ctx.fillRect(drawX + 8, drawY + 8, 16, 24);
+  }
+}
+
+class AiDebugRenderer extends EntityTypeRenderer {
+  draw(aiDebug, player) {
+    if (!aiDebug || !player || !aiDebug.active) {
+      return;
+    }
+
+    this.ctx.save();
+    this.ctx.lineJoin = "round";
+    this.ctx.lineCap = "round";
+
+    this.#drawPath(aiDebug, player);
+    this.#drawStateLabel(aiDebug, player);
+
+    this.ctx.restore();
+  }
+
+  #drawPath(aiDebug, player) {
+    const route = aiDebug.route ?? [];
+    if (route.length === 0) {
+      return;
+    }
+
+    const playerCenter = player.getCenter();
+    this.ctx.save();
+    this.ctx.globalAlpha = 0.8;
+    this.ctx.lineWidth = 3;
+    this.ctx.strokeStyle = "rgba(102, 223, 255, 0.9)";
+    this.ctx.fillStyle = "rgba(25, 31, 44, 0.95)";
+
+    this.ctx.beginPath();
+    this.ctx.moveTo(playerCenter.x - this.camera.x, playerCenter.y - this.camera.y);
+    for (const step of route) {
+      const point = this.#tileCenterToScreen(step.column, step.row);
+      this.ctx.lineTo(point.x, point.y);
+    }
+    this.ctx.stroke();
+
+    for (let index = 0; index < route.length; index += 1) {
+      const step = route[index];
+      const point = this.#tileCenterToScreen(step.column, step.row);
+      const isCurrent = index === aiDebug.routeIndex;
+      const isGoal = index === route.length - 1;
+
+      this.ctx.beginPath();
+      this.ctx.arc(point.x, point.y, isCurrent ? 6 : 4, 0, Math.PI * 2);
+      this.ctx.fillStyle = isGoal
+        ? "rgba(255, 210, 96, 0.95)"
+        : isCurrent
+        ? "rgba(120, 255, 175, 0.95)"
+        : "rgba(102, 223, 255, 0.9)";
+      this.ctx.fill();
+      this.ctx.strokeStyle = "rgba(12, 18, 26, 0.92)";
+      this.ctx.lineWidth = 2;
+      this.ctx.stroke();
+    }
+
+    this.ctx.restore();
+  }
+
+  #drawStateLabel(aiDebug, player) {
+    const playerTransform = player.transform;
+    const labelX = playerTransform.x - this.camera.x + playerTransform.width * 0.5;
+    const labelY = playerTransform.y - this.camera.y - 26;
+    const stateLabel = aiDebug.state ? aiDebug.state.toUpperCase() : "IDLE";
+    const details = `P:${aiDebug.planRefreshRemaining?.toFixed?.(2) ?? "0.00"} S:${aiDebug.score?.toFixed?.(0) ?? "0"}`;
+
+    this.ctx.save();
+    this.ctx.font = "700 12px 'Segoe UI'";
+    this.ctx.textAlign = "center";
+    this.ctx.textBaseline = "middle";
+    this.ctx.lineWidth = 3;
+    this.ctx.strokeStyle = "rgba(9, 13, 18, 0.9)";
+    this.ctx.fillStyle = aiDebug.state === "mining" ? "#8ff0af" : "#ffce67";
+    this.ctx.strokeText(stateLabel, labelX, labelY);
+    this.ctx.fillText(stateLabel, labelX, labelY);
+
+    this.ctx.font = "600 10px 'Segoe UI'";
+    this.ctx.fillStyle = "rgba(235, 243, 255, 0.92)";
+    this.ctx.strokeText(details, labelX, labelY + 12);
+    this.ctx.fillText(details, labelX, labelY + 12);
+    this.ctx.restore();
+  }
+
+  #tileCenterToScreen(column, row) {
+    return {
+      x: column * TILE_SIZE + TILE_SIZE * 0.5 - this.camera.x,
+      y: row * TILE_SIZE + TILE_SIZE * 0.5 - this.camera.y,
+    };
   }
 }
 
@@ -419,6 +511,7 @@ export class RendererEntitySubsystem extends RendererSubsystem {
     this.particleRenderer = new ParticleRenderer(renderer);
     this.pickupRenderer = new PickupRenderer(renderer);
     this.combatTextRenderer = new CombatTextRenderer(renderer, worldRenderer);
+    this.aiDebugRenderer = new AiDebugRenderer(renderer);
     this.bombRenderer = new BombRenderer(renderer);
     this.npcRenderer = new NpcRenderer(renderer);
   }
@@ -437,6 +530,10 @@ export class RendererEntitySubsystem extends RendererSubsystem {
 
   drawFloatingTexts(floatingTexts = []) {
     this.combatTextRenderer.draw(floatingTexts);
+  }
+
+  drawAiDebug(aiDebug, player) {
+    this.aiDebugRenderer.draw(aiDebug, player);
   }
 
   drawBombs(bombs = []) {

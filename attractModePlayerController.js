@@ -181,6 +181,24 @@ export class AttractModePlayerController {
     return null;
   }
 
+  getDebugSnapshot() {
+    return {
+      active: Boolean(this.currentPlan),
+      state: this.state,
+      routeIndex: this.routeIndex,
+      planRefreshRemaining: this.planRefreshRemaining,
+      jumpHoldRemaining: this.jumpHoldRemaining,
+      mineHoldRemaining: this.mineHoldRemaining,
+      target: this.currentTarget ? { ...this.currentTarget } : null,
+      goal: this.currentPlan?.goal ? { ...this.currentPlan.goal } : null,
+      route: this.currentPlan?.route?.map((step) => ({ ...step })) ?? [],
+      score: this.currentPlan?.score ?? 0,
+      tileCount: this.currentPlan?.tileCount ?? 0,
+      totalWorth: this.currentPlan?.totalWorth ?? 0,
+      exposedCount: this.currentPlan?.exposedCount ?? 0,
+    };
+  }
+
   endFrame() {
     this.actionsPressed.clear();
     this.actionsReleased.clear();

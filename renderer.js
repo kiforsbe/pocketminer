@@ -83,7 +83,7 @@ export class Renderer {
     this.camera.y = Math.max(0, Math.min(targetY, this.world.pixelHeight - this.viewport.height));
   }
 
-  render({ player, world, inventory, miningResult, hoverTarget, particles, bombs, pickups, floatingTexts, roundInfo }) {
+  render({ player, world, inventory, miningResult, hoverTarget, particles, bombs, pickups, floatingTexts, aiDebug, roundInfo }) {
     this.uiRenderer.updateFrameRateCounter();
     this.updateCamera(player);
     this.ctx.clearRect(0, 0, this.viewport.width, this.viewport.height);
@@ -95,6 +95,7 @@ export class Renderer {
     this.entityRenderer.drawPickups(pickups);
     this.entityRenderer.drawParticles(particles);
     this.entityRenderer.drawPlayer(player);
+    this.entityRenderer.drawAiDebug(aiDebug, player);
     this.uiRenderer.drawHud(inventory, roundInfo);
     this.uiRenderer.drawHotbar(inventory);
     this.uiRenderer.drawSurveyPanel(player, miningResult?.target ?? hoverTarget);

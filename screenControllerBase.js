@@ -15,6 +15,7 @@ const DEFAULT_IGNORED_ADVANCE_KEYS = Object.freeze([
   "SymbolLock",
   "Tab",
   "OS",
+  "y",
 ]);
 
 export class PanelScreenController {

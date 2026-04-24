@@ -262,6 +262,9 @@ const gameState = {
     stepIndex: -1,
     remainingMs: 0,
   },
+  aiDebug: {
+    visible: false,
+  },
 };
 
 bindRegistryGroupProperty(gameState, gameState.entityRegistry, "particles", "particles");
@@ -531,6 +534,10 @@ function isPasswordEntryOpenFor(controller) {
 function handleInputShortcuts() {
   if (input.wasPressed("togglePerformance")) {
     gameState.performance.visible = !gameState.performance.visible;
+  }
+
+  if (input.wasPressed("toggleAiDebug")) {
+    gameState.aiDebug.visible = !gameState.aiDebug.visible;
   }
 
   if (input.wasPressed("toggleSurveyPanel")) {
@@ -1292,6 +1299,7 @@ function update(dt, timeSeconds) {
 function render() {
   syncHudActionButtons();
   attractModeSystem.syncBanner();
+  const aiDebug = gameState.aiDebug.visible ? attractModeController.getDebugSnapshot() : null;
   const currentBombDefinition = getToolDefinition(gameState.bombTypeUpgradeId ?? BOMB_TYPE_ROOT_ID);
   renderer.render({
     player,
@@ -1303,6 +1311,7 @@ function render() {
     bombs: gameState.bombs,
     pickups: gameState.pickups,
     floatingTexts: gameState.floatingTexts,
+    aiDebug,
     roundInfo: {
       round: gameState.round,
       totalShifts: debtSystem.totalShifts,

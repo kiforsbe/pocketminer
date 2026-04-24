@@ -126,6 +126,7 @@ const USER_ACTIVITY_ACTIONS = Object.freeze([
   "togglePrimaryTool",
   "pause",
   "togglePerformance",
+  "toggleAiDebug",
   "toggleSurveyPanel",
   "menuAdvance",
   "leftTool",
