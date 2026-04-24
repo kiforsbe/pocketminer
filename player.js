@@ -27,16 +27,16 @@ const DEFAULT_PLAYER_BONUSES = Object.freeze({
   toolDamage: 0,
 });
 
-export class Player {
+export class Player extends Entity {
   constructor({ x, y, miningPower = DEFAULT_MINING_POWER, bonuses = DEFAULT_PLAYER_BONUSES, kinematicsSystem, actionSystem = null, miningSystem = null }) {
-    this.entity = new Entity();
-    this.transform = this.entity.addComponent("transform", new TransformComponent({
+    super();
+    this.transform = this.addComponent("transform", new TransformComponent({
       x,
       y,
       width: PLAYER_WIDTH,
       height: PLAYER_HEIGHT,
     }));
-    this.motion = this.entity.addComponent("motion", new MotionComponent({
+    this.motion = this.addComponent("motion", new MotionComponent({
       jumpSpeed: JUMP_SPEED,
       facing: 1,
       grounded: false,
@@ -45,13 +45,13 @@ export class Player {
       impulseVx: 0,
     }));
     this.actions = new PlayerActionComponent();
-    this.actions = this.entity.addComponent("actions", this.actions);
+    this.actions = this.addComponent("actions", this.actions);
     this.progress = new PlayerProgressComponent({
       miningPower,
       bonuses,
       defaultBonuses: DEFAULT_PLAYER_BONUSES,
     });
-    this.progress = this.entity.addComponent("progress", this.progress);
+    this.progress = this.addComponent("progress", this.progress);
     this.kinematicsSystem = kinematicsSystem;
     this.actionSystem = actionSystem ?? new PlayerActionSystem();
     this.miningSystem = miningSystem ?? new PlayerMiningSystem();

@@ -5,8 +5,6 @@ const SHEEP_JUMP_HEIGHT_BLOCKS = 4;
 const SHEEP_INITIAL_COUNTDOWN_SECONDS = 2;
 const SHEEP_WARNING_SECONDS = 0.8;
 const SHEEP_EXPLOSION_SECONDS = 0.42;
-const DEFAULT_GRAVITY = 1400;
-const DEFAULT_MAX_FALL_SPEED = 920;
 
 function sampleRange([min, max], randomValue) {
   if (max <= min) {
@@ -21,8 +19,6 @@ export class SheepBombSystem {
     this.kinematicsSystem = kinematicsSystem;
     this.moveSpeed = SHEEP_MOVE_SPEED;
     this.jumpHeightBlocks = SHEEP_JUMP_HEIGHT_BLOCKS;
-    this.gravity = DEFAULT_GRAVITY;
-    this.maxFallSpeed = DEFAULT_MAX_FALL_SPEED;
     this.idleDurationRange = [0.35, 0.9];
     this.wanderDurationRange = [0.8, 1.6];
   }
@@ -71,8 +67,6 @@ export class SheepBombSystem {
       }
     }
 
-    motion.gravity = this.gravity;
-    motion.maxFallSpeed = this.maxFallSpeed;
     motion.vx = motion.moveDirection * this.moveSpeed;
 
     this.kinematicsSystem.update({

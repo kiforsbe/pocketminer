@@ -2,6 +2,9 @@ import { PLATFORM_SURFACE_OFFSET, TILE_SIZE } from "./tile.js";
 
 let nextEntityId = 1;
 
+export const DEFAULT_MOTION_GRAVITY = 1400;
+export const DEFAULT_MOTION_MAX_FALL_SPEED = 920;
+
 export class Entity {
   constructor() {
     this.id = nextEntityId;
@@ -128,8 +131,8 @@ export class MotionComponent {
     this.vx = 0;
     this.vy = 0;
     this.impulseVx = 0;
-    this.gravity = 1400;
-    this.maxFallSpeed = 920;
+    this.gravity = DEFAULT_MOTION_GRAVITY;
+    this.maxFallSpeed = DEFAULT_MOTION_MAX_FALL_SPEED;
     this.jumpSpeed = 460;
     this.facing = 1;
     this.grounded = false;

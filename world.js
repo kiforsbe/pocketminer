@@ -1,63 +1,6 @@
 import { ChestStateComponent, DebrisStateComponent, Entity, EntityRegistry, MotionComponent, TransformComponent } from "./ecsComponents.js";
 import { PLATFORM_SURFACE_OFFSET, Tile, TILE_DEFINITIONS, TILE_SIZE, TILE_TYPES } from "./tile.js";
 
-function bindRegistryGroupProperty(target, registry, propertyName, groupName) {
-  Object.defineProperty(target, propertyName, {
-    configurable: true,
-    enumerable: true,
-    get() {
-      return registry.getGroup(groupName);
-    },
-    set(entries) {
-      registry.replaceGroup(groupName, entries);
-    },
-  });
-}
-
-function getEntityTransform(entry) {
-  return entry?.transform ?? null;
-}
-
-function getEntryBounds(entry) {
-  const transform = getEntityTransform(entry);
-  if (transform) {
-    return {
-      left: transform.x,
-      top: transform.y,
-      right: transform.x + transform.width,
-      bottom: transform.y + transform.height,
-    };
-  }
-
-  if (typeof entry?.x !== "number" || typeof entry?.y !== "number") {
-    return null;
-  }
-
-  const width = entry.width ?? (entry.radius ? entry.radius * 2 : TILE_SIZE);
-  const height = entry.height ?? (entry.radius ? entry.radius * 2 : TILE_SIZE);
-  return {
-    left: entry.x,
-    top: entry.y,
-    right: entry.x + width,
-    bottom: entry.y + height,
-  };
-}
-
-function overlapsBounds(a, b) {
-  return !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
-}
-
-function createSeededRandom(seed) {
-  let state = seed >>> 0;
-  return () => {
-    state += 0x6d2b79f5;
-    let next = state;
-    next = Math.imul(next ^ (next >>> 15), next | 1);
-    next ^= next + Math.imul(next ^ (next >>> 7), next | 61);
-    return ((next ^ (next >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 const STRATA = Object.freeze([
   {
     name: "Topsoil Vein",
@@ -192,38 +135,95 @@ const LUCK_BIAS_SATURATION = 0.5;
 
 export const WORLD_STRATA = STRATA;
 
-function getLuckBias(luck) {
-  return LUCK_BASE_BIAS + LUCK_BIAS_STRENGTH * (luck / (LUCK_BIAS_SATURATION + luck));
-}
-
-function getEffectiveLuckBonus(luck) {
-  if (luck <= 0) {
-    return 0;
-  }
-
-  if (luck <= 1) {
-    return luck;
-  }
-
-  return 1 + (luck - 1) * 0.4;
-}
-
-function getLuckBonusOre(luck, random) {
-  const effectiveLuck = getEffectiveLuckBonus(luck);
-  if (effectiveLuck <= 0) {
-    return 0;
-  }
-
-  const guaranteedBonus = Math.floor(effectiveLuck);
-  const fractionalBonus = effectiveLuck - guaranteedBonus;
-  return guaranteedBonus + (random < fractionalBonus ? 1 : 0);
-}
-
-function getLuckBonusOreMax(luck) {
-  return Math.ceil(getEffectiveLuckBonus(luck));
-}
-
 export class World {
+  static #bindRegistryGroupProperty(target, registry, propertyName, groupName) {
+    Object.defineProperty(target, propertyName, {
+      configurable: true,
+      enumerable: true,
+      get() {
+        return registry.getGroup(groupName);
+      },
+      set(entries) {
+        registry.replaceGroup(groupName, entries);
+      },
+    });
+  }
+
+  static #getEntityTransform(entry) {
+    return entry?.transform ?? null;
+  }
+
+  static #getEntryBounds(entry) {
+    const transform = World.#getEntityTransform(entry);
+    if (transform) {
+      return {
+        left: transform.x,
+        top: transform.y,
+        right: transform.x + transform.width,
+        bottom: transform.y + transform.height,
+      };
+    }
+
+    if (typeof entry?.x !== "number" || typeof entry?.y !== "number") {
+      return null;
+    }
+
+    const width = entry.width ?? (entry.radius ? entry.radius * 2 : TILE_SIZE);
+    const height = entry.height ?? (entry.radius ? entry.radius * 2 : TILE_SIZE);
+    return {
+      left: entry.x,
+      top: entry.y,
+      right: entry.x + width,
+      bottom: entry.y + height,
+    };
+  }
+
+  static #overlapsBounds(a, b) {
+    return !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+  }
+
+  static #createSeededRandom(seed) {
+    let state = seed >>> 0;
+    return () => {
+      state += 0x6d2b79f5;
+      let next = state;
+      next = Math.imul(next ^ (next >>> 15), next | 1);
+      next ^= next + Math.imul(next ^ (next >>> 7), next | 61);
+      return ((next ^ (next >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  static #getLuckBias(luck) {
+    return LUCK_BASE_BIAS + LUCK_BIAS_STRENGTH * (luck / (LUCK_BIAS_SATURATION + luck));
+  }
+
+  static #getEffectiveLuckBonus(luck) {
+    if (luck <= 0) {
+      return 0;
+    }
+
+    if (luck <= 1) {
+      return luck;
+    }
+
+    return 1 + (luck - 1) * 0.4;
+  }
+
+  static #getLuckBonusOre(luck, random) {
+    const effectiveLuck = World.#getEffectiveLuckBonus(luck);
+    if (effectiveLuck <= 0) {
+      return 0;
+    }
+
+    const guaranteedBonus = Math.floor(effectiveLuck);
+    const fractionalBonus = effectiveLuck - guaranteedBonus;
+    return guaranteedBonus + (random < fractionalBonus ? 1 : 0);
+  }
+
+  static #getLuckBonusOreMax(luck) {
+    return Math.ceil(World.#getEffectiveLuckBonus(luck));
+  }
+
   static createRandomSeed() {
     if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
       const buffer = new Uint32Array(1);
@@ -239,14 +239,14 @@ export class World {
     this.rows = rows;
     this.surfaceRow = surfaceRow;
     this.seed = seed >>> 0;
-    this.random = createSeededRandom(this.seed);
+    this.random = World.#createSeededRandom(this.seed);
     this.kinematicsSystem = kinematicsSystem;
     this.pixelWidth = columns * TILE_SIZE;
     this.pixelHeight = rows * TILE_SIZE;
     this.entityRegistry = new EntityRegistry({ chests: [], debris: [] });
     this.chestMap = new Map();
-    bindRegistryGroupProperty(this, this.entityRegistry, "chests", "chests");
-    bindRegistryGroupProperty(this, this.entityRegistry, "fallingDebris", "debris");
+    World.#bindRegistryGroupProperty(this, this.entityRegistry, "chests", "chests");
+    World.#bindRegistryGroupProperty(this, this.entityRegistry, "fallingDebris", "debris");
     this.noiseOffsets = Object.freeze({
       stratum: this.#createNoiseOffset(),
       vein: this.#createNoiseOffset(),
@@ -663,7 +663,7 @@ export class World {
 
   getEntitiesAtCell(column, row, groupNames = null) {
     return this.entityRegistry.getEntries(groupNames).filter((entry) => {
-      const transform = getEntityTransform(entry);
+      const transform = World.#getEntityTransform(entry);
       if (transform) {
         return transform.column === column && transform.row === row;
       }
@@ -683,8 +683,8 @@ export class World {
     };
 
     return this.entityRegistry.getEntries(groupNames).filter((entry) => {
-      const bounds = getEntryBounds(entry);
-      return bounds ? overlapsBounds(bounds, region) : false;
+      const bounds = World.#getEntryBounds(entry);
+      return bounds ? World.#overlapsBounds(bounds, region) : false;
     });
   }
 
@@ -985,11 +985,11 @@ export class World {
     const { base, variance } = isCoreOre ? stratum.coreYield : { base: 1, variance: 0 };
     const luck = Math.max(0, bonuses.luck ?? 0);
     const normalizedRoll = (this.random() + this.random() + this.random()) / 3;
-    const luckBias = getLuckBias(luck);
+    const luckBias = World.#getLuckBias(luck);
     const biasedRoll = Math.max(0, normalizedRoll + luckBias);
     const cappedRoll = Math.min(1, biasedRoll);
     const swing = Math.round((cappedRoll * 2 - 1) * variance);
-    const bonusOre = getLuckBonusOre(luck, this.random());
+    const bonusOre = World.#getLuckBonusOre(luck, this.random());
     return {
       count: Math.max(1, base + swing + bonusOre),
       normalCount: base,
@@ -1011,11 +1011,11 @@ export class World {
     const isCoreOre = stratum.primaryOres.some((ore) => ore.type === tileType);
     const { base, variance } = isCoreOre ? stratum.coreYield : { base: 1, variance: 0 };
     const luck = Math.max(0, bonuses.luck ?? 0);
-    const luckBias = getLuckBias(luck);
+    const luckBias = World.#getLuckBias(luck);
     const minRoll = Math.max(0, luckBias);
     const normalMin = Math.max(1, base + Math.round((minRoll * 2 - 1) * variance));
     const normalMax = Math.max(1, base + variance);
-    const bonusMax = getLuckBonusOreMax(luck);
+    const bonusMax = World.#getLuckBonusOreMax(luck);
     return {
       min: normalMin,
       max: Math.max(1, normalMax + bonusMax),

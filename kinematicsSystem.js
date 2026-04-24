@@ -15,7 +15,15 @@ export class KinematicsSystem {
       onBeforeIntegrate({ transform, motion, world, dt });
     }
 
-    motion.vy = Math.min(motion.maxFallSpeed ?? 920, motion.vy + (motion.gravity ?? 1400) * dt);
+    if (typeof motion.gravity !== "number" || Number.isNaN(motion.gravity)) {
+      throw new TypeError("KinematicsSystem.update requires motion.gravity to be a valid number.");
+    }
+
+    if (typeof motion.maxFallSpeed !== "number" || Number.isNaN(motion.maxFallSpeed)) {
+      throw new TypeError("KinematicsSystem.update requires motion.maxFallSpeed to be a valid number.");
+    }
+
+    motion.vy = Math.min(motion.maxFallSpeed, motion.vy + motion.gravity * dt);
     transform.x += motion.vx * dt;
     motion.horizontalCollision = false;
     motion.resolveHorizontal(transform, world);
