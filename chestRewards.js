@@ -220,6 +220,12 @@ export function createChestRewardController({
       selectedIndex: 0,
     };
     populateChestRewardOverlay();
+
+    if (gameState.attractMode?.active) {
+      chooseChestReward(Math.floor(worldRandom() * gameState.chestReward.choices.length));
+      return;
+    }
+
     cardOverlay?.removeAttribute("hidden");
     cardOverlay?.setAttribute("data-visible", "true");
   }

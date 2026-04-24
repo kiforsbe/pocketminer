@@ -245,7 +245,9 @@ class AiDebugRenderer extends EntityTypeRenderer {
 
   #drawPath(aiDebug, player) {
     const route = aiDebug.route ?? [];
-    if (route.length === 0) {
+    const routeIndex = Math.max(0, aiDebug.routeIndex ?? 0);
+    const activeRoute = route.slice(routeIndex);
+    if (activeRoute.length === 0) {
       return;
     }
 
@@ -258,17 +260,18 @@ class AiDebugRenderer extends EntityTypeRenderer {
 
     this.ctx.beginPath();
     this.ctx.moveTo(playerCenter.x - this.camera.x, playerCenter.y - this.camera.y);
-    for (const step of route) {
+    for (const step of activeRoute) {
       const point = this.#tileCenterToScreen(step.column, step.row);
       this.ctx.lineTo(point.x, point.y);
     }
     this.ctx.stroke();
 
-    for (let index = 0; index < route.length; index += 1) {
-      const step = route[index];
+    for (let index = 0; index < activeRoute.length; index += 1) {
+      const step = activeRoute[index];
+      const absoluteIndex = routeIndex + index;
       const point = this.#tileCenterToScreen(step.column, step.row);
-      const isCurrent = index === aiDebug.routeIndex;
-      const isGoal = index === route.length - 1;
+      const isCurrent = absoluteIndex === aiDebug.routeIndex;
+      const isGoal = absoluteIndex === route.length - 1;
 
       this.ctx.beginPath();
       this.ctx.arc(point.x, point.y, isCurrent ? 6 : 4, 0, Math.PI * 2);

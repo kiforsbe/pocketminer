@@ -174,25 +174,36 @@ export class AttractModePlayerController {
     const focusTile = focusStep ? this.world.getTile(focusStep.column, focusStep.row) : null;
     const focusCenter = focusStep ? this.#getTileCenter(focusStep.column, focusStep.row) : null;
     const focusDistance = focusCenter ? Math.hypot(focusCenter.x - playerCenter.x, focusCenter.y - playerCenter.y) : Number.POSITIVE_INFINITY;
-    const inMiningRange = Boolean(focusTile?.solid && focusTile.mineable && focusDistance <= TILE_SIZE * ATTRACT_MINING_RANGE_TILES);
-    const shouldKeepMining = Boolean(focusStep && this.mineHoldRemaining > 0);
+    const hasValidMiningTarget = Boolean(focusStep && focusCenter && this.player.getMiningTarget(this.world, focusCenter));
+    if (!hasValidMiningTarget) {
+      this.mineHoldRemaining = 0;
+    }
+
+    const inMiningRange = Boolean(hasValidMiningTarget && focusDistance <= TILE_SIZE * ATTRACT_MINING_RANGE_TILES);
+    const shouldKeepMining = Boolean(hasValidMiningTarget && this.mineHoldRemaining > 0);
     const nextState = shouldKeepMining || inMiningRange
       ? ATTRACT_STATE.MINING
       : focusStep
       ? ATTRACT_STATE.MOVING
       : ATTRACT_STATE.SEEKING;
-    const stateChanged = nextState !== this.state && this.stateDwellRemaining <= 0;
+    const forceStateChange = Boolean(focusStep && !hasValidMiningTarget && this.state !== ATTRACT_STATE.MOVING);
+    const stateChanged = forceStateChange || (nextState !== this.state && this.stateDwellRemaining <= 0);
     if (stateChanged) {
       this.state = nextState;
-      this.stateDwellRemaining = ATTRACT_STATE_DWELL_SECONDS;
+      this.stateDwellRemaining = forceStateChange ? 0 : ATTRACT_STATE_DWELL_SECONDS;
       this.planRefreshRemaining = Math.max(this.planRefreshRemaining, ATTRACT_STATE_DWELL_SECONDS);
     }
 
     if (focusStep && focusCenter) {
       const direction = Math.sign(focusCenter.x - playerCenter.x);
       nextMovement.x = direction;
+      if (direction < 0) {
+        nextActionsDown.add("left");
+      } else if (direction > 0) {
+        nextActionsDown.add("right");
+      }
 
-      const canMineFocus = Boolean(focusTile?.solid && focusTile.mineable);
+      const canMineFocus = hasValidMiningTarget;
       const miningSwingInterval = this.player?.miningSystem?.getMiningSwingInterval?.(this.player) ?? 0.6;
       const desiredMineHold = Math.max(ATTRACT_STATE_DWELL_SECONDS, miningSwingInterval * 5);
       if (canMineFocus) {
@@ -761,6 +772,12 @@ export class AttractModePlayerController {
       }
 
       if (!tile.solid) {
+        if (this.#isRouteWaypointStep(step)) {
+          this.routeIndex += 1;
+          advanced = true;
+          continue;
+        }
+
         if (this.#isRouteStepReached(step, playerCenter) || this.mineHoldRemaining > 0) {
           this.routeIndex += 1;
           advanced = true;
@@ -1144,6 +1161,14 @@ export class AttractModePlayerController {
     }
 
     return this.currentPlan.route[this.routeIndex] ?? null;
+  }
+
+  #isRouteWaypointStep(step) {
+    if (!step || !this.currentPlan?.waypoints?.length) {
+      return false;
+    }
+
+    return this.currentPlan.waypoints.some((waypoint) => waypoint.column === step.column && waypoint.row === step.row);
   }
 
   #isRouteStepReached(step, playerCenter) {
