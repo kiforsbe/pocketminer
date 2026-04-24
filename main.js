@@ -1238,6 +1238,7 @@ function render() {
     floatingTexts: gameState.floatingTexts,
     roundInfo: {
       round: gameState.round,
+      totalShifts: debtSystem.totalShifts,
       timeLeft: Math.ceil(gameState.timeLeft),
       bank: gameState.bank,
       shiftGoal: gameState.debt.shiftGoal,

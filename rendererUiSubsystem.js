@@ -83,6 +83,7 @@ class RendererUiHudSection extends RendererUiSection {
     const hudSignature = [
       roundInfo.timeLeft,
       roundInfo.round,
+      roundInfo.totalShifts,
       roundInfo.bank,
       roundInfo.shiftGoal,
       roundInfo.totalGoal,
@@ -95,7 +96,7 @@ class RendererUiHudSection extends RendererUiSection {
       this.state.hudSignature = hudSignature;
       this.setDataAttributeIfChanged(this.dom.roundTimer, "data-urgent", roundInfo.urgent ? "true" : "false");
       this.setTextContentIfChanged(this.dom.roundTimerValue, `${roundInfo.timeLeft}s`);
-      this.setTextContentIfChanged(this.dom.roundValue, String(roundInfo.round));
+      this.setTextContentIfChanged(this.dom.roundValue, `${roundInfo.round}/${roundInfo.totalShifts ?? roundInfo.round}`);
       this.setTextContentIfChanged(this.dom.bankValue, `${roundInfo.bank}€`);
       this.setTextContentIfChanged(this.dom.shiftGoalValue, `${roundInfo.shiftGoal ?? 0}€`);
       this.setTextContentIfChanged(this.dom.totalGoalValue, `${roundInfo.totalGoal ?? 0}€`);

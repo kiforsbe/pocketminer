@@ -49,6 +49,18 @@
         linear-gradient(180deg, rgba(19, 30, 48, 0.92), rgba(8, 12, 18, 0.96));
     }
 
+    .game-shell :not(input):not(textarea):not([contenteditable="true"]) {
+      caret-color: transparent;
+      user-select: none;
+    }
+
+    .game-shell input,
+    .game-shell textarea,
+    .game-shell [contenteditable="true"] {
+      caret-color: auto;
+      user-select: text;
+    }
+
     canvas {
       display: block;
       width: 100%;

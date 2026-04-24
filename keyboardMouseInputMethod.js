@@ -22,8 +22,8 @@ export class KeyboardMouseInputMethod extends InputMethod {
     this.onPointerMove = (event) => this.#handlePointerMove(event);
     this.onPointerEnter = (event) => this.#handlePointerEnter(event);
     this.onPointerLeave = () => this.#handlePointerLeave();
-    this.onPointerDown = (event) => this.#handlePointerDown(event);
-    this.onPointerUp = (event) => this.#handlePointerUp(event);
+    this.onMouseDown = (event) => this.#handleMouseDown(event);
+    this.onMouseUp = (event) => this.#handleMouseUp(event);
     this.onContextMenu = (event) => event.preventDefault();
 
     this.keyboardTarget.addEventListener("keydown", this.onKeyDown);
@@ -31,8 +31,8 @@ export class KeyboardMouseInputMethod extends InputMethod {
     this.pointerTarget.addEventListener("pointermove", this.onPointerMove);
     this.pointerTarget.addEventListener("pointerenter", this.onPointerEnter);
     this.pointerTarget.addEventListener("pointerleave", this.onPointerLeave);
-    this.pointerTarget.addEventListener("pointerdown", this.onPointerDown);
-    this.pointerTarget.addEventListener("pointerup", this.onPointerUp);
+    this.pointerTarget.addEventListener("mousedown", this.onMouseDown);
+    this.pointerTarget.addEventListener("mouseup", this.onMouseUp);
     this.pointerTarget.addEventListener("contextmenu", this.onContextMenu);
   }
 
@@ -72,13 +72,13 @@ export class KeyboardMouseInputMethod extends InputMethod {
     this.pointer.buttonsPressed.clear();
   }
 
-  #handlePointerDown(event) {
+  #handleMouseDown(event) {
     this.#handlePointerMove(event);
     this.pointer.buttonsPressed.add(event.button);
     this.pointer.buttonsDown.add(event.button);
   }
 
-  #handlePointerUp(event) {
+  #handleMouseUp(event) {
     this.pointer.buttonsDown.delete(event.button);
   }
 
@@ -186,8 +186,8 @@ export class KeyboardMouseInputMethod extends InputMethod {
     this.pointerTarget.removeEventListener("pointermove", this.onPointerMove);
     this.pointerTarget.removeEventListener("pointerenter", this.onPointerEnter);
     this.pointerTarget.removeEventListener("pointerleave", this.onPointerLeave);
-    this.pointerTarget.removeEventListener("pointerdown", this.onPointerDown);
-    this.pointerTarget.removeEventListener("pointerup", this.onPointerUp);
+    this.pointerTarget.removeEventListener("mousedown", this.onMouseDown);
+    this.pointerTarget.removeEventListener("mouseup", this.onMouseUp);
     this.pointerTarget.removeEventListener("contextmenu", this.onContextMenu);
   }
 }
