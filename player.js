@@ -1,4 +1,5 @@
 import { PLATFORM_SURFACE_OFFSET, TILE_SIZE } from "./tile.js";
+import { Entity, MotionComponent, TransformComponent } from "./ecsComponents.js";
 
 const PLAYER_WIDTH = 22;
 const PLAYER_HEIGHT = 28;
@@ -35,29 +36,223 @@ const ANIMATION_SETS = {
   mining: { start: 10, frames: 4 },
 };
 
-export class Player {
-  constructor({ x, y, miningPower = DEFAULT_MINING_POWER, bonuses = DEFAULT_PLAYER_BONUSES }) {
-    this.x = x;
-    this.y = y;
-    this.width = PLAYER_WIDTH;
-    this.height = PLAYER_HEIGHT;
-    this.vx = 0;
-    this.vy = 0;
-    this.impulseVx = 0;
-    this.facing = 1;
-    this.grounded = false;
+class PlayerActionComponent {
+  constructor() {
     this.animation = "idle";
     this.animationTime = 0;
+    this.jumpedThisFrame = false;
+    this.footstepDistance = 0;
     this.mineCooldown = 0;
-    this.jumpLockout = 0;
+    this.currentMiningTarget = null;
     this.dropThroughHoldTime = 0;
     this.dropThroughPlatformRow = null;
-    this.jumpedThisFrame = false;
-    this.currentMiningTarget = null;
-    this.footstepDistance = 0;
+  }
+}
+
+class PlayerProgressComponent {
+  constructor({ miningPower, bonuses }) {
     this.baseMiningPower = miningPower;
     this.bonuses = { ...DEFAULT_PLAYER_BONUSES };
     this.setPermanentBonuses(bonuses);
+  }
+
+  setPermanentBonuses(bonuses = DEFAULT_PLAYER_BONUSES) {
+    this.bonuses = {
+      ...DEFAULT_PLAYER_BONUSES,
+      ...bonuses,
+    };
+  }
+}
+
+export class Player {
+  constructor({ x, y, miningPower = DEFAULT_MINING_POWER, bonuses = DEFAULT_PLAYER_BONUSES, kinematicsSystem }) {
+    this.entity = new Entity();
+    this.transform = this.entity.addComponent("transform", new TransformComponent({
+      x,
+      y,
+      width: PLAYER_WIDTH,
+      height: PLAYER_HEIGHT,
+    }));
+    this.motion = this.entity.addComponent("motion", new MotionComponent({
+      gravity: GRAVITY,
+      maxFallSpeed: MAX_FALL_SPEED,
+      jumpSpeed: JUMP_SPEED,
+      facing: 1,
+      grounded: false,
+      jumpLockout: 0,
+      jumpedThisFrame: false,
+      impulseVx: 0,
+    }));
+    this.actions = new PlayerActionComponent();
+    this.actions = this.entity.addComponent("actions", this.actions);
+    this.progress = new PlayerProgressComponent({
+      miningPower,
+      bonuses,
+    });
+    this.progress = this.entity.addComponent("progress", this.progress);
+    this.ecs = this.entity;
+    this.kinematicsSystem = kinematicsSystem;
+    this.rendererContext = null;
+  }
+
+  get x() {
+    return this.transform.x;
+  }
+
+  set x(value) {
+    this.transform.x = value;
+  }
+
+  get y() {
+    return this.transform.y;
+  }
+
+  set y(value) {
+    this.transform.y = value;
+  }
+
+  get width() {
+    return this.transform.width;
+  }
+
+  set width(value) {
+    this.transform.width = value;
+  }
+
+  get height() {
+    return this.transform.height;
+  }
+
+  set height(value) {
+    this.transform.height = value;
+  }
+
+  get vx() {
+    return this.motion.vx;
+  }
+
+  set vx(value) {
+    this.motion.vx = value;
+  }
+
+  get vy() {
+    return this.motion.vy;
+  }
+
+  set vy(value) {
+    this.motion.vy = value;
+  }
+
+  get impulseVx() {
+    return this.motion.impulseVx;
+  }
+
+  set impulseVx(value) {
+    this.motion.impulseVx = value;
+  }
+
+  get facing() {
+    return this.motion.facing;
+  }
+
+  set facing(value) {
+    this.motion.facing = value;
+  }
+
+  get grounded() {
+    return this.motion.grounded;
+  }
+
+  set grounded(value) {
+    this.motion.grounded = value;
+  }
+
+  get jumpLockout() {
+    return this.motion.jumpLockout;
+  }
+
+  set jumpLockout(value) {
+    this.motion.jumpLockout = value;
+  }
+
+  get animation() {
+    return this.actions.animation;
+  }
+
+  set animation(value) {
+    this.actions.animation = value;
+  }
+
+  get animationTime() {
+    return this.actions.animationTime;
+  }
+
+  set animationTime(value) {
+    this.actions.animationTime = value;
+  }
+
+  get jumpedThisFrame() {
+    return this.actions.jumpedThisFrame;
+  }
+
+  set jumpedThisFrame(value) {
+    this.actions.jumpedThisFrame = value;
+  }
+
+  get footstepDistance() {
+    return this.actions.footstepDistance;
+  }
+
+  set footstepDistance(value) {
+    this.actions.footstepDistance = value;
+  }
+
+  get mineCooldown() {
+    return this.actions.mineCooldown;
+  }
+
+  set mineCooldown(value) {
+    this.actions.mineCooldown = value;
+  }
+
+  get currentMiningTarget() {
+    return this.actions.currentMiningTarget;
+  }
+
+  set currentMiningTarget(value) {
+    this.actions.currentMiningTarget = value;
+  }
+
+  get dropThroughHoldTime() {
+    return this.actions.dropThroughHoldTime;
+  }
+
+  set dropThroughHoldTime(value) {
+    this.actions.dropThroughHoldTime = value;
+  }
+
+  get dropThroughPlatformRow() {
+    return this.actions.dropThroughPlatformRow;
+  }
+
+  set dropThroughPlatformRow(value) {
+    this.actions.dropThroughPlatformRow = value;
+  }
+
+  get baseMiningPower() {
+    return this.progress.baseMiningPower;
+  }
+
+  set baseMiningPower(value) {
+    this.progress.baseMiningPower = value;
+  }
+
+  get bonuses() {
+    return this.progress.bonuses;
+  }
+
+  set bonuses(value) {
+    this.progress.bonuses = value;
   }
 
   update(dt, input, world) {
@@ -92,19 +287,19 @@ export class Player {
       this.#jump();
     }
 
-    this.vy = Math.min(MAX_FALL_SPEED, this.vy + GRAVITY * dt);
+    this.motion.gravity = GRAVITY;
+    this.motion.maxFallSpeed = MAX_FALL_SPEED;
     this.vx = controlledVx + this.impulseVx;
 
-    const previousX = this.x;
-    this.x += this.vx * dt;
-    this.#resolveHorizontal(world);
-    this.#clampHorizontal(world);
-    const movedX = Math.abs(this.x - previousX);
-
-    const previousY = this.y;
-    this.y += this.vy * dt;
-    this.grounded = false;
-    this.#resolveVertical(world, previousY);
+    const physics = this.kinematicsSystem.update({
+      transform: this.transform,
+      motion: this.motion,
+      world,
+      dt,
+      verticalCollisionOptions: {
+        ignorePlatformCollision: (row) => this.#shouldIgnorePlatformCollision(row),
+      },
+    });
 
     if (!wasGrounded && this.grounded) {
       this.jumpLockout = JUMP_LAND_DELAY;
@@ -139,7 +334,7 @@ export class Player {
     if (this.animation !== "walk") {
       this.footstepDistance = 0;
     } else {
-      this.footstepDistance += movedX;
+      this.footstepDistance += physics.movedX;
     }
 
     this.animationTime += dt;
@@ -222,10 +417,7 @@ export class Player {
   }
 
   setPermanentBonuses(bonuses = DEFAULT_PLAYER_BONUSES) {
-    this.bonuses = {
-      ...DEFAULT_PLAYER_BONUSES,
-      ...bonuses,
-    };
+    this.progress.setPermanentBonuses(bonuses);
   }
 
   setRendererContext(renderer) {
@@ -290,16 +482,11 @@ export class Player {
   }
 
   getCenter() {
-    return {
-      x: this.x + this.width * 0.5,
-      y: this.y + this.height * 0.5,
-    };
+    return this.motion.getCenter(this.transform);
   }
 
   applyImpulse({ x = 0, y = 0 } = {}) {
-    this.impulseVx = Math.max(-MAX_HORIZONTAL_IMPULSE_SPEED, Math.min(MAX_HORIZONTAL_IMPULSE_SPEED, this.impulseVx + x));
-    this.vy = Math.max(-MAX_VERTICAL_IMPULSE_SPEED, Math.min(MAX_VERTICAL_IMPULSE_SPEED, this.vy + y));
-    this.grounded = false;
+    this.motion.applyImpulse({ x, y });
     this.jumpLockout = Math.max(this.jumpLockout, JUMP_LAND_DELAY);
   }
 
@@ -324,89 +511,12 @@ export class Player {
     return false;
   }
 
-  #resolveHorizontal(world) {
-    if (this.vx === 0) {
-      return;
-    }
-
-    const movingRight = this.vx > 0;
-    const checkX = movingRight ? this.x + this.width : this.x;
-    const startRow = Math.floor((this.y + 2) / TILE_SIZE);
-    const endRow = Math.floor((this.y + this.height - 2) / TILE_SIZE);
-    const column = Math.floor(checkX / TILE_SIZE);
-
-    for (let row = startRow; row <= endRow; row += 1) {
-      if (!world.isSolid(column, row)) {
-        continue;
-      }
-
-      if (movingRight) {
-        this.x = column * TILE_SIZE - this.width - 0.01;
-      } else {
-        this.x = (column + 1) * TILE_SIZE + 0.01;
-      }
-
-      this.vx = 0;
-      break;
-    }
-  }
-
-  #resolveVertical(world, previousY) {
-    if (this.vy === 0) {
-      return;
-    }
-
-    const movingDown = this.vy > 0;
-    const checkY = movingDown ? this.y + this.height : this.y;
-    const startColumn = Math.floor((this.x + 2) / TILE_SIZE);
-    const endColumn = Math.floor((this.x + this.width - 2) / TILE_SIZE);
-    const row = Math.floor(checkY / TILE_SIZE);
-    const previousBottom = previousY + this.height;
-
-    for (let column = startColumn; column <= endColumn; column += 1) {
-      if (movingDown && !this.#shouldIgnorePlatformCollision(row) && world.isPlatform(column, row)) {
-        const platformY = row * TILE_SIZE + PLATFORM_SURFACE_OFFSET;
-        const currentBottom = this.y + this.height;
-        if (previousBottom <= platformY && currentBottom >= platformY) {
-          this.y = platformY - this.height - 0.01;
-          this.grounded = true;
-          this.vy = 0;
-          break;
-        }
-      }
-
-      if (world.isSolid(column, row)) {
-        if (movingDown) {
-          this.y = row * TILE_SIZE - this.height - 0.01;
-          this.grounded = true;
-        } else {
-          this.y = (row + 1) * TILE_SIZE + 0.01;
-        }
-
-        this.vy = 0;
-        break;
-      }
-    }
-  }
-
-  #clampHorizontal(world) {
-    const maxX = Math.max(0, world.pixelWidth - this.width);
-    this.x = Math.max(0, Math.min(this.x, maxX));
-  }
-
   #decayHorizontalImpulse(dt) {
-    if (this.impulseVx === 0) {
-      return;
-    }
-
-    const nextMagnitude = Math.max(0, Math.abs(this.impulseVx) - HORIZONTAL_IMPULSE_DECAY * dt);
-    this.impulseVx = nextMagnitude * Math.sign(this.impulseVx);
+    this.motion.decayHorizontalImpulse(dt, HORIZONTAL_IMPULSE_DECAY);
   }
 
   #jump() {
-    this.vy = -this.getJumpSpeed();
-    this.grounded = false;
-    this.jumpedThisFrame = true;
+    this.motion.jump();
   }
 
   #getStandingPlatformRow(world) {

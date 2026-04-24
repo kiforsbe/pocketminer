@@ -1,4 +1,5 @@
-import { PLATFORM_SURFACE_OFFSET, TILE_SIZE } from "./tile.js";
+import { TILE_SIZE } from "./tile.js";
+import { Entity, MotionComponent, TransformComponent } from "./ecsComponents.js";
 
 const DEFAULT_GRAVITY = 1400;
 const DEFAULT_MAX_FALL_SPEED = 920;
@@ -23,30 +24,165 @@ export class NpcBase {
     maxFallSpeed = DEFAULT_MAX_FALL_SPEED,
     idleDurationRange = [0.45, 0.95],
     wanderDurationRange = [0.9, 1.7],
+    kinematicsSystem,
   }) {
-    this.x = x;
-    this.y = y;
-    this.width = width;
-    this.height = height;
+    this.entity = new Entity();
+    this.transform = this.entity.addComponent("transform", new TransformComponent({
+      x,
+      y,
+      width,
+      height,
+    }));
+    this.motion = this.entity.addComponent("motion", new MotionComponent({
+      gravity,
+      maxFallSpeed,
+      jumpSpeed: Math.sqrt(2 * gravity * (jumpHeightBlocks * TILE_SIZE)),
+      facing: 1,
+      grounded: false,
+      moveDirection: 0,
+      behavior: "idle",
+      behaviorTimeRemaining: 0,
+      animationState: "idle",
+      animationTime: 0,
+      horizontalCollision: false,
+    }));
     this.moveSpeed = moveSpeed;
     this.jumpHeightBlocks = jumpHeightBlocks;
     this.gravity = gravity;
     this.maxFallSpeed = maxFallSpeed;
-    this.jumpSpeed = Math.sqrt(2 * this.gravity * (this.jumpHeightBlocks * TILE_SIZE));
+    this.jumpSpeed = this.motion.jumpSpeed;
     this.idleDurationRange = idleDurationRange;
     this.wanderDurationRange = wanderDurationRange;
-    this.vx = 0;
-    this.vy = 0;
-    this.facing = 1;
-    this.grounded = false;
-    this.moveDirection = 0;
-    this.behavior = "idle";
-    this.behaviorTimeRemaining = 0;
-    this.animationState = "idle";
-    this.animationTime = 0;
-    this.column = Math.floor(this.x / TILE_SIZE);
-    this.row = Math.floor(this.y / TILE_SIZE);
-    this.horizontalCollision = false;
+    this.ecs = this.entity;
+    this.kinematicsSystem = kinematicsSystem;
+  }
+
+  get x() {
+    return this.transform.x;
+  }
+
+  set x(value) {
+    this.transform.x = value;
+  }
+
+  get y() {
+    return this.transform.y;
+  }
+
+  set y(value) {
+    this.transform.y = value;
+  }
+
+  get width() {
+    return this.transform.width;
+  }
+
+  set width(value) {
+    this.transform.width = value;
+  }
+
+  get height() {
+    return this.transform.height;
+  }
+
+  set height(value) {
+    this.transform.height = value;
+  }
+
+  get vx() {
+    return this.motion.vx;
+  }
+
+  set vx(value) {
+    this.motion.vx = value;
+  }
+
+  get vy() {
+    return this.motion.vy;
+  }
+
+  set vy(value) {
+    this.motion.vy = value;
+  }
+
+  get facing() {
+    return this.motion.facing;
+  }
+
+  set facing(value) {
+    this.motion.facing = value;
+  }
+
+  get grounded() {
+    return this.motion.grounded;
+  }
+
+  set grounded(value) {
+    this.motion.grounded = value;
+  }
+
+  get moveDirection() {
+    return this.motion.moveDirection;
+  }
+
+  set moveDirection(value) {
+    this.motion.moveDirection = value;
+  }
+
+  get behavior() {
+    return this.motion.behavior;
+  }
+
+  set behavior(value) {
+    this.motion.behavior = value;
+  }
+
+  get behaviorTimeRemaining() {
+    return this.motion.behaviorTimeRemaining;
+  }
+
+  set behaviorTimeRemaining(value) {
+    this.motion.behaviorTimeRemaining = value;
+  }
+
+  get animationState() {
+    return this.motion.animationState;
+  }
+
+  set animationState(value) {
+    this.motion.animationState = value;
+  }
+
+  get animationTime() {
+    return this.motion.animationTime;
+  }
+
+  set animationTime(value) {
+    this.motion.animationTime = value;
+  }
+
+  get horizontalCollision() {
+    return this.motion.horizontalCollision;
+  }
+
+  set horizontalCollision(value) {
+    this.motion.horizontalCollision = value;
+  }
+
+  get column() {
+    return this.transform.column;
+  }
+
+  set column(value) {
+    this.transform.column = value;
+  }
+
+  get row() {
+    return this.transform.row;
+  }
+
+  set row(value) {
+    this.transform.row = value;
   }
 
   update(dt, world, { behaviorEnabled = true, forcedAnimationState = null } = {}) {
@@ -57,22 +193,17 @@ export class NpcBase {
     }
 
     this.vx = this.moveDirection * this.moveSpeed;
-    this.vy = Math.min(this.maxFallSpeed, this.vy + this.gravity * dt);
+    this.motion.gravity = this.gravity;
+    this.motion.maxFallSpeed = this.maxFallSpeed;
 
-    const previousX = this.x;
-    this.x += this.vx * dt;
-    this.horizontalCollision = false;
-    this.resolveHorizontal(world);
+    const physics = this.kinematicsSystem.update({
+      transform: this.transform,
+      motion: this.motion,
+      world,
+      dt,
+    });
 
-    const previousY = this.y;
-    this.y += this.vy * dt;
-    this.grounded = false;
-    this.resolveVertical(world, previousY);
-    this.clampHorizontal(world);
-
-    this.column = Math.floor((this.x + this.width * 0.5) / TILE_SIZE);
-    this.row = Math.floor((this.y + this.height * 0.5) / TILE_SIZE);
-    this.afterPhysics(dt, world, { previousX, previousY });
+    this.afterPhysics(dt, world, { previousX: physics.previousX, previousY: physics.previousY });
 
     this.setAnimationState(forcedAnimationState ?? this.getDefaultAnimationState());
     this.animationTime += dt;
@@ -144,6 +275,10 @@ export class NpcBase {
     return world.isSolid(column, row) || world.isPlatform(column, row);
   }
 
+  jump() {
+    this.motion.jump();
+  }
+
   canOccupy(world, x, y) {
     const inset = 1;
     const left = x + inset;
@@ -168,88 +303,6 @@ export class NpcBase {
     }
 
     return true;
-  }
-
-  jump() {
-    if (!this.grounded) {
-      return;
-    }
-
-    this.vy = -this.jumpSpeed;
-    this.grounded = false;
-  }
-
-  resolveHorizontal(world) {
-    if (this.vx === 0) {
-      return;
-    }
-
-    const movingRight = this.vx > 0;
-    const checkX = movingRight ? this.x + this.width : this.x;
-    const startRow = Math.floor((this.y + 2) / TILE_SIZE);
-    const endRow = Math.floor((this.y + this.height - 2) / TILE_SIZE);
-    const column = Math.floor(checkX / TILE_SIZE);
-
-    for (let row = startRow; row <= endRow; row += 1) {
-      if (!world.isSolid(column, row)) {
-        continue;
-      }
-
-      if (movingRight) {
-        this.x = column * TILE_SIZE - this.width - 0.01;
-      } else {
-        this.x = (column + 1) * TILE_SIZE + 0.01;
-      }
-
-      this.vx = 0;
-      this.horizontalCollision = true;
-      break;
-    }
-  }
-
-  resolveVertical(world, previousY) {
-    if (this.vy === 0) {
-      return;
-    }
-
-    const movingDown = this.vy > 0;
-    const checkY = movingDown ? this.y + this.height : this.y;
-    const startColumn = Math.floor((this.x + 2) / TILE_SIZE);
-    const endColumn = Math.floor((this.x + this.width - 2) / TILE_SIZE);
-    const row = Math.floor(checkY / TILE_SIZE);
-    const previousBottom = previousY + this.height;
-
-    for (let column = startColumn; column <= endColumn; column += 1) {
-      if (movingDown && world.isPlatform(column, row)) {
-        const platformY = row * TILE_SIZE + PLATFORM_SURFACE_OFFSET;
-        const currentBottom = this.y + this.height;
-        if (previousBottom <= platformY && currentBottom >= platformY) {
-          this.y = platformY - this.height - 0.01;
-          this.grounded = true;
-          this.vy = 0;
-          return;
-        }
-      }
-
-      if (!world.isSolid(column, row)) {
-        continue;
-      }
-
-      if (movingDown) {
-        this.y = row * TILE_SIZE - this.height - 0.01;
-        this.grounded = true;
-      } else {
-        this.y = (row + 1) * TILE_SIZE + 0.01;
-      }
-
-      this.vy = 0;
-      return;
-    }
-  }
-
-  clampHorizontal(world) {
-    const maxX = Math.max(0, world.pixelWidth - this.width);
-    this.x = Math.max(0, Math.min(this.x, maxX));
   }
 
   afterPhysics(_dt, world) {
@@ -280,9 +333,6 @@ export class NpcBase {
   }
 
   getCenter() {
-    return {
-      x: this.x + this.width * 0.5,
-      y: this.y + this.height * 0.5,
-    };
+    return this.motion.getCenter(this.transform);
   }
 }

@@ -14,6 +14,7 @@ import { Inventory, ITEM_DEFINITIONS } from "./inventory.js";
 import { createIntroScreenController } from "./introScreen.js";
 import { Input } from "./inputSystem.js";
 import { createMusicManifest, createMusicSystem } from "./musicSystem.js";
+import { KinematicsSystem } from "./kinematicsSystem.js";
 import {
   decodePassword,
   encodePassword,
@@ -167,6 +168,7 @@ const input = new Input({ keyboardTarget: window, pointerTarget: canvas });
 let world = new World({ seed: World.createRandomSeed() });
 const renderer = new Renderer(canvas, world);
 const audio = new AudioManager();
+const kinematicsSystem = new KinematicsSystem();
 
 const gameState = {
   gameMode: DEFAULT_GAME_MODE,
@@ -334,6 +336,7 @@ const bombSystem = createBombSystem({
   floatingTextSystem,
   particleSystem,
   onBrokenTileResult: handleBrokenTileResult,
+  kinematicsSystem,
 });
 
 const pickupSystem = createPickupSystem({
@@ -1370,6 +1373,7 @@ function createPlayer() {
     ...world.getSpawnPosition(),
     miningPower: tool.miningPower,
     bonuses: gameState.playerBonuses,
+    kinematicsSystem,
   });
   nextPlayer.setRendererContext(renderer);
   return nextPlayer;

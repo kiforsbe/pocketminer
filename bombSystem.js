@@ -27,6 +27,7 @@ export function createBombSystem({
   floatingTextSystem,
   particleSystem,
   onBrokenTileResult,
+  kinematicsSystem,
 }) {
   function isBombsUnlocked() {
     return Boolean(gameState.bombUnlockId);
@@ -227,6 +228,7 @@ export function createBombSystem({
         y: target.y + 8,
         damage,
         blastRadius,
+        kinematicsSystem,
       });
     }
 
