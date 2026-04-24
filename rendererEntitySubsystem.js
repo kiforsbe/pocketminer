@@ -93,9 +93,10 @@ class EntityTypeRenderer extends RendererSubsystem {
 
 class PlayerRenderer extends EntityTypeRenderer {
   getPlayerAnimationFrame(player) {
-    const animation = player.actions.animation;
-    const animationTime = player.actions.animationTime;
-    const miningSwingInterval = 0.6 / (1 + player.bonuses.swingRate);
+    const { actions, progress } = player;
+    const animation = actions.animation;
+    const animationTime = actions.animationTime;
+    const miningSwingInterval = 0.6 / (1 + progress.bonuses.swingRate);
     const animationSet = {
       idle: { start: 0, frames: 4, fps: 5 },
       walk: { start: 4, frames: 6, fps: 10 },
@@ -109,8 +110,9 @@ class PlayerRenderer extends EntityTypeRenderer {
   }
 
   draw(player) {
-    const drawX = Math.round(player.x - this.camera.x - (PLAYER_FRAME_WIDTH - player.width) * 0.5);
-    const drawY = Math.round(player.y - this.camera.y - (PLAYER_FRAME_HEIGHT - player.height));
+    const { transform, motion } = player;
+    const drawX = Math.round(transform.x - this.camera.x - (PLAYER_FRAME_WIDTH - transform.width) * 0.5);
+    const drawY = Math.round(transform.y - this.camera.y - (PLAYER_FRAME_HEIGHT - transform.height));
     const frame = this.getPlayerAnimationFrame(player);
 
     const didDraw = this.drawSpriteSheetFrame({
@@ -120,7 +122,7 @@ class PlayerRenderer extends EntityTypeRenderer {
       frameHeight: PLAYER_FRAME_HEIGHT,
       destX: drawX,
       destY: drawY,
-      flipX: player.facing < 0,
+      flipX: motion.facing < 0,
     });
 
     if (didDraw) {
@@ -135,22 +137,23 @@ class PlayerRenderer extends EntityTypeRenderer {
 class ParticleRenderer extends EntityTypeRenderer {
   draw(particles = []) {
     for (const particle of particles) {
-      const x = particle.x - this.camera.x;
-      const y = particle.y - this.camera.y;
+      const { transform, visual, lifetime } = particle;
+      const x = transform.x - this.camera.x;
+      const y = transform.y - this.camera.y;
       if (!this.isVisible(x, y, 0, 0, 24)) {
         continue;
       }
 
       this.ctx.save();
       this.ctx.translate(x, y);
-      this.ctx.rotate(particle.rotation);
-      this.ctx.globalAlpha = Math.max(0, particle.life / particle.maxLife);
-      this.ctx.fillStyle = particle.glow;
+      this.ctx.rotate(visual.rotation);
+      this.ctx.globalAlpha = Math.max(0, lifetime.life / lifetime.maxLife);
+      this.ctx.fillStyle = visual.glow;
       this.ctx.beginPath();
-      this.ctx.arc(0, 0, particle.size * 0.75, 0, Math.PI * 2);
+      this.ctx.arc(0, 0, visual.size * 0.75, 0, Math.PI * 2);
       this.ctx.fill();
-      this.ctx.fillStyle = particle.color;
-      this.ctx.fillRect(-particle.size * 0.5, -particle.size * 0.5, particle.size, particle.size);
+      this.ctx.fillStyle = visual.color;
+      this.ctx.fillRect(-visual.size * 0.5, -visual.size * 0.5, visual.size, visual.size);
       this.ctx.restore();
     }
   }
@@ -159,50 +162,51 @@ class ParticleRenderer extends EntityTypeRenderer {
 class PickupRenderer extends EntityTypeRenderer {
   draw(pickups = []) {
     for (const pickup of pickups) {
-      const x = pickup.x - this.camera.x;
-      const y = pickup.y - this.camera.y + Math.sin(pickup.bobTime) * 2.5;
+      const { transform, visual } = pickup;
+      const x = transform.x - this.camera.x;
+      const y = transform.y - this.camera.y + Math.sin(visual.bobTime) * 2.5;
       if (!this.isVisible(x, y, 0, 0, 32)) {
         continue;
       }
 
       this.ctx.save();
       this.ctx.translate(x, y);
-      this.ctx.rotate(pickup.rotation);
-      if (pickup.kind === "treasure") {
-        const pulse = 1 + Math.sin(pickup.bobTime * 2.4) * 0.12;
-        this.ctx.fillStyle = pickup.glow;
+      this.ctx.rotate(visual.rotation);
+      if (visual.kind === "treasure") {
+        const pulse = 1 + Math.sin(visual.bobTime * 2.4) * 0.12;
+        this.ctx.fillStyle = visual.glow;
         this.ctx.beginPath();
-        this.ctx.arc(0, 0, pickup.radius * 1.75 * pulse, 0, Math.PI * 2);
+        this.ctx.arc(0, 0, visual.radius * 1.75 * pulse, 0, Math.PI * 2);
         this.ctx.fill();
         this.ctx.strokeStyle = "rgba(255, 240, 190, 0.92)";
         this.ctx.lineWidth = 2;
         this.ctx.beginPath();
-        this.ctx.arc(0, 0, pickup.radius * 1.28 * pulse, 0, Math.PI * 2);
+        this.ctx.arc(0, 0, visual.radius * 1.28 * pulse, 0, Math.PI * 2);
         this.ctx.stroke();
-        this.ctx.fillStyle = pickup.color;
+        this.ctx.fillStyle = visual.color;
         this.ctx.beginPath();
-        this.ctx.moveTo(0, -pickup.radius);
-        this.ctx.lineTo(pickup.radius * 0.78, 0);
-        this.ctx.lineTo(0, pickup.radius);
-        this.ctx.lineTo(-pickup.radius * 0.78, 0);
+        this.ctx.moveTo(0, -visual.radius);
+        this.ctx.lineTo(visual.radius * 0.78, 0);
+        this.ctx.lineTo(0, visual.radius);
+        this.ctx.lineTo(-visual.radius * 0.78, 0);
         this.ctx.closePath();
         this.ctx.fill();
-        this.ctx.fillStyle = pickup.accent ?? "#fff2c4";
-        this.ctx.fillRect(-2, -pickup.radius * 0.62, 4, pickup.radius * 1.24);
-        this.ctx.fillRect(-pickup.radius * 0.62, -2, pickup.radius * 1.24, 4);
+        this.ctx.fillStyle = visual.accent ?? "#fff2c4";
+        this.ctx.fillRect(-2, -visual.radius * 0.62, 4, visual.radius * 1.24);
+        this.ctx.fillRect(-visual.radius * 0.62, -2, visual.radius * 1.24, 4);
         this.ctx.restore();
         continue;
       }
 
-      this.ctx.fillStyle = pickup.glow;
+      this.ctx.fillStyle = visual.glow;
       this.ctx.beginPath();
-      this.ctx.arc(0, 0, pickup.radius * 1.15, 0, Math.PI * 2);
+      this.ctx.arc(0, 0, visual.radius * 1.15, 0, Math.PI * 2);
       this.ctx.fill();
-      this.ctx.fillStyle = pickup.color;
-      this.ctx.fillRect(-pickup.radius * 0.55, -pickup.radius * 0.55, pickup.radius * 1.1, pickup.radius * 1.1);
+      this.ctx.fillStyle = visual.color;
+      this.ctx.fillRect(-visual.radius * 0.55, -visual.radius * 0.55, visual.radius * 1.1, visual.radius * 1.1);
       this.ctx.strokeStyle = "rgba(255, 240, 211, 0.5)";
       this.ctx.lineWidth = 1.5;
-      this.ctx.strokeRect(-pickup.radius * 0.55, -pickup.radius * 0.55, pickup.radius * 1.1, pickup.radius * 1.1);
+      this.ctx.strokeRect(-visual.radius * 0.55, -visual.radius * 0.55, visual.radius * 1.1, visual.radius * 1.1);
       this.ctx.restore();
     }
   }
@@ -221,31 +225,32 @@ class CombatTextRenderer extends EntityTypeRenderer {
     this.ctx.font = "700 20.5px 'Segoe UI'";
 
     for (const floatingText of floatingTexts) {
-      const x = floatingText.x - this.camera.x;
-      const y = floatingText.y - this.camera.y;
+      const { transform, visual, lifetime } = floatingText;
+      const x = transform.x - this.camera.x;
+      const y = transform.y - this.camera.y;
       if (!this.isVisible(x, y, 0, 0, 48)) {
         continue;
       }
 
-      const lifeRatio = Math.max(0, floatingText.life / floatingText.maxLife);
+      const lifeRatio = Math.max(0, lifetime.life / lifetime.maxLife);
       this.ctx.globalAlpha = 1 - (1 - lifeRatio) ** 4;
-      const hasIcon = Boolean(floatingText.iconItemId && ITEM_DEFINITIONS[floatingText.iconItemId]);
+      const hasIcon = Boolean(visual.iconItemId && ITEM_DEFINITIONS[visual.iconItemId]);
       const iconSize = 11;
       const iconGap = hasIcon ? 7 : 0;
-      const textWidth = this.ctx.measureText(floatingText.text).width;
+      const textWidth = this.ctx.measureText(visual.text).width;
       const totalWidth = textWidth + (hasIcon ? iconGap + iconSize : 0);
       const startX = x - totalWidth * 0.5;
 
       this.ctx.lineWidth = 4;
-      this.ctx.strokeStyle = floatingText.outlineColor ?? "rgba(14, 21, 33, 0.95)";
+      this.ctx.strokeStyle = visual.outlineColor ?? "rgba(14, 21, 33, 0.95)";
       this.ctx.textAlign = "left";
-      this.ctx.strokeText(floatingText.text, startX, y);
-      this.ctx.fillStyle = floatingText.color;
-      this.ctx.fillText(floatingText.text, startX, y);
+      this.ctx.strokeText(visual.text, startX, y);
+      this.ctx.fillStyle = visual.color;
+      this.ctx.fillText(visual.text, startX, y);
 
       if (hasIcon) {
         const iconX = startX + textWidth + iconGap;
-        this.worldRenderer.drawHotbarItemIcon(iconX, y - iconSize * 0.5, iconSize, floatingText.iconItemId);
+        this.worldRenderer.drawHotbarItemIcon(iconX, y - iconSize * 0.5, iconSize, visual.iconItemId);
       }
     }
 
@@ -266,15 +271,14 @@ class BombRenderer extends EntityTypeRenderer {
     const rowCount = sheet ? Math.max(1, Math.floor(sheet.height / frameHeight)) : 1;
 
     for (const bomb of bombs) {
-      const ecs = bomb.ecs ?? bomb;
-      const x = ecs.transform.x - this.camera.x;
-      const y = ecs.transform.y - this.camera.y;
+      const x = bomb.transform.x - this.camera.x;
+      const y = bomb.transform.y - this.camera.y;
       if (!this.isVisible(x, y, frameWidth, frameHeight)) {
         continue;
       }
 
-      const frame = Math.floor((ecs.state.animationElapsed * 8) % frameCount);
-      const spriteRow = Math.max(0, Math.min(rowCount - 1, ecs.state.spriteRow ?? 0));
+      const frame = Math.floor((bomb.state.animationElapsed * 8) % frameCount);
+      const spriteRow = Math.max(0, Math.min(rowCount - 1, bomb.state.spriteRow ?? 0));
       const didDraw = this.drawSpriteSheetFrame({
         image: sheet,
         frame,
@@ -363,15 +367,14 @@ class NpcRenderer extends EntityTypeRenderer {
   }
 
   drawSheepBomb(bomb, sheet, frameWidth, frameHeight) {
-    const ecs = bomb.ecs;
-    const drawPosition = ecs.transform.getDrawPosition(this.camera);
+    const drawPosition = bomb.transform.getDrawPosition(this.camera);
     const x = drawPosition.x;
     const y = drawPosition.y;
     if (!this.isVisible(x, y, 32, 32)) {
       return;
     }
 
-    const renderState = this.getSheepBombRenderState(ecs.countdown, ecs.motion);
+    const renderState = this.getSheepBombRenderState(bomb.countdown, bomb.motion);
     const didDraw = this.drawSpriteSheetFrame({
       image: sheet,
       frame: renderState.frame,
@@ -382,7 +385,7 @@ class NpcRenderer extends EntityTypeRenderer {
       destY: y,
       destWidth: 32,
       destHeight: 32,
-      flipX: ecs.motion.facing < 0,
+      flipX: bomb.motion.facing < 0,
     });
 
     if (!didDraw) {
@@ -390,7 +393,7 @@ class NpcRenderer extends EntityTypeRenderer {
       this.ctx.fillRect(x + 5, y + 8, 22, 16);
     }
 
-    const countdownText = ecs.countdown.getCountdownText();
+    const countdownText = bomb.countdown.getCountdownText();
     if (!countdownText) {
       return;
     }

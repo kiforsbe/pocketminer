@@ -1,10 +1,53 @@
 import { ITEM_DEFINITIONS } from "./inventory.js";
+import { Entity, LifetimeComponent, MotionComponent, ParticleVisualComponent, TransformComponent } from "./ecsComponents.js";
 
 const PARTICLE_GRAVITY = 820;
 
-export function createParticleSystem({ getParticles, setParticles, getPlayer }) {
+function createParticleEntity({
+  x,
+  y,
+  vx,
+  vy,
+  size,
+  color,
+  glow,
+  rotation,
+  angularVelocity,
+  life,
+  maxLife = life,
+}) {
+  const entity = new Entity();
+  const transform = entity.addComponent("transform", new TransformComponent({
+    x,
+    y,
+    width: 0,
+    height: 0,
+    spriteWidth: 0,
+    spriteHeight: 0,
+  }));
+  const motion = entity.addComponent("motion", new MotionComponent({
+    vx,
+    vy,
+    gravity: PARTICLE_GRAVITY,
+    maxFallSpeed: Number.POSITIVE_INFINITY,
+  }));
+  const visual = entity.addComponent("visual", new ParticleVisualComponent({
+    size,
+    color,
+    glow,
+    rotation,
+    angularVelocity,
+  }));
+  const lifetime = entity.addComponent("lifetime", new LifetimeComponent({
+    life,
+    maxLife,
+  }));
+  return { entity, transform, motion, visual, lifetime };
+}
+
+export function createParticleSystem({ getParticles, getPlayer }) {
   function spawnParticle(particle) {
-    getParticles().push(particle);
+    getParticles().push(createParticleEntity(particle));
   }
 
   return {
@@ -61,18 +104,18 @@ export function createParticleSystem({ getParticles, setParticles, getPlayer }) 
     },
 
     update(dt) {
-      setParticles(
-        getParticles()
-          .map((particle) => ({
-            ...particle,
-            life: particle.life - dt,
-            vy: particle.vy + PARTICLE_GRAVITY * dt,
-            x: particle.x + particle.vx * dt,
-            y: particle.y + particle.vy * dt,
-            rotation: particle.rotation + particle.angularVelocity * dt,
-          }))
-          .filter((particle) => particle.life > 0),
-      );
+      const particles = getParticles();
+      const remainingParticles = particles
+        .map((particle) => {
+          particle.lifetime.life -= dt;
+          particle.motion.vy += PARTICLE_GRAVITY * dt;
+          particle.transform.x += particle.motion.vx * dt;
+          particle.transform.y += particle.motion.vy * dt;
+          particle.visual.rotation += particle.visual.angularVelocity * dt;
+          return particle;
+        })
+        .filter((particle) => particle.lifetime.life > 0);
+      particles.splice(0, particles.length, ...remainingParticles);
     },
   };
 }

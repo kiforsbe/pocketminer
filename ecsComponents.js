@@ -24,6 +24,68 @@ export class Entity {
   }
 }
 
+export class EntityRegistry {
+  constructor(initialGroups = {}) {
+    this.groups = new Map();
+
+    for (const [groupName, entries] of Object.entries(initialGroups)) {
+      this.replaceGroup(groupName, entries);
+    }
+  }
+
+  ensureGroup(groupName) {
+    if (!this.groups.has(groupName)) {
+      this.groups.set(groupName, []);
+    }
+
+    return this.groups.get(groupName);
+  }
+
+  getGroup(groupName) {
+    return this.ensureGroup(groupName);
+  }
+
+  replaceGroup(groupName, entries = []) {
+    const nextEntries = Array.isArray(entries) ? [...entries] : [];
+    this.groups.set(groupName, nextEntries);
+    return nextEntries;
+  }
+
+  add(groupName, entry) {
+    this.ensureGroup(groupName).push(entry);
+    return entry;
+  }
+
+  remove(groupName, matcher) {
+    const group = this.ensureGroup(groupName);
+    const predicate = typeof matcher === "function"
+      ? matcher
+      : (entry) => entry === matcher || entry?.id === matcher || entry?.entity?.id === matcher;
+    const remainingEntries = group.filter((entry) => !predicate(entry));
+    this.groups.set(groupName, remainingEntries);
+    return remainingEntries;
+  }
+
+  clearGroup(groupName) {
+    this.groups.set(groupName, []);
+    return this.groups.get(groupName);
+  }
+
+  clearAll() {
+    for (const groupName of this.groups.keys()) {
+      this.groups.set(groupName, []);
+    }
+  }
+
+  getEntries(groupNames = null) {
+    if (!Array.isArray(groupNames) || groupNames.length === 0) {
+      return Array.from(this.groups.values()).flat();
+    }
+
+    return groupNames.flatMap((groupName) => this.ensureGroup(groupName));
+  }
+}
+
 export class TransformComponent {
   constructor({ x, y, width, height, spriteWidth = width, spriteHeight = height }) {
     this.x = x;
@@ -213,11 +275,87 @@ export class MotionComponent {
 }
 
 export class PickupPhysicsComponent {
-  constructor({ vx = 0, vy = 0, grounded = false, massValue = 1 }) {
+  constructor({ vx = 0, vy = 0, grounded = false, massValue = 1, gravity = 980, maxFallSpeed = 980 }) {
     this.vx = vx;
     this.vy = vy;
     this.grounded = grounded;
     this.massValue = massValue;
+    this.gravity = gravity;
+    this.maxFallSpeed = maxFallSpeed;
+    this.horizontalCollision = false;
+  }
+
+  resolveHorizontal(transform, world) {
+    if (this.vx === 0) {
+      return;
+    }
+
+    const movingRight = this.vx > 0;
+    const checkX = movingRight ? transform.x + transform.width : transform.x;
+    const startRow = Math.floor((transform.y + 2) / TILE_SIZE);
+    const endRow = Math.floor((transform.y + transform.height - 2) / TILE_SIZE);
+    const column = Math.floor(checkX / TILE_SIZE);
+
+    for (let row = startRow; row <= endRow; row += 1) {
+      if (!world.isSolid(column, row)) {
+        continue;
+      }
+
+      if (movingRight) {
+        transform.x = column * TILE_SIZE - transform.width - 0.01;
+      } else {
+        transform.x = (column + 1) * TILE_SIZE + 0.01;
+      }
+
+      this.vx = 0;
+      this.horizontalCollision = true;
+      break;
+    }
+  }
+
+  resolveVertical(transform, world, previousY) {
+    if (this.vy === 0) {
+      return;
+    }
+
+    const movingDown = this.vy > 0;
+    const checkY = movingDown ? transform.y + transform.height : transform.y;
+    const startColumn = Math.floor((transform.x + 2) / TILE_SIZE);
+    const endColumn = Math.floor((transform.x + transform.width - 2) / TILE_SIZE);
+    const row = Math.floor(checkY / TILE_SIZE);
+    const previousBottom = previousY + transform.height;
+
+    for (let column = startColumn; column <= endColumn; column += 1) {
+      if (movingDown && world.isPlatform(column, row)) {
+        const platformY = row * TILE_SIZE + PLATFORM_SURFACE_OFFSET;
+        const currentBottom = transform.y + transform.height;
+        if (previousBottom <= platformY && currentBottom >= platformY) {
+          transform.y = platformY - transform.height - 0.01;
+          this.grounded = true;
+          this.vy = 0;
+          return;
+        }
+      }
+
+      if (!world.isSolid(column, row)) {
+        continue;
+      }
+
+      if (movingDown) {
+        transform.y = row * TILE_SIZE - transform.height - 0.01;
+        this.grounded = true;
+      } else {
+        transform.y = (row + 1) * TILE_SIZE + 0.01;
+      }
+
+      this.vy = 0;
+      return;
+    }
+  }
+
+  clampHorizontal(transform, world) {
+    const maxX = Math.max(0, world.pixelWidth - transform.width);
+    transform.x = Math.max(0, Math.min(transform.x, maxX));
   }
 }
 
@@ -285,6 +423,50 @@ export class BombStateComponent {
     this.damage = damage;
     this.blastRadius = blastRadius;
     this.spriteRow = spriteRow;
+  }
+}
+
+export class LifetimeComponent {
+  constructor({ life, maxLife = life }) {
+    this.life = life;
+    this.maxLife = maxLife;
+  }
+}
+
+export class ParticleVisualComponent {
+  constructor({ size, color, glow, rotation = 0, angularVelocity = 0 }) {
+    this.size = size;
+    this.color = color;
+    this.glow = glow;
+    this.rotation = rotation;
+    this.angularVelocity = angularVelocity;
+  }
+}
+
+export class FloatingTextVisualComponent {
+  constructor({ text, color, outlineColor = null, iconItemId = null }) {
+    this.text = text;
+    this.color = color;
+    this.outlineColor = outlineColor;
+    this.iconItemId = iconItemId;
+  }
+}
+
+export class DebrisStateComponent {
+  constructor({ type, variant = 0, targetRow = null, targetIsPlatform = false }) {
+    this.type = type;
+    this.variant = variant;
+    this.targetRow = targetRow;
+    this.targetIsPlatform = targetIsPlatform;
+  }
+}
+
+export class ChestStateComponent {
+  constructor({ id, stratumIndex, stratumName, powerScale }) {
+    this.id = id;
+    this.stratumIndex = stratumIndex;
+    this.stratumName = stratumName;
+    this.powerScale = powerScale;
   }
 }
 

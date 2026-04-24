@@ -28,70 +28,73 @@ export class SheepBombSystem {
   }
 
   initialize(entity) {
-    entity.motion.behavior = "idle";
-    entity.motion.behaviorTimeRemaining = 0;
-    entity.motion.moveDirection = 0;
-    entity.phase = "active";
-    entity.initialCountdownRemaining = SHEEP_INITIAL_COUNTDOWN_SECONDS;
-    entity.warningTimeRemaining = SHEEP_WARNING_SECONDS;
-    entity.explosionTimeRemaining = SHEEP_EXPLOSION_SECONDS;
-    entity.pendingDetonation = false;
-    entity.finished = false;
+    const { countdown, motion } = entity;
+    motion.behavior = "idle";
+    motion.behaviorTimeRemaining = 0;
+    motion.moveDirection = 0;
+    countdown.phase = "active";
+    countdown.initialCountdownRemaining = SHEEP_INITIAL_COUNTDOWN_SECONDS;
+    countdown.warningTimeRemaining = SHEEP_WARNING_SECONDS;
+    countdown.explosionTimeRemaining = SHEEP_EXPLOSION_SECONDS;
+    countdown.pendingDetonation = false;
+    countdown.finished = false;
     return entity;
   }
 
   update(entity, dt, world) {
-    if (entity.finished) {
+    const { countdown, motion } = entity;
+
+    if (countdown.finished) {
       return;
     }
 
-    if (entity.phase === "active") {
+    if (countdown.phase === "active") {
       this.updateBehavior(entity, dt, world);
-      entity.initialCountdownRemaining = Math.max(0, entity.initialCountdownRemaining - dt);
-      if (entity.initialCountdownRemaining <= 0) {
-        entity.phase = "warning";
+      countdown.initialCountdownRemaining = Math.max(0, countdown.initialCountdownRemaining - dt);
+      if (countdown.initialCountdownRemaining <= 0) {
+        countdown.phase = "warning";
       }
-    } else if (entity.phase === "warning") {
-      entity.motion.moveDirection = 0;
-      entity.motion.vx = 0;
-      entity.warningTimeRemaining = Math.max(0, entity.warningTimeRemaining - dt);
-      if (entity.warningTimeRemaining <= 0) {
-        entity.phase = "explode";
-        entity.pendingDetonation = true;
+    } else if (countdown.phase === "warning") {
+      motion.moveDirection = 0;
+      motion.vx = 0;
+      countdown.warningTimeRemaining = Math.max(0, countdown.warningTimeRemaining - dt);
+      if (countdown.warningTimeRemaining <= 0) {
+        countdown.phase = "explode";
+        countdown.pendingDetonation = true;
       }
-    } else if (entity.phase === "explode") {
-      entity.motion.moveDirection = 0;
-      entity.motion.vx = 0;
-      entity.explosionTimeRemaining = Math.max(0, entity.explosionTimeRemaining - dt);
-      if (entity.explosionTimeRemaining <= 0) {
-        entity.finished = true;
+    } else if (countdown.phase === "explode") {
+      motion.moveDirection = 0;
+      motion.vx = 0;
+      countdown.explosionTimeRemaining = Math.max(0, countdown.explosionTimeRemaining - dt);
+      if (countdown.explosionTimeRemaining <= 0) {
+        countdown.finished = true;
       }
     }
 
-    entity.motion.gravity = this.gravity;
-    entity.motion.maxFallSpeed = this.maxFallSpeed;
-    entity.motion.vx = entity.motion.moveDirection * this.moveSpeed;
+    motion.gravity = this.gravity;
+    motion.maxFallSpeed = this.maxFallSpeed;
+    motion.vx = motion.moveDirection * this.moveSpeed;
 
     this.kinematicsSystem.update({
       transform: entity.transform,
-      motion: entity.motion,
+      motion,
       world,
       dt,
     });
 
-    if (entity.phase === "warning") {
-      entity.motion.animationState = "warning";
-    } else if (entity.phase === "explode") {
-      entity.motion.animationState = "explode";
-    } else if (!entity.motion.grounded) {
-      entity.motion.animationState = "jump";
-    } else if (Math.abs(entity.motion.vx) > 1) {
-      entity.motion.animationState = "walk";
+    if (countdown.phase === "warning") {
+      motion.animationState = "warning";
+    } else if (countdown.phase === "explode") {
+      motion.animationState = "explode";
+    } else if (!motion.grounded) {
+      motion.animationState = "jump";
+    } else if (Math.abs(motion.vx) > 1) {
+      motion.animationState = "walk";
     } else {
-      entity.motion.animationState = "idle";
+      motion.animationState = "idle";
     }
 
-    entity.motion.animationTime += dt;
+    motion.animationTime += dt;
   }
 
   updateBehavior(entity, dt, world) {

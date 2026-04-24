@@ -76,8 +76,9 @@ export class Renderer {
   }
 
   updateCamera(player) {
-    const targetX = player.x - this.viewport.width * 0.5 + player.width * 0.5;
-    const targetY = player.y - this.viewport.height * 0.58 + player.height * 0.5;
+    const { transform } = player;
+    const targetX = transform.x - this.viewport.width * 0.5 + transform.width * 0.5;
+    const targetY = transform.y - this.viewport.height * 0.58 + transform.height * 0.5;
     this.camera.x = Math.max(0, Math.min(targetX, this.world.pixelWidth - this.viewport.width));
     this.camera.y = Math.max(0, Math.min(targetY, this.world.pixelHeight - this.viewport.height));
   }

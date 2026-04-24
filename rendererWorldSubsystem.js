@@ -437,12 +437,12 @@ export class RendererWorldSubsystem extends RendererSubsystem {
 
   drawFallingDebris(fallingDebris = []) {
     for (const debris of fallingDebris) {
-      const x = debris.x - this.camera.x;
-      const y = debris.y - this.camera.y;
+      const x = debris.transform.x - this.camera.x;
+      const y = debris.transform.y - this.camera.y + (debris.debris.targetIsPlatform ? debris.transform.height : 0);
       if (x < -TILE_SIZE || y < -TILE_SIZE || x > this.viewport.width || y > this.viewport.height + TILE_SIZE) {
         continue;
       }
-      this.drawPreRenderedDebris(this.ctx, x, y, debris.type, debris.variant, "top");
+      this.drawPreRenderedDebris(this.ctx, x, y, debris.debris.type, debris.debris.variant, "top");
     }
   }
 

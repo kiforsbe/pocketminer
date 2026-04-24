@@ -8,9 +8,11 @@ const GRAVITY = 1400;
 
 export class PlayerActionSystem {
   update(player, dt, input, world) {
-    player.mineCooldown = Math.max(0, player.mineCooldown - dt);
-    player.jumpLockout = Math.max(0, player.jumpLockout - dt);
-    player.jumpedThisFrame = false;
+    const { transform, motion, actions } = player;
+
+    actions.mineCooldown = Math.max(0, actions.mineCooldown - dt);
+    motion.jumpLockout = Math.max(0, motion.jumpLockout - dt);
+    actions.jumpedThisFrame = false;
 
     const jumpHeld = input.isDown("jump");
     const movementVector = input.getMovementVector?.() ?? { x: 0, y: 0 };
@@ -18,7 +20,7 @@ export class PlayerActionSystem {
     const pointerIsInPlayArea = Boolean(pointerWorld);
     const directionalMining = input.isDown("mine") && !pointerIsInPlayArea;
     const suppressJumpForMining = directionalMining && movementVector.y < 0;
-    const wasGrounded = player.grounded;
+    const wasGrounded = motion.grounded;
 
     let direction = 0;
     if (input.isDown("left")) {
@@ -29,7 +31,7 @@ export class PlayerActionSystem {
     }
 
     if (direction !== 0) {
-      player.facing = Math.sign(direction);
+      motion.facing = Math.sign(direction);
     }
 
     const controlledVx = direction * player.getMoveSpeed();
@@ -40,13 +42,13 @@ export class PlayerActionSystem {
       this.#jump(player);
     }
 
-    player.motion.gravity = GRAVITY;
-    player.motion.maxFallSpeed = MAX_FALL_SPEED;
-    player.vx = controlledVx + player.impulseVx;
+    motion.gravity = GRAVITY;
+    motion.maxFallSpeed = MAX_FALL_SPEED;
+    motion.vx = controlledVx + motion.impulseVx;
 
     const physics = player.kinematicsSystem.update({
-      transform: player.transform,
-      motion: player.motion,
+      transform,
+      motion,
       world,
       dt,
       verticalCollisionOptions: {
@@ -54,8 +56,8 @@ export class PlayerActionSystem {
       },
     });
 
-    if (!wasGrounded && player.grounded) {
-      player.jumpLockout = JUMP_LAND_DELAY;
+    if (!wasGrounded && motion.grounded) {
+      motion.jumpLockout = JUMP_LAND_DELAY;
     }
 
     if (!suppressJumpForMining && jumpHeld && this.#canJump(player)) {
@@ -70,27 +72,27 @@ export class PlayerActionSystem {
     const activeMiningTarget = pointerTarget ?? directionalMiningTarget;
     const hoverTarget = mining ? activeMiningTarget ?? pointerTarget : pointerTarget;
     if (hoverTarget) {
-      player.facing = hoverTarget.column * TILE_SIZE + TILE_SIZE * 0.5 >= player.getCenter().x ? 1 : -1;
+      motion.facing = hoverTarget.column * TILE_SIZE + TILE_SIZE * 0.5 >= player.getCenter().x ? 1 : -1;
     }
 
     if (mining && activeMiningTarget) {
-      player.animation = "mining";
-      player.currentMiningTarget = activeMiningTarget;
-    } else if (Math.abs(player.vx) > 1 && player.grounded) {
-      player.animation = "walk";
-      player.currentMiningTarget = null;
+      actions.animation = "mining";
+      actions.currentMiningTarget = activeMiningTarget;
+    } else if (Math.abs(motion.vx) > 1 && motion.grounded) {
+      actions.animation = "walk";
+      actions.currentMiningTarget = null;
     } else {
-      player.animation = "idle";
-      player.currentMiningTarget = null;
+      actions.animation = "idle";
+      actions.currentMiningTarget = null;
     }
 
-    if (player.animation !== "walk") {
-      player.footstepDistance = 0;
+    if (actions.animation !== "walk") {
+      actions.footstepDistance = 0;
     } else {
-      player.footstepDistance += physics.movedX;
+      actions.footstepDistance += physics.movedX;
     }
 
-    player.animationTime += dt;
+    actions.animationTime += dt;
     this.#decayHorizontalImpulse(player, dt);
     return hoverTarget;
   }
@@ -104,14 +106,15 @@ export class PlayerActionSystem {
   }
 
   #getStandingPlatformRow(player, world) {
-    if (!player.grounded) {
+    const { transform, motion } = player;
+    if (!motion.grounded) {
       return null;
     }
 
-    const feetY = player.y + player.height + 1;
+    const feetY = transform.y + transform.height + 1;
     const row = Math.floor(feetY / TILE_SIZE);
-    const startColumn = Math.floor((player.x + 2) / TILE_SIZE);
-    const endColumn = Math.floor((player.x + player.width - 2) / TILE_SIZE);
+    const startColumn = Math.floor((transform.x + 2) / TILE_SIZE);
+    const endColumn = Math.floor((transform.x + transform.width - 2) / TILE_SIZE);
 
     for (let column = startColumn; column <= endColumn; column += 1) {
       if (!world.isPlatform(column, row)) {
@@ -119,7 +122,7 @@ export class PlayerActionSystem {
       }
 
       const platformY = row * TILE_SIZE + 8;
-      const feetBottom = player.y + player.height;
+      const feetBottom = transform.y + transform.height;
       if (Math.abs(feetBottom - platformY) <= 1.5) {
         return row;
       }
@@ -129,32 +132,33 @@ export class PlayerActionSystem {
   }
 
   #updatePlatformDropState(player, dt, input, world) {
+    const { transform, motion, actions } = player;
     const standingPlatformRow = this.#getStandingPlatformRow(player, world);
     if (standingPlatformRow !== null && input.isDown("dropPlatform")) {
-      player.dropThroughHoldTime += dt;
-      if (player.dropThroughPlatformRow === null && player.dropThroughHoldTime >= DROP_THROUGH_HOLD_TIME) {
-        player.dropThroughPlatformRow = standingPlatformRow;
-        player.grounded = false;
-        player.vy = Math.max(player.vy, 80);
-        player.y += 2;
+      actions.dropThroughHoldTime += dt;
+      if (actions.dropThroughPlatformRow === null && actions.dropThroughHoldTime >= DROP_THROUGH_HOLD_TIME) {
+        actions.dropThroughPlatformRow = standingPlatformRow;
+        motion.grounded = false;
+        motion.vy = Math.max(motion.vy, 80);
+        transform.y += 2;
       }
     } else {
-      player.dropThroughHoldTime = 0;
+      actions.dropThroughHoldTime = 0;
     }
 
-    if (player.dropThroughPlatformRow !== null) {
-      const platformBottomY = (player.dropThroughPlatformRow + 1) * TILE_SIZE;
-      if (player.y >= platformBottomY) {
-        player.dropThroughPlatformRow = null;
+    if (actions.dropThroughPlatformRow !== null) {
+      const platformBottomY = (actions.dropThroughPlatformRow + 1) * TILE_SIZE;
+      if (transform.y >= platformBottomY) {
+        actions.dropThroughPlatformRow = null;
       }
     }
   }
 
   #shouldIgnorePlatformCollision(player, row) {
-    return player.dropThroughPlatformRow === row;
+    return player.actions.dropThroughPlatformRow === row;
   }
 
   #canJump(player) {
-    return player.grounded && player.jumpLockout <= 0;
+    return player.motion.grounded && player.motion.jumpLockout <= 0;
   }
 }

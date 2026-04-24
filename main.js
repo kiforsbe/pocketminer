@@ -2,6 +2,7 @@ import { AudioManager } from "./audio.js";
 import { createBombSystem } from "./bombSystem.js";
 import { createChestRewardController, createPlayerBonuses } from "./chestRewards.js";
 import { createCheatCodeController } from "./cheatCodes.js";
+import { EntityRegistry } from "./ecsComponents.js";
 import { createEndOfRoundSystem } from "./endOfRoundSystem.js";
 import {
   DEBT_TOTAL_SHIFTS,
@@ -166,15 +167,35 @@ function getMiningHitSoundId(miningResult) {
   return "miningHit";
 }
 
+const kinematicsSystem = new KinematicsSystem();
 const input = new Input({ keyboardTarget: window, pointerTarget: canvas });
-let world = new World({ seed: World.createRandomSeed() });
+let world = new World({ seed: World.createRandomSeed(), kinematicsSystem });
 const renderer = new Renderer(canvas, world);
 const audio = new AudioManager();
-const kinematicsSystem = new KinematicsSystem();
 const playerActionSystem = new PlayerActionSystem();
 const playerMiningSystem = new PlayerMiningSystem();
 
+function bindRegistryGroupProperty(target, registry, propertyName, groupName) {
+  Object.defineProperty(target, propertyName, {
+    configurable: true,
+    enumerable: true,
+    get() {
+      return registry.getGroup(groupName);
+    },
+    set(entries) {
+      registry.replaceGroup(groupName, entries);
+    },
+  });
+}
+
 const gameState = {
+  entityRegistry: new EntityRegistry({
+    players: [],
+    particles: [],
+    bombs: [],
+    pickups: [],
+    floatingTexts: [],
+  }),
   gameMode: DEFAULT_GAME_MODE,
   primaryTool: "platform",
   equippedToolId: DEFAULT_TOOL_ID,
@@ -190,10 +211,6 @@ const gameState = {
   hoverTarget: null,
   audioReady: false,
   lastMiningSoundAt: 0,
-  particles: [],
-  bombs: [],
-  pickups: [],
-  floatingTexts: [],
   platformCooldown: 0,
   platformCharges: getToolDefinition(DEFAULT_PLATFORM_ROOT_ID).platformCapacity ?? 1,
   bombCooldown: 0,
@@ -235,20 +252,29 @@ const gameState = {
   },
 };
 
+bindRegistryGroupProperty(gameState, gameState.entityRegistry, "particles", "particles");
+bindRegistryGroupProperty(gameState, gameState.entityRegistry, "bombs", "bombs");
+bindRegistryGroupProperty(gameState, gameState.entityRegistry, "pickups", "pickups");
+bindRegistryGroupProperty(gameState, gameState.entityRegistry, "floatingTexts", "floatingTexts");
+
+function syncPlayerRegistry(nextPlayer) {
+  gameState.entityRegistry.replaceGroup("players", nextPlayer ? [nextPlayer] : []);
+}
+
+function clearRuntimeEntityGroups() {
+  for (const groupName of ["particles", "bombs", "pickups", "floatingTexts"]) {
+    gameState.entityRegistry.clearGroup(groupName);
+  }
+}
+
 debtSystem.syncDebtStateForShift(gameState.debt, gameState.round);
 
 const floatingTextSystem = createFloatingTextSystem({
   getFloatingTexts: () => gameState.floatingTexts,
-  setFloatingTexts: (floatingTexts) => {
-    gameState.floatingTexts = floatingTexts;
-  },
 });
 
 const particleSystem = createParticleSystem({
   getParticles: () => gameState.particles,
-  setParticles: (particles) => {
-    gameState.particles = particles;
-  },
   getPlayer: () => player,
 });
 
@@ -345,12 +371,10 @@ const bombSystem = createBombSystem({
 
 const pickupSystem = createPickupSystem({
   getPickups: () => gameState.pickups,
-  setPickups: (pickups) => {
-    gameState.pickups = pickups;
-  },
   getPlayer: () => player,
   getWorld: () => world,
   getInventory: () => gameState.inventory,
+  kinematicsSystem,
   floatingTextSystem,
   audio,
   onItemCollected: (itemId) => {
@@ -712,10 +736,7 @@ function resetGameToIntro() {
   gameState.miningResult = null;
   gameState.hoverTarget = null;
   gameState.lastMiningSoundAt = 0;
-  gameState.particles = [];
-  gameState.bombs = [];
-  gameState.pickups = [];
-  gameState.floatingTexts = [];
+  clearRuntimeEntityGroups();
   gameState.platformCooldown = 0;
   gameState.platformCharges = getPlatformCapacity();
   gameState.bombCooldown = 0;
@@ -745,7 +766,7 @@ function resetGameToIntro() {
     remainingMs: 0,
   };
 
-  world = new World({ seed: World.createRandomSeed() });
+  world = new World({ seed: World.createRandomSeed(), kinematicsSystem });
   player = createPlayer();
   renderer.setWorld(world);
   setShiftCountdownVisibility(false);
@@ -960,10 +981,7 @@ function applyRestoredProgressFromPassword(decodedPassword) {
   gameState.miningResult = null;
   gameState.hoverTarget = null;
   gameState.lastMiningSoundAt = 0;
-  gameState.particles = [];
-  gameState.bombs = [];
-  gameState.pickups = [];
-  gameState.floatingTexts = [];
+  clearRuntimeEntityGroups();
   gameState.platformCooldown = 0;
   gameState.platformCharges = getPlatformCapacity();
   gameState.bombCooldown = 0;
@@ -997,7 +1015,7 @@ function applyRestoredProgressFromPassword(decodedPassword) {
     remainingMs: 0,
   };
 
-  world = new World({ seed: World.createRandomSeed() });
+  world = new World({ seed: World.createRandomSeed(), kinematicsSystem });
   player = createPlayer();
   renderer.setWorld(world);
   syncPlayerBonuses();
@@ -1337,10 +1355,7 @@ function startNextRound() {
   gameState.inventory = createInventoryForLoadout();
   gameState.miningResult = null;
   gameState.hoverTarget = null;
-  gameState.particles = [];
-  gameState.bombs = [];
-  gameState.pickups = [];
-  gameState.floatingTexts = [];
+  clearRuntimeEntityGroups();
   gameState.platformCooldown = 0;
   gameState.platformCharges = getPlatformCapacity();
   gameState.bombCooldown = 0;
@@ -1357,7 +1372,7 @@ function startNextRound() {
   };
   gameState.countdownTickCooldown = 0;
   gameState.lastMiningSoundAt = 0;
-  world = new World({ seed: World.createRandomSeed() });
+  world = new World({ seed: World.createRandomSeed(), kinematicsSystem });
   player = createPlayer();
   renderer.setWorld(world);
   chestRewardController.hideOverlay();
@@ -1382,11 +1397,12 @@ function createPlayer() {
     miningSystem: playerMiningSystem,
   });
   nextPlayer.setRendererContext(renderer);
+  syncPlayerRegistry(nextPlayer);
   return nextPlayer;
 }
 
 function syncPlayerBonuses() {
-  player.baseMiningPower = getEquippedTool().miningPower;
+  player.progress.baseMiningPower = getEquippedTool().miningPower;
   player.progress.setPermanentBonuses(gameState.playerBonuses);
 }
 

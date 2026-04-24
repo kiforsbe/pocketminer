@@ -1,12 +1,9 @@
-import { TILE_SIZE } from "./tile.js";
-
 export class BombRuntimeSystem {
-  constructor({ getWorld, getBombRestingY, detonateBomb, fallGravity, sheepBombSystem }) {
+  constructor({ getWorld, detonateBomb, sheepBombSystem, kinematicsSystem }) {
     this.getWorld = getWorld;
-    this.getBombRestingY = getBombRestingY;
     this.detonateBomb = detonateBomb;
-    this.fallGravity = fallGravity;
     this.sheepBombSystem = sheepBombSystem;
+    this.kinematicsSystem = kinematicsSystem;
   }
 
   update(bombs, dt) {
@@ -26,19 +23,16 @@ export class BombRuntimeSystem {
         continue;
       }
 
-      const bombEntity = bomb.ecs ?? bomb;
-      const currentRow = Math.floor(bombEntity.transform.y / TILE_SIZE);
-      const restingY = this.getBombRestingY(bombEntity.transform.column, currentRow);
-      const nextVy = bombEntity.transform.y < restingY ? bombEntity.state.vy + this.fallGravity * dt : 0;
-      const nextY = Math.min(restingY, bombEntity.transform.y + nextVy * dt);
-      const settled = nextY >= restingY;
-      bombEntity.transform.row = Math.floor(nextY / TILE_SIZE);
-      bombEntity.transform.y = nextY;
-      bombEntity.state.vy = settled ? 0 : nextVy;
-      bombEntity.state.fuseRemaining -= dt;
-      bombEntity.state.animationElapsed += dt;
+        this.kinematicsSystem.update({
+          transform: bomb.transform,
+          motion: bomb.motion,
+          world: this.getWorld(),
+          dt,
+        });
+      bomb.state.fuseRemaining -= dt;
+      bomb.state.animationElapsed += dt;
 
-      if (bombEntity.state.fuseRemaining <= 0) {
+      if (bomb.state.fuseRemaining <= 0) {
         detonations.push(bomb);
         continue;
       }

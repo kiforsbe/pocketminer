@@ -82,8 +82,12 @@ function formatBonusPercent(value) {
   return `${Math.round(value * 100)}%`;
 }
 
+function getChestData(chest) {
+  return chest?.chest ?? chest;
+}
+
 function getChestRewardAmount(definition, chest) {
-  return chest.powerScale * (definition.amountMultiplier ?? 1);
+  return getChestData(chest).powerScale * (definition.amountMultiplier ?? 1);
 }
 
 export function createChestRewardController({
@@ -117,7 +121,7 @@ export function createChestRewardController({
     }
 
     const { chest, choices, selectedIndex } = gameState.chestReward;
-    cardTitle.textContent = `${chest.stratumName} Cache`;
+    cardTitle.textContent = `${getChestData(chest).stratumName} Cache`;
     cardSubtitle.textContent = "Choose one permanent upgrade. Reward strength scales with stratum depth.";
     cardFooter.textContent = "Choose with 1, 2, 3, WASD, Enter, or mouse.";
     cardChoiceGrid.replaceChildren();

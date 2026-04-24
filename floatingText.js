@@ -1,3 +1,5 @@
+import { Entity, FloatingTextVisualComponent, LifetimeComponent, MotionComponent, TransformComponent } from "./ecsComponents.js";
+
 const FLOATING_TEXT_LIFETIME = 0.65;
 const FLOATING_TEXT_SPAWN_RADIUS = 32 * 0.12;
 const FLOATING_TEXT_GRAVITY = 18;
@@ -5,9 +7,35 @@ const SHOW_ORE_YIELD_FLOATING_TEXT = false;
 const SHOW_ORE_PICKUP_FLOATING_TEXT = true;
 const DEFAULT_OUTLINE_COLOR = "rgba(13, 21, 34, 0.96)";
 
-export function createFloatingTextSystem({ getFloatingTexts, setFloatingTexts }) {
+export function createFloatingTextSystem({ getFloatingTexts }) {
   function spawnFloatingText(floatingText) {
-    getFloatingTexts().push(floatingText);
+    const entity = new Entity();
+    const transform = entity.addComponent("transform", new TransformComponent({
+      x: floatingText.x,
+      y: floatingText.y,
+      width: 0,
+      height: 0,
+      spriteWidth: 0,
+      spriteHeight: 0,
+    }));
+    const motion = entity.addComponent("motion", new MotionComponent({
+      vx: floatingText.vx,
+      vy: floatingText.vy,
+      gravity: -FLOATING_TEXT_GRAVITY,
+      maxFallSpeed: Number.POSITIVE_INFINITY,
+    }));
+    const visual = entity.addComponent("visual", new FloatingTextVisualComponent({
+      text: floatingText.text,
+      color: floatingText.color,
+      outlineColor: floatingText.outlineColor,
+      iconItemId: floatingText.iconItemId ?? null,
+    }));
+    const lifetime = entity.addComponent("lifetime", new LifetimeComponent({
+      life: floatingText.life,
+      maxLife: floatingText.maxLife,
+    }));
+
+    getFloatingTexts().push({ entity, transform, motion, visual, lifetime });
   }
 
   function spawnOreCountText({
@@ -48,17 +76,17 @@ export function createFloatingTextSystem({ getFloatingTexts, setFloatingTexts })
 
   return {
     update(dt) {
-      setFloatingTexts(
-        getFloatingTexts()
-          .map((floatingText) => ({
-            ...floatingText,
-            life: floatingText.life - dt,
-            x: floatingText.x + floatingText.vx * dt,
-            y: floatingText.y + floatingText.vy * dt,
-            vy: floatingText.vy - FLOATING_TEXT_GRAVITY * dt,
-          }))
-          .filter((floatingText) => floatingText.life > 0),
-      );
+      const floatingTexts = getFloatingTexts();
+      const remainingFloatingTexts = floatingTexts
+        .map((floatingText) => {
+          floatingText.lifetime.life -= dt;
+          floatingText.transform.x += floatingText.motion.vx * dt;
+          floatingText.transform.y += floatingText.motion.vy * dt;
+          floatingText.motion.vy -= FLOATING_TEXT_GRAVITY * dt;
+          return floatingText;
+        })
+        .filter((floatingText) => floatingText.lifetime.life > 0);
+      floatingTexts.splice(0, floatingTexts.length, ...remainingFloatingTexts);
     },
 
     spawnCombatText(miningResult) {

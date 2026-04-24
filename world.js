@@ -1,4 +1,51 @@
+import { ChestStateComponent, DebrisStateComponent, Entity, EntityRegistry, MotionComponent, TransformComponent } from "./ecsComponents.js";
 import { PLATFORM_SURFACE_OFFSET, Tile, TILE_DEFINITIONS, TILE_SIZE, TILE_TYPES } from "./tile.js";
+
+function bindRegistryGroupProperty(target, registry, propertyName, groupName) {
+  Object.defineProperty(target, propertyName, {
+    configurable: true,
+    enumerable: true,
+    get() {
+      return registry.getGroup(groupName);
+    },
+    set(entries) {
+      registry.replaceGroup(groupName, entries);
+    },
+  });
+}
+
+function getEntityTransform(entry) {
+  return entry?.transform ?? null;
+}
+
+function getEntryBounds(entry) {
+  const transform = getEntityTransform(entry);
+  if (transform) {
+    return {
+      left: transform.x,
+      top: transform.y,
+      right: transform.x + transform.width,
+      bottom: transform.y + transform.height,
+    };
+  }
+
+  if (typeof entry?.x !== "number" || typeof entry?.y !== "number") {
+    return null;
+  }
+
+  const width = entry.width ?? (entry.radius ? entry.radius * 2 : TILE_SIZE);
+  const height = entry.height ?? (entry.radius ? entry.radius * 2 : TILE_SIZE);
+  return {
+    left: entry.x,
+    top: entry.y,
+    right: entry.x + width,
+    bottom: entry.y + height,
+  };
+}
+
+function overlapsBounds(a, b) {
+  return !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+}
 
 function createSeededRandom(seed) {
   let state = seed >>> 0;
@@ -187,17 +234,19 @@ export class World {
     return Math.floor(Math.random() * 0x100000000);
   }
 
-  constructor({ columns = DEFAULT_WORLD_COLUMNS, rows = 180, surfaceRow = 6, seed = World.createRandomSeed() } = {}) {
+  constructor({ columns = DEFAULT_WORLD_COLUMNS, rows = 180, surfaceRow = 6, seed = World.createRandomSeed(), kinematicsSystem = null } = {}) {
     this.columns = columns;
     this.rows = rows;
     this.surfaceRow = surfaceRow;
     this.seed = seed >>> 0;
     this.random = createSeededRandom(this.seed);
+    this.kinematicsSystem = kinematicsSystem;
     this.pixelWidth = columns * TILE_SIZE;
     this.pixelHeight = rows * TILE_SIZE;
+    this.entityRegistry = new EntityRegistry({ chests: [], debris: [] });
     this.chestMap = new Map();
-    this.chests = [];
-    this.fallingDebris = [];
+    bindRegistryGroupProperty(this, this.entityRegistry, "chests", "chests");
+    bindRegistryGroupProperty(this, this.entityRegistry, "fallingDebris", "debris");
     this.noiseOffsets = Object.freeze({
       stratum: this.#createNoiseOffset(),
       vein: this.#createNoiseOffset(),
@@ -285,7 +334,7 @@ export class World {
     }
 
     for (const chest of this.chests) {
-      if (Math.abs(chest.column - column) <= 4 && Math.abs(chest.row - row) <= 4) {
+      if (Math.abs(chest.transform.column - column) <= 4 && Math.abs(chest.transform.row - row) <= 4) {
         return false;
       }
     }
@@ -310,16 +359,24 @@ export class World {
       }
     }
 
-    const chest = Object.freeze({
+    const entity = new Entity();
+    const transform = entity.addComponent("transform", new TransformComponent({
+      x: column * TILE_SIZE,
+      y: row * TILE_SIZE,
+      width: TILE_SIZE,
+      height: TILE_SIZE,
+    }));
+    transform.column = column;
+    transform.row = row;
+    const chest = entity.addComponent("chest", new ChestStateComponent({
       id: `${this.seed}-${stratumIndex}-${column}-${row}`,
-      column,
-      row,
       stratumIndex,
       stratumName: STRATA[stratumIndex].name,
       powerScale: 0.05 * 2 ** stratumIndex,
-    });
-    this.chests.push(chest);
-    this.chestMap.set(this.#getChestKey(column, row), chest);
+    }));
+    const chestEntity = { entity, transform, chest };
+    this.addEntity("chests", chestEntity);
+    this.chestMap.set(this.#getChestKey(column, row), chestEntity);
   }
 
   #getChestGuardType(stratumIndex) {
@@ -588,6 +645,49 @@ export class World {
     return this.chestMap.get(this.#getChestKey(column, row)) ?? null;
   }
 
+  getEntities(groupName) {
+    return this.entityRegistry.getGroup(groupName);
+  }
+
+  setEntities(groupName, entries) {
+    return this.entityRegistry.replaceGroup(groupName, entries);
+  }
+
+  addEntity(groupName, entry) {
+    return this.entityRegistry.add(groupName, entry);
+  }
+
+  removeEntity(groupName, matcher) {
+    return this.entityRegistry.remove(groupName, matcher);
+  }
+
+  getEntitiesAtCell(column, row, groupNames = null) {
+    return this.entityRegistry.getEntries(groupNames).filter((entry) => {
+      const transform = getEntityTransform(entry);
+      if (transform) {
+        return transform.column === column && transform.row === row;
+      }
+
+      const entryColumn = entry?.column ?? Math.floor((entry?.x ?? -TILE_SIZE) / TILE_SIZE);
+      const entryRow = entry?.row ?? entry?.targetRow ?? Math.floor((entry?.y ?? -TILE_SIZE) / TILE_SIZE);
+      return entryColumn === column && entryRow === row;
+    });
+  }
+
+  getEntitiesInRegion({ x, y, width, height, groupNames = null }) {
+    const region = {
+      left: x,
+      top: y,
+      right: x + width,
+      bottom: y + height,
+    };
+
+    return this.entityRegistry.getEntries(groupNames).filter((entry) => {
+      const bounds = getEntryBounds(entry);
+      return bounds ? overlapsBounds(bounds, region) : false;
+    });
+  }
+
   isSolid(column, row) {
     const tile = this.getTile(column, row);
     return Boolean(tile?.solid && tile.type !== TILE_TYPES.PLATFORM);
@@ -631,7 +731,7 @@ export class World {
     }
     if (chest) {
       this.chestMap.delete(this.#getChestKey(column, row));
-      this.chests = this.chests.filter((entry) => entry.id !== chest.id);
+      this.removeEntity("chests", (entry) => entry.chest.id === chest.chest.id);
     }
     return {
       hit: true,
@@ -677,7 +777,7 @@ export class World {
       }
 
       tile.setType(TILE_TYPES.MAGMA);
-      this.fallingDebris = this.fallingDebris.filter((debris) => !(debris.column === column && debris.targetRow === row));
+      this.removeEntity("debris", (debris) => debris.transform.column === column && debris.debris.targetRow === row);
       flowed = true;
     }
 
@@ -701,17 +801,31 @@ export class World {
     }
 
     const debrisVariant = ((this.seed ^ (column * 73856093) ^ (supportRow * 19349663)) >>> 0) % 3;
-    this.fallingDebris.push({
-      column,
-      type: brokenType,
-      variant: debrisVariant,
+    const entity = new Entity();
+    const transform = entity.addComponent("transform", new TransformComponent({
       x: column * TILE_SIZE,
       y: row * TILE_SIZE,
+      width: TILE_SIZE,
+      height: DEBRIS_REST_HEIGHT,
+      spriteWidth: TILE_SIZE,
+      spriteHeight: DEBRIS_REST_HEIGHT,
+    }));
+    const motion = entity.addComponent("motion", new MotionComponent({
+      vx: 0,
       vy: 0,
+      gravity: DEBRIS_FALL_GRAVITY,
+      maxFallSpeed: DEBRIS_FALL_GRAVITY,
+      grounded: false,
+    }));
+    const debris = entity.addComponent("debris", new DebrisStateComponent({
+      type: brokenType,
+      variant: debrisVariant,
       targetRow: restingRow,
       targetIsPlatform,
-      targetY,
-    });
+    }));
+    transform.column = column;
+    transform.row = row;
+    this.addEntity("debris", { entity, transform, motion, debris, targetY });
   }
 
   #getDebrisLandingTarget(column, startRow) {
@@ -750,17 +864,24 @@ export class World {
 
     const settledDebris = [];
     for (const debris of this.fallingDebris) {
-      const currentRow = Math.floor(debris.y / TILE_SIZE);
-      const target = this.#getDebrisLandingTarget(debris.column, currentRow + 1);
+      const currentRow = Math.floor((debris.transform.y + debris.transform.height) / TILE_SIZE);
+      const target = this.#getDebrisLandingTarget(debris.transform.column, currentRow + 1);
       if (target) {
-        debris.targetRow = target.restingRow;
-        debris.targetIsPlatform = target.targetIsPlatform;
+        debris.debris.targetRow = target.restingRow;
+        debris.debris.targetIsPlatform = target.targetIsPlatform;
         debris.targetY = target.targetY;
       }
 
-      debris.vy += DEBRIS_FALL_GRAVITY * dt;
-      debris.y = Math.min(debris.targetY, debris.y + debris.vy * dt);
-      if (debris.y >= debris.targetY) {
+      if (this.kinematicsSystem) {
+        this.kinematicsSystem.update({
+          transform: debris.transform,
+          motion: debris.motion,
+          world: this,
+          dt,
+        });
+      }
+
+      if (debris.motion.grounded) {
         settledDebris.push(debris);
       }
     }
@@ -769,14 +890,14 @@ export class World {
       return;
     }
 
-    this.fallingDebris = this.fallingDebris.filter((debris) => !settledDebris.includes(debris));
+    this.removeEntity("debris", (debris) => settledDebris.includes(debris));
     for (const debris of settledDebris) {
-      const tile = this.getTile(debris.column, debris.targetRow);
+      const tile = this.getTile(debris.transform.column, debris.debris.targetRow);
       if (!tile) {
         continue;
       }
 
-      if (debris.targetIsPlatform) {
+      if (debris.debris.targetIsPlatform) {
         if (tile.type !== TILE_TYPES.PLATFORM) {
           continue;
         }
@@ -784,8 +905,8 @@ export class World {
         continue;
       }
 
-      tile.debrisType = debris.type;
-      tile.debrisVariant = debris.variant;
+      tile.debrisType = debris.debris.type;
+      tile.debrisVariant = debris.debris.variant;
     }
   }
 
@@ -848,7 +969,7 @@ export class World {
     }
 
     return {
-      spawned: this.chests.filter((chest) => chest.stratumIndex === stratumIndex).length,
+      spawned: this.chests.filter((chest) => chest.chest.stratumIndex === stratumIndex).length,
       max: this.#getMaxChestsForDepthRange(range.minDepth, range.maxPlacementDepth),
     };
   }

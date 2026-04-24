@@ -35,11 +35,17 @@ export function createPlatformPlacementSystem({
 
   function playerOccupiesCell(column, row) {
     const player = getPlayer();
+    const { transform } = player;
     const left = column * TILE_SIZE;
     const top = row * TILE_SIZE;
     const right = left + TILE_SIZE;
     const bottom = top + TILE_SIZE;
-    return !(player.x + player.width <= left || player.x >= right || player.y + player.height <= top || player.y >= bottom);
+    return !(
+      transform.x + transform.width <= left
+      || transform.x >= right
+      || transform.y + transform.height <= top
+      || transform.y >= bottom
+    );
   }
 
   function getPlatformPlacementTarget() {

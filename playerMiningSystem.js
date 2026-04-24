@@ -43,26 +43,27 @@ export class PlayerMiningSystem {
   }
 
   mine(player, dt, world) {
-    const target = player.currentMiningTarget;
+    const { actions, progress } = player;
+    const target = actions.currentMiningTarget;
 
     if (!target) {
       return { active: false, hit: false, broken: false, resource: null, target: null };
     }
 
-    player.currentMiningTarget = target;
-    if (player.mineCooldown > 0) {
+    actions.currentMiningTarget = target;
+    if (actions.mineCooldown > 0) {
       return { active: true, hit: false, broken: false, resource: null, target };
     }
 
-    player.mineCooldown = this.getMiningSwingInterval(player);
+    actions.mineCooldown = this.getMiningSwingInterval(player);
     const critical = this.#rollCriticalHit(player, world);
     const damage = this.getMiningDamage(player) * (critical ? MINING_CRIT_DAMAGE_MULTIPLIER : 1);
-    const result = world.damageTile(target.column, target.row, damage, { luck: player.bonuses.luck });
+    const result = world.damageTile(target.column, target.row, damage, { luck: progress.bonuses.luck });
     return { active: true, target, critical, ...result };
   }
 
   setMiningPower(player, miningPower) {
-    player.baseMiningPower = miningPower;
+    player.progress.baseMiningPower = miningPower;
   }
 
   setPermanentBonuses(player, bonuses) {
@@ -70,15 +71,15 @@ export class PlayerMiningSystem {
   }
 
   getMiningSwingInterval(player) {
-    return MINING_SWING_INTERVAL / (1 + player.bonuses.swingRate);
+    return MINING_SWING_INTERVAL / (1 + player.progress.bonuses.swingRate);
   }
 
   getMiningDamage(player) {
-    return player.baseMiningPower * (1 + player.bonuses.toolDamage) * MINING_SWING_DAMAGE_WINDOW;
+    return player.progress.baseMiningPower * (1 + player.progress.bonuses.toolDamage) * MINING_SWING_DAMAGE_WINDOW;
   }
 
   #getMiningCriticalChance(player) {
-    return Math.min(0.9, MINING_CRIT_CHANCE_BASE + player.bonuses.mastery * MINING_CRIT_CHANCE_PER_MASTERY);
+    return Math.min(0.9, MINING_CRIT_CHANCE_BASE + player.progress.bonuses.mastery * MINING_CRIT_CHANCE_PER_MASTERY);
   }
 
   #rollCriticalHit(player, world) {

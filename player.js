@@ -52,171 +52,10 @@ export class Player {
       defaultBonuses: DEFAULT_PLAYER_BONUSES,
     });
     this.progress = this.entity.addComponent("progress", this.progress);
-    this.ecs = this.entity;
     this.kinematicsSystem = kinematicsSystem;
     this.actionSystem = actionSystem ?? new PlayerActionSystem();
     this.miningSystem = miningSystem ?? new PlayerMiningSystem();
     this.rendererContext = null;
-  }
-
-  get x() {
-    return this.transform.x;
-  }
-
-  set x(value) {
-    this.transform.x = value;
-  }
-
-  get y() {
-    return this.transform.y;
-  }
-
-  set y(value) {
-    this.transform.y = value;
-  }
-
-  get width() {
-    return this.transform.width;
-  }
-
-  set width(value) {
-    this.transform.width = value;
-  }
-
-  get height() {
-    return this.transform.height;
-  }
-
-  set height(value) {
-    this.transform.height = value;
-  }
-
-  get vx() {
-    return this.motion.vx;
-  }
-
-  set vx(value) {
-    this.motion.vx = value;
-  }
-
-  get vy() {
-    return this.motion.vy;
-  }
-
-  set vy(value) {
-    this.motion.vy = value;
-  }
-
-  get impulseVx() {
-    return this.motion.impulseVx;
-  }
-
-  set impulseVx(value) {
-    this.motion.impulseVx = value;
-  }
-
-  get facing() {
-    return this.motion.facing;
-  }
-
-  set facing(value) {
-    this.motion.facing = value;
-  }
-
-  get grounded() {
-    return this.motion.grounded;
-  }
-
-  set grounded(value) {
-    this.motion.grounded = value;
-  }
-
-  get jumpLockout() {
-    return this.motion.jumpLockout;
-  }
-
-  set jumpLockout(value) {
-    this.motion.jumpLockout = value;
-  }
-
-  get animation() {
-    return this.actions.animation;
-  }
-
-  set animation(value) {
-    this.actions.animation = value;
-  }
-
-  get animationTime() {
-    return this.actions.animationTime;
-  }
-
-  set animationTime(value) {
-    this.actions.animationTime = value;
-  }
-
-  get jumpedThisFrame() {
-    return this.actions.jumpedThisFrame;
-  }
-
-  set jumpedThisFrame(value) {
-    this.actions.jumpedThisFrame = value;
-  }
-
-  get footstepDistance() {
-    return this.actions.footstepDistance;
-  }
-
-  set footstepDistance(value) {
-    this.actions.footstepDistance = value;
-  }
-
-  get mineCooldown() {
-    return this.actions.mineCooldown;
-  }
-
-  set mineCooldown(value) {
-    this.actions.mineCooldown = value;
-  }
-
-  get currentMiningTarget() {
-    return this.actions.currentMiningTarget;
-  }
-
-  set currentMiningTarget(value) {
-    this.actions.currentMiningTarget = value;
-  }
-
-  get dropThroughHoldTime() {
-    return this.actions.dropThroughHoldTime;
-  }
-
-  set dropThroughHoldTime(value) {
-    this.actions.dropThroughHoldTime = value;
-  }
-
-  get dropThroughPlatformRow() {
-    return this.actions.dropThroughPlatformRow;
-  }
-
-  set dropThroughPlatformRow(value) {
-    this.actions.dropThroughPlatformRow = value;
-  }
-
-  get baseMiningPower() {
-    return this.progress.baseMiningPower;
-  }
-
-  set baseMiningPower(value) {
-    this.progress.baseMiningPower = value;
-  }
-
-  get bonuses() {
-    return this.progress.bonuses;
-  }
-
-  set bonuses(value) {
-    this.progress.bonuses = value;
   }
 
   update(dt, input, world) {
@@ -240,33 +79,33 @@ export class Player {
   }
 
   consumeFootstep() {
-    if (!this.grounded || this.animation !== "walk") {
+    if (!this.motion.grounded || this.actions.animation !== "walk") {
       return false;
     }
 
-    if (this.footstepDistance < FOOTSTEP_DISTANCE) {
+    if (this.actions.footstepDistance < FOOTSTEP_DISTANCE) {
       return false;
     }
 
-    this.footstepDistance = 0;
+    this.actions.footstepDistance = 0;
     return true;
   }
 
   consumeJump() {
-    if (!this.jumpedThisFrame) {
+    if (!this.actions.jumpedThisFrame) {
       return false;
     }
 
-    this.jumpedThisFrame = false;
+    this.actions.jumpedThisFrame = false;
     return true;
   }
 
   getMoveSpeed() {
-    return MOVE_SPEED * (1 + this.bonuses.moveSpeed);
+    return MOVE_SPEED * (1 + this.progress.bonuses.moveSpeed);
   }
 
   getJumpSpeed() {
-    return JUMP_SPEED * (1 + this.bonuses.jumpPower);
+    return JUMP_SPEED * (1 + this.progress.bonuses.jumpPower);
   }
 
   getCenter() {
@@ -278,10 +117,10 @@ export class Player {
   }
 
   touchesTileType(world, tileType, inset = 0.5) {
-    const left = this.x + inset;
-    const right = this.x + this.width - inset;
-    const top = this.y + inset;
-    const bottom = this.y + this.height - inset;
+    const left = this.transform.x + inset;
+    const right = this.transform.x + this.transform.width - inset;
+    const top = this.transform.y + inset;
+    const bottom = this.transform.y + this.transform.height - inset;
     const startColumn = Math.floor(left / TILE_SIZE);
     const endColumn = Math.floor(right / TILE_SIZE);
     const startRow = Math.floor(top / TILE_SIZE);

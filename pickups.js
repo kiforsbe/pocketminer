@@ -65,105 +65,24 @@ function createPickupEntity({
 
   return {
     entity,
-    ecs: entity,
     transform,
     physics,
     visual,
     collectable,
-    get kind() { return visual.kind; },
-    set kind(value) { visual.kind = value; },
-    get itemId() { return collectable.itemId; },
-    set itemId(value) { collectable.itemId = value; },
-    get chest() { return collectable.chest; },
-    set chest(value) { collectable.chest = value; },
-    get massValue() { return physics.massValue; },
-    set massValue(value) { physics.massValue = value; },
-    get x() { return transform.x; },
-    set x(value) { transform.x = value; },
-    get y() { return transform.y; },
-    set y(value) { transform.y = value; },
-    get vx() { return physics.vx; },
-    set vx(value) { physics.vx = value; },
-    get vy() { return physics.vy; },
-    set vy(value) { physics.vy = value; },
-    get grounded() { return physics.grounded; },
-    set grounded(value) { physics.grounded = value; },
-    get rotation() { return visual.rotation; },
-    set rotation(value) { visual.rotation = value; },
-    get angularVelocity() { return visual.angularVelocity; },
-    set angularVelocity(value) { visual.angularVelocity = value; },
-    get bobTime() { return visual.bobTime; },
-    set bobTime(value) { visual.bobTime = value; },
-    get radius() { return visual.radius; },
-    set radius(value) { visual.radius = value; },
-    get color() { return visual.color; },
-    set color(value) { visual.color = value; },
-    get glow() { return visual.glow; },
-    set glow(value) { visual.glow = value; },
-    get accent() { return visual.accent; },
-    set accent(value) { visual.accent = value; },
-    isTreasure() {
-      return visual.kind === "treasure";
-    },
-    step(dt) {
-      visual.bobTime += dt * PICKUP_BOB_SPEED;
-    },
-    applyMagnet({ dx, dy, attraction, dt }) {
-      const distance = Math.max(Math.hypot(dx, dy), 1);
-      physics.vx += (dx / distance) * attraction * dt;
-      physics.vy += (dy / distance) * attraction * dt;
-    },
-    applyGravity(dt) {
-      physics.vy += PICKUP_GRAVITY * dt;
-    },
-    integrate(dt) {
-      transform.x += physics.vx * dt;
-      transform.y += physics.vy * dt;
-      visual.rotation += visual.angularVelocity * dt;
-      physics.grounded = false;
-    },
-    resolveCollisions(world) {
-      const floorTile = world.getTileAtPixel(transform.x, transform.y + visual.radius + 1);
-      if (floorTile?.solid) {
-        const row = Math.floor((transform.y + visual.radius + 1) / 32);
-        transform.y = row * 32 - visual.radius - 0.01;
-        if (Math.abs(physics.vy) > 80) {
-          physics.vy *= -0.28;
-        } else {
-          physics.vy = 0;
-          physics.grounded = true;
-        }
-        physics.vx *= 0.88;
-      }
-
-      const leftTile = world.getTileAtPixel(transform.x - visual.radius, transform.y);
-      if (leftTile?.solid) {
-        const column = Math.floor((transform.x - visual.radius) / 32);
-        transform.x = (column + 1) * 32 + visual.radius;
-        physics.vx = Math.abs(physics.vx) * 0.35;
-      }
-
-      const rightTile = world.getTileAtPixel(transform.x + visual.radius, transform.y);
-      if (rightTile?.solid) {
-        const column = Math.floor((transform.x + visual.radius) / 32);
-        transform.x = column * 32 - visual.radius;
-        physics.vx = -Math.abs(physics.vx) * 0.35;
-      }
-    },
   };
 }
 
 function getPickupMagnetBonus(player) {
-  return Math.max(0, player?.bonuses?.pickupMagnetism ?? 0);
+  return Math.max(0, player?.progress?.bonuses?.pickupMagnetism ?? 0);
 }
 
 function getPickupMassValue(pickup) {
-  if (typeof pickup?.massValue === "number") {
-    return Math.max(1, pickup.massValue);
+  if (typeof pickup?.physics?.massValue === "number") {
+    return Math.max(1, pickup.physics.massValue);
   }
 
-  if (pickup?.itemId) {
-    return Math.max(1, ITEM_DEFINITIONS[pickup.itemId]?.value ?? 1);
+  if (pickup?.collectable?.itemId) {
+    return Math.max(1, ITEM_DEFINITIONS[pickup.collectable.itemId]?.value ?? 1);
   }
 
   return 1;
@@ -192,12 +111,59 @@ function getPickupAttractionStrength({ pickup, isTreasure, magnetBonus, distance
   return rawAttraction / getPickupMassDrag(pickup);
 }
 
+function getChestRewardPowerScale(chest) {
+  return chest?.chest?.powerScale ?? chest?.powerScale ?? 0.1;
+}
+
+function isTreasurePickup(pickup) {
+  return pickup.visual.kind === "treasure";
+}
+
+function stepPickup(pickup, dt) {
+  pickup.visual.bobTime += dt * PICKUP_BOB_SPEED;
+}
+
+function applyPickupMagnet(pickup, { dx, dy, attraction, dt }) {
+  const distance = Math.max(Math.hypot(dx, dy), 1);
+  pickup.physics.vx += (dx / distance) * attraction * dt;
+  pickup.physics.vy += (dy / distance) * attraction * dt;
+}
+
+function applyPickupGravity(pickup, dt) {
+  pickup.physics.vy += PICKUP_GRAVITY * dt;
+}
+
+function updatePickupPhysics(pickup, world, dt, kinematicsSystem) {
+  const previousVx = pickup.physics.vx;
+  const previousVy = pickup.physics.vy;
+
+  kinematicsSystem.update({
+    transform: pickup.transform,
+    motion: pickup.physics,
+    world,
+    dt,
+  });
+
+  if (pickup.physics.horizontalCollision) {
+    pickup.physics.vx = -Math.sign(previousVx || 0) * Math.abs(previousVx) * 0.35;
+  }
+
+  if (pickup.physics.grounded) {
+    if (Math.abs(previousVy) > 80) {
+      pickup.physics.vy = -Math.abs(previousVy) * 0.28;
+      pickup.physics.grounded = false;
+    } else {
+      pickup.physics.vx *= 0.88;
+    }
+  }
+}
+
 export function createPickupSystem({
   getPickups,
-  setPickups,
   getPlayer,
   getWorld,
   getInventory,
+  kinematicsSystem,
   floatingTextSystem,
   audio,
   onItemCollected,
@@ -247,7 +213,7 @@ export function createPickupSystem({
       spawnPickup({
         kind: "treasure",
         chest,
-        massValue: Math.max(10, Math.round((chest?.powerScale ?? 0.1) * 100)),
+        massValue: Math.max(10, Math.round(getChestRewardPowerScale(chest) * 100)),
         x: originX,
         y: originY,
         vx: direction * (84 + Math.random() * 40),
@@ -267,15 +233,16 @@ export function createPickupSystem({
       const player = getPlayer();
       const inventory = getInventory();
       const playerCenter = player.getCenter();
+      const pickups = getPickups();
       const remainingPickups = [];
 
-      for (const pickup of getPickups()) {
-        pickup.step(dt);
-        const dx = playerCenter.x - pickup.x;
-        const dy = playerCenter.y - pickup.y;
+      for (const pickup of pickups) {
+        stepPickup(pickup, dt);
+        const dx = playerCenter.x - pickup.transform.x;
+        const dy = playerCenter.y - pickup.transform.y;
         const distance = Math.hypot(dx, dy);
-        const isTreasure = pickup.isTreasure();
-        const canCollect = isTreasure || inventory.hasSpaceFor(pickup.itemId, 1);
+        const isTreasure = isTreasurePickup(pickup);
+        const canCollect = isTreasure || inventory.hasSpaceFor(pickup.collectable.itemId, 1);
         const magnetBonus = getPickupMagnetBonus(player);
         const magnetRange = getPickupMagnetRange(magnetBonus);
 
@@ -286,29 +253,28 @@ export function createPickupSystem({
             magnetBonus,
             distance,
           });
-          pickup.applyMagnet({ dx, dy, attraction, dt });
+          applyPickupMagnet(pickup, { dx, dy, attraction, dt });
         }
 
-        pickup.applyGravity(dt);
-        pickup.integrate(dt);
-
-        pickup.resolveCollisions(getWorld());
+        applyPickupGravity(pickup, dt);
+        pickup.visual.rotation += pickup.visual.angularVelocity * dt;
+        updatePickupPhysics(pickup, getWorld(), dt, kinematicsSystem);
 
         if (canCollect && distance < (isTreasure ? PICKUP_COLLECT_RANGE + 8 : PICKUP_COLLECT_RANGE)) {
           if (isTreasure) {
             audio.playSound("treasureChest", { volume: 0.24 });
-            onTreasureCollected(pickup.chest);
+            onTreasureCollected(pickup.collectable.chest);
             continue;
           }
 
-          const result = inventory.addItem(pickup.itemId, 1);
+          const result = inventory.addItem(pickup.collectable.itemId, 1);
           if (result.added > 0) {
-            onItemCollected(pickup.itemId);
+            onItemCollected(pickup.collectable.itemId);
             const nextPlayerCenter = player.getCenter();
             floatingTextSystem.spawnPickupText({
-              itemId: pickup.itemId,
+              itemId: pickup.collectable.itemId,
               originX: nextPlayerCenter.x,
-              originY: player.y - 12,
+              originY: player.transform.y - 12,
             });
             audio.playSound("orePop", { playbackRate: 1.16 + Math.random() * 0.08, volume: 0.18 });
             continue;
@@ -318,7 +284,7 @@ export function createPickupSystem({
         remainingPickups.push(pickup);
       }
 
-      setPickups(remainingPickups);
+      pickups.splice(0, pickups.length, ...remainingPickups);
     },
   };
 }
