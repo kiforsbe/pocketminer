@@ -15,7 +15,9 @@ const ATTRACT_PLAN_REFRESH_SECONDS = 0.45;
 const ATTRACT_STATE_REFRESH_SECONDS = 0.16;
 const ATTRACT_STATE_DWELL_SECONDS = 0.35;
 const ATTRACT_JUMP_COOLDOWN_SECONDS = 0.45;
+const ATTRACT_STUCK_REPLAN_SECONDS = 3;
 const ATTRACT_EMPTY_STEP_THRESHOLD = TILE_SIZE * 0.4;
+const ATTRACT_STUCK_MOVEMENT_THRESHOLD = TILE_SIZE * 0.08;
 const ATTRACT_CLUSTER_MAX_SIZE_TILES = 6;
 const ATTRACT_CLUSTER_VISUAL_LIMIT = 10;
 const ATTRACT_CLUSTER_SWITCH_DISTANCE_TILES = 18;
@@ -52,9 +54,12 @@ export class AttractModePlayerController {
     this.state = ATTRACT_STATE.SEEKING;
     this.planRefreshRemaining = 0;
     this.jumpHoldRemaining = 0;
-    this.mineHoldRemaining = 0;
+    this.jumpHoldRemaining = 0;
+    this.jumpDecisionRemaining = 0;
     this.stateDwellRemaining = 0;
     this.jumpDecisionRemaining = 0;
+    this.stuckRemaining = 0;
+    this.lastPlayerCenter = null;
     this.pointerWorld = null;
     this.miningTargetWorld = null;
     this.clusterScanOrigin = null;
@@ -96,6 +101,8 @@ export class AttractModePlayerController {
     this.mineHoldRemaining = 0;
     this.stateDwellRemaining = 0;
     this.jumpDecisionRemaining = 0;
+    this.stuckRemaining = 0;
+    this.lastPlayerCenter = null;
     this.pointerWorld = null;
     this.miningTargetWorld = null;
     this.clusterScanOrigin = this.player ? this.#getPlayerTile() : null;
@@ -138,6 +145,8 @@ export class AttractModePlayerController {
     this.mineHoldRemaining = 0;
     this.stateDwellRemaining = 0;
     this.jumpDecisionRemaining = 0;
+    this.stuckRemaining = 0;
+    this.lastPlayerCenter = null;
     this.pointerWorld = null;
     this.miningTargetWorld = null;
     this.clusterScanOrigin = null;
@@ -188,6 +197,7 @@ export class AttractModePlayerController {
     const nextActionsDown = new Set();
     const nextMovement = this.movementVector.set(0, 0);
     const playerCenter = this.player.getCenter();
+    this.#updateStuckReplan(playerCenter, dt);
     this.#advanceRouteProgress(playerCenter);
     this.#updateClusterFocus(playerCenter);
     const focusStep = this.#getFocusStep();
@@ -238,7 +248,8 @@ export class AttractModePlayerController {
         nextActionsDown.add("mine");
       }
 
-      const shouldJump = (this.state === ATTRACT_STATE.SEEKING || this.state === ATTRACT_STATE.MOVING) && this.#shouldJumpTowardsTarget(direction, focusCenter.y);
+      const shouldEscapeJump = this.jumpHoldRemaining > 0 && this.player.motion.grounded;
+      const shouldJump = shouldEscapeJump || ((this.state === ATTRACT_STATE.SEEKING || this.state === ATTRACT_STATE.MOVING) && this.#shouldJumpTowardsTarget(direction, focusCenter.y));
       if (shouldJump && this.jumpDecisionRemaining <= 0) {
         nextActionsDown.add("jump");
         this.actionsPressed.add("jump");
@@ -351,6 +362,43 @@ export class AttractModePlayerController {
 
     const focusTile = this.world.getTile(focusStep.column, focusStep.row);
     return Boolean(focusTile?.solid && !focusTile.mineable);
+  }
+
+  #updateStuckReplan(playerCenter, dt) {
+    if (!playerCenter) {
+      this.stuckRemaining = 0;
+      this.lastPlayerCenter = null;
+      return;
+    }
+
+    if (!this.currentPlan) {
+      this.stuckRemaining = 0;
+      this.lastPlayerCenter = { x: playerCenter.x, y: playerCenter.y };
+      return;
+    }
+
+    const previousCenter = this.lastPlayerCenter;
+    const movementDelta = previousCenter
+      ? Math.hypot(playerCenter.x - previousCenter.x, playerCenter.y - previousCenter.y)
+      : Number.POSITIVE_INFINITY;
+
+    if (!previousCenter || movementDelta > ATTRACT_STUCK_MOVEMENT_THRESHOLD) {
+      this.stuckRemaining = 0;
+    } else {
+      this.stuckRemaining += dt;
+      if (this.stuckRemaining >= ATTRACT_STUCK_REPLAN_SECONDS) {
+        this.currentPlan = null;
+        this.currentTarget = null;
+        this.routeIndex = 0;
+        this.planRefreshRemaining = 0;
+        this.activeClusterTarget = null;
+        this.activeClusterKey = null;
+        this.activeClusterInitialValue = 0;
+        this.stuckRemaining = 0;
+      }
+    }
+
+    this.lastPlayerCenter = { x: playerCenter.x, y: playerCenter.y };
   }
 
   #rebuildPlan() {
@@ -673,11 +721,11 @@ export class AttractModePlayerController {
     };
   }
 
-  #getFarthestClusterTargets(cluster, origin) {
-    const orderedCells = [...(cluster?.tiles ?? [])].sort((left, right) => {
+  #getNearestClusterTargets(cluster, origin) {
+    const orderedCells = [...(cluster?.boundaryTiles?.length ? cluster.boundaryTiles : cluster?.tiles ?? [])].sort((left, right) => {
       const leftDistance = Math.abs(left.column - origin.column) + Math.abs(left.row - origin.row);
       const rightDistance = Math.abs(right.column - origin.column) + Math.abs(right.row - origin.row);
-      return rightDistance - leftDistance;
+      return leftDistance - rightDistance;
     });
 
     return orderedCells;
@@ -900,16 +948,20 @@ export class AttractModePlayerController {
       this.activeClusterKey = null;
       this.activeClusterTarget = null;
       this.activeClusterInitialValue = 0;
+      this.currentPlan = null;
+      this.currentTarget = null;
       this.planRefreshRemaining = 0;
       return;
     }
 
     const remainingTiles = this.#getRemainingClusterTiles(activeCluster);
     if (remainingTiles.length === 0) {
-      this.routeIndex = Math.min(this.routeIndex + 1, this.currentPlan?.route?.length ?? this.routeIndex + 1);
+      this.routeIndex = 0;
       this.activeClusterKey = null;
       this.activeClusterTarget = null;
       this.activeClusterInitialValue = 0;
+      this.currentPlan = null;
+      this.currentTarget = null;
       this.planRefreshRemaining = 0;
       return;
     }
@@ -1293,7 +1345,7 @@ export class AttractModePlayerController {
       return this.routePlanCache.get(cacheKey);
     }
 
-    const routePlan = this.#findRouteToTargets(origin, this.#getFarthestClusterTargets(cluster, origin), bounds);
+    const routePlan = this.#findRouteToTargets(origin, this.#getNearestClusterTargets(cluster, origin), bounds);
     this.routePlanCache.set(cacheKey, routePlan);
     return routePlan;
   }
