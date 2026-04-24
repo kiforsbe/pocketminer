@@ -79,6 +79,94 @@
       padding: 18px;
     }
 
+    .attract-banner {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: grid;
+      gap: 6px;
+      justify-items: center;
+      width: min(92vw, 760px);
+      padding: 14px 18px 12px;
+      border: 3px solid rgba(255, 214, 112, 0.9);
+      background:
+        linear-gradient(90deg, rgba(10, 12, 18, 0.98), rgba(46, 8, 8, 0.92) 20%, rgba(90, 20, 20, 0.96) 50%, rgba(46, 8, 8, 0.92) 80%, rgba(10, 12, 18, 0.98)),
+        repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0 10px, transparent 10px 20px);
+      box-shadow:
+        0 0 0 2px rgba(0, 0, 0, 0.6),
+        0 14px 34px rgba(0, 0, 0, 0.45),
+        0 0 22px rgba(255, 186, 73, 0.38);
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      z-index: 30;
+      overflow: hidden;
+    }
+
+    .attract-banner::before,
+    .attract-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .attract-banner::before {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent 28%, transparent 72%, rgba(255, 255, 255, 0.08));
+      mix-blend-mode: screen;
+      opacity: 0.8;
+    }
+
+    .attract-banner::after {
+      background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0 1px, transparent 1px 4px);
+      opacity: 0.28;
+    }
+
+    .attract-banner[hidden] {
+      display: none !important;
+    }
+
+    .attract-banner[data-visible="true"] {
+      animation: attract-banner-pulse 1.35s steps(2, end) infinite;
+    }
+
+    .attract-banner-title,
+    .attract-banner-copy {
+      position: relative;
+      z-index: 1;
+      text-shadow: 0 0 10px rgba(255, 190, 90, 0.45), 0 0 2px rgba(0, 0, 0, 0.9);
+    }
+
+    .attract-banner-title {
+      font-family: "Courier New", Courier, monospace;
+      font-size: clamp(1.1rem, 2.4vw, 2rem);
+      font-weight: 900;
+      color: #ffe9a7;
+      line-height: 1;
+    }
+
+    .attract-banner-copy {
+      font-family: var(--font-ui);
+      font-size: clamp(0.72rem, 1.5vw, 1rem);
+      color: #ffd08a;
+      letter-spacing: 0.28em;
+    }
+
+    @keyframes attract-banner-pulse {
+      0% {
+        transform: translateX(-50%) scale(1);
+        filter: saturate(1);
+      }
+      50% {
+        transform: translateX(-50%) scale(1.015);
+        filter: saturate(1.15) brightness(1.06);
+      }
+      100% {
+        transform: translateX(-50%) scale(1);
+        filter: saturate(1);
+      }
+    }
+
     .intro-overlay {
       --intro-fade-duration: 220ms;
       position: absolute;

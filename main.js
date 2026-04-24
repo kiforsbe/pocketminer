@@ -28,6 +28,8 @@ import {
 import { createPauseScreenController } from "./pauseScreen.js";
 import { createParticleSystem } from "./particleSystem.js";
 import { Player } from "./player.js";
+import { createAttractModeController, createPlayerInputController } from "./playerControllers.js";
+import { AttractModeSystem } from "./attractModeSystem.js";
 import { createPlatformPlacementSystem } from "./platformPlacement.js";
 import { createPickupSystem } from "./pickups.js";
 import { Renderer } from "./renderer.js";
@@ -174,6 +176,9 @@ const renderer = new Renderer(canvas, world);
 const audio = new AudioManager();
 const playerActionSystem = new PlayerActionSystem();
 const playerMiningSystem = new PlayerMiningSystem();
+const playerInputController = createPlayerInputController(input);
+const attractModeController = createAttractModeController();
+let attractModeSystem;
 
 function bindRegistryGroupProperty(target, registry, propertyName, groupName) {
   Object.defineProperty(target, propertyName, {
@@ -233,6 +238,12 @@ const gameState = {
     thirtySeconds: false,
   },
   countdownTickCooldown: 0,
+  introIdleSeconds: 0,
+  attractMode: {
+    active: false,
+    templateName: "",
+    sessionSeed: 0,
+  },
   music: {
     currentStratumName: null,
     currentTrackName: null,
@@ -430,6 +441,37 @@ const endOfRoundSystem = createEndOfRoundSystem({
   },
   onResolveDebt: ({ bank }) => settleDebtForShift(bank),
   onAttemptAmortization: ({ bank }) => attemptDebtAmortization(bank),
+});
+
+attractModeSystem = new AttractModeSystem({
+  audio,
+  gameState,
+  input,
+  musicSystem,
+  introScreenController,
+  pauseScreenController,
+  gameoverScreenController,
+  chestRewardController,
+  cheatCodeController,
+  storeController,
+  endOfRoundSystem,
+  renderer,
+  setWorld: (nextWorld) => { world = nextWorld; },
+  setPlayer: (nextPlayer) => { player = nextPlayer; },
+  setShiftCountdownVisibility,
+  beginShiftCountdown,
+  updatePasswordDisplays,
+  showRoundNotification,
+  getPlatformCapacity,
+  getBombCapacity: () => bombSystem.getCapacity(),
+  getRoundDuration,
+  getShiftCountdownTotalDurationMs,
+  syncDebtForCurrentShift,
+  createInventoryForLoadout,
+  createRoundStats,
+  createWorld: () => new World({ seed: World.createRandomSeed(), kinematicsSystem }),
+  createPlayer,
+  attractModeController,
 });
 
 roundTimer?.addEventListener("click", () => {
@@ -760,6 +802,10 @@ function resetGameToIntro() {
     thirtySeconds: false,
   };
   gameState.countdownTickCooldown = 0;
+  gameState.introIdleSeconds = 0;
+  gameState.attractMode.active = false;
+  gameState.attractMode.templateName = "";
+  gameState.attractMode.sessionSeed = 0;
   gameState.shiftCountdown = {
     active: false,
     stepIndex: -1,
@@ -780,6 +826,7 @@ function resetGameToIntro() {
   setPasswordEntryOpen(passwordPanels[0], false);
   setPasswordEntryOpen(passwordPanels[1], false);
   updatePasswordDisplays();
+  attractModeSystem.reset();
   introScreenController.show();
 }
 
@@ -1099,13 +1146,13 @@ function syncHudActionButtons() {
     return;
   }
 
-  const canEndShift = gameState.phase === "playing";
+  const canEndShift = gameState.phase === "playing" && !gameState.attractMode.active;
   roundTimer.dataset.canEndShift = canEndShift ? "true" : "false";
   if (!canEndShift) {
     roundTimer.dataset.hovered = "false";
   }
   roundTimer.toggleAttribute("disabled", !canEndShift);
-  roundTimer.setAttribute("aria-label", canEndShift ? "End shift" : "Shift timer");
+  roundTimer.setAttribute("aria-label", canEndShift ? "End shift" : (gameState.attractMode.active ? "Attract demo" : "Shift timer"));
 }
 
 function updateShiftCountdown(dt) {
@@ -1126,6 +1173,7 @@ function frame(now) {
   input.update(dt);
   update(dt, now / 1000);
   render();
+  player.controller?.endFrame?.();
   input.endFrame();
   requestAnimationFrame(frame);
 }
@@ -1133,10 +1181,17 @@ function frame(now) {
 function update(dt, timeSeconds) {
   updateTickRateCounter(dt);
   const phaseAtFrameStart = gameState.phase;
+
+  if (attractModeSystem.shouldReturnToTitleOnInput()) {
+    resetGameToIntro();
+    return;
+  }
+
   handleInputShortcuts();
   handleOverlayAdvanceInput(phaseAtFrameStart);
 
   if (gameState.phase === "intro") {
+    attractModeSystem.updateIntroIdleTimer(dt);
     return;
   }
 
@@ -1177,7 +1232,7 @@ function update(dt, timeSeconds) {
   updateRoundNotification(dt);
   checkRoundMilestones();
   playCountdownTickIfNeeded(dt);
-  gameState.hoverTarget = player.update(dt, input, world);
+  gameState.hoverTarget = player.update(dt, world);
   if (player.consumeJump()) {
     audio.playSound("jump", { playbackRate: 0.98 + Math.random() * 0.08 });
   }
@@ -1191,6 +1246,11 @@ function update(dt, timeSeconds) {
   bombSystem.update(dt);
 
   if (player.touchesTileType(world, TILE_TYPES.MAGMA, 0)) {
+    if (gameState.attractMode.active) {
+      attractModeSystem.startAttractNextShift();
+      return;
+    }
+
     audio.playPlayerDeath();
     triggerGameOver({ endingType: "bad" });
     return;
@@ -1219,12 +1279,18 @@ function update(dt, timeSeconds) {
   }
 
   if (gameState.timeLeft <= 0) {
+    if (gameState.attractMode.active) {
+      attractModeSystem.startAttractNextShift();
+      return;
+    }
+
     endOfRoundSystem.endRound();
   }
 }
 
 function render() {
   syncHudActionButtons();
+  attractModeSystem.syncBanner();
   const currentBombDefinition = getToolDefinition(gameState.bombTypeUpgradeId ?? BOMB_TYPE_ROOT_ID);
   renderer.render({
     player,
@@ -1350,6 +1416,9 @@ function refillPlatformChargesIfReady() {
 function startNextRound() {
   gameState.round += 1;
   gameState.phase = "countdown";
+  gameState.attractMode.active = false;
+  gameState.attractMode.templateName = "";
+  gameState.attractMode.sessionSeed = 0;
   gameState.primaryTool = gameState.bombUnlockId ? gameState.primaryTool : "platform";
   gameState.timeLeft = getRoundDuration();
   syncDebtForCurrentShift();
@@ -1384,20 +1453,23 @@ function startNextRound() {
   musicSystem.resetForNextRound({ immediate: true });
   endOfRoundSystem.reset();
   updatePasswordDisplays();
+  attractModeSystem.reset();
   beginShiftCountdown();
 }
 
-function createPlayer() {
+function createPlayer(controller = playerInputController, worldSource = world) {
   const tool = getEquippedTool();
   const nextPlayer = new Player({
-    ...world.getSpawnPosition(),
+    ...worldSource.getSpawnPosition(),
     miningPower: tool.miningPower,
     bonuses: gameState.playerBonuses,
     kinematicsSystem,
     actionSystem: playerActionSystem,
     miningSystem: playerMiningSystem,
+    controller,
   });
   nextPlayer.setRendererContext(renderer);
+  nextPlayer.setController(controller);
   syncPlayerRegistry(nextPlayer);
   return nextPlayer;
 }

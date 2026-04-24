@@ -28,7 +28,7 @@ const DEFAULT_PLAYER_BONUSES = Object.freeze({
 });
 
 export class Player extends Entity {
-  constructor({ x, y, miningPower = DEFAULT_MINING_POWER, bonuses = DEFAULT_PLAYER_BONUSES, kinematicsSystem, actionSystem = null, miningSystem = null }) {
+  constructor({ x, y, miningPower = DEFAULT_MINING_POWER, bonuses = DEFAULT_PLAYER_BONUSES, kinematicsSystem, actionSystem = null, miningSystem = null, controller = null }) {
     super();
     this.transform = this.addComponent("transform", new TransformComponent({
       x,
@@ -56,10 +56,17 @@ export class Player extends Entity {
     this.actionSystem = actionSystem ?? new PlayerActionSystem();
     this.miningSystem = miningSystem ?? new PlayerMiningSystem();
     this.rendererContext = null;
+    this.controller = controller;
   }
 
-  update(dt, input, world) {
-    return this.actionSystem.update(this, dt, input, world);
+  setController(controller) {
+    this.controller = controller;
+    controller?.attachPlayer?.(this);
+  }
+
+  update(dt, world) {
+    this.controller?.update?.(this, dt, world);
+    return this.actionSystem.update(this, dt, this.controller, world);
   }
 
   getMiningTarget(world, pointerWorld) {
