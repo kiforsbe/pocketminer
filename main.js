@@ -28,7 +28,8 @@ import {
 import { createPauseScreenController } from "./pauseScreen.js";
 import { createParticleSystem } from "./particleSystem.js";
 import { Player } from "./player.js";
-import { createAttractModeController, createPlayerInputController } from "./playerControllers.js";
+import { createAttractModeController } from "./attractModePlayerController.js";
+import { createPlayerInputController } from "./playerControllers.js";
 import { AttractModeSystem } from "./attractModeSystem.js";
 import { createPlatformPlacementSystem } from "./platformPlacement.js";
 import { createPickupSystem } from "./pickups.js";

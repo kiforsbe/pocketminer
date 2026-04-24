@@ -1,12 +1,14 @@
 import { DEFAULT_BINDINGS, InputMethod, cloneBindings } from "./inputMethod.js";
 import { GamepadInputMethod } from "./gamepadInputMethod.js";
 import { KeyboardMouseInputMethod } from "./keyboardMouseInputMethod.js";
+import { Vector2d } from "./vector.js";
 
 export class InputSystem extends InputMethod {
   constructor({ keyboardTarget = window, pointerTarget = window, bindings = DEFAULT_BINDINGS } = {}) {
     const bindingMap = cloneBindings(bindings);
     super({ id: "system", bindings: bindingMap });
     this.keyPressListeners = new Set();
+    this.movementVector = new Vector2d();
     this.methods = [
       new GamepadInputMethod(this.bindings),
       new KeyboardMouseInputMethod({
@@ -23,18 +25,17 @@ export class InputSystem extends InputMethod {
   }
 
   #sumVectorValue(name) {
-    const total = this.methods.reduce((vector, method) => {
-      const value = method.getValue(name) ?? { x: 0, y: 0 };
-      return {
-        x: vector.x + (value.x ?? 0),
-        y: vector.y + (value.y ?? 0),
-      };
-    }, { x: 0, y: 0 });
+    const total = this.movementVector.set(0, 0);
+    for (const method of this.methods) {
+      const value = method.getValue(name);
+      if (value) {
+        total.add(value);
+      }
+    }
 
-    return {
-      x: Math.sign(total.x),
-      y: Math.sign(total.y),
-    };
+    total.x = Math.sign(total.x);
+    total.y = Math.sign(total.y);
+    return total;
   }
 
   #firstValue(name, context = {}) {

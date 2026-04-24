@@ -1,4 +1,5 @@
 import { InputMethod } from "./inputMethod.js";
+import { Vector2d } from "./vector.js";
 
 const GAMEPAD_LEFT_STICK_X_AXIS = 0;
 const GAMEPAD_LEFT_STICK_Y_AXIS = 1;
@@ -29,7 +30,7 @@ export class GamepadInputMethod extends InputMethod {
     this.actionsDown = new Set();
     this.actionsPressed = new Set();
     this.actionsReleased = new Set();
-    this.movement = { x: 0, y: 0 };
+    this.movement = new Vector2d();
     this.aim = { x: 0, y: 0, magnitude: 0 };
   }
 
@@ -104,7 +105,7 @@ export class GamepadInputMethod extends InputMethod {
       y += 1;
     }
 
-    return { x: Math.sign(x), y: Math.sign(y) };
+    return this.movement.set(Math.sign(x), Math.sign(y));
   }
 
   #buildActiveInputs(gamepad, movement) {
@@ -152,7 +153,7 @@ export class GamepadInputMethod extends InputMethod {
     const gamepad = this.#getActiveGamepad();
     if (!gamepad) {
       this.connected = false;
-      this.movement = { x: 0, y: 0 };
+      this.movement.set(0, 0);
       this.aim = { x: 0, y: 0, magnitude: 0 };
       this.actionsPressed = new Set();
       this.actionsReleased = new Set(this.actionsDown);
@@ -179,7 +180,7 @@ export class GamepadInputMethod extends InputMethod {
       }
     }
 
-    this.movement = nextMovement;
+    this.movement.copyFrom(nextMovement);
     this.aim = nextAim;
     this.actionsDown = nextInputsDown;
     this.actionsPressed = nextActionsPressed;

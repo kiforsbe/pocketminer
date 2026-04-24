@@ -1,4 +1,5 @@
 import { InputMethod } from "./inputMethod.js";
+import { Vector2d } from "./vector.js";
 
 const PREVENT_DEFAULT_KEY_CODES = Object.freeze(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space", "Tab"]);
 
@@ -17,6 +18,7 @@ export class KeyboardMouseInputMethod extends InputMethod {
       buttonsDown: new Set(),
       buttonsPressed: new Set(),
     };
+    this.movement = new Vector2d();
     this.onKeyDown = (event) => this.#handleKeyDown(event);
     this.onKeyUp = (event) => this.#handleKeyUp(event);
     this.onPointerMove = (event) => this.#handlePointerMove(event);
@@ -125,7 +127,7 @@ export class KeyboardMouseInputMethod extends InputMethod {
       y += 1;
     }
 
-    return { x: Math.sign(x), y: Math.sign(y) };
+    return this.movement.set(Math.sign(x), Math.sign(y));
   }
 
   getPointerWorld(renderer) {

@@ -1,4 +1,5 @@
 import { TILE_SIZE } from "./tile.js";
+import { Vector2d } from "./vector.js";
 
 const JUMP_LAND_DELAY = 0.1;
 const DROP_THROUGH_HOLD_TIME = 0.075;
@@ -15,7 +16,7 @@ export class PlayerActionSystem {
     actions.jumpedThisFrame = false;
 
     const jumpHeld = input.isDown("jump");
-    const movementVector = input.getMovementVector?.() ?? { x: 0, y: 0 };
+    const movementVector = input.getMovementVector?.() ?? Vector2d.zero();
     const pointerWorld = input.getPointerWorld?.(player.rendererContext);
     const pointerIsInPlayArea = Boolean(pointerWorld);
     const directionalMining = input.isDown("mine") && !pointerIsInPlayArea;
