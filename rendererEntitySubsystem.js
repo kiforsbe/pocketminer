@@ -92,10 +92,26 @@ class EntityTypeRenderer extends RendererSubsystem {
 }
 
 class PlayerRenderer extends EntityTypeRenderer {
+  getPlayerAnimationFrame(player) {
+    const animation = player.actions.animation;
+    const animationTime = player.actions.animationTime;
+    const miningSwingInterval = 0.6 / (1 + player.bonuses.swingRate);
+    const animationSet = {
+      idle: { start: 0, frames: 4, fps: 5 },
+      walk: { start: 4, frames: 6, fps: 10 },
+      mining: { start: 10, frames: 4 },
+    }[animation] ?? { start: 0, frames: 4, fps: 5 };
+    const fps = animation === "mining"
+      ? animationSet.frames / miningSwingInterval
+      : animationSet.fps;
+    const frame = Math.floor(animationTime * fps) % animationSet.frames;
+    return animationSet.start + frame;
+  }
+
   draw(player) {
     const drawX = Math.round(player.x - this.camera.x - (PLAYER_FRAME_WIDTH - player.width) * 0.5);
     const drawY = Math.round(player.y - this.camera.y - (PLAYER_FRAME_HEIGHT - player.height));
-    const frame = player.getAnimationFrame();
+    const frame = this.getPlayerAnimationFrame(player);
 
     const didDraw = this.drawSpriteSheetFrame({
       image: this.assets?.spritesheet,
@@ -250,14 +266,15 @@ class BombRenderer extends EntityTypeRenderer {
     const rowCount = sheet ? Math.max(1, Math.floor(sheet.height / frameHeight)) : 1;
 
     for (const bomb of bombs) {
-      const x = bomb.x - this.camera.x;
-      const y = bomb.y - this.camera.y;
+      const ecs = bomb.ecs ?? bomb;
+      const x = ecs.transform.x - this.camera.x;
+      const y = ecs.transform.y - this.camera.y;
       if (!this.isVisible(x, y, frameWidth, frameHeight)) {
         continue;
       }
 
-      const frame = Math.floor((bomb.animationElapsed * 8) % frameCount);
-      const spriteRow = Math.max(0, Math.min(rowCount - 1, bomb.spriteRow ?? 0));
+      const frame = Math.floor((ecs.state.animationElapsed * 8) % frameCount);
+      const spriteRow = Math.max(0, Math.min(rowCount - 1, ecs.state.spriteRow ?? 0));
       const didDraw = this.drawSpriteSheetFrame({
         image: sheet,
         frame,
@@ -303,15 +320,58 @@ class NpcRenderer extends EntityTypeRenderer {
     }
   }
 
+  getSheepBombRenderState(countdown, motion) {
+    if (countdown.phase === "warning") {
+      return {
+        row: 3,
+        frame: Math.min(4, Math.floor((1 - countdown.warningTimeRemaining / 0.8) * 5)),
+      };
+    }
+
+    if (countdown.phase === "explode") {
+      return {
+        row: 4,
+        frame: Math.min(2, Math.floor((1 - countdown.explosionTimeRemaining / 0.42) * 3)),
+      };
+    }
+
+    if (motion.animationState === "walk") {
+      return {
+        row: 1,
+        frame: Math.floor((motion.animationTime * 8) % 5),
+      };
+    }
+
+    if (motion.animationState === "jump") {
+      let frame = 1;
+      if (motion.vy < -80) {
+        frame = 0;
+      } else if (motion.vy > 80) {
+        frame = 2;
+      }
+
+      return {
+        row: 2,
+        frame,
+      };
+    }
+
+    return {
+      row: 0,
+      frame: Math.floor((motion.animationTime * 4) % 3),
+    };
+  }
+
   drawSheepBomb(bomb, sheet, frameWidth, frameHeight) {
-    const drawPosition = bomb.getDrawPosition(this.camera);
+    const ecs = bomb.ecs;
+    const drawPosition = ecs.transform.getDrawPosition(this.camera);
     const x = drawPosition.x;
     const y = drawPosition.y;
     if (!this.isVisible(x, y, 32, 32)) {
       return;
     }
 
-    const renderState = bomb.getRenderState();
+    const renderState = this.getSheepBombRenderState(ecs.countdown, ecs.motion);
     const didDraw = this.drawSpriteSheetFrame({
       image: sheet,
       frame: renderState.frame,
@@ -322,7 +382,7 @@ class NpcRenderer extends EntityTypeRenderer {
       destY: y,
       destWidth: 32,
       destHeight: 32,
-      flipX: bomb.facing < 0,
+      flipX: ecs.motion.facing < 0,
     });
 
     if (!didDraw) {
@@ -330,7 +390,7 @@ class NpcRenderer extends EntityTypeRenderer {
       this.ctx.fillRect(x + 5, y + 8, 22, 16);
     }
 
-    const countdownText = bomb.getCountdownText();
+    const countdownText = ecs.countdown.getCountdownText();
     if (!countdownText) {
       return;
     }

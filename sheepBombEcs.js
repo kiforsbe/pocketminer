@@ -1,48 +1,10 @@
-import { Entity, MotionComponent, TransformComponent } from "./ecsComponents.js";
+import { Entity, MotionComponent, SheepBombCountdownComponent, TransformComponent } from "./ecsComponents.js";
 
 export const SHEEP_BOMB_KIND = "dolly";
 export const SHEEP_BOMB_HITBOX_WIDTH = 24;
 export const SHEEP_BOMB_HITBOX_HEIGHT = 24;
 export const SHEEP_BOMB_SPRITE_WIDTH = 32;
 export const SHEEP_BOMB_SPRITE_HEIGHT = 32;
-export const SHEEP_BOMB_INITIAL_COUNTDOWN_SECONDS = 2;
-export const SHEEP_BOMB_WARNING_SECONDS = 0.8;
-export const SHEEP_BOMB_EXPLOSION_SECONDS = 0.42;
-
-export class SheepBombCountdownComponent {
-  constructor({ damage, blastRadius }) {
-    this.damage = damage;
-    this.blastRadius = blastRadius;
-    this.phase = "active";
-    this.initialCountdownRemaining = SHEEP_BOMB_INITIAL_COUNTDOWN_SECONDS;
-    this.warningTimeRemaining = SHEEP_BOMB_WARNING_SECONDS;
-    this.explosionTimeRemaining = SHEEP_BOMB_EXPLOSION_SECONDS;
-    this.pendingDetonation = false;
-    this.finished = false;
-  }
-
-  consumeDetonation() {
-    if (!this.pendingDetonation) {
-      return false;
-    }
-
-    this.pendingDetonation = false;
-    return true;
-  }
-
-  isFinished() {
-    return this.finished;
-  }
-
-  getCountdownText() {
-    if (this.phase !== "active") {
-      return null;
-    }
-
-    return this.initialCountdownRemaining.toFixed(1);
-  }
-}
-
 export class SheepBombEntity {
   constructor({ x, y, damage, blastRadius }) {
     this.kind = SHEEP_BOMB_KIND;
@@ -247,68 +209,6 @@ export class SheepBombEntity {
 
   set row(value) {
     this.transform.row = value;
-  }
-
-  getDrawPosition(camera) {
-    return this.transform.getDrawPosition(camera);
-  }
-
-  getBlastOrigin() {
-    return this.transform.getBlastOrigin();
-  }
-
-  getCountdownText() {
-    return this.countdown.getCountdownText();
-  }
-
-  getRenderState() {
-    if (this.countdown.phase === "warning") {
-      return {
-        row: 3,
-        frame: Math.min(4, Math.floor((1 - this.countdown.warningTimeRemaining / SHEEP_BOMB_WARNING_SECONDS) * 5)),
-      };
-    }
-
-    if (this.countdown.phase === "explode") {
-      return {
-        row: 4,
-        frame: Math.min(2, Math.floor((1 - this.countdown.explosionTimeRemaining / SHEEP_BOMB_EXPLOSION_SECONDS) * 3)),
-      };
-    }
-
-    if (this.motion.animationState === "walk") {
-      return {
-        row: 1,
-        frame: Math.floor((this.motion.animationTime * 8) % 5),
-      };
-    }
-
-    if (this.motion.animationState === "jump") {
-      let frame = 1;
-      if (this.motion.vy < -80) {
-        frame = 0;
-      } else if (this.motion.vy > 80) {
-        frame = 2;
-      }
-
-      return {
-        row: 2,
-        frame,
-      };
-    }
-
-    return {
-      row: 0,
-      frame: Math.floor((this.motion.animationTime * 4) % 3),
-    };
-  }
-
-  consumeDetonation() {
-    return this.countdown.consumeDetonation();
-  }
-
-  isFinished() {
-    return this.countdown.isFinished();
   }
 
   syncFromLegacyNpc(source) {

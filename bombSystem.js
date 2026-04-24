@@ -1,6 +1,9 @@
 import { TILE_SIZE } from "./tile.js";
 import { BOMB_CAPACITY_ROOT_ID, BOMB_TYPE_ROOT_ID, getToolDefinition } from "./tools.js";
-import { SheepBombNpc } from "./sheepBombNpc.js";
+import { SheepBombEntity } from "./sheepBombEcs.js";
+import { Entity, BombStateComponent, TransformComponent } from "./ecsComponents.js";
+import { BombRuntimeSystem } from "./bombRuntimeSystem.js";
+import { SheepBombSystem } from "./sheepBombSystem.js";
 
 const BOMB_PLACE_RANGE_TILES = 6;
 const BOMB_FALL_GRAVITY = 1400;
@@ -13,8 +16,25 @@ const BOMB_PLAYER_MAX_IMPULSE = 540;
 
 export const BOMB_FUSE_SECONDS = 2;
 
-function isNpcBomb(bomb) {
-  return typeof bomb?.consumeDetonation === "function";
+class BombEntity {
+  constructor({ x, y, column, row, damage, blastRadius, spriteRow = 0 }) {
+    this.entity = new Entity();
+    this.transform = this.entity.addComponent("transform", new TransformComponent({
+      x,
+      y,
+      width: TILE_SIZE,
+      height: TILE_SIZE,
+    }));
+    this.state = this.entity.addComponent("state", new BombStateComponent({
+      fuseRemaining: BOMB_FUSE_SECONDS,
+      damage,
+      blastRadius,
+      spriteRow,
+    }));
+    this.transform.column = column;
+    this.transform.row = row;
+    this.ecs = this.entity;
+  }
 }
 
 export function createBombSystem({
@@ -29,6 +49,8 @@ export function createBombSystem({
   onBrokenTileResult,
   kinematicsSystem,
 }) {
+  const sheepBombSystem = new SheepBombSystem({ kinematicsSystem });
+
   function isBombsUnlocked() {
     return Boolean(gameState.bombUnlockId);
   }
@@ -123,7 +145,10 @@ export function createBombSystem({
   }
 
   function hasBombAt(column, row) {
-    return gameState.bombs.some((bomb) => bomb.column === column && bomb.row === row);
+    return gameState.bombs.some((bomb) => {
+      const bombEntity = bomb?.ecs ?? bomb;
+      return bombEntity.transform?.column === column && bombEntity.transform?.row === row;
+    });
   }
 
   function playerOccupiesCell(column, row) {
@@ -208,13 +233,14 @@ export function createBombSystem({
   }
 
   function getBombOrigin(bomb) {
-    if (typeof bomb?.getBlastOrigin === "function") {
-      return bomb.getBlastOrigin();
+    const bombSource = bomb?.ecs ?? bomb;
+    if (bombSource?.transform) {
+      return bombSource.transform.getBlastOrigin();
     }
 
     return {
-      x: bomb.column * TILE_SIZE + TILE_SIZE * 0.5,
-      y: bomb.row * TILE_SIZE + TILE_SIZE * 0.5,
+      x: bombSource.transform.column * TILE_SIZE + TILE_SIZE * 0.5,
+      y: bombSource.transform.row * TILE_SIZE + TILE_SIZE * 0.5,
     };
   }
 
@@ -223,27 +249,23 @@ export function createBombSystem({
     const blastRadius = currentBomb?.bombBlastRadius ?? DEFAULT_BOMB_BLAST_RADIUS;
 
     if (currentBomb?.bombKind === "dolly") {
-      return new SheepBombNpc({
+      return sheepBombSystem.initialize(new SheepBombEntity({
         x: target.x + 4,
         y: target.y + 8,
         damage,
         blastRadius,
-        kinematicsSystem,
-      });
+      }));
     }
 
-    return {
-      column: target.column,
-      row: target.row,
+    return new BombEntity({
       x: target.x,
       y: target.y,
-      vy: 0,
-      fuseRemaining: BOMB_FUSE_SECONDS,
-      animationElapsed: 0,
+      column: target.column,
+      row: target.row,
       damage,
       blastRadius,
       spriteRow: currentBomb?.bombSpriteRow ?? 0,
-    };
+    });
   }
 
   function placeBomb() {
@@ -311,7 +333,9 @@ export function createBombSystem({
     let brokeAnyTile = false;
     let clearedAnyDebris = false;
     const blastTargets = [];
-    const blastRadius = Math.max(0, bomb.blastRadius ?? BOMB_BLAST_RADIUS);
+    const bombSource = bomb?.ecs ?? bomb;
+    const bombState = bombSource.state ?? bombSource.countdown;
+    const blastRadius = Math.max(0, bombState?.blastRadius ?? BOMB_BLAST_RADIUS);
 
     const bombCenter = getBombOrigin(bomb);
 
@@ -320,8 +344,8 @@ export function createBombSystem({
 
     for (const { columnOffset, rowOffset } of getBlastOffsets(blastRadius)) {
       blastTargets.push({
-        column: bomb.column + columnOffset,
-        row: bomb.row + rowOffset,
+        column: bombEntity.transform.column + columnOffset,
+        row: bombEntity.transform.row + rowOffset,
       });
     }
 
@@ -338,7 +362,7 @@ export function createBombSystem({
           clearedAnyDebris = true;
         }
 
-        const bombDamage = (bomb.damage ?? DEFAULT_BOMB_DAMAGE) * (1 + (gameState.playerBonuses.bombDamage ?? 0));
+        const bombDamage = (bombState?.damage ?? DEFAULT_BOMB_DAMAGE) * (1 + (gameState.playerBonuses.bombDamage ?? 0));
         const miningResult = world.damageTile(column, row, bombDamage, { luck: gameState.playerBonuses.luck });
         if (miningResult.hit) {
           floatingTextSystem.spawnCombatText({
@@ -365,49 +389,13 @@ export function createBombSystem({
     applyImpulseToPlayer(bomb);
   }
 
-  function updateActiveBombs(dt) {
-    const detonations = [];
-    gameState.bombs = gameState.bombs.filter((bomb) => {
-      if (isNpcBomb(bomb)) {
-        bomb.update(dt, getWorld());
-        if (bomb.consumeDetonation()) {
-          detonations.push(bomb);
-        }
-
-        return !bomb.isFinished();
-      }
-
-      const currentRow = Math.floor(bomb.y / TILE_SIZE);
-      const restingY = getBombRestingY(bomb.column, currentRow);
-      const nextVy = bomb.y < restingY ? bomb.vy + BOMB_FALL_GRAVITY * dt : 0;
-      const nextY = Math.min(restingY, bomb.y + nextVy * dt);
-      const settled = nextY >= restingY;
-      const nextBomb = {
-        ...bomb,
-        row: Math.floor(nextY / TILE_SIZE),
-        y: nextY,
-        vy: settled ? 0 : nextVy,
-        fuseRemaining: bomb.fuseRemaining - dt,
-        animationElapsed: bomb.animationElapsed + dt,
-      };
-
-      if (nextBomb.fuseRemaining <= 0) {
-        detonations.push(nextBomb);
-        return false;
-      }
-
-      bomb.row = nextBomb.row;
-      bomb.y = nextBomb.y;
-      bomb.vy = nextBomb.vy;
-      bomb.fuseRemaining = nextBomb.fuseRemaining;
-      bomb.animationElapsed = nextBomb.animationElapsed;
-      return true;
-    });
-
-    for (const bomb of detonations) {
-      detonateBomb(bomb);
-    }
-  }
+  const bombRuntimeSystem = new BombRuntimeSystem({
+    getWorld,
+    getBombRestingY,
+    detonateBomb,
+    fallGravity: BOMB_FALL_GRAVITY,
+    sheepBombSystem,
+  });
 
   return {
     update(dt) {
@@ -425,7 +413,7 @@ export function createBombSystem({
       gameState.bombCooldown = Math.max(0, gameState.bombCooldown - dt);
       refillChargesIfReady();
       placeBomb();
-      updateActiveBombs(dt);
+      gameState.bombs = bombRuntimeSystem.update(gameState.bombs, dt);
     },
 
     refillCharges() {

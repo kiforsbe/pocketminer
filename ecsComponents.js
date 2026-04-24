@@ -240,3 +240,88 @@ export class PickupCollectableComponent {
     this.chest = chest;
   }
 }
+
+export class PlayerActionComponent {
+  constructor() {
+    this.animation = "idle";
+    this.animationTime = 0;
+    this.jumpedThisFrame = false;
+    this.footstepDistance = 0;
+    this.mineCooldown = 0;
+    this.currentMiningTarget = null;
+    this.dropThroughHoldTime = 0;
+    this.dropThroughPlatformRow = null;
+  }
+}
+
+export class PlayerProgressComponent {
+  constructor({ miningPower, bonuses, defaultBonuses }) {
+    this.baseMiningPower = miningPower;
+    this.defaultBonuses = defaultBonuses;
+    this.bonuses = { ...defaultBonuses };
+    this.setPermanentBonuses(bonuses);
+  }
+
+  setPermanentBonuses(bonuses = this.defaultBonuses) {
+    this.bonuses = {
+      ...this.defaultBonuses,
+      ...bonuses,
+    };
+  }
+}
+
+export class BombStateComponent {
+  constructor({
+    vy = 0,
+    fuseRemaining,
+    animationElapsed = 0,
+    damage,
+    blastRadius,
+    spriteRow = 0,
+  }) {
+    this.vy = vy;
+    this.fuseRemaining = fuseRemaining;
+    this.animationElapsed = animationElapsed;
+    this.damage = damage;
+    this.blastRadius = blastRadius;
+    this.spriteRow = spriteRow;
+  }
+}
+
+export const SHEEP_BOMB_INITIAL_COUNTDOWN_SECONDS = 2;
+export const SHEEP_BOMB_WARNING_SECONDS = 0.8;
+export const SHEEP_BOMB_EXPLOSION_SECONDS = 0.42;
+
+export class SheepBombCountdownComponent {
+  constructor({ damage, blastRadius }) {
+    this.damage = damage;
+    this.blastRadius = blastRadius;
+    this.phase = "active";
+    this.initialCountdownRemaining = SHEEP_BOMB_INITIAL_COUNTDOWN_SECONDS;
+    this.warningTimeRemaining = SHEEP_BOMB_WARNING_SECONDS;
+    this.explosionTimeRemaining = SHEEP_BOMB_EXPLOSION_SECONDS;
+    this.pendingDetonation = false;
+    this.finished = false;
+  }
+
+  consumeDetonation() {
+    if (!this.pendingDetonation) {
+      return false;
+    }
+
+    this.pendingDetonation = false;
+    return true;
+  }
+
+  isFinished() {
+    return this.finished;
+  }
+
+  getCountdownText() {
+    if (this.phase !== "active") {
+      return null;
+    }
+
+    return this.initialCountdownRemaining.toFixed(1);
+  }
+}

@@ -15,143 +15,142 @@ const PICKUP_STRONG_MAGNET_THRESHOLD = 2;
 const PICKUP_STRONG_MAGNET_RANGE = TILE_SIZE * 6;
 const PICKUP_MASS_DRAG_PER_VALUE = 1 / 220;
 
-class PickupEntity {
-  constructor({
-    kind = "resource",
-    itemId = null,
-    chest = null,
-    massValue = 1,
+function createPickupEntity({
+  kind = "resource",
+  itemId = null,
+  chest = null,
+  massValue = 1,
+  x,
+  y,
+  vx = 0,
+  vy = 0,
+  grounded = false,
+  rotation = 0,
+  angularVelocity = 0,
+  bobTime = 0,
+  radius,
+  color,
+  glow,
+  accent = null,
+}) {
+  const entity = new Entity();
+  const transform = entity.addComponent("transform", new TransformComponent({
     x,
     y,
-    vx = 0,
-    vy = 0,
-    grounded = false,
-    rotation = 0,
-    angularVelocity = 0,
-    bobTime = 0,
+    width: radius * 2,
+    height: radius * 2,
+    spriteWidth: radius * 2,
+    spriteHeight: radius * 2,
+  }));
+  const physics = entity.addComponent("physics", new PickupPhysicsComponent({
+    vx,
+    vy,
+    grounded,
+    massValue,
+  }));
+  const visual = entity.addComponent("visual", new PickupVisualComponent({
+    kind,
     radius,
     color,
     glow,
-    accent = null,
-  }) {
-    this.entity = new Entity();
-    this.transform = this.entity.addComponent("transform", new TransformComponent({
-      x,
-      y,
-      width: radius * 2,
-      height: radius * 2,
-      spriteWidth: radius * 2,
-      spriteHeight: radius * 2,
-    }));
-    this.physics = this.entity.addComponent("physics", new PickupPhysicsComponent({
-      vx,
-      vy,
-      grounded,
-      massValue,
-    }));
-    this.visual = this.entity.addComponent("visual", new PickupVisualComponent({
-      kind,
-      radius,
-      color,
-      glow,
-      accent,
-      rotation,
-      angularVelocity,
-      bobTime,
-    }));
-    this.collectable = this.entity.addComponent("collectable", new PickupCollectableComponent({
-      itemId,
-      chest,
-    }));
-    this.ecs = this.entity;
-  }
+    accent,
+    rotation,
+    angularVelocity,
+    bobTime,
+  }));
+  const collectable = entity.addComponent("collectable", new PickupCollectableComponent({
+    itemId,
+    chest,
+  }));
 
-  get kind() { return this.visual.kind; }
-  set kind(value) { this.visual.kind = value; }
-  get itemId() { return this.collectable.itemId; }
-  set itemId(value) { this.collectable.itemId = value; }
-  get chest() { return this.collectable.chest; }
-  set chest(value) { this.collectable.chest = value; }
-  get massValue() { return this.physics.massValue; }
-  set massValue(value) { this.physics.massValue = value; }
-  get x() { return this.transform.x; }
-  set x(value) { this.transform.x = value; }
-  get y() { return this.transform.y; }
-  set y(value) { this.transform.y = value; }
-  get vx() { return this.physics.vx; }
-  set vx(value) { this.physics.vx = value; }
-  get vy() { return this.physics.vy; }
-  set vy(value) { this.physics.vy = value; }
-  get grounded() { return this.physics.grounded; }
-  set grounded(value) { this.physics.grounded = value; }
-  get rotation() { return this.visual.rotation; }
-  set rotation(value) { this.visual.rotation = value; }
-  get angularVelocity() { return this.visual.angularVelocity; }
-  set angularVelocity(value) { this.visual.angularVelocity = value; }
-  get bobTime() { return this.visual.bobTime; }
-  set bobTime(value) { this.visual.bobTime = value; }
-  get radius() { return this.visual.radius; }
-  set radius(value) { this.visual.radius = value; }
-  get color() { return this.visual.color; }
-  set color(value) { this.visual.color = value; }
-  get glow() { return this.visual.glow; }
-  set glow(value) { this.visual.glow = value; }
-  get accent() { return this.visual.accent; }
-  set accent(value) { this.visual.accent = value; }
-
-  isTreasure() {
-    return this.kind === "treasure";
-  }
-
-  step(dt) {
-    this.bobTime += dt * PICKUP_BOB_SPEED;
-  }
-
-  applyMagnet({ dx, dy, attraction, dt }) {
-    const distance = Math.max(Math.hypot(dx, dy), 1);
-    this.vx += (dx / distance) * attraction * dt;
-    this.vy += (dy / distance) * attraction * dt;
-  }
-
-  applyGravity(dt) {
-    this.vy += PICKUP_GRAVITY * dt;
-  }
-
-  integrate(dt) {
-    this.x += this.vx * dt;
-    this.y += this.vy * dt;
-    this.rotation += this.angularVelocity * dt;
-    this.grounded = false;
-  }
-
-  resolveCollisions(world) {
-    const floorTile = world.getTileAtPixel(this.x, this.y + this.radius + 1);
-    if (floorTile?.solid) {
-      const row = Math.floor((this.y + this.radius + 1) / 32);
-      this.y = row * 32 - this.radius - 0.01;
-      if (Math.abs(this.vy) > 80) {
-        this.vy *= -0.28;
-      } else {
-        this.vy = 0;
-        this.grounded = true;
+  return {
+    entity,
+    ecs: entity,
+    transform,
+    physics,
+    visual,
+    collectable,
+    get kind() { return visual.kind; },
+    set kind(value) { visual.kind = value; },
+    get itemId() { return collectable.itemId; },
+    set itemId(value) { collectable.itemId = value; },
+    get chest() { return collectable.chest; },
+    set chest(value) { collectable.chest = value; },
+    get massValue() { return physics.massValue; },
+    set massValue(value) { physics.massValue = value; },
+    get x() { return transform.x; },
+    set x(value) { transform.x = value; },
+    get y() { return transform.y; },
+    set y(value) { transform.y = value; },
+    get vx() { return physics.vx; },
+    set vx(value) { physics.vx = value; },
+    get vy() { return physics.vy; },
+    set vy(value) { physics.vy = value; },
+    get grounded() { return physics.grounded; },
+    set grounded(value) { physics.grounded = value; },
+    get rotation() { return visual.rotation; },
+    set rotation(value) { visual.rotation = value; },
+    get angularVelocity() { return visual.angularVelocity; },
+    set angularVelocity(value) { visual.angularVelocity = value; },
+    get bobTime() { return visual.bobTime; },
+    set bobTime(value) { visual.bobTime = value; },
+    get radius() { return visual.radius; },
+    set radius(value) { visual.radius = value; },
+    get color() { return visual.color; },
+    set color(value) { visual.color = value; },
+    get glow() { return visual.glow; },
+    set glow(value) { visual.glow = value; },
+    get accent() { return visual.accent; },
+    set accent(value) { visual.accent = value; },
+    isTreasure() {
+      return visual.kind === "treasure";
+    },
+    step(dt) {
+      visual.bobTime += dt * PICKUP_BOB_SPEED;
+    },
+    applyMagnet({ dx, dy, attraction, dt }) {
+      const distance = Math.max(Math.hypot(dx, dy), 1);
+      physics.vx += (dx / distance) * attraction * dt;
+      physics.vy += (dy / distance) * attraction * dt;
+    },
+    applyGravity(dt) {
+      physics.vy += PICKUP_GRAVITY * dt;
+    },
+    integrate(dt) {
+      transform.x += physics.vx * dt;
+      transform.y += physics.vy * dt;
+      visual.rotation += visual.angularVelocity * dt;
+      physics.grounded = false;
+    },
+    resolveCollisions(world) {
+      const floorTile = world.getTileAtPixel(transform.x, transform.y + visual.radius + 1);
+      if (floorTile?.solid) {
+        const row = Math.floor((transform.y + visual.radius + 1) / 32);
+        transform.y = row * 32 - visual.radius - 0.01;
+        if (Math.abs(physics.vy) > 80) {
+          physics.vy *= -0.28;
+        } else {
+          physics.vy = 0;
+          physics.grounded = true;
+        }
+        physics.vx *= 0.88;
       }
-      this.vx *= 0.88;
-    }
 
-    const leftTile = world.getTileAtPixel(this.x - this.radius, this.y);
-    if (leftTile?.solid) {
-      const column = Math.floor((this.x - this.radius) / 32);
-      this.x = (column + 1) * 32 + this.radius;
-      this.vx = Math.abs(this.vx) * 0.35;
-    }
+      const leftTile = world.getTileAtPixel(transform.x - visual.radius, transform.y);
+      if (leftTile?.solid) {
+        const column = Math.floor((transform.x - visual.radius) / 32);
+        transform.x = (column + 1) * 32 + visual.radius;
+        physics.vx = Math.abs(physics.vx) * 0.35;
+      }
 
-    const rightTile = world.getTileAtPixel(this.x + this.radius, this.y);
-    if (rightTile?.solid) {
-      const column = Math.floor((this.x + this.radius) / 32);
-      this.x = column * 32 - this.radius;
-      this.vx = -Math.abs(this.vx) * 0.35;
-    }
-  }
+      const rightTile = world.getTileAtPixel(transform.x + visual.radius, transform.y);
+      if (rightTile?.solid) {
+        const column = Math.floor((transform.x + visual.radius) / 32);
+        transform.x = column * 32 - visual.radius;
+        physics.vx = -Math.abs(physics.vx) * 0.35;
+      }
+    },
+  };
 }
 
 function getPickupMagnetBonus(player) {
@@ -205,7 +204,7 @@ export function createPickupSystem({
   onTreasureCollected,
 }) {
   function spawnPickup(pickup) {
-    getPickups().push(new PickupEntity(pickup));
+    getPickups().push(createPickupEntity(pickup));
   }
 
   return {

@@ -15,6 +15,8 @@ import { createIntroScreenController } from "./introScreen.js";
 import { Input } from "./inputSystem.js";
 import { createMusicManifest, createMusicSystem } from "./musicSystem.js";
 import { KinematicsSystem } from "./kinematicsSystem.js";
+import { PlayerActionSystem } from "./playerActionSystem.js";
+import { PlayerMiningSystem } from "./playerMiningSystem.js";
 import {
   decodePassword,
   encodePassword,
@@ -169,6 +171,8 @@ let world = new World({ seed: World.createRandomSeed() });
 const renderer = new Renderer(canvas, world);
 const audio = new AudioManager();
 const kinematicsSystem = new KinematicsSystem();
+const playerActionSystem = new PlayerActionSystem();
+const playerMiningSystem = new PlayerMiningSystem();
 
 const gameState = {
   gameMode: DEFAULT_GAME_MODE,
@@ -1374,14 +1378,16 @@ function createPlayer() {
     miningPower: tool.miningPower,
     bonuses: gameState.playerBonuses,
     kinematicsSystem,
+    actionSystem: playerActionSystem,
+    miningSystem: playerMiningSystem,
   });
   nextPlayer.setRendererContext(renderer);
   return nextPlayer;
 }
 
 function syncPlayerBonuses() {
-  player.setMiningPower(getEquippedTool().miningPower);
-  player.setPermanentBonuses(gameState.playerBonuses);
+  player.baseMiningPower = getEquippedTool().miningPower;
+  player.progress.setPermanentBonuses(gameState.playerBonuses);
 }
 
 function handleBrokenTileResult(miningResult, { playOreSound = false, playBreakSound = false } = {}) {
