@@ -247,24 +247,35 @@ class AiDebugRenderer extends EntityTypeRenderer {
     const route = aiDebug.route ?? [];
     const routeIndex = Math.max(0, aiDebug.routeIndex ?? 0);
     const activeRoute = route.slice(routeIndex);
+    const routeCosts = (aiDebug.routeCosts ?? []).slice(routeIndex);
     if (activeRoute.length === 0) {
       return;
     }
 
     const playerCenter = player.getCenter();
+    const finiteCosts = routeCosts.filter((cost) => Number.isFinite(cost));
+    const minCost = finiteCosts.length > 0 ? Math.min(...finiteCosts) : 0;
+    const maxCost = finiteCosts.length > 0 ? Math.max(...finiteCosts) : 1;
     this.ctx.save();
     this.ctx.globalAlpha = 0.8;
     this.ctx.lineWidth = 3;
-    this.ctx.strokeStyle = "rgba(102, 223, 255, 0.9)";
     this.ctx.fillStyle = "rgba(25, 31, 44, 0.95)";
 
-    this.ctx.beginPath();
-    this.ctx.moveTo(playerCenter.x - this.camera.x, playerCenter.y - this.camera.y);
-    for (const step of activeRoute) {
+    let previousPoint = { x: playerCenter.x - this.camera.x, y: playerCenter.y - this.camera.y };
+    for (let index = 0; index < activeRoute.length; index += 1) {
+      const step = activeRoute[index];
       const point = this.#tileCenterToScreen(step.column, step.row);
+      const cost = routeCosts[index] ?? 0;
+      const segmentColor = this.#getRouteCostColor(cost, minCost, maxCost);
+
+      this.ctx.beginPath();
+      this.ctx.moveTo(previousPoint.x, previousPoint.y);
       this.ctx.lineTo(point.x, point.y);
+      this.ctx.strokeStyle = segmentColor;
+      this.ctx.stroke();
+
+      previousPoint = point;
     }
-    this.ctx.stroke();
 
     for (let index = 0; index < activeRoute.length; index += 1) {
       const step = activeRoute[index];
@@ -287,6 +298,33 @@ class AiDebugRenderer extends EntityTypeRenderer {
     }
 
     this.ctx.restore();
+  }
+
+  #getRouteCostColor(cost, minCost, maxCost) {
+    if (!Number.isFinite(cost)) {
+      return "rgba(255, 92, 92, 0.95)";
+    }
+
+    const span = Math.max(0.0001, maxCost - minCost);
+    const normalized = Math.max(0, Math.min(1, (cost - minCost) / span));
+    const low = { r: 104, g: 227, b: 156 };
+    const mid = { r: 102, g: 223, b: 255 };
+    const high = { r: 255, g: 174, b: 92 };
+
+    const lerp = (left, right, t) => Math.round(left + (right - left) * t);
+    const blend = normalized < 0.5
+      ? {
+        r: lerp(low.r, mid.r, normalized * 2),
+        g: lerp(low.g, mid.g, normalized * 2),
+        b: lerp(low.b, mid.b, normalized * 2),
+      }
+      : {
+        r: lerp(mid.r, high.r, (normalized - 0.5) * 2),
+        g: lerp(mid.g, high.g, (normalized - 0.5) * 2),
+        b: lerp(mid.b, high.b, (normalized - 0.5) * 2),
+      };
+
+    return `rgba(${blend.r}, ${blend.g}, ${blend.b}, 0.95)`;
   }
 
   #drawWaypoints(aiDebug) {

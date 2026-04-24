@@ -19,6 +19,9 @@ const ATTRACT_EMPTY_STEP_THRESHOLD = TILE_SIZE * 0.4;
 const ATTRACT_CLUSTER_MAX_SIZE_TILES = 6;
 const ATTRACT_CLUSTER_VISUAL_LIMIT = 10;
 const ATTRACT_CLUSTER_SWITCH_DISTANCE_TILES = 18;
+const ATTRACT_CLUSTER_MIN_MINED_RATIO = 0.7;
+const ATTRACT_VERTICAL_UP_COST_MULTIPLIER = 2;
+const ATTRACT_VERTICAL_DOWN_COST_MULTIPLIER = 0.8;
 const ATTRACT_STATE = Object.freeze({
   SEEKING: "seeking",
   MOVING: "moving",
@@ -61,6 +64,7 @@ export class AttractModePlayerController {
     this.worldTileChangeUnsubscribe = null;
     this.activeClusterKey = null;
     this.activeClusterTarget = null;
+    this.activeClusterInitialValue = 0;
     this.clusterScans = [];
     this.movementVector = new Vector2d();
     this.actionsDown = new Set();
@@ -99,6 +103,7 @@ export class AttractModePlayerController {
     this.clusterScans = [];
     this.activeClusterKey = null;
     this.activeClusterTarget = null;
+    this.activeClusterInitialValue = 0;
     this.movementVector.set(0, 0);
     this.actionsDown.clear();
     this.actionsPressed.clear();
@@ -137,6 +142,7 @@ export class AttractModePlayerController {
     this.clusterCacheDirty = true;
     this.activeClusterKey = null;
     this.activeClusterTarget = null;
+    this.activeClusterInitialValue = 0;
     this.clusterScans = [];
     this.movementVector.set(0, 0);
     this.actionsDown.clear();
@@ -301,6 +307,7 @@ export class AttractModePlayerController {
       waypoints: this.currentPlan?.waypoints?.map((waypoint, index) => ({ ...waypoint, index })) ?? [],
       clusterScans: this.clusterScans.map((cluster) => ({ ...cluster })),
       route: this.currentPlan?.route?.map((step) => ({ ...step })) ?? [],
+      routeCosts: this.currentPlan?.route?.map((step) => this.#getRouteStepCost(step)) ?? [],
       score: this.currentPlan?.score ?? 0,
       tileCount: this.currentPlan?.tileCount ?? 0,
       totalWorth: this.currentPlan?.totalWorth ?? 0,
@@ -504,14 +511,17 @@ export class AttractModePlayerController {
 
   #scoreCluster(cluster, origin) {
     const clusterCenter = this.#getClusterCenter(cluster);
-    const distance = clusterCenter
-      ? Math.abs(clusterCenter.column - origin.column) + Math.abs(clusterCenter.row - origin.row)
-      : 0;
+    const horizontalDistance = clusterCenter ? Math.abs(clusterCenter.column - origin.column) : 0;
+    const verticalDistance = clusterCenter ? clusterCenter.row - origin.row : 0;
+    const upwardTraversalPenalty = verticalDistance < 0 ? Math.abs(verticalDistance) * 48 : 0;
+    const downwardTraversalPenalty = verticalDistance > 0 ? verticalDistance * 16 : 0;
+    const horizontalTraversalPenalty = horizontalDistance * 24;
+    const traversalPenalty = horizontalTraversalPenalty + upwardTraversalPenalty + downwardTraversalPenalty;
 
     return cluster.totalWorth * 24
       + cluster.tileCount * 10
       + cluster.exposedCount * 14
-      + distance * 35;
+      - traversalPenalty;
   }
 
   #buildFallbackClusterScans(origin, bounds, bestPlan) {
@@ -786,6 +796,7 @@ export class AttractModePlayerController {
         if (waypoint) {
           if (!this.activeClusterKey) {
             this.activeClusterKey = waypoint.clusterKey;
+            this.activeClusterInitialValue = this.#getRemainingClusterOreValue(this.#getClusterByKey(waypoint.clusterKey));
             this.activeClusterTarget = null;
           }
 
@@ -804,6 +815,20 @@ export class AttractModePlayerController {
           continue;
         }
         break;
+      }
+
+      const cluster = this.#getClusterAtCell(step.column, step.row);
+      if (cluster) {
+        const clusterKey = this.#getClusterKey(cluster);
+        if (!this.activeClusterKey) {
+          this.activeClusterKey = clusterKey;
+          this.activeClusterInitialValue = this.#getRemainingClusterValue(cluster);
+        }
+
+        if (this.activeClusterKey === clusterKey) {
+          this.activeClusterTarget = { column: step.column, row: step.row };
+          break;
+        }
       }
 
       if (!tile.mineable) {
@@ -830,6 +855,7 @@ export class AttractModePlayerController {
       this.routeIndex = Math.min(this.routeIndex + 1, this.currentPlan?.route?.length ?? this.routeIndex + 1);
       this.activeClusterKey = null;
       this.activeClusterTarget = null;
+      this.activeClusterInitialValue = 0;
       this.planRefreshRemaining = 0;
       return;
     }
@@ -839,7 +865,13 @@ export class AttractModePlayerController {
       this.routeIndex = Math.min(this.routeIndex + 1, this.currentPlan?.route?.length ?? this.routeIndex + 1);
       this.activeClusterKey = null;
       this.activeClusterTarget = null;
+      this.activeClusterInitialValue = 0;
       this.planRefreshRemaining = 0;
+      return;
+    }
+
+    if (!this.#hasMinedEnoughOfActiveCluster(activeCluster)) {
+      this.activeClusterTarget = this.#selectClusterMiningTarget(activeCluster, playerCenter) ?? this.activeClusterTarget;
       return;
     }
 
@@ -847,6 +879,7 @@ export class AttractModePlayerController {
     if (betterCluster) {
       this.activeClusterKey = null;
       this.activeClusterTarget = null;
+      this.activeClusterInitialValue = 0;
       this.currentPlan = null;
       this.currentTarget = null;
       this.routeIndex = 0;
@@ -854,7 +887,7 @@ export class AttractModePlayerController {
       return;
     }
 
-    this.activeClusterTarget = this.#selectClusterMiningTarget(activeCluster, playerCenter) ?? this.activeClusterTarget;
+    this.activeClusterTarget = this.#selectClusterMiningTarget(activeCluster, playerCenter, this.player) ?? this.activeClusterTarget;
   }
 
   #determineState(playerCenter = this.player?.getCenter()) {
@@ -1051,8 +1084,14 @@ export class AttractModePlayerController {
           continue;
         }
 
+        const verticalCostMultiplier = neighbor.row < current.row
+          ? ATTRACT_VERTICAL_UP_COST_MULTIPLIER
+          : neighbor.row > current.row
+          ? ATTRACT_VERTICAL_DOWN_COST_MULTIPLIER
+          : 1;
+
         const neighborKey = this.#getCellKey(neighbor.column, neighbor.row);
-        const tentativeCost = current.g + stepCost;
+        const tentativeCost = current.g + stepCost * verticalCostMultiplier;
         if (tentativeCost >= (gScore.get(neighborKey) ?? Number.POSITIVE_INFINITY)) {
           continue;
         }
@@ -1104,6 +1143,19 @@ export class AttractModePlayerController {
     const patternBias = pattern === "ore-gem" ? 1.15 : pattern === "ore-cluster" ? 0.85 : pattern === "gem-shard" ? 1.45 : 0;
     const worthBias = Math.min(6, worth / 6);
     return Math.max(1.1, 2.1 + (hp / 34) - (worthBias * 0.35) - patternBias);
+  }
+
+  #getRouteStepCost(step) {
+    if (!step || !this.world) {
+      return Number.POSITIVE_INFINITY;
+    }
+
+    const tile = this.world.getTile(step.column, step.row);
+    if (!tile) {
+      return Number.POSITIVE_INFINITY;
+    }
+
+    return this.#getTraversalCost(tile);
   }
 
   #getHeuristic(cell, goals) {
@@ -1209,6 +1261,10 @@ export class AttractModePlayerController {
     return this.clusterCache.find((cluster) => this.#getClusterKey(cluster) === clusterKey) ?? null;
   }
 
+  #getClusterAtCell(column, row) {
+    return this.clusterCache.find((cluster) => (cluster?.tiles ?? []).some((cell) => cell.column === column && cell.row === row)) ?? null;
+  }
+
   #getWaypointForRouteStep(step) {
     if (!step || !this.currentPlan?.waypoints?.length) {
       return null;
@@ -1223,21 +1279,35 @@ export class AttractModePlayerController {
       .filter((cell) => Boolean(cell.tile?.solid && cell.tile.mineable));
   }
 
-  #selectClusterMiningTarget(cluster, playerCenter) {
+  #selectClusterMiningTarget(cluster, playerCenter, player = this.player) {
     const remainingTiles = this.#getRemainingClusterTiles(cluster);
     if (remainingTiles.length === 0) {
       return null;
     }
 
+    const miningRange = TILE_SIZE * ATTRACT_MINING_RANGE_TILES;
     const rankedTiles = remainingTiles
       .map((cell) => ({
         ...cell,
         value: getTargetValue(cell.tile),
         distance: playerCenter ? Math.hypot(this.#getTileCenter(cell.column, cell.row).x - playerCenter.x, this.#getTileCenter(cell.column, cell.row).y - playerCenter.y) : 0,
+        canMineNow: Boolean(player?.getMiningTarget?.(this.world, this.#getTileCenter(cell.column, cell.row))),
+        reachDistance: playerCenter ? Math.hypot(this.#getTileCenter(cell.column, cell.row).x - playerCenter.x, this.#getTileCenter(cell.column, cell.row).y - playerCenter.y) : Number.POSITIVE_INFINITY,
       }))
-      .sort((left, right) => right.value - left.value || left.distance - right.distance);
+      .sort((left, right) => {
+        if (left.canMineNow !== right.canMineNow) {
+          return left.canMineNow ? -1 : 1;
+        }
 
-    const bestTile = rankedTiles[0];
+        if (left.distance !== right.distance) {
+          return left.distance - right.distance;
+        }
+
+        return right.value - left.value;
+      });
+
+    const reachableTile = rankedTiles.find((cell) => cell.reachDistance <= miningRange);
+    const bestTile = reachableTile ?? rankedTiles[0];
     return bestTile ? { column: bestTile.column, row: bestTile.row } : null;
   }
 
@@ -1281,6 +1351,29 @@ export class AttractModePlayerController {
 
   #getRemainingClusterValue(cluster) {
     return this.#getRemainingClusterTiles(cluster).reduce((total, cell) => total + getTargetValue(cell.tile), 0);
+  }
+
+  #getRemainingClusterOreValue(cluster) {
+    return this.#getRemainingClusterTiles(cluster)
+      .filter((cell) => ORE_TILE_TYPES.includes(cell.tile.type))
+      .reduce((total, cell) => total + getTargetValue(cell.tile), 0);
+  }
+
+  #hasMinedEnoughOfActiveCluster(activeCluster) {
+    if (!activeCluster) {
+      return true;
+    }
+
+    const initialValue = this.activeClusterInitialValue > 0
+      ? this.activeClusterInitialValue
+      : this.#getRemainingClusterOreValue(activeCluster);
+    if (initialValue <= 0) {
+      return true;
+    }
+
+    const remainingValue = this.#getRemainingClusterOreValue(activeCluster);
+    const minedRatio = 1 - (remainingValue / initialValue);
+    return minedRatio >= ATTRACT_CLUSTER_MIN_MINED_RATIO;
   }
 
   #getTileCenter(column, row) {
