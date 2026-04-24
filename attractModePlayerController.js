@@ -1,10 +1,14 @@
 import { ITEM_DEFINITIONS } from "./inventory.js";
-import { TILE_SIZE, TILE_TYPES } from "./tile.js";
+import { ORE_TILE_TYPES, TILE_SIZE, TILE_TYPES } from "./tile.js";
 import { Vector2d } from "./vector.js";
 
 const ATTRACT_SCAN_RADIUS_X_TILES = 12;
 const ATTRACT_SCAN_RADIUS_Y_TILES = 8;
 const ATTRACT_MINING_RANGE_TILES = 3;
+const ATTRACT_LOOKAHEAD_WAYPOINTS_MIN = 3;
+const ATTRACT_LOOKAHEAD_WAYPOINTS_MAX = 5;
+const ATTRACT_WAYPOINT_BEAM_WIDTH = 6;
+const ATTRACT_WAYPOINT_CANDIDATE_LIMIT = 12;
 const ATTRACT_PLAN_REFRESH_SECONDS = 0.45;
 const ATTRACT_STATE_REFRESH_SECONDS = 0.16;
 const ATTRACT_STATE_DWELL_SECONDS = 0.35;
@@ -197,6 +201,7 @@ export class AttractModePlayerController {
       stateDwellRemaining: this.stateDwellRemaining,
       target: this.currentTarget ? { ...this.currentTarget } : null,
       goal: this.currentPlan?.goal ? { ...this.currentPlan.goal } : null,
+      waypoints: this.currentPlan?.waypoints?.map((waypoint, index) => ({ ...waypoint, index })) ?? [],
       route: this.currentPlan?.route?.map((step) => ({ ...step })) ?? [],
       score: this.currentPlan?.score ?? 0,
       tileCount: this.currentPlan?.tileCount ?? 0,
@@ -238,27 +243,7 @@ export class AttractModePlayerController {
     const bounds = this.#getSearchBounds(origin);
     const clusters = this.#collectClusters(bounds);
 
-    let bestPlan = null;
-
-    for (const cluster of clusters) {
-      const routePlan = this.#findRouteToTargets(origin, cluster.boundaryTiles.length > 0 ? cluster.boundaryTiles : cluster.tiles, bounds);
-      if (!routePlan) {
-        continue;
-      }
-
-      const score = cluster.totalWorth * 24
-        + cluster.tileCount * 10
-        + cluster.exposedCount * 14
-        - routePlan.cost * 16;
-
-      if (!bestPlan || score > bestPlan.score) {
-        bestPlan = {
-          ...cluster,
-          ...routePlan,
-          score,
-        };
-      }
-    }
+    let bestPlan = this.#findWaypointPlan(origin, clusters, bounds);
 
     if (!bestPlan) {
       bestPlan = this.#findFallbackPlan(origin, bounds);
@@ -269,6 +254,246 @@ export class AttractModePlayerController {
     this.currentTarget = this.#getFocusStep();
     this.state = this.#determineState();
     this.planRefreshRemaining = this.state === ATTRACT_STATE.MINING ? ATTRACT_STATE_REFRESH_SECONDS : ATTRACT_PLAN_REFRESH_SECONDS;
+  }
+
+  #findWaypointPlan(origin, clusters, bounds) {
+    if (!clusters.length) {
+      return null;
+    }
+
+    const candidates = clusters
+      .map((cluster) => ({
+        ...cluster,
+        score: this.#scoreCluster(cluster),
+      }))
+      .sort((left, right) => right.score - left.score)
+      .slice(0, ATTRACT_WAYPOINT_CANDIDATE_LIMIT);
+
+    if (!candidates.length) {
+      return null;
+    }
+
+    const maxWaypoints = Math.min(ATTRACT_LOOKAHEAD_WAYPOINTS_MAX, candidates.length);
+    const initialState = {
+      position: origin,
+      route: [origin],
+      waypoints: [],
+      usedKeys: new Set(),
+      score: 0,
+      tileCount: 0,
+      totalWorth: 0,
+      exposedCount: 0,
+    };
+    let beam = [initialState];
+    let bestState = null;
+
+    for (let depth = 0; depth < maxWaypoints; depth += 1) {
+      const expansions = [];
+
+      for (const state of beam) {
+        for (const cluster of candidates) {
+          const clusterKey = this.#getClusterKey(cluster);
+          if (state.usedKeys.has(clusterKey)) {
+            continue;
+          }
+
+          const goals = cluster.boundaryTiles.length > 0 ? cluster.boundaryTiles : cluster.tiles;
+          const routePlan = this.#findRouteToTargets(state.position, goals, bounds);
+          if (!routePlan) {
+            continue;
+          }
+
+          const route = this.#mergeRouteSegments(state.route, routePlan.route);
+          const waypointScore = cluster.score - routePlan.cost * 16;
+          const waypointInfo = this.#createWaypointInfo(cluster, routePlan, state.waypoints.length);
+          const waypoint = {
+            column: routePlan.goal.column,
+            row: routePlan.goal.row,
+            routeIndex: route.length - 1,
+            tileCount: cluster.tileCount,
+            totalWorth: cluster.totalWorth,
+            exposedCount: cluster.exposedCount,
+            cost: routePlan.cost,
+            score: waypointScore,
+            ...waypointInfo,
+          };
+          const nextState = {
+            position: routePlan.goal,
+            route,
+            waypoints: [...state.waypoints, waypoint],
+            usedKeys: new Set(state.usedKeys).add(clusterKey),
+            score: state.score + waypointScore,
+            tileCount: state.tileCount + cluster.tileCount,
+            totalWorth: state.totalWorth + cluster.totalWorth,
+            exposedCount: state.exposedCount + cluster.exposedCount,
+          };
+
+          expansions.push(nextState);
+          if (!bestState || this.#rankWaypointPlan(nextState) > this.#rankWaypointPlan(bestState)) {
+            bestState = nextState;
+          }
+        }
+      }
+
+      if (expansions.length === 0) {
+        break;
+      }
+
+      expansions.sort((left, right) => this.#rankWaypointPlan(right) - this.#rankWaypointPlan(left));
+      beam = expansions.slice(0, ATTRACT_WAYPOINT_BEAM_WIDTH);
+    }
+
+    const viableStates = [
+      ...beam.filter((state) => state.waypoints.length >= ATTRACT_LOOKAHEAD_WAYPOINTS_MIN),
+      ...(bestState && bestState.waypoints.length >= ATTRACT_LOOKAHEAD_WAYPOINTS_MIN ? [bestState] : []),
+    ];
+
+    const chosenState = viableStates.sort((left, right) => this.#rankWaypointPlan(right) - this.#rankWaypointPlan(left))[0]
+      ?? bestState
+      ?? beam[0]
+      ?? null;
+
+    if (!chosenState || chosenState.waypoints.length === 0) {
+      return null;
+    }
+
+    return {
+      tiles: chosenState.waypoints.map((waypoint) => ({ column: waypoint.column, row: waypoint.row })),
+      boundaryTiles: chosenState.waypoints.map((waypoint) => ({ column: waypoint.column, row: waypoint.row })),
+      tileCount: chosenState.tileCount,
+      totalWorth: chosenState.totalWorth,
+      exposedCount: chosenState.exposedCount,
+      route: chosenState.route,
+      goal: chosenState.waypoints[chosenState.waypoints.length - 1],
+      score: chosenState.score,
+      waypoints: chosenState.waypoints,
+    };
+  }
+
+  #scoreCluster(cluster) {
+    return cluster.totalWorth * 24
+      + cluster.tileCount * 10
+      + cluster.exposedCount * 14;
+  }
+
+  #createWaypointInfo(cluster, routePlan, sequenceIndex) {
+    const whatText = this.#describeCluster(cluster);
+    const valueText = this.#formatShortNumber(cluster.totalWorth);
+    const costText = this.#formatShortNumber(routePlan.cost);
+    const scoreText = this.#formatShortNumber(Math.max(0, Math.round(cluster.score - routePlan.cost * 16)));
+
+    return {
+      whatText: `${sequenceIndex + 1}. ${whatText}`,
+      whyText: `Why: ${valueText} value, ${costText} route cost, ${scoreText} score`,
+    };
+  }
+
+  #createFallbackWaypointInfo(target, routePlan, score) {
+    const tile = this.world.getTile(target.column, target.row);
+    const whatText = tile?.definition?.label ?? "Mineable tile";
+    const valueText = this.#formatShortNumber(getTargetValue(tile));
+    const costText = this.#formatShortNumber(routePlan?.cost ?? 0);
+    const scoreText = this.#formatShortNumber(Math.max(0, Math.round(score)));
+
+    return {
+      whatText: `1. ${whatText}`,
+      whyText: `Why: ${valueText} value, ${costText} route cost, ${scoreText} score`,
+    };
+  }
+
+  #describeCluster(cluster) {
+    const counts = new Map();
+    let oreCount = 0;
+    let chestCount = 0;
+
+    for (const cell of cluster.tiles) {
+      const tile = this.world.getTile(cell.column, cell.row);
+      if (!tile) {
+        continue;
+      }
+
+      counts.set(tile.type, (counts.get(tile.type) ?? 0) + 1);
+      if (tile.type === TILE_TYPES.CHEST) {
+        chestCount += 1;
+      }
+
+      if (ORE_TILE_TYPES.includes(tile.type)) {
+        oreCount += 1;
+      }
+    }
+
+    const rankedTypes = [...counts.entries()].sort((left, right) => right[1] - left[1]);
+    const dominantType = rankedTypes[0]?.[0] ?? null;
+    const dominantCount = rankedTypes[0]?.[1] ?? 0;
+    const dominantTile = cluster.tiles.find((cell) => this.world.getTile(cell.column, cell.row)?.type === dominantType);
+    const dominantLabel = dominantTile ? (this.world.getTile(dominantTile.column, dominantTile.row)?.definition?.label ?? "Mineable tile") : "Mineable tile";
+
+    if (chestCount > 0) {
+      return cluster.tileCount > 1 ? "Treasure-rich pocket" : "Treasure chest";
+    }
+
+    if (ORE_TILE_TYPES.includes(dominantType)) {
+      if (dominantCount === cluster.tileCount) {
+        return `${dominantLabel} cluster`;
+      }
+
+      if (oreCount >= Math.max(2, Math.ceil(cluster.tileCount * 0.5))) {
+        return `${dominantLabel} vein`;
+      }
+
+      return `${dominantLabel} pocket`;
+    }
+
+    if (oreCount > 0) {
+      return `Ore-bearing ${dominantLabel.toLowerCase()} pocket`;
+    }
+
+    return cluster.tileCount > 1 ? `${dominantLabel} pocket` : dominantLabel;
+  }
+
+  #formatShortNumber(value) {
+    const numericValue = Number(value) || 0;
+    const absoluteValue = Math.abs(numericValue);
+    const sign = numericValue < 0 ? "-" : "";
+
+    if (absoluteValue >= 1000) {
+      const scaled = absoluteValue / 1000;
+      const precision = scaled >= 10 ? 0 : 1;
+      return `${sign}${scaled.toFixed(precision).replace(/\.0$/, "")}k`;
+    }
+
+    return `${sign}${Math.round(absoluteValue)}`;
+  }
+
+  #rankWaypointPlan(plan) {
+    if (!plan) {
+      return Number.NEGATIVE_INFINITY;
+    }
+
+    const waypointCount = plan.waypoints?.length ?? 0;
+    const waypointBonus = Math.min(waypointCount, ATTRACT_LOOKAHEAD_WAYPOINTS_MAX) * 220;
+    const minimumBonus = waypointCount >= ATTRACT_LOOKAHEAD_WAYPOINTS_MIN ? 1200 : 0;
+    return plan.score + waypointBonus + minimumBonus;
+  }
+
+  #mergeRouteSegments(route, segment) {
+    if (!route || route.length === 0) {
+      return segment.map((step) => ({ ...step }));
+    }
+
+    if (!segment || segment.length === 0) {
+      return route.map((step) => ({ ...step }));
+    }
+
+    const merged = route.map((step) => ({ ...step }));
+    const last = merged[merged.length - 1];
+    const startIndex = segment[0]?.column === last?.column && segment[0]?.row === last?.row ? 1 : 0;
+
+    for (let index = startIndex; index < segment.length; index += 1) {
+      merged.push({ ...segment[index] });
+    }
+
+    return merged;
   }
 
   #advanceRouteProgress(playerCenter = this.player?.getCenter()) {
@@ -352,6 +577,19 @@ export class AttractModePlayerController {
     }
 
     const routePlan = bestTarget ? this.#findRouteToTargets(origin, [bestTarget], bounds) : null;
+    const waypoint = bestTarget
+      ? {
+        column: bestTarget.column,
+        row: bestTarget.row,
+        routeIndex: routePlan?.route?.length ? routePlan.route.length - 1 : 0,
+        tileCount: 1,
+        totalWorth: getTargetValue(this.world.getTile(bestTarget.column, bestTarget.row)),
+        exposedCount: 1,
+        cost: routePlan?.cost ?? 0,
+        score: bestScore,
+        ...this.#createFallbackWaypointInfo(bestTarget, routePlan, bestScore),
+      }
+      : null;
     return {
       tiles: bestTarget ? [bestTarget] : [],
       boundaryTiles: bestTarget ? [bestTarget] : [],
@@ -362,6 +600,7 @@ export class AttractModePlayerController {
       cost: routePlan?.cost ?? 0,
       goal: routePlan?.goal ?? bestTarget ?? origin,
       score: bestScore,
+      waypoints: waypoint ? [waypoint] : [],
     };
   }
 
@@ -578,6 +817,15 @@ export class AttractModePlayerController {
 
   #getCellKey(column, row) {
     return `${column}:${row}`;
+  }
+
+  #getClusterKey(cluster) {
+    if (!cluster?.tiles?.length) {
+      return "";
+    }
+
+    const anchor = cluster.tiles[0];
+    return this.#getCellKey(anchor.column, anchor.row);
   }
 
   #getTileCenter(column, row) {

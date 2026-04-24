@@ -146,6 +146,7 @@ class AiDebugRenderer extends EntityTypeRenderer {
     this.ctx.lineCap = "round";
 
     this.#drawPath(aiDebug, player);
+    this.#drawWaypoints(aiDebug);
     this.#drawStateLabel(aiDebug, player);
 
     this.ctx.restore();
@@ -194,12 +195,113 @@ class AiDebugRenderer extends EntityTypeRenderer {
     this.ctx.restore();
   }
 
+  #drawWaypoints(aiDebug) {
+    const waypoints = aiDebug.waypoints ?? [];
+    if (waypoints.length === 0) {
+      return;
+    }
+
+    this.ctx.save();
+    this.ctx.font = "700 10px 'Segoe UI'";
+    this.ctx.textAlign = "center";
+    this.ctx.textBaseline = "middle";
+
+    for (let index = 0; index < waypoints.length; index += 1) {
+      const waypoint = waypoints[index];
+      const point = this.#tileCenterToScreen(waypoint.column, waypoint.row);
+      const isCurrent = waypoint.routeIndex === aiDebug.routeIndex;
+      const isFinal = index === waypoints.length - 1;
+      const radius = isFinal ? 8 : 6;
+
+      this.ctx.beginPath();
+      this.ctx.arc(point.x, point.y, radius + 2, 0, Math.PI * 2);
+      this.ctx.fillStyle = "rgba(10, 14, 20, 0.65)";
+      this.ctx.fill();
+
+      this.ctx.beginPath();
+      this.ctx.arc(point.x, point.y, radius, 0, Math.PI * 2);
+      this.ctx.fillStyle = isFinal
+        ? "rgba(255, 205, 92, 0.96)"
+        : isCurrent
+        ? "rgba(118, 255, 186, 0.96)"
+        : "rgba(112, 202, 255, 0.9)";
+      this.ctx.fill();
+
+      this.ctx.lineWidth = 2;
+      this.ctx.strokeStyle = "rgba(10, 14, 20, 0.92)";
+      this.ctx.stroke();
+
+      this.#drawWaypointLabel(point, waypoint, index, isCurrent, isFinal, radius);
+    }
+
+    this.ctx.restore();
+  }
+
+  #drawWaypointLabel(point, waypoint, index, isCurrent, isFinal, radius) {
+    const title = waypoint.whatText ?? `Waypoint ${index + 1}`;
+    const reason = waypoint.whyText ?? "Why: selected by planner";
+    const titleFont = "700 10px 'Segoe UI'";
+    const reasonFont = "600 9px 'Segoe UI'";
+    const gap = 2;
+    const paddingX = 8;
+    const paddingY = 5;
+    const titleHeight = 11;
+    const reasonHeight = 10;
+
+    this.ctx.save();
+    this.ctx.textAlign = "center";
+    this.ctx.textBaseline = "middle";
+
+    this.ctx.font = titleFont;
+    const titleWidth = this.ctx.measureText(title).width;
+    this.ctx.font = reasonFont;
+    const reasonWidth = this.ctx.measureText(reason).width;
+
+    const boxWidth = Math.max(titleWidth, reasonWidth) + paddingX * 2;
+    const boxHeight = paddingY * 2 + titleHeight + gap + reasonHeight;
+    const boxX = point.x - boxWidth * 0.5;
+    const boxY = point.y - radius - boxHeight - 10;
+
+    this.ctx.fillStyle = "rgba(11, 15, 21, 0.72)";
+    this.ctx.strokeStyle = isFinal
+      ? "rgba(255, 210, 96, 0.92)"
+      : isCurrent
+      ? "rgba(118, 255, 186, 0.92)"
+      : "rgba(102, 223, 255, 0.72)";
+    this.ctx.lineWidth = 1.5;
+    this.ctx.beginPath();
+    this.ctx.roundRect(boxX, boxY, boxWidth, boxHeight, 8);
+    this.ctx.fill();
+    this.ctx.stroke();
+
+    this.ctx.beginPath();
+    this.ctx.moveTo(point.x, boxY + boxHeight);
+    this.ctx.lineTo(point.x, point.y - radius - 2);
+    this.ctx.strokeStyle = "rgba(255, 255, 255, 0.15)";
+    this.ctx.lineWidth = 1;
+    this.ctx.stroke();
+
+    this.ctx.font = titleFont;
+    this.ctx.fillStyle = isFinal
+      ? "#ffe39a"
+      : isCurrent
+      ? "#abffd0"
+      : "#e7f4ff";
+    this.ctx.fillText(title, point.x, boxY + paddingY + titleHeight * 0.5);
+
+    this.ctx.font = reasonFont;
+    this.ctx.fillStyle = "rgba(235, 243, 255, 0.92)";
+    this.ctx.fillText(reason, point.x, boxY + paddingY + titleHeight + gap + reasonHeight * 0.5);
+
+    this.ctx.restore();
+  }
+
   #drawStateLabel(aiDebug, player) {
     const playerTransform = player.transform;
     const labelX = playerTransform.x - this.camera.x + playerTransform.width * 0.5;
     const labelY = playerTransform.y - this.camera.y - 26;
     const stateLabel = aiDebug.state ? aiDebug.state.toUpperCase() : "IDLE";
-    const details = `P:${aiDebug.planRefreshRemaining?.toFixed?.(2) ?? "0.00"} S:${aiDebug.score?.toFixed?.(0) ?? "0"}`;
+    const details = `P:${aiDebug.planRefreshRemaining?.toFixed?.(2) ?? "0.00"} W:${aiDebug.waypoints?.length ?? 0} S:${aiDebug.score?.toFixed?.(0) ?? "0"}`;
 
     this.ctx.save();
     this.ctx.font = "700 12px 'Segoe UI'";
