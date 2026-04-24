@@ -814,7 +814,7 @@ export class AttractModePlayerController {
           continue;
         }
 
-        if (this.#isRouteStepReached(step, playerCenter) || this.mineHoldRemaining > 0) {
+        if (this.#isRouteStepReached(step, playerCenter)) {
           this.routeIndex += 1;
           advanced = true;
           continue;
@@ -834,6 +834,11 @@ export class AttractModePlayerController {
           this.activeClusterTarget = { column: step.column, row: step.row };
           break;
         }
+      }
+
+      if (tile.mineable) {
+        this.activeClusterTarget = { column: step.column, row: step.row };
+        break;
       }
 
       if (!tile.mineable) {
@@ -1312,7 +1317,8 @@ export class AttractModePlayerController {
   }
 
   #selectClusterMiningTarget(cluster, playerCenter, player = this.player) {
-    const remainingTiles = this.#getRemainingClusterTiles(cluster);
+    const remainingTiles = this.#getRemainingClusterTiles(cluster)
+      .filter((cell) => ORE_TILE_TYPES.includes(cell.tile.type));
     if (remainingTiles.length === 0) {
       return null;
     }
@@ -1416,15 +1422,33 @@ export class AttractModePlayerController {
   }
 
   #getFocusStep() {
-    if (this.activeClusterTarget) {
-      return this.activeClusterTarget;
-    }
-
     if (!this.currentPlan?.route || this.currentPlan.route.length === 0 || this.routeIndex >= this.currentPlan.route.length) {
-      return null;
+      return this.activeClusterTarget ?? null;
     }
 
-    return this.currentPlan.route[this.routeIndex] ?? null;
+    const currentStep = this.currentPlan.route[this.routeIndex] ?? null;
+    if (!currentStep) {
+      return this.activeClusterTarget ?? null;
+    }
+
+    const currentTile = this.world.getTile(currentStep.column, currentStep.row);
+    if (currentTile?.solid && currentTile.mineable) {
+      return currentStep;
+    }
+
+    for (let index = this.routeIndex + 1; index < this.currentPlan.route.length; index += 1) {
+      const step = this.currentPlan.route[index];
+      if (!step) {
+        continue;
+      }
+
+      const tile = this.world.getTile(step.column, step.row);
+      if (tile?.solid && tile.mineable) {
+        return step;
+      }
+    }
+
+    return this.activeClusterTarget ?? currentStep;
   }
 
   #isRouteWaypointStep(step) {
