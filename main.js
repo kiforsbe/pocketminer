@@ -178,7 +178,9 @@ const audio = new AudioManager();
 const playerActionSystem = new PlayerActionSystem();
 const playerMiningSystem = new PlayerMiningSystem();
 const playerInputController = createPlayerInputController(input);
-const attractModeController = createAttractModeController();
+const attractModeController = createAttractModeController({
+  getGameState: () => gameState,
+});
 let attractModeSystem;
 
 function bindRegistryGroupProperty(target, registry, propertyName, groupName) {

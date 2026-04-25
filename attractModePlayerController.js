@@ -22,7 +22,7 @@ const ATTRACT_CLUSTER_MAX_SIZE_TILES = 6;
 const ATTRACT_CLUSTER_VISUAL_LIMIT = 10;
 const ATTRACT_CLUSTER_SWITCH_DISTANCE_TILES = 18;
 const ATTRACT_CLUSTER_MIN_MINED_RATIO = 0.7;
-const ATTRACT_VERTICAL_UP_COST_MULTIPLIER = 2;
+const ATTRACT_VERTICAL_UP_COST_MULTIPLIER = 5;
 const ATTRACT_VERTICAL_DOWN_COST_MULTIPLIER = 0.8;
 const ATTRACT_STATE = Object.freeze({
   SEEKING: "seeking",
@@ -43,8 +43,9 @@ function getTargetValue(tile) {
 }
 
 export class AttractModePlayerController {
-  constructor() {
+  constructor({ getGameState = null } = {}) {
     this.kind = "npc";
+    this.getGameState = getGameState;
     this.player = null;
     this.world = null;
     this.template = null;
@@ -54,14 +55,16 @@ export class AttractModePlayerController {
     this.state = ATTRACT_STATE.SEEKING;
     this.planRefreshRemaining = 0;
     this.jumpHoldRemaining = 0;
-    this.jumpHoldRemaining = 0;
-    this.jumpDecisionRemaining = 0;
     this.stateDwellRemaining = 0;
     this.jumpDecisionRemaining = 0;
     this.stuckRemaining = 0;
     this.lastPlayerCenter = null;
+    this.escapeMode = null;
+    this.escapePlacementWorld = null;
+    this.escapeMiningTargetWorld = null;
     this.pointerWorld = null;
     this.miningTargetWorld = null;
+    this.placementAimWorld = null;
     this.clusterScanOrigin = null;
     this.clusterScanBounds = null;
     this.clusterCache = [];
@@ -103,8 +106,12 @@ export class AttractModePlayerController {
     this.jumpDecisionRemaining = 0;
     this.stuckRemaining = 0;
     this.lastPlayerCenter = null;
+    this.escapeMode = null;
+    this.escapePlacementWorld = null;
+    this.escapeMiningTargetWorld = null;
     this.pointerWorld = null;
     this.miningTargetWorld = null;
+    this.placementAimWorld = null;
     this.clusterScanOrigin = this.player ? this.#getPlayerTile() : null;
     this.clusterScanBounds = this.clusterScanOrigin ? this.#getScanBounds(this.clusterScanOrigin) : null;
     this.clusterCache = [];
@@ -147,8 +154,12 @@ export class AttractModePlayerController {
     this.jumpDecisionRemaining = 0;
     this.stuckRemaining = 0;
     this.lastPlayerCenter = null;
+    this.escapeMode = null;
+    this.escapePlacementWorld = null;
+    this.escapeMiningTargetWorld = null;
     this.pointerWorld = null;
     this.miningTargetWorld = null;
+    this.placementAimWorld = null;
     this.clusterScanOrigin = null;
     this.clusterScanBounds = null;
     this.clusterCache = [];
@@ -175,6 +186,7 @@ export class AttractModePlayerController {
       this.actionsDown.clear();
       this.pointerWorld = null;
       this.miningTargetWorld = null;
+      this.placementAimWorld = null;
       this.clusterScans = [];
       this.movementVector.set(0, 0);
       return;
@@ -205,6 +217,7 @@ export class AttractModePlayerController {
     const focusCenter = focusStep ? this.#getTileCenter(focusStep.column, focusStep.row) : null;
     const focusDistance = focusCenter ? Math.hypot(focusCenter.x - playerCenter.x, focusCenter.y - playerCenter.y) : Number.POSITIVE_INFINITY;
     const hasValidMiningTarget = Boolean(focusStep && focusCenter && this.player.getMiningTarget(this.world, focusCenter));
+    const escapeMode = this.escapeMode;
     if (!hasValidMiningTarget) {
       this.mineHoldRemaining = 0;
     }
@@ -236,32 +249,52 @@ export class AttractModePlayerController {
       const canMineFocus = hasValidMiningTarget;
       const miningSwingInterval = this.player?.miningSystem?.getMiningSwingInterval?.(this.player) ?? 0.6;
       const desiredMineHold = Math.max(ATTRACT_STATE_DWELL_SECONDS, miningSwingInterval * 5);
-      if (canMineFocus) {
+
+      if (escapeMode === "platform" && this.escapePlacementWorld) {
+        this.pointerWorld = null;
+        this.miningTargetWorld = null;
+        this.placementAimWorld = { ...this.escapePlacementWorld };
+        if (this.jumpDecisionRemaining <= 0) {
+          nextActionsDown.add("usePrimaryTool");
+          this.actionsPressed.add("usePrimaryTool");
+          this.jumpDecisionRemaining = ATTRACT_JUMP_COOLDOWN_SECONDS;
+        }
+      } else if (escapeMode === "mine" && this.escapeMiningTargetWorld) {
+        this.pointerWorld = { ...this.escapeMiningTargetWorld };
+        this.miningTargetWorld = { ...this.escapeMiningTargetWorld };
+        this.placementAimWorld = null;
+        this.mineHoldRemaining = Math.max(this.mineHoldRemaining, desiredMineHold);
+        nextActionsDown.add("mine");
+      } else if (canMineFocus) {
         this.pointerWorld = { x: focusCenter.x, y: focusCenter.y };
         this.miningTargetWorld = { x: focusCenter.x, y: focusCenter.y };
+        this.placementAimWorld = null;
         this.mineHoldRemaining = Math.max(this.mineHoldRemaining, desiredMineHold);
       } else {
         this.miningTargetWorld = null;
+        this.placementAimWorld = null;
       }
 
-      if ((inMiningRange || shouldKeepMining || this.state === ATTRACT_STATE.MINING) && this.mineHoldRemaining > 0) {
+      if (escapeMode !== "platform" && escapeMode !== "mine" && (inMiningRange || shouldKeepMining || this.state === ATTRACT_STATE.MINING) && this.mineHoldRemaining > 0) {
         nextActionsDown.add("mine");
       }
 
-      const shouldEscapeJump = this.jumpHoldRemaining > 0 && this.player.motion.grounded;
-      const shouldJump = shouldEscapeJump || ((this.state === ATTRACT_STATE.SEEKING || this.state === ATTRACT_STATE.MOVING) && this.#shouldJumpTowardsTarget(direction, focusCenter.y));
-      if (shouldJump && this.jumpDecisionRemaining <= 0) {
-        nextActionsDown.add("jump");
-        this.actionsPressed.add("jump");
-        this.jumpDecisionRemaining = ATTRACT_JUMP_COOLDOWN_SECONDS;
-      }
+      if (escapeMode === null) {
+        const shouldJump = (this.state === ATTRACT_STATE.SEEKING || this.state === ATTRACT_STATE.MOVING) && this.#shouldJumpTowardsTarget(direction, focusCenter.y);
+        if (shouldJump && this.jumpDecisionRemaining <= 0) {
+          nextActionsDown.add("jump");
+          this.actionsPressed.add("jump");
+          this.jumpDecisionRemaining = ATTRACT_JUMP_COOLDOWN_SECONDS;
+        }
 
-      if (shouldJump && !this.actionsDown.has("jump")) {
-        this.actionsPressed.add("jump");
+        if (shouldJump && !this.actionsDown.has("jump")) {
+          this.actionsPressed.add("jump");
+        }
       }
     } else {
       this.pointerWorld = null;
       this.miningTargetWorld = null;
+      this.placementAimWorld = null;
     }
 
     this.currentTarget = focusStep;
@@ -307,7 +340,7 @@ export class AttractModePlayerController {
   }
 
   getPlacementAimWorld() {
-    return null;
+    return this.placementAimWorld ?? null;
   }
 
   getDebugSnapshot() {
@@ -368,12 +401,18 @@ export class AttractModePlayerController {
     if (!playerCenter) {
       this.stuckRemaining = 0;
       this.lastPlayerCenter = null;
+      this.escapeMode = null;
+      this.escapePlacementWorld = null;
+      this.escapeMiningTargetWorld = null;
       return;
     }
 
     if (!this.currentPlan) {
       this.stuckRemaining = 0;
       this.lastPlayerCenter = { x: playerCenter.x, y: playerCenter.y };
+      this.escapeMode = null;
+      this.escapePlacementWorld = null;
+      this.escapeMiningTargetWorld = null;
       return;
     }
 
@@ -384,6 +423,9 @@ export class AttractModePlayerController {
 
     if (!previousCenter || movementDelta > ATTRACT_STUCK_MOVEMENT_THRESHOLD) {
       this.stuckRemaining = 0;
+      this.escapeMode = null;
+      this.escapePlacementWorld = null;
+      this.escapeMiningTargetWorld = null;
     } else {
       this.stuckRemaining += dt;
       if (this.stuckRemaining >= ATTRACT_STUCK_REPLAN_SECONDS) {
@@ -394,11 +436,84 @@ export class AttractModePlayerController {
         this.activeClusterTarget = null;
         this.activeClusterKey = null;
         this.activeClusterInitialValue = 0;
+        this.jumpDecisionRemaining = Math.max(this.jumpDecisionRemaining, ATTRACT_JUMP_COOLDOWN_SECONDS * 4);
+        this.escapePlacementWorld = this.#findEscapePlacementWorld();
+        this.escapeMiningTargetWorld = this.#findEscapeMiningTargetWorld(playerCenter);
+        this.escapeMode = this.#isPlatformPrimary() && this.escapePlacementWorld
+          ? "platform"
+          : this.escapeMiningTargetWorld
+          ? "mine"
+          : null;
         this.stuckRemaining = 0;
       }
     }
 
     this.lastPlayerCenter = { x: playerCenter.x, y: playerCenter.y };
+  }
+
+  #isPlatformPrimary() {
+    return this.getGameState?.()?.primaryTool === "platform";
+  }
+
+  #findEscapePlacementWorld() {
+    if (!this.#isPlatformPrimary()) {
+      return null;
+    }
+
+    const playerTile = this.#getPlayerTile();
+    const candidates = [
+      { column: playerTile.column, row: playerTile.row },
+      { column: playerTile.column, row: playerTile.row + 1 },
+      { column: playerTile.column - 1, row: playerTile.row },
+      { column: playerTile.column + 1, row: playerTile.row },
+      { column: playerTile.column - 1, row: playerTile.row + 1 },
+      { column: playerTile.column + 1, row: playerTile.row + 1 },
+      { column: playerTile.column, row: playerTile.row - 1 },
+      { column: playerTile.column - 1, row: playerTile.row - 1 },
+      { column: playerTile.column + 1, row: playerTile.row - 1 },
+    ];
+
+    for (const cell of candidates) {
+      if (!this.world?.canPlacePlatform?.(cell.column, cell.row)) {
+        continue;
+      }
+
+      return this.#getTileCenter(cell.column, cell.row);
+    }
+
+    return null;
+  }
+
+  #findEscapeMiningTargetWorld(playerCenter) {
+    if (!playerCenter) {
+      return null;
+    }
+
+    const playerTile = this.#getPlayerTile();
+    let bestCell = null;
+    let bestScore = Number.POSITIVE_INFINITY;
+
+    for (let row = playerTile.row - 2; row <= playerTile.row + 2; row += 1) {
+      for (let column = playerTile.column - 3; column <= playerTile.column + 3; column += 1) {
+        const tile = this.world?.getTile(column, row);
+        if (!tile?.solid || !tile.mineable) {
+          continue;
+        }
+
+        const center = this.#getTileCenter(column, row);
+        const distance = Math.hypot(center.x - playerCenter.x, center.y - playerCenter.y);
+        const openSides = this.#getNeighborCells(column, row)
+          .filter((neighbor) => this.world?.getTile(neighbor.column, neighbor.row)?.type === TILE_TYPES.EMPTY)
+          .length;
+        const score = distance - openSides * TILE_SIZE * 0.2;
+        if (score < bestScore) {
+          bestScore = score;
+          bestCell = { column, row };
+        }
+      }
+    }
+
+    return bestCell ? this.#getTileCenter(bestCell.column, bestCell.row) : null;
   }
 
   #rebuildPlan() {
@@ -1574,6 +1689,6 @@ export class AttractModePlayerController {
   }
 }
 
-export function createAttractModeController() {
-  return new AttractModePlayerController();
+export function createAttractModeController(options = {}) {
+  return new AttractModePlayerController(options);
 }
