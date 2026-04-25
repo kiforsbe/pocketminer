@@ -123,7 +123,7 @@ export class AttractModePlayerController {
       target: debugTarget,
       goal: this.currentPlan?.goal ? { ...this.currentPlan.goal } : null,
       waypoints: this.currentPlan?.waypoints?.map((waypoint, index) => ({ ...waypoint, index })) ?? [],
-      clusterScans: [],
+      clusterScans: this.clusterScans?.map((cluster) => ({ ...cluster })) ?? [],
       route: this.currentPlan?.route?.map((step) => ({ ...step })) ?? [],
       routeCosts: this.currentPlan?.routeCosts?.slice() ?? [],
       score: this.currentPlan?.score ?? 0,
@@ -163,9 +163,11 @@ export class AttractModePlayerController {
     this.jumpDecisionRemaining = 0;
     this.stuckRemaining = 0;
     this.lastPlayerCenter = null;
+    this.lastCommandMovementX = 0;
     this.pointerWorld = null;
     this.miningTargetWorld = null;
     this.placementAimWorld = null;
+    this.clusterScans = [];
     this.movementVector.set(0, 0);
     this.actionsDown.clear();
     this.actionsPressed.clear();
