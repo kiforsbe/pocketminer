@@ -152,6 +152,7 @@ class AiDebugRenderer extends EntityTypeRenderer {
     this.#drawSeekRange(player);
     this.#drawClusterScans(aiDebug);
     this.#drawPath(aiDebug, player);
+    this.#drawCurrentTarget(aiDebug);
     this.#drawWaypoints(aiDebug);
     this.#drawStateLabel(aiDebug, player);
 
@@ -404,6 +405,38 @@ class AiDebugRenderer extends EntityTypeRenderer {
     this.ctx.restore();
   }
 
+  #drawCurrentTarget(aiDebug) {
+    const target = aiDebug?.target;
+    if (!target) {
+      return;
+    }
+
+    const point = this.#tileCenterToScreen(target.column, target.row);
+    const label = aiDebug.focusTile ? `${aiDebug.focusTile} target` : "Current target";
+
+    this.ctx.save();
+    this.ctx.beginPath();
+    this.ctx.arc(point.x, point.y, 12, 0, Math.PI * 2);
+    this.ctx.strokeStyle = "rgba(255, 209, 102, 0.98)";
+    this.ctx.lineWidth = 3;
+    this.ctx.stroke();
+
+    this.ctx.beginPath();
+    this.ctx.arc(point.x, point.y, 5, 0, Math.PI * 2);
+    this.ctx.fillStyle = "rgba(255, 209, 102, 0.96)";
+    this.ctx.fill();
+
+    this.ctx.font = "700 10px 'Segoe UI'";
+    this.ctx.textAlign = "center";
+    this.ctx.textBaseline = "middle";
+    this.ctx.fillStyle = "rgba(255, 239, 199, 0.96)";
+    this.ctx.strokeStyle = "rgba(10, 14, 20, 0.94)";
+    this.ctx.lineWidth = 3;
+    this.ctx.strokeText(label, point.x, point.y - 18);
+    this.ctx.fillText(label, point.x, point.y - 18);
+    this.ctx.restore();
+  }
+
   #drawWaypointLabel(point, waypoint, index, isCurrent, isFinal, radius) {
     const title = waypoint.whatText ?? `Waypoint ${index + 1}`;
     const reason = waypoint.whyText ?? "Why: selected by planner";
@@ -477,7 +510,9 @@ class AiDebugRenderer extends EntityTypeRenderer {
       `C:${aiDebug.mineCooldown?.toFixed?.(2) ?? "0.00"}`,
     ].join(" ");
 
-    const targetLabel = aiDebug.currentMiningTarget
+    const targetLabel = aiDebug.target
+      ? `POI:${aiDebug.target.column},${aiDebug.target.row}${aiDebug.focusTile ? ` ${aiDebug.focusTile}` : ""}`
+      : aiDebug.currentMiningTarget
       ? `TARGET:${aiDebug.currentMiningTarget.column},${aiDebug.currentMiningTarget.row}`
       : aiDebug.miningTargetWorld
       ? `AIM:${Math.round(aiDebug.miningTargetWorld.x / 32)},${Math.round(aiDebug.miningTargetWorld.y / 32)}`
