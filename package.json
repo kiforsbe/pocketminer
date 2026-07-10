@@ -1,0 +1,9 @@
+{
+  "name": "pocketminer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/",
+    "sim": "node tools/ai-sim.js"
+  }
+}
