@@ -79,6 +79,7 @@ export class AttractAiExecutor {
     this.state = plan ? EXEC_STATE.REACT : EXEC_STATE.IDLE;
     this.reactRemaining = plan ? this.pacing.reactionDelaySeconds : 0;
     this.lastReplanReason = reason;
+    this.dwellRemaining = 0;
     this.stuckSeconds = 0;
     this.bestStepDistance = Infinity;
     this.lastDigHp = null;
@@ -127,19 +128,23 @@ export class AttractAiExecutor {
 
     while (this.stepIndex < this.plan.steps.length && this.#isStepDone(this.plan.steps[this.stepIndex], player)) {
       const doneStep = this.plan.steps[this.stepIndex];
-      if (doneStep.kind === EDGE_KIND.DIG) {
-        this.dwellRemaining = this.pacing.postBreakDwellSeconds;
-      }
-
       this.stepIndex += 1;
       this.stuckSeconds = 0;
       this.bestStepDistance = Infinity;
       this.lastDigHp = null;
       this.platformStateSeconds = 0;
+      if (doneStep.kind === EDGE_KIND.DIG) {
+        this.dwellRemaining = this.pacing.postBreakDwellSeconds;
+        break;
+      }
     }
 
     if (this.stepIndex >= this.plan.steps.length) {
       return "plan-completed";
+    }
+
+    if (this.dwellRemaining > 0) {
+      return null;
     }
 
     const step = this.plan.steps[this.stepIndex];

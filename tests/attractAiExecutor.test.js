@@ -7,11 +7,11 @@ import { AttractAiExecutor, EXEC_STATE, createAiOutput, resetAiOutput } from "..
 
 const DT = 1 / 60;
 
-function setup(map, playerOptions, { pacing } = {}) {
+function setup(map, playerOptions, { pacing, gameState } = {}) {
   const world = new FakeWorld(map);
   const player = fakePlayer(playerOptions);
   const model = new AttractAiWorldModel({ world, player });
-  const executor = new AttractAiExecutor({ model, pacing });
+  const executor = new AttractAiExecutor({ model, pacing, getGameState: gameState ? () => gameState : null });
   const output = createAiOutput();
   return { world, player, model, executor, output };
 }
@@ -151,4 +151,68 @@ test("a step whose cell became danger invalidates the plan", () => {
   model.handleTileChanged({ column: 3, row: 0, previousType: "empty", nextType: "magma" });
   const reason = tick(executor, player, world, output);
   assert.equal(reason, "invalidated");
+});
+
+test("dig watchdog trips when tile hp never decreases", () => {
+  const { player, world, executor, output, model } = setup([
+    ".D..",
+    "####",
+  ], { column: 0, row: 0 }, { pacing: { reactionDelaySeconds: 0, digStuckAfterSeconds: 0.3 } });
+  executor.setPlan(makePlan([{
+    column: 1,
+    row: 0,
+    kind: EDGE_KIND.DIG,
+    seconds: 2,
+    params: { digColumn: 1, digRow: 0 },
+  }]));
+  let reason = null;
+  for (let i = 0; i < 40 && !reason; i += 1) {
+    reason = tick(executor, player, world, output); // nothing ever damages the tile
+  }
+  assert.equal(reason, "stuck");
+  assert.ok(model.getTaintPenalty(1, 0) > 0);
+});
+
+test("platform watchdog trips after the placement timeout", () => {
+  const gameState = { primaryTool: "platform", platformCharges: 0 };
+  const { player, world, executor, output } = setup([
+    "#.#",
+    "#.#",
+    "#.#",
+    "###",
+  ], { column: 1, row: 2 }, { pacing: { reactionDelaySeconds: 0, platformStuckAfterSeconds: 0.3 }, gameState });
+  executor.setPlan(makePlan([{
+    column: 1,
+    row: 0,
+    kind: EDGE_KIND.PLATFORM,
+    seconds: 3,
+    params: { placeColumn: 1, placeRow: 1, mode: "climb" },
+  }]));
+  let reason = null;
+  for (let i = 0; i < 40 && !reason; i += 1) {
+    reason = tick(executor, player, world, output); // no charges -> placement never succeeds
+  }
+  assert.equal(reason, "stuck");
+});
+
+test("dwell holds the same frame a dig completes and setPlan clears stale dwell", () => {
+  const { player, world, executor, output } = setup([
+    ".D..",
+    "####",
+  ], { column: 0, row: 0 }, { pacing: { reactionDelaySeconds: 0, postBreakDwellSeconds: 0.2 } });
+  executor.setPlan(makePlan([
+    { column: 1, row: 0, kind: EDGE_KIND.DIG, seconds: 2, params: { digColumn: 1, digRow: 0 } },
+    { column: 2, row: 0, kind: EDGE_KIND.WALK, seconds: 0.16, params: null },
+  ]));
+  tick(executor, player, world, output);
+  assert.ok(output.actions.has("mine"));
+  // the dig completes: tile opens and the player is moved into the landing cell
+  world.setType(1, 0, "empty");
+  player.transform.x = 1.5 * 32 - 11;
+  tick(executor, player, world, output);
+  assert.equal(output.movementX, 0, "same-frame dwell must suppress driving the next step");
+  assert.ok(executor.dwellRemaining > 0);
+  // a fresh plan must not inherit the dwell
+  executor.setPlan(makePlan([{ column: 3, row: 0, kind: EDGE_KIND.WALK, seconds: 0.16, params: null }]));
+  assert.equal(executor.dwellRemaining, 0);
 });
