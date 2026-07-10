@@ -13,7 +13,7 @@ import {
 } from "./tools.js";
 import { ATTRACT_TEMPLATES } from "./attractTemplates.js";
 
-const ATTRACT_MODE_IDLE_TIMEOUT_SECONDS = 5;
+const ATTRACT_MODE_IDLE_TIMEOUT_SECONDS = 30;
 
 const USER_ACTIVITY_ACTIONS = Object.freeze([
   "left",
