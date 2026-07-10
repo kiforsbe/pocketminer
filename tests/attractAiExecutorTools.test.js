@@ -155,6 +155,54 @@ test("pickup nearby triggers a collect detour that steers toward it and times ou
   assert.ok(sawFollow, "collect detour must time out and resume the plan");
 });
 
+test("bomb placement aborts after 3 failed attempts and applies the tactic cooldown", () => {
+  const gameState = { primaryTool: "platform", bombUnlockId: "bomb-1", bombCharges: 2, bombs: [] };
+  const { world, player, executor, output } = setup([
+    "..DDD.",
+    "######",
+  ], { column: 1, row: 0 }, {
+    gameState,
+    pacing: { bombMinDigSeconds: 4, bombRetrySeconds: 0.05, bombTacticCooldownSeconds: 3 },
+  });
+  executor.setPlan(makePlan([digStep(2, 0), digStep(3, 0), digStep(4, 0)]));
+
+  tick(executor, player, world, output);
+  assert.equal(executor.state, EXEC_STATE.BOMB_PLACE);
+  // no bomb ever appears; run until the tactic gives up
+  let sawAbort = false;
+  for (let i = 0; i < 60; i += 1) {
+    tick(executor, player, world, output);
+    if (executor.state !== EXEC_STATE.BOMB_PLACE && executor.state !== EXEC_STATE.BOMB_RETREAT) {
+      sawAbort = true;
+      break;
+    }
+  }
+  assert.ok(sawAbort, "3 failed placements must abort the bomb tactic");
+  assert.equal(executor.bomb, null);
+  assert.ok(executor.bombTacticCooldownRemaining > 0, "abort must start the tactic cooldown");
+  // cooldown blocks an immediate re-trigger
+  tick(executor, player, world, output);
+  assert.notEqual(executor.state, EXEC_STATE.BOMB_PLACE);
+});
+
+test("bomb retreat refuses to walk into a danger cell", () => {
+  const gameState = { primaryTool: "platform", bombUnlockId: "bomb-1", bombCharges: 2, bombs: [] };
+  const { world, player, executor, output } = setup([
+    "M.DDD.",
+    "######",
+  ], { column: 1, row: 0 }, {
+    gameState,
+    pacing: { bombMinDigSeconds: 4, bombWaitSeconds: 0.5, bombRetreatTiles: 3 },
+  });
+  executor.setPlan(makePlan([digStep(2, 0), digStep(3, 0), digStep(4, 0)]));
+  tick(executor, player, world, output); // triggers BOMB_PLACE
+  gameState.bombs.push({ transform: { column: 1, row: 0 } });
+  tick(executor, player, world, output); // transitions to BOMB_RETREAT
+  assert.equal(executor.state, EXEC_STATE.BOMB_RETREAT);
+  // retreat direction is -1 (away from digs) but (0,0) is inside the magma buffer -> must stand still
+  assert.equal(output.movementX, 0, "retreat must not step into the danger buffer");
+});
+
 test("collected pickup ends the detour immediately", () => {
   const { world, player, executor, output } = setup([
     "......",

@@ -480,6 +480,7 @@ export class AttractAiExecutor {
     if (this.bomb.waitRemaining <= 0) {
       this.bombTacticCooldownRemaining = this.pacing.bombTacticCooldownSeconds;
       this.bomb = null;
+      this.state = EXEC_STATE.FOLLOW;
       return "bomb-detonated";
     }
 
