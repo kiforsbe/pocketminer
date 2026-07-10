@@ -1,0 +1,198 @@
+import fs from "node:fs";
+import { World } from "../world.js";
+import { Player } from "../player.js";
+import { KinematicsSystem } from "../kinematicsSystem.js";
+import { TILE_TYPES } from "../tile.js";
+import { ITEM_DEFINITIONS } from "../inventory.js";
+import { getToolDefinition } from "../tools.js";
+import { createPlatformPlacementSystem } from "../platformPlacement.js";
+import { createBombSystem } from "../bombSystem.js";
+import { createAttractAiController } from "../attractAiController.js";
+import { ATTRACT_TEMPLATES } from "../attractTemplates.js";
+
+const SIM_PLATFORM_CAPACITY = 3;
+const SIM_PLATFORM_COOLDOWN_SECONDS = 6;
+const DT = 1 / 60;
+const STUCK_WINDOW_SECONDS = 5;
+const STUCK_MOVEMENT_MIN_PX = 8;
+const MAX_HARD_RESETS = 2;
+
+function parseArgs(argv) {
+  const args = { shifts: 3, seed: 1000, template: null, duration: 180, trace: null };
+  for (let i = 0; i < argv.length; i += 1) {
+    const key = argv[i];
+    const value = argv[i + 1];
+    if (key === "--shifts") args.shifts = Number(value);
+    if (key === "--seed") args.seed = Number(value);
+    if (key === "--template") args.template = value;
+    if (key === "--duration") args.duration = Number(value);
+    if (key === "--trace") args.trace = value;
+    if (["--shifts", "--seed", "--template", "--duration", "--trace"].includes(key)) i += 1;
+  }
+  return args;
+}
+
+function createSimGameState(template) {
+  const bombUnlocked = Boolean(template.bombUnlockId);
+  return {
+    phase: "playing",
+    primaryTool: bombUnlocked ? (template.primaryTool ?? "platform") : "platform",
+    bombUnlockId: template.bombUnlockId ?? null,
+    bombTypeUpgradeId: template.bombTypeUpgradeId ?? null,
+    bombCapacityUpgradeId: template.bombCapacityUpgradeId ?? null,
+    platformCharges: SIM_PLATFORM_CAPACITY,
+    platformCooldown: 0,
+    bombCharges: 0,
+    bombCooldown: 0,
+    bombs: [],
+    hoverTarget: null,
+    timeLeft: 0,
+    aiDebug: { visible: false },
+    attractMode: { active: true },
+    playerBonuses: {
+      moveSpeed: 0, jumpPower: 0, swingRate: 0, platformCooldown: 0, bombDamage: 0,
+      bombRestock: 0, pickupMagnetism: 0, luck: 0, mastery: 0, toolDamage: 0,
+      ...template.bonuses,
+    },
+  };
+}
+
+function runShift({ template, seed, durationSeconds, tracePath }) {
+  const kinematicsSystem = new KinematicsSystem();
+  const world = new World({ seed, kinematicsSystem });
+  const gameState = createSimGameState(template);
+  const controller = createAttractAiController({ getGameState: () => gameState });
+  const tool = getToolDefinition(template.equippedToolId);
+  const player = new Player({
+    ...world.getSpawnPosition(),
+    miningPower: tool?.miningPower ?? 60,
+    bonuses: gameState.playerBonuses,
+    kinematicsSystem,
+    controller,
+  });
+  player.setController(controller);
+  controller.setSession({ world, template, player });
+
+  const audio = { playSound() {}, playPlayerDeath() {} };
+  let earnings = 0;
+  const onBrokenTileResult = (result) => {
+    if (result?.resource) {
+      earnings += (ITEM_DEFINITIONS[result.resource]?.value ?? 0) * (result.dropCount ?? 1);
+    }
+  };
+
+  const platformSystem = createPlatformPlacementSystem({
+    gameState,
+    input: controller,
+    renderer: {},
+    audio,
+    getPlayer: () => player,
+    getWorld: () => world,
+    getPlatformCapacity: () => SIM_PLATFORM_CAPACITY,
+    getPlatformCooldownDuration: () => SIM_PLATFORM_COOLDOWN_SECONDS,
+  });
+
+  const bombSystem = createBombSystem({
+    gameState,
+    input: controller,
+    renderer: { markTerrainDirty() {} },
+    audio,
+    getPlayer: () => player,
+    getWorld: () => world,
+    floatingTextSystem: { spawnCombatText() {} },
+    particleSystem: { spawnExplosionBurst() {} },
+    onBrokenTileResult,
+    kinematicsSystem,
+  });
+  gameState.bombCharges = bombSystem.getCapacity();
+
+  const violations = [];
+  const totalSteps = Math.ceil(durationSeconds / DT);
+  let lastCenter = player.getCenter();
+  let stuckWindowSeconds = 0;
+  let stuckMovementPx = 0;
+
+  for (let step = 0; step < totalSteps; step += 1) {
+    const t = step * DT;
+    gameState.timeLeft = durationSeconds - t;
+    gameState.platformCooldown = Math.max(0, gameState.platformCooldown - DT);
+    if (gameState.platformCharges < SIM_PLATFORM_CAPACITY && gameState.platformCooldown <= 0) {
+      gameState.platformCharges += 1;
+      if (gameState.platformCharges < SIM_PLATFORM_CAPACITY) {
+        gameState.platformCooldown = SIM_PLATFORM_COOLDOWN_SECONDS;
+      }
+    }
+
+    player.update(DT, world);
+    world.updateFallingDebris(DT);
+    platformSystem.update();
+    bombSystem.update(DT);
+
+    if (controller.isDown("mine")) {
+      const result = player.mine(DT, world);
+      if (result.broken) {
+        onBrokenTileResult(result);
+      }
+    }
+
+    if (player.touchesTileType(world, TILE_TYPES.MAGMA, 0)) {
+      violations.push(`touched magma at t=${t.toFixed(1)}s`);
+      break;
+    }
+
+    const center = player.getCenter();
+    stuckMovementPx += Math.abs(center.x - lastCenter.x) + Math.abs(center.y - lastCenter.y);
+    lastCenter = center;
+    stuckWindowSeconds += DT;
+    if (stuckWindowSeconds >= STUCK_WINDOW_SECONDS) {
+      if (controller.executor?.plan && stuckMovementPx < STUCK_MOVEMENT_MIN_PX) {
+        violations.push(`stuck for ${STUCK_WINDOW_SECONDS}s around t=${t.toFixed(1)}s`);
+      }
+
+      stuckWindowSeconds = 0;
+      stuckMovementPx = 0;
+    }
+
+    controller.endFrame();
+  }
+
+  const events = controller.trace.toJSON().events;
+  const hardResets = events.filter((event) => event.type === "replan" && event.payload.reason === "hard-reset").length;
+  if (hardResets > MAX_HARD_RESETS) {
+    violations.push(`${hardResets} hard resets (max ${MAX_HARD_RESETS})`);
+  }
+
+  if (tracePath) {
+    fs.writeFileSync(tracePath, JSON.stringify(controller.trace.toJSON()));
+  }
+
+  return { earnings, violations, hardResets };
+}
+
+const args = parseArgs(process.argv.slice(2));
+const templates = args.template
+  ? ATTRACT_TEMPLATES.filter((template) => template.name.toLowerCase().includes(args.template.toLowerCase()))
+  : ATTRACT_TEMPLATES;
+
+if (templates.length === 0) {
+  console.error(`No template matches "${args.template}". Available: ${ATTRACT_TEMPLATES.map((t) => t.name).join(", ")}`);
+  process.exit(2);
+}
+
+let anyViolation = false;
+for (let shift = 0; shift < args.shifts; shift += 1) {
+  const template = templates[shift % templates.length];
+  const seed = args.seed + shift;
+  const tracePath = args.trace ? args.trace.replace(/\.json$/i, `-${shift}.json`) : null;
+  const startedAt = performance.now();
+  const result = runShift({ template, seed, durationSeconds: args.duration, tracePath });
+  const wallMs = Math.round(performance.now() - startedAt);
+  const status = result.violations.length === 0 ? "OK " : "FAIL";
+  console.log(`[${status}] shift ${shift} template="${template.name}" seed=${seed} earnings=${result.earnings}€ hardResets=${result.hardResets} wall=${wallMs}ms`);
+  for (const violation of result.violations) {
+    console.log(`       - ${violation}`);
+    anyViolation = true;
+  }
+}
+
+process.exit(anyViolation ? 1 : 0);
