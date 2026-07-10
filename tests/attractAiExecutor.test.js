@@ -1,0 +1,154 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { FakeWorld, fakePlayer } from "./helpers/fakeWorld.js";
+import { AttractAiWorldModel } from "../attractAiWorldModel.js";
+import { EDGE_KIND } from "../attractAiPlanner.js";
+import { AttractAiExecutor, EXEC_STATE, createAiOutput, resetAiOutput } from "../attractAiExecutor.js";
+
+const DT = 1 / 60;
+
+function setup(map, playerOptions, { pacing } = {}) {
+  const world = new FakeWorld(map);
+  const player = fakePlayer(playerOptions);
+  const model = new AttractAiWorldModel({ world, player });
+  const executor = new AttractAiExecutor({ model, pacing });
+  const output = createAiOutput();
+  return { world, player, model, executor, output };
+}
+
+function tick(executor, player, world, output, dt = DT) {
+  resetAiOutput(output);
+  return executor.update({ player, world, dt, output });
+}
+
+function makePlan(steps, goal = { column: steps.at(-1).column, row: steps.at(-1).row, value: 1, kind: "coal" }) {
+  return { goal, rate: 1, costSeconds: 1, steps, candidates: [] };
+}
+
+test("react delay holds still, then walk step steers toward the target", () => {
+  const { player, world, executor, output } = setup([
+    "....",
+    "####",
+  ], { column: 0, row: 0 }, { pacing: { reactionDelaySeconds: 0.1 } });
+  executor.setPlan(makePlan([{ column: 2, row: 0, kind: EDGE_KIND.WALK, seconds: 0.16, params: null }]));
+  assert.equal(executor.state, EXEC_STATE.REACT);
+  tick(executor, player, world, output);
+  assert.equal(output.movementX, 0);
+  for (let i = 0; i < 8; i += 1) {
+    tick(executor, player, world, output);
+  }
+  assert.equal(output.movementX, 1);
+  assert.equal(executor.state, EXEC_STATE.FOLLOW);
+});
+
+test("dig step within reach aims the pointer and mines", () => {
+  const { player, world, executor, output } = setup([
+    ".D..",
+    "####",
+  ], { column: 0, row: 0 }, { pacing: { reactionDelaySeconds: 0 } });
+  executor.setPlan(makePlan([{
+    column: 1,
+    row: 0,
+    kind: EDGE_KIND.DIG,
+    seconds: 2,
+    params: { digColumn: 1, digRow: 0 },
+  }]));
+  tick(executor, player, world, output);
+  assert.equal(executor.state, EXEC_STATE.DIG);
+  assert.ok(output.actions.has("mine"));
+  assert.equal(output.movementX, 0);
+  assert.ok(Math.abs(output.pointerWorld.x - 48) < 1e-9); // center of column 1
+});
+
+test("mineOnly step completes when the tile opens without entering it", () => {
+  const { player, world, executor, output } = setup([
+    ".o",
+    "##",
+  ], { column: 0, row: 0 }, { pacing: { reactionDelaySeconds: 0 } });
+  executor.setPlan(makePlan([{
+    column: 0,
+    row: 0,
+    kind: EDGE_KIND.DIG,
+    seconds: 2,
+    params: { digColumn: 1, digRow: 0, mineOnly: true },
+  }]));
+  tick(executor, player, world, output);
+  assert.ok(output.actions.has("mine"));
+  world.setType(1, 0, "empty");
+  const reason = tick(executor, player, world, output);
+  assert.equal(reason, "plan-completed");
+});
+
+test("jump step holds jump and steers", () => {
+  const { player, world, executor, output } = setup([
+    "...",
+    "..#",
+    "###",
+  ], { column: 0, row: 1 }, { pacing: { reactionDelaySeconds: 0 } });
+  executor.setPlan(makePlan([{ column: 2, row: 0, kind: EDGE_KIND.JUMP, seconds: 0.7, params: null }]));
+  tick(executor, player, world, output);
+  assert.ok(output.actions.has("jump"));
+  assert.equal(output.movementX, 1);
+});
+
+test("watchdog trips on no progress, taints the step cell, escalates to hard-reset", () => {
+  const { player, world, executor, output, model } = setup([
+    "....",
+    "####",
+  ], { column: 0, row: 0 }, { pacing: { reactionDelaySeconds: 0, stuckAfterSeconds: 0.2, hardResetTripCount: 3, hardResetWindowSeconds: 10 } });
+  const plan = () => makePlan([{ column: 3, row: 0, kind: EDGE_KIND.WALK, seconds: 0.16, params: null }]);
+
+  executor.setPlan(plan());
+  let reason = null;
+  for (let i = 0; i < 30 && !reason; i += 1) {
+    reason = tick(executor, player, world, output); // player never moves
+  }
+  assert.equal(reason, "stuck");
+  assert.ok(model.getTaintPenalty(3, 0) > 0);
+
+  executor.setPlan(plan());
+  reason = null;
+  for (let i = 0; i < 30 && !reason; i += 1) {
+    reason = tick(executor, player, world, output);
+  }
+  assert.equal(reason, "stuck");
+
+  executor.setPlan(plan());
+  reason = null;
+  for (let i = 0; i < 30 && !reason; i += 1) {
+    reason = tick(executor, player, world, output);
+  }
+  assert.equal(reason, "hard-reset");
+});
+
+test("steps complete as the player reaches each cell; finishing returns plan-completed", () => {
+  const { player, world, executor, output } = setup([
+    "....",
+    "####",
+  ], { column: 0, row: 0 }, { pacing: { reactionDelaySeconds: 0 } });
+  executor.setPlan(makePlan([
+    { column: 1, row: 0, kind: EDGE_KIND.WALK, seconds: 0.16, params: null },
+    { column: 2, row: 0, kind: EDGE_KIND.WALK, seconds: 0.16, params: null },
+  ]));
+  tick(executor, player, world, output);
+  assert.equal(executor.stepIndex, 0);
+  player.transform.x = 1.5 * 32 - 11; // move center into column 1
+  tick(executor, player, world, output);
+  assert.equal(executor.stepIndex, 1);
+  player.transform.x = 2.5 * 32 - 11;
+  const reason = tick(executor, player, world, output);
+  assert.equal(reason, "plan-completed");
+});
+
+test("a step whose cell became danger invalidates the plan", () => {
+  const { player, world, executor, output, model } = setup([
+    "....",
+    "####",
+  ], { column: 0, row: 0 }, { pacing: { reactionDelaySeconds: 0 } });
+  executor.setPlan(makePlan([{ column: 3, row: 0, kind: EDGE_KIND.WALK, seconds: 0.16, params: null }]));
+  tick(executor, player, world, output);
+  world.setType(3, 0, "magma");
+  model.handleTileChanged({ column: 3, row: 0, previousType: "empty", nextType: "magma" });
+  const reason = tick(executor, player, world, output);
+  assert.equal(reason, "invalidated");
+});
