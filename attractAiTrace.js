@@ -48,7 +48,7 @@ export class AttractAiTrace {
       return;
     }
 
-    this.tickSampleRemaining = TICK_SAMPLE_INTERVAL_SECONDS;
+    this.tickSampleRemaining += TICK_SAMPLE_INTERVAL_SECONDS;
     this.record("tick", buildPayload());
   }
 

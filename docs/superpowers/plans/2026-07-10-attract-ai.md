@@ -1448,7 +1448,7 @@ test("tick samples throttle to 10 Hz", () => {
       return { i };
     });
   }
-  assert.ok(built >= 9 && built <= 11, `expected ~10 samples, got ${built}`);
+  assert.ok(built >= 10 && built <= 11, `expected ~10 samples, got ${built}`);
 });
 
 test("encodeGridRle round-trips a small grid", () => {
@@ -1531,7 +1531,7 @@ export class AttractAiTrace {
       return;
     }
 
-    this.tickSampleRemaining = TICK_SAMPLE_INTERVAL_SECONDS;
+    this.tickSampleRemaining += TICK_SAMPLE_INTERVAL_SECONDS;
     this.record("tick", buildPayload());
   }
 
