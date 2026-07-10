@@ -135,12 +135,161 @@ class PlayerRenderer extends EntityTypeRenderer {
   }
 }
 
+const AI_EDGE_COLORS = Object.freeze({
+  walk: "#7fd77f",
+  fall: "#7fbfff",
+  jump: "#ffd77f",
+  dig: "#ff9f5f",
+  platform: "#df8fff",
+});
+
 class AiDebugRenderer extends EntityTypeRenderer {
   draw(aiDebug, player) {
     if (!aiDebug?.active || !player) {
       return;
     }
-    // Rewritten in the overlay task.
+
+    this.#drawDanger(aiDebug);
+    this.#drawPlan(aiDebug);
+    this.#drawCandidates(aiDebug);
+    this.#drawAim(aiDebug);
+    this.#drawStatus(aiDebug, player);
+  }
+
+  #cellScreen(column, row) {
+    return {
+      x: column * TILE_SIZE - this.camera.x,
+      y: row * TILE_SIZE - this.camera.y,
+    };
+  }
+
+  #drawDanger(aiDebug) {
+    if (typeof aiDebug.isDangerCell !== "function") {
+      return;
+    }
+
+    const startColumn = Math.floor(this.camera.x / TILE_SIZE);
+    const endColumn = Math.ceil((this.camera.x + this.viewport.width) / TILE_SIZE);
+    const startRow = Math.floor(this.camera.y / TILE_SIZE);
+    const endRow = Math.ceil((this.camera.y + this.viewport.height) / TILE_SIZE);
+    this.ctx.save();
+    this.ctx.fillStyle = "rgba(255, 40, 40, 0.14)";
+    for (let row = startRow; row < endRow; row += 1) {
+      for (let column = startColumn; column < endColumn; column += 1) {
+        if (aiDebug.isDangerCell(column, row)) {
+          const point = this.#cellScreen(column, row);
+          this.ctx.fillRect(point.x, point.y, TILE_SIZE, TILE_SIZE);
+        }
+      }
+    }
+    this.ctx.restore();
+  }
+
+  #drawPlan(aiDebug) {
+    const plan = aiDebug.plan;
+    if (!plan?.steps?.length) {
+      return;
+    }
+
+    this.ctx.save();
+    this.ctx.lineWidth = 2;
+    let previous = null;
+    for (let index = 0; index < plan.steps.length; index += 1) {
+      const step = plan.steps[index];
+      const point = this.#cellScreen(step.column, step.row);
+      const centerX = point.x + TILE_SIZE * 0.5;
+      const centerY = point.y + TILE_SIZE * 0.5;
+      const color = AI_EDGE_COLORS[step.kind] ?? "#ffffff";
+      const isCurrent = index === plan.stepIndex;
+
+      if (previous) {
+        this.ctx.strokeStyle = color;
+        this.ctx.globalAlpha = index < plan.stepIndex ? 0.25 : 0.9;
+        this.ctx.beginPath();
+        this.ctx.moveTo(previous.x, previous.y);
+        this.ctx.lineTo(centerX, centerY);
+        this.ctx.stroke();
+      }
+
+      this.ctx.globalAlpha = index < plan.stepIndex ? 0.25 : 1;
+      this.ctx.fillStyle = color;
+      this.ctx.beginPath();
+      this.ctx.arc(centerX, centerY, isCurrent ? 5 : 3, 0, Math.PI * 2);
+      this.ctx.fill();
+      previous = { x: centerX, y: centerY };
+    }
+
+    const goal = this.#cellScreen(plan.goal.column, plan.goal.row);
+    this.ctx.globalAlpha = 1;
+    this.ctx.strokeStyle = "#ffe14d";
+    this.ctx.lineWidth = 2;
+    this.ctx.strokeRect(goal.x + 2, goal.y + 2, TILE_SIZE - 4, TILE_SIZE - 4);
+    this.ctx.fillStyle = "#ffe14d";
+    this.ctx.font = "10px monospace";
+    this.ctx.fillText(`${plan.rate.toFixed(1)} €/s`, goal.x, goal.y - 4);
+    this.ctx.restore();
+  }
+
+  #drawCandidates(aiDebug) {
+    const candidates = aiDebug.candidates ?? [];
+    this.ctx.save();
+    this.ctx.font = "9px monospace";
+    for (let index = 1; index < candidates.length; index += 1) {
+      const candidate = candidates[index];
+      const point = this.#cellScreen(candidate.column, candidate.row);
+      this.ctx.globalAlpha = 0.55;
+      this.ctx.strokeStyle = "#9ad1ff";
+      this.ctx.strokeRect(point.x + 6, point.y + 6, TILE_SIZE - 12, TILE_SIZE - 12);
+      this.ctx.fillStyle = "#9ad1ff";
+      this.ctx.fillText(candidate.rate.toFixed(1), point.x + 2, point.y - 2);
+    }
+    this.ctx.restore();
+  }
+
+  #drawAim(aiDebug) {
+    this.ctx.save();
+    if (aiDebug.pointerWorld) {
+      const x = aiDebug.pointerWorld.x - this.camera.x;
+      const y = aiDebug.pointerWorld.y - this.camera.y;
+      this.ctx.strokeStyle = "#ff6a5f";
+      this.ctx.lineWidth = 2;
+      this.ctx.beginPath();
+      this.ctx.arc(x, y, 7, 0, Math.PI * 2);
+      this.ctx.stroke();
+    }
+
+    if (aiDebug.placementAimWorld) {
+      const x = aiDebug.placementAimWorld.x - this.camera.x;
+      const y = aiDebug.placementAimWorld.y - this.camera.y;
+      this.ctx.strokeStyle = "#df8fff";
+      this.ctx.lineWidth = 2;
+      this.ctx.strokeRect(x - 8, y - 8, 16, 16);
+    }
+    this.ctx.restore();
+  }
+
+  #drawStatus(aiDebug, player) {
+    const lines = [
+      `AI ${String(aiDebug.state ?? "?").toUpperCase()}  step ${aiDebug.plan ? `${aiDebug.plan.stepIndex + 1}/${aiDebug.plan.steps.length}` : "-"}`,
+      `rate ${aiDebug.plan ? aiDebug.plan.rate.toFixed(2) : "-"} €/s  cost ${aiDebug.plan ? aiDebug.plan.costSeconds.toFixed(1) : "-"}s`,
+      `replan: ${aiDebug.lastReplanReason ?? "-"}  flood: ${aiDebug.floodDone ? "done" : "..."}`,
+      `stuck ${aiDebug.watchdog ? aiDebug.watchdog.stuckSeconds.toFixed(2) : "0"}s  trips ${aiDebug.watchdog?.trips ?? 0}`,
+      `in: [${(aiDebug.actionsDown ?? []).join(" ")}] mov ${aiDebug.movementX ?? 0}`,
+    ];
+
+    this.ctx.save();
+    this.ctx.font = "11px monospace";
+    const width = 250;
+    const x = 8;
+    let y = 64;
+    this.ctx.fillStyle = "rgba(10, 12, 20, 0.72)";
+    this.ctx.fillRect(x - 4, y - 12, width, lines.length * 14 + 8);
+    this.ctx.fillStyle = "#d8f0ff";
+    for (const line of lines) {
+      this.ctx.fillText(line, x, y);
+      y += 14;
+    }
+    this.ctx.restore();
   }
 }
 
