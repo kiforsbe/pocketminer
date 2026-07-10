@@ -28,7 +28,7 @@ import {
 import { createPauseScreenController } from "./pauseScreen.js";
 import { createParticleSystem } from "./particleSystem.js";
 import { Player } from "./player.js";
-import { createAttractModeController } from "./attractModePlayerController.js";
+import { createAttractAiController } from "./attractAiController.js";
 import { createPlayerInputController } from "./playerControllers.js";
 import { AttractModeSystem } from "./attractModeSystem.js";
 import { createPlatformPlacementSystem } from "./platformPlacement.js";
@@ -178,7 +178,7 @@ const audio = new AudioManager();
 const playerActionSystem = new PlayerActionSystem();
 const playerMiningSystem = new PlayerMiningSystem();
 const playerInputController = createPlayerInputController(input);
-const attractModeController = createAttractModeController({
+const attractModeController = createAttractAiController({
   getGameState: () => gameState,
 });
 let attractModeSystem;
@@ -362,9 +362,22 @@ const gameoverScreenController = createGameoverScreenController({
   },
 });
 
+// Tool systems must read from the AI controller when an NPC drives the player,
+// and from hardware input otherwise. Same call surface as `input`.
+function activeToolInput() {
+  return player?.controller?.kind === "npc" ? player.controller : input;
+}
+
+const toolInputSource = {
+  isDown: (action) => activeToolInput().isDown(action),
+  wasPressed: (action) => activeToolInput().wasPressed(action),
+  wasReleased: (action) => activeToolInput().wasReleased?.(action) ?? false,
+  getPlacementAimWorld: (context) => activeToolInput().getPlacementAimWorld?.(context) ?? null,
+};
+
 const platformPlacementSystem = createPlatformPlacementSystem({
   gameState,
-  input,
+  input: toolInputSource,
   renderer,
   audio,
   getPlayer: () => player,
@@ -375,7 +388,7 @@ const platformPlacementSystem = createPlatformPlacementSystem({
 
 const bombSystem = createBombSystem({
   gameState,
-  input,
+  input: toolInputSource,
   renderer,
   audio,
   getPlayer: () => player,
