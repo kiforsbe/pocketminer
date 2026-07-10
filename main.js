@@ -493,6 +493,13 @@ attractModeSystem = new AttractModeSystem({
   attractModeController,
 });
 
+const aiTraceButton = document.createElement("button");
+aiTraceButton.id = "ai-trace-download";
+aiTraceButton.textContent = "Save AI trace";
+aiTraceButton.style.cssText = "position:fixed;right:12px;bottom:12px;z-index:40;display:none;";
+aiTraceButton.addEventListener("click", () => window.__aiTrace?.download());
+document.body.appendChild(aiTraceButton);
+
 roundTimer?.addEventListener("click", () => {
   if (gameState.phase !== "playing") {
     return;
@@ -1317,6 +1324,7 @@ function render() {
   attractModeSystem.syncBanner();
   const aiDebug = gameState.aiDebug.visible ? attractModeController.getDebugSnapshot() : null;
   const currentBombDefinition = getToolDefinition(gameState.bombTypeUpgradeId ?? BOMB_TYPE_ROOT_ID);
+  aiTraceButton.style.display = gameState.aiDebug.visible ? "block" : "none";
   renderer.render({
     player,
     world,

@@ -123,6 +123,23 @@ Cheat codes are enabled in the current project build.
 - `IDFA`: grants `+50%` to all player bonus stats
 - `IDKFA`: grants the `IDFA` stat boost plus a stronger loadout upgrade package
 
+## Attract Mode AI Debugging
+
+The attract mode player is driven by a planning AI (`attractAiController.js`).
+
+- Press the AI debug key (see `toggleAiDebug` in `inputMethod.js`) during attract
+  mode to show the live overlay: the planned route color-coded by edge kind,
+  candidate goals with €/s rates, the danger field, and executor status.
+- While the overlay is visible, a "Save AI trace" button appears (also
+  `window.__aiTrace.download()` in the console). The JSON trace records the
+  initial terrain, every planning decision with alternatives, replan reasons,
+  and 10 Hz movement samples.
+- Open `tools/ai-trace-viewer.html` in any browser and drop a trace on it to
+  scrub through the shift on a reconstructed minimap.
+- `node tools/ai-sim.js --shifts 5` runs full headless shifts and fails on
+  invariant violations (magma touch, stuck episodes, excessive hard resets).
+  Add `--trace out.json` to inspect a run in the viewer.
+
 ## Play Online
 
 This repository is now set up to deploy directly to GitHub Pages.
