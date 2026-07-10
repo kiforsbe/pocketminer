@@ -228,3 +228,30 @@ test("dwell holds the same frame a dig completes and setPlan clears stale dwell"
   executor.setPlan(makePlan([{ column: 3, row: 0, kind: EDGE_KIND.WALK, seconds: 0.16, params: null }]));
   assert.equal(executor.dwellRemaining, 0);
 });
+
+test("reactive recovery hops a 1-tile ledge the plan did not encode", () => {
+  const { player, world, executor, output } = setup([
+    "....",
+    "..#.",
+    "####",
+  ], { column: 1, row: 1 }, { pacing: { reactionDelaySeconds: 0 } });
+  // walk step targets (3,1)... which is blocked by the ledge at (2,1); above it (2,0) is open
+  executor.setPlan(makePlan([{ column: 3, row: 1, kind: EDGE_KIND.WALK, seconds: 0.16, params: null }]));
+  tick(executor, player, world, output);
+  assert.equal(output.movementX, 1);
+  assert.ok(output.actions.has("jump"), "must hop the unplanned ledge");
+});
+
+test("reactive recovery mines through an unplanned blocker when it cannot hop", () => {
+  const { player, world, executor, output } = setup([
+    "#..#",
+    ".D..",
+    "####",
+  ], { column: 0, row: 1 }, { pacing: { reactionDelaySeconds: 0 } });
+  // walk step targets (3,1); dirt at (1,1) blocks; ceiling at (0,0) prevents the hop
+  // (hop needs (1,0) and (0,0) open — (0,0) is solid, so hop unavailable; dirt within reach -> mine)
+  executor.setPlan(makePlan([{ column: 3, row: 1, kind: EDGE_KIND.WALK, seconds: 0.16, params: null }]));
+  tick(executor, player, world, output);
+  assert.ok(output.actions.has("mine"), "must chew through the blocker");
+  assert.equal(output.movementX, 0);
+});

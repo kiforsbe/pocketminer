@@ -1832,6 +1832,33 @@ test("dwell holds the same frame a dig completes and setPlan clears stale dwell"
   executor.setPlan(makePlan([{ column: 3, row: 0, kind: EDGE_KIND.WALK, seconds: 0.16, params: null }]));
   assert.equal(executor.dwellRemaining, 0);
 });
+
+test("reactive recovery hops a 1-tile ledge the plan did not encode", () => {
+  const { player, world, executor, output } = setup([
+    "....",
+    "..#.",
+    "####",
+  ], { column: 1, row: 1 }, { pacing: { reactionDelaySeconds: 0 } });
+  // walk step targets (3,1)... which is blocked by the ledge at (2,1); above it (2,0) is open
+  executor.setPlan(makePlan([{ column: 3, row: 1, kind: EDGE_KIND.WALK, seconds: 0.16, params: null }]));
+  tick(executor, player, world, output);
+  assert.equal(output.movementX, 1);
+  assert.ok(output.actions.has("jump"), "must hop the unplanned ledge");
+});
+
+test("reactive recovery mines through an unplanned blocker when it cannot hop", () => {
+  const { player, world, executor, output } = setup([
+    "#..#",
+    ".D..",
+    "####",
+  ], { column: 0, row: 1 }, { pacing: { reactionDelaySeconds: 0 } });
+  // walk step targets (3,1); dirt at (1,1) blocks; ceiling at (0,0) prevents the hop
+  // (hop needs (1,0) and (0,0) open — (0,0) is solid, so hop unavailable; dirt within reach -> mine)
+  executor.setPlan(makePlan([{ column: 3, row: 1, kind: EDGE_KIND.WALK, seconds: 0.16, params: null }]));
+  tick(executor, player, world, output);
+  assert.ok(output.actions.has("mine"), "must chew through the blocker");
+  assert.equal(output.movementX, 0);
+});
 ```
 
 - [ ] **Step 2: Run the test to verify it fails**
@@ -1915,6 +1942,7 @@ export class AttractAiExecutor {
     this.collectScanRemaining = 0;
     this.bomb = null;
     this.bombTacticCooldownRemaining = 0;
+    this.recoveryMineTarget = null;
   }
 
   setPlan(plan, { reason = "planned" } = {}) {
@@ -1929,6 +1957,7 @@ export class AttractAiExecutor {
     this.lastDigHp = null;
     this.platformStateSeconds = 0;
     this.bomb = null;
+    this.recoveryMineTarget = null;
   }
 
   update({ player, world, dt, output }) {
@@ -2081,6 +2110,20 @@ export class AttractAiExecutor {
       return null;
     }
 
+    if (this.recoveryMineTarget) {
+      const { column, row } = this.recoveryMineTarget;
+      const tile = this.model.world.getTile(column, row);
+      const hp = tile?.hp ?? null;
+      if (hp !== this.lastDigHp) {
+        this.lastDigHp = hp;
+        this.stuckSeconds = 0;
+        return null;
+      }
+
+      this.stuckSeconds += dt;
+      return this.stuckSeconds >= this.pacing.stuckAfterSeconds ? this.#trip(step) : null;
+    }
+
     const stepPoint = cellCenter(step.column, step.row);
     const center = player.getCenter();
     const distance = Math.hypot(stepPoint.x - center.x, stepPoint.y - center.y);
@@ -2106,10 +2149,12 @@ export class AttractAiExecutor {
   }
 
   #driveStep(step, player, world, output) {
+    this.recoveryMineTarget = null;
     switch (step.kind) {
       case EDGE_KIND.WALK:
         this.state = EXEC_STATE.FOLLOW;
         this.#steerToward(step, player, output);
+        this.#applyReactiveRecovery(player, output);
         break;
       case EDGE_KIND.FALL:
         this.state = EXEC_STATE.FOLLOW;
@@ -2117,6 +2162,7 @@ export class AttractAiExecutor {
         if (step.params?.dropThroughPlatform) {
           output.actions.add("dropPlatform");
         }
+        this.#applyReactiveRecovery(player, output);
         break;
       case EDGE_KIND.JUMP:
         this.state = EXEC_STATE.FOLLOW;
@@ -2151,6 +2197,7 @@ export class AttractAiExecutor {
     if (this.model.isOpen(dig.digColumn, dig.digRow)) {
       this.state = EXEC_STATE.FOLLOW;
       this.#steerToward(step, player, output);
+      this.#applyReactiveRecovery(player, output);
       return;
     }
 
@@ -2166,6 +2213,50 @@ export class AttractAiExecutor {
 
     this.state = EXEC_STATE.FOLLOW;
     this.#steerToward({ column: dig.digColumn, row: dig.digRow }, player, output);
+  }
+
+  // Reactive obstacle recovery: the plan's step chain only encodes intent for the
+  // destination cell, not the geometry between here and there. When the player's
+  // real position has drifted off the planned cell chain (bomb knockback, a
+  // dig-then-fall landing at a non-centered x, ...), a WALK/FALL step (or the
+  // dig-open/steer branch of #driveDig) can keep commanding movement into a
+  // 1-tile ledge or wall the plan never saw. Detect that here and either hop it
+  // (if the cells above are clear) or chew through it (if it's mineable and in
+  // reach). Returns true when it issued a mine action, so the caller/watchdog can
+  // track that as progress instead of a stall.
+  #applyReactiveRecovery(player, output) {
+    if (output.movementX === 0 || !player.motion?.grounded) {
+      return false;
+    }
+
+    const center = player.getCenter();
+    const column = Math.floor(center.x / TILE_SIZE);
+    const row = Math.floor(center.y / TILE_SIZE);
+    const frontColumn = column + output.movementX;
+    if (this.model.isOpen(frontColumn, row) || this.model.isDanger(frontColumn, row)) {
+      return false;
+    }
+
+    // 1-tile step-up hop: front blocked, but the cells above are clear
+    if (this.model.isOpen(frontColumn, row - 1) && this.model.isOpen(column, row - 1) && !this.model.isDanger(frontColumn, row - 1)) {
+      output.actions.add("jump");
+      return false;
+    }
+
+    // otherwise chew through the blocker when it's mineable and in reach
+    const digSeconds = this.model.getDigSeconds(frontColumn, row);
+    if (Number.isFinite(digSeconds)) {
+      const target = cellCenter(frontColumn, row);
+      if (Math.hypot(target.x - center.x, target.y - center.y) <= MINING_REACH_PX) {
+        output.movementX = 0;
+        output.pointerWorld = target;
+        output.actions.add("mine");
+        this.recoveryMineTarget = { column: frontColumn, row };
+        return true;
+      }
+    }
+
+    return false;
   }
 
   #drivePlatform(step, player, world, output) {
@@ -2238,7 +2329,7 @@ export class AttractAiExecutor {
 - [ ] **Step 4: Run the test to verify it passes**
 
 Run: `node --test tests/attractAiExecutor.test.js`
-Expected: PASS (7 tests)
+Expected: PASS (13 tests)
 
 - [ ] **Step 5: Commit**
 
