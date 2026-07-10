@@ -123,7 +123,7 @@ export class PlayerActionSystem {
         continue;
       }
 
-      const platformY = row * TILE_SIZE + 8;
+      const platformY = world.getPlatformSurfaceY(row);
       const feetBottom = transform.y + transform.height;
       if (Math.abs(feetBottom - platformY) <= 1.5) {
         return row;
