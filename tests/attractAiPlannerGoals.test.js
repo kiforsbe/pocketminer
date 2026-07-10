@@ -1,0 +1,79 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { FakeWorld, fakePlayer } from "./helpers/fakeWorld.js";
+import { AttractAiWorldModel } from "../attractAiWorldModel.js";
+import { AttractAiPlanner, EDGE_KIND } from "../attractAiPlanner.js";
+
+function plannerFor(map, start) {
+  const world = new FakeWorld(map);
+  const player = fakePlayer();
+  const model = new AttractAiWorldModel({ world, player });
+  const planner = new AttractAiPlanner({ model });
+  planner.startFlood(start.column, start.row);
+  while (!planner.stepFlood(50)) { /* flood */ }
+  return { world, model, planner };
+}
+
+test("chooses the closer of two equal-value ores", () => {
+  const { planner } = plannerFor([
+    "o.....o",
+    "#######",
+  ], { column: 2, row: 0 });
+  const plan = planner.choosePlan({});
+  assert.ok(plan);
+  assert.equal(plan.goal.column, 0);
+  assert.ok(plan.candidates.length >= 2);
+  assert.ok(plan.candidates[0].rate >= plan.candidates[1].rate);
+});
+
+test("prefers high value over slightly closer low value", () => {
+  const { planner } = plannerFor([
+    "o...g..",
+    "#######",
+  ], { column: 2, row: 0 });
+  // gold (value 14) two tiles away beats coal (value 1) two tiles away
+  const plan = planner.choosePlan({});
+  assert.equal(plan.goal.column, 4);
+});
+
+test("plan ends with a step that mines the goal tile", () => {
+  const { planner } = plannerFor([
+    "..o",
+    "###",
+  ], { column: 0, row: 0 });
+  const plan = planner.choosePlan({});
+  const lastStep = plan.steps[plan.steps.length - 1];
+  assert.equal(lastStep.kind, EDGE_KIND.DIG);
+  assert.equal(lastStep.params.digColumn, 2);
+  assert.equal(lastStep.params.digRow, 0);
+});
+
+test("ceiling ore is reachable via a mineOnly stance below it", () => {
+  const { planner } = plannerFor([
+    "#o#",
+    "...",
+    "...",
+    "###",
+  ], { column: 0, row: 2 });
+  const plan = planner.choosePlan({});
+  assert.ok(plan, "ceiling ore should be minable from the floor below");
+  const lastStep = plan.steps[plan.steps.length - 1];
+  assert.equal(lastStep.params?.mineOnly, true);
+});
+
+test("targets whose cost exceeds remaining time are excluded", () => {
+  const { planner } = plannerFor([
+    "......o",
+    "#######",
+  ], { column: 0, row: 0 });
+  const plan = planner.choosePlan({ timeLeft: 3.5 }); // reach ~0.96s + dig, buffer 3s excludes it
+  assert.equal(plan, null);
+});
+
+test("returns null when no value targets remain", () => {
+  const { planner } = plannerFor([
+    "...",
+    "###",
+  ], { column: 0, row: 0 });
+  assert.equal(planner.choosePlan({}), null);
+});

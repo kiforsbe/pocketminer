@@ -22,6 +22,16 @@ const MAX_JUMP_ACROSS_TILES = 3;
 const MAX_FALL_TILES = 60;
 const FLOOD_ITERATIONS_PER_BUDGET_CHECK = 128;
 const JUMP_ARC_SAMPLES = 8;
+const MIN_GOAL_SECONDS = 0.5;
+const GOAL_TIME_BUFFER_SECONDS = 3;
+const GOAL_TIME_DISCOUNT_FRACTION = 0.5;
+const DEBUG_CANDIDATE_COUNT = 5;
+// stance offsets from which an adjacent-but-not-entered tile can be mined
+// (all within the 3-tile cursor reach; executor re-validates real reach)
+const MINE_STANCE_OFFSETS = Object.freeze([
+  { dx: -1, dy: 0 }, { dx: 1, dy: 0 }, { dx: 0, dy: -1 }, { dx: 0, dy: 1 },
+  { dx: -1, dy: 1 }, { dx: 1, dy: 1 }, { dx: 0, dy: 2 }, { dx: -1, dy: 2 }, { dx: 1, dy: 2 },
+]);
 
 class MinHeap {
   constructor() {
@@ -309,6 +319,110 @@ export class AttractAiPlanner {
     }
 
     return edges;
+  }
+
+  choosePlan({ timeLeft = Infinity } = {}) {
+    if (!this.floodDone) {
+      return null;
+    }
+
+    let best = null;
+    const candidates = [];
+    for (const target of this.model.getValueTargets()) {
+      const reach = this.#bestReach(target);
+      if (!reach) {
+        continue;
+      }
+
+      if (reach.totalSeconds > Math.max(0, timeLeft - GOAL_TIME_BUFFER_SECONDS)) {
+        continue;
+      }
+
+      let rate = target.value / Math.max(MIN_GOAL_SECONDS, reach.totalSeconds);
+      if (Number.isFinite(timeLeft) && reach.totalSeconds > timeLeft * 0.5) {
+        rate *= GOAL_TIME_DISCOUNT_FRACTION;
+      }
+
+      const candidate = {
+        column: target.column,
+        row: target.row,
+        value: target.value,
+        kind: target.kind,
+        reachSeconds: reach.totalSeconds,
+        rate,
+        stance: reach.stance,
+      };
+      candidates.push(candidate);
+      if (!best || rate > best.rate) {
+        best = candidate;
+      }
+    }
+
+    if (!best) {
+      return null;
+    }
+
+    const steps = this.#buildGoalSteps(best);
+    if (!steps || steps.length === 0) {
+      return null;
+    }
+
+    candidates.sort((left, right) => right.rate - left.rate);
+    return {
+      goal: { column: best.column, row: best.row, value: best.value, kind: best.kind },
+      rate: best.rate,
+      costSeconds: best.reachSeconds,
+      steps,
+      candidates: candidates.slice(0, DEBUG_CANDIDATE_COUNT).map(({ stance, ...rest }) => rest),
+    };
+  }
+
+  #bestReach(target) {
+    const digSeconds = this.model.getDigSeconds(target.column, target.row);
+    let best = null;
+
+    const directCost = this.costTo(target.column, target.row);
+    if (Number.isFinite(directCost)) {
+      best = { totalSeconds: directCost, stance: null };
+    }
+
+    if (Number.isFinite(digSeconds)) {
+      for (const { dx, dy } of MINE_STANCE_OFFSETS) {
+        const stanceColumn = target.column + dx;
+        const stanceRow = target.row + dy;
+        const stanceCost = this.costTo(stanceColumn, stanceRow);
+        if (!Number.isFinite(stanceCost)) {
+          continue;
+        }
+
+        const totalSeconds = stanceCost + digSeconds;
+        if (!best || totalSeconds < best.totalSeconds) {
+          best = { totalSeconds, stance: { column: stanceColumn, row: stanceRow } };
+        }
+      }
+    }
+
+    return best;
+  }
+
+  #buildGoalSteps(candidate) {
+    if (!candidate.stance) {
+      return this.buildPath(candidate.column, candidate.row);
+    }
+
+    const steps = this.buildPath(candidate.stance.column, candidate.stance.row);
+    if (!steps) {
+      return null;
+    }
+
+    steps.push({
+      column: candidate.stance.column,
+      row: candidate.stance.row,
+      kind: EDGE_KIND.DIG,
+      seconds: this.model.getDigSeconds(candidate.column, candidate.row),
+      params: { digColumn: candidate.column, digRow: candidate.row, mineOnly: true },
+    });
+    return steps;
   }
 
   #index(column, row) {
