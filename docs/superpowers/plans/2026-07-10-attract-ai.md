@@ -639,17 +639,20 @@ test("platform climb is unavailable with no charges and no cooldown ticking", ()
   assert.equal(Number.isFinite(planner.costTo(1, 1)), false);
 });
 
-test("taints add cost", () => {
+test("taints add cost when the route must pass through the tainted cell", () => {
+  // ceiling at row 0 blocks jump arcs, forcing walks to the tainted target
   const map = [
+    "#####",
     ".....",
     "#####",
   ];
-  const clean = floodedPlanner(map, { column: 0, row: 0 });
-  const tainted = floodedPlanner(map, { column: 0, row: 0 });
-  tainted.model.addTaint(2, 0, 8);
-  tainted.planner.startFlood(0, 0);
+  const clean = floodedPlanner(map, { column: 0, row: 1 });
+  const tainted = floodedPlanner(map, { column: 0, row: 1 });
+  tainted.model.addTaint(2, 1, 8);
+  tainted.planner.startFlood(0, 1);
   while (!tainted.planner.stepFlood(50)) { /* flood */ }
-  assert.ok(tainted.planner.costTo(4, 0) > clean.planner.costTo(4, 0) + 7);
+  assert.ok(Number.isFinite(clean.planner.costTo(2, 1)));
+  assert.ok(tainted.planner.costTo(2, 1) > clean.planner.costTo(2, 1) + 7);
 });
 ```
 
