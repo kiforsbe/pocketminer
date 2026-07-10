@@ -10,8 +10,7 @@ import { createBombSystem } from "../bombSystem.js";
 import { createAttractAiController } from "../attractAiController.js";
 import { ATTRACT_TEMPLATES } from "../attractTemplates.js";
 
-const SIM_PLATFORM_CAPACITY = 3;
-const SIM_PLATFORM_COOLDOWN_SECONDS = 6;
+const PLATFORM_COOLDOWN_SECONDS = 3;
 const DT = 1 / 60;
 const STUCK_WINDOW_SECONDS = 5;
 const STUCK_MOVEMENT_MIN_PX = 8;
@@ -32,6 +31,14 @@ function parseArgs(argv) {
   return args;
 }
 
+function getSimPlatformCapacity(template) {
+  return getToolDefinition(template.platformUpgradeId)?.platformCapacity ?? 2;
+}
+
+function getSimPlatformCooldownDuration(gameState) {
+  return PLATFORM_COOLDOWN_SECONDS / (1 + (gameState.playerBonuses.platformCooldown ?? 0));
+}
+
 function createSimGameState(template) {
   const bombUnlocked = Boolean(template.bombUnlockId);
   return {
@@ -40,7 +47,8 @@ function createSimGameState(template) {
     bombUnlockId: template.bombUnlockId ?? null,
     bombTypeUpgradeId: template.bombTypeUpgradeId ?? null,
     bombCapacityUpgradeId: template.bombCapacityUpgradeId ?? null,
-    platformCharges: SIM_PLATFORM_CAPACITY,
+    platformUpgradeId: template.platformUpgradeId ?? null,
+    platformCharges: getSimPlatformCapacity(template),
     platformCooldown: 0,
     bombCharges: 0,
     bombCooldown: 0,
@@ -73,11 +81,15 @@ function runShift({ template, seed, durationSeconds, tracePath }) {
   player.setController(controller);
   controller.setSession({ world, template, player });
 
+  const platformCapacity = getSimPlatformCapacity(template);
+  const getPlatformCapacity = () => platformCapacity;
+  const getPlatformCooldownDuration = () => getSimPlatformCooldownDuration(gameState);
+
   const audio = { playSound() {}, playPlayerDeath() {} };
   let earnings = 0;
-  let windowBreaks = 0;
+  let brokeTileThisFrame = false;
   const onBrokenTileResult = (result) => {
-    windowBreaks += 1;
+    brokeTileThisFrame = true;
     if (result?.resource) {
       earnings += (ITEM_DEFINITIONS[result.resource]?.value ?? 0) * (result.dropCount ?? 1);
     }
@@ -90,8 +102,8 @@ function runShift({ template, seed, durationSeconds, tracePath }) {
     audio,
     getPlayer: () => player,
     getWorld: () => world,
-    getPlatformCapacity: () => SIM_PLATFORM_CAPACITY,
-    getPlatformCooldownDuration: () => SIM_PLATFORM_COOLDOWN_SECONDS,
+    getPlatformCapacity,
+    getPlatformCooldownDuration,
   });
 
   const bombSystem = createBombSystem({
@@ -110,18 +122,19 @@ function runShift({ template, seed, durationSeconds, tracePath }) {
 
   const violations = [];
   const totalSteps = Math.ceil(durationSeconds / DT);
-  let lastCenter = player.getCenter();
-  let stuckWindowSeconds = 0;
-  let stuckMovementPx = 0;
+  let secondsSinceProgress = 0;
+  let progressAnchorX = player.getCenter().x;
+  let progressAnchorY = player.getCenter().y;
 
   for (let step = 0; step < totalSteps; step += 1) {
     const t = step * DT;
+    brokeTileThisFrame = false;
     gameState.timeLeft = durationSeconds - t;
     gameState.platformCooldown = Math.max(0, gameState.platformCooldown - DT);
-    if (gameState.platformCharges < SIM_PLATFORM_CAPACITY && gameState.platformCooldown <= 0) {
+    if (gameState.platformCharges < platformCapacity && gameState.platformCooldown <= 0) {
       gameState.platformCharges += 1;
-      if (gameState.platformCharges < SIM_PLATFORM_CAPACITY) {
-        gameState.platformCooldown = SIM_PLATFORM_COOLDOWN_SECONDS;
+      if (gameState.platformCharges < platformCapacity) {
+        gameState.platformCooldown = getPlatformCooldownDuration();
       }
     }
 
@@ -143,17 +156,18 @@ function runShift({ template, seed, durationSeconds, tracePath }) {
     }
 
     const center = player.getCenter();
-    stuckMovementPx += Math.abs(center.x - lastCenter.x) + Math.abs(center.y - lastCenter.y);
-    lastCenter = center;
-    stuckWindowSeconds += DT;
-    if (stuckWindowSeconds >= STUCK_WINDOW_SECONDS) {
-      if (controller.executor?.plan && stuckMovementPx < STUCK_MOVEMENT_MIN_PX && windowBreaks === 0) {
-        violations.push(`stuck for ${STUCK_WINDOW_SECONDS}s around t=${t.toFixed(1)}s`);
-      }
+    const movedPx = Math.abs(center.x - progressAnchorX) + Math.abs(center.y - progressAnchorY);
+    if (movedPx >= STUCK_MOVEMENT_MIN_PX || brokeTileThisFrame) {
+      secondsSinceProgress = 0;
+      progressAnchorX = center.x;
+      progressAnchorY = center.y;
+    } else {
+      secondsSinceProgress += DT;
+    }
 
-      stuckWindowSeconds = 0;
-      stuckMovementPx = 0;
-      windowBreaks = 0;
+    if (secondsSinceProgress >= STUCK_WINDOW_SECONDS && controller.executor?.plan) {
+      violations.push(`stuck for ${STUCK_WINDOW_SECONDS}s around t=${t.toFixed(1)}s`);
+      secondsSinceProgress = 0;
     }
 
     controller.endFrame();
