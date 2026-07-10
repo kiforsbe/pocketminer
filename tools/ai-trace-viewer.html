@@ -191,7 +191,13 @@ function renderEventList() {
     if (event.type === "replan") detail = event.payload.reason;
     if (event.type === "tile") detail = `${event.payload.column},${event.payload.row} -> ${event.payload.nextTypeId}`;
     if (event.type === "shift-start") detail = event.payload.templateName ?? "";
-    div.innerHTML = `<span class="t">${event.t.toFixed(2)}s</span> <span class="type">${event.type}</span> ${detail}`;
+    const timeSpan = document.createElement("span");
+    timeSpan.className = "t";
+    timeSpan.textContent = `${event.t.toFixed(2)}s`;
+    const typeSpan = document.createElement("span");
+    typeSpan.className = "type";
+    typeSpan.textContent = event.type;
+    div.append(timeSpan, " ", typeSpan, " ", detail);
     div.addEventListener("click", () => {
       scrub.value = String(event.t);
       render(event.t);
