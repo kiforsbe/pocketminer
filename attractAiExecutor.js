@@ -373,12 +373,185 @@ export class AttractAiExecutor {
     return gameState?.primaryTool === "bomb" ? "placePlatform" : "placeBomb";
   }
 
-  // Bomb tactic and pickup collection are added in the next task.
-  #updateBombTactic() {
-    return undefined;
+  #updateBombTactic({ player, world, dt, output }) {
+    if (this.state === EXEC_STATE.BOMB_PLACE) {
+      return this.#driveBombPlace({ player, output, dt });
+    }
+
+    if (this.state === EXEC_STATE.BOMB_RETREAT) {
+      return this.#driveBombRetreat({ player, dt, output });
+    }
+
+    const trigger = this.#shouldStartBomb(player);
+    if (!trigger) {
+      return undefined;
+    }
+
+    this.state = EXEC_STATE.BOMB_PLACE;
+    this.bomb = {
+      bombsBefore: this.getGameState?.()?.bombs?.length ?? 0,
+      retreatDirection: trigger.retreatDirection,
+      originX: player.getCenter().x,
+      attempts: 0,
+      retryRemaining: 0,
+      waitRemaining: this.pacing.bombWaitSeconds,
+    };
+    return this.#driveBombPlace({ player, output, dt });
   }
 
-  #updateCollect() {
-    return false;
+  #shouldStartBomb(player) {
+    const gameState = this.getGameState?.();
+    if (!gameState?.bombUnlockId || (gameState.bombCharges ?? 0) <= 0) {
+      return undefined;
+    }
+
+    if (this.bombTacticCooldownRemaining > 0 || !this.plan) {
+      return undefined;
+    }
+
+    let digSeconds = 0;
+    let digCount = 0;
+    let firstDig = null;
+    for (let index = this.stepIndex; index < this.plan.steps.length; index += 1) {
+      const step = this.plan.steps[index];
+      if (step.kind !== EDGE_KIND.DIG) {
+        break;
+      }
+
+      digSeconds += step.seconds;
+      digCount += 1;
+      firstDig ??= step;
+    }
+
+    if (digCount < 2 || digSeconds < this.pacing.bombMinDigSeconds || !firstDig?.params) {
+      return undefined;
+    }
+
+    const center = player.getCenter();
+    const digPoint = cellCenter(firstDig.params.digColumn, firstDig.params.digRow);
+    if (Math.hypot(digPoint.x - center.x, digPoint.y - center.y) > MINING_REACH_PX * 1.5) {
+      return undefined;
+    }
+
+    const direction = Math.sign(digPoint.x - center.x) || player.motion?.facing || 1;
+    return { retreatDirection: -direction };
+  }
+
+  #driveBombPlace({ player, output, dt }) {
+    const gameState = this.getGameState?.();
+    const bombs = gameState?.bombs ?? [];
+    this.bomb.retryRemaining = Math.max(0, this.bomb.retryRemaining - dt);
+
+    if (bombs.length > this.bomb.bombsBefore) {
+      this.state = EXEC_STATE.BOMB_RETREAT;
+      return this.#driveBombRetreat({ player, dt, output });
+    }
+
+    if (this.bomb.attempts >= 3) {
+      this.bombTacticCooldownRemaining = this.pacing.bombTacticCooldownSeconds;
+      this.bomb = null;
+      this.state = EXEC_STATE.FOLLOW;
+      return null;
+    }
+
+    output.movementX = 0;
+    output.placementAimWorld = { ...player.getCenter() };
+    if (this.bomb.retryRemaining <= 0) {
+      output.actions.add(this.#bombPlaceAction());
+      this.bomb.attempts += 1;
+      this.bomb.retryRemaining = this.pacing.bombRetrySeconds;
+    }
+
+    return null;
+  }
+
+  #driveBombRetreat({ player, dt, output }) {
+    this.bomb.waitRemaining -= dt;
+    const center = player.getCenter();
+    const distance = Math.abs(center.x - this.bomb.originX);
+    if (distance < this.pacing.bombRetreatTiles * TILE_SIZE) {
+      const nextColumn = Math.floor(center.x / TILE_SIZE) + this.bomb.retreatDirection;
+      const nextRow = Math.floor(center.y / TILE_SIZE);
+      if (!this.model.isDanger(nextColumn, nextRow)) {
+        output.movementX = this.bomb.retreatDirection;
+      }
+    }
+
+    if (this.bomb.waitRemaining <= 0) {
+      this.bombTacticCooldownRemaining = this.pacing.bombTacticCooldownSeconds;
+      this.bomb = null;
+      return "bomb-detonated";
+    }
+
+    return null;
+  }
+
+  #updateCollect({ player, world, dt, output }) {
+    if (this.state === EXEC_STATE.COLLECT) {
+      this.collect.remaining -= dt;
+      const pickups = world.getEntities?.("pickups") ?? [];
+      const stillThere = pickups.includes(this.collect.pickup);
+      if (!stillThere || this.collect.remaining <= 0) {
+        this.collect = null;
+        this.state = EXEC_STATE.FOLLOW;
+        return false;
+      }
+
+      const targetX = this.collect.pickup.transform.x + (this.collect.pickup.transform.width ?? 0) * 0.5;
+      const dx = targetX - player.getCenter().x;
+      if (Math.abs(dx) > MOVE_DEADZONE_PX) {
+        output.movementX = Math.sign(dx);
+      }
+
+      return true;
+    }
+
+    if (this.collectScanRemaining > 0) {
+      return false;
+    }
+
+    this.collectScanRemaining = this.pacing.collectScanIntervalSeconds;
+    const center = player.getCenter();
+    const pickups = world.getEntities?.("pickups") ?? [];
+    let nearest = null;
+    let nearestDx = Infinity;
+    for (const pickup of pickups) {
+      const transform = pickup.transform;
+      if (!transform) {
+        continue;
+      }
+
+      const pickupX = transform.x + (transform.width ?? 0) * 0.5;
+      const dx = Math.abs(pickupX - center.x);
+      const dy = Math.abs(transform.y - center.y);
+      if (dx > this.pacing.collectRangeTilesX * TILE_SIZE || dy > this.pacing.collectRangeTilesY * TILE_SIZE) {
+        continue;
+      }
+
+      const column = Math.floor(pickupX / TILE_SIZE);
+      const row = Math.floor(transform.y / TILE_SIZE);
+      if (this.model.isDanger(column, row)) {
+        continue;
+      }
+
+      if (dx < nearestDx) {
+        nearest = pickup;
+        nearestDx = dx;
+      }
+    }
+
+    if (!nearest) {
+      return false;
+    }
+
+    this.collect = { pickup: nearest, remaining: this.pacing.collectTimeoutSeconds };
+    this.state = EXEC_STATE.COLLECT;
+    const targetX = nearest.transform.x + (nearest.transform.width ?? 0) * 0.5;
+    const dx = targetX - center.x;
+    if (Math.abs(dx) > MOVE_DEADZONE_PX) {
+      output.movementX = Math.sign(dx);
+    }
+
+    return true;
   }
 }

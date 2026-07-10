@@ -1,0 +1,171 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { FakeWorld, fakePlayer } from "./helpers/fakeWorld.js";
+import { AttractAiWorldModel } from "../attractAiWorldModel.js";
+import { EDGE_KIND } from "../attractAiPlanner.js";
+import { AttractAiExecutor, EXEC_STATE, createAiOutput, resetAiOutput } from "../attractAiExecutor.js";
+
+const DT = 1 / 60;
+
+function setup(map, playerOptions, { pacing, gameState } = {}) {
+  const world = new FakeWorld(map);
+  const player = fakePlayer(playerOptions);
+  const model = new AttractAiWorldModel({ world, player });
+  const executor = new AttractAiExecutor({
+    model,
+    getGameState: gameState ? () => gameState : null,
+    pacing: { reactionDelaySeconds: 0, ...pacing },
+  });
+  const output = createAiOutput();
+  return { world, player, model, executor, output };
+}
+
+function tick(executor, player, world, output, dt = DT) {
+  resetAiOutput(output);
+  return executor.update({ player, world, dt, output });
+}
+
+function makePlan(steps) {
+  const last = steps[steps.length - 1];
+  return { goal: { column: last.column, row: last.row, value: 1, kind: "coal" }, rate: 1, costSeconds: 1, steps, candidates: [] };
+}
+
+function digStep(column, row, seconds = 3) {
+  return { column, row, kind: EDGE_KIND.DIG, seconds, params: { digColumn: column, digRow: row } };
+}
+
+test("platform climb: digs blocked cells above, then places, then jumps", () => {
+  const gameState = { primaryTool: "platform", platformCharges: 3 };
+  const { world, player, executor, output } = setup([
+    "#D#",
+    "#D#",
+    "#.#",
+    "###",
+  ], { column: 1, row: 2 }, { gameState });
+  executor.setPlan(makePlan([{
+    column: 1,
+    row: 0,
+    kind: EDGE_KIND.PLATFORM,
+    seconds: 3,
+    params: { placeColumn: 1, placeRow: 1, mode: "climb" },
+  }]));
+
+  // phase 1: mine the cell that will hold the platform
+  tick(executor, player, world, output);
+  assert.equal(executor.state, EXEC_STATE.PLATFORM);
+  assert.ok(output.actions.has("mine"));
+  assert.ok(Math.abs(output.pointerWorld.y - 48) < 1e-9); // row 1 center
+
+  // open both cells, expect a placement attempt
+  world.setType(1, 1, "empty");
+  world.setType(1, 0, "empty");
+  tick(executor, player, world, output);
+  assert.ok(output.actions.has("placePlatform"));
+  assert.ok(Math.abs(output.placementAimWorld.y - 48) < 1e-9);
+
+  // platform appears -> jump
+  world.setType(1, 1, "platform");
+  tick(executor, player, world, output);
+  assert.ok(output.actions.has("jump"));
+});
+
+test("platform placement uses placeBomb action when bomb is primary", () => {
+  const gameState = { primaryTool: "bomb", platformCharges: 3 };
+  const { world, player, executor, output } = setup([
+    "...",
+    "...",
+    "#..",
+  ], { column: 0, row: 1 }, { gameState });
+  executor.setPlan(makePlan([{
+    column: 1,
+    row: 1,
+    kind: EDGE_KIND.PLATFORM,
+    seconds: 1.5,
+    params: { placeColumn: 1, placeRow: 2, mode: "bridge" },
+  }]));
+  tick(executor, player, world, output);
+  assert.ok(output.actions.has("placeBomb"), "platform key is placeBomb when bomb is primary");
+});
+
+test("bomb tactic triggers on a long dig run, places, retreats, then requests replan", () => {
+  const gameState = { primaryTool: "platform", bombUnlockId: "bomb-1", bombCharges: 2, bombs: [] };
+  const { world, player, executor, output } = setup([
+    "..DDD.",
+    "######",
+  ], { column: 1, row: 0 }, {
+    gameState,
+    pacing: { bombMinDigSeconds: 4, bombWaitSeconds: 0.2, bombRetreatTiles: 1 },
+  });
+  executor.setPlan(makePlan([digStep(2, 0), digStep(3, 0), digStep(4, 0)]));
+
+  tick(executor, player, world, output);
+  assert.equal(executor.state, EXEC_STATE.BOMB_PLACE);
+  assert.ok(output.actions.has("placeBomb"), "platform primary -> bomb key is placeBomb");
+  assert.ok(output.placementAimWorld);
+
+  // the bomb system "spawns" a bomb
+  gameState.bombs.push({ transform: { column: 1, row: 0 } });
+  tick(executor, player, world, output);
+  assert.equal(executor.state, EXEC_STATE.BOMB_RETREAT);
+  assert.equal(output.movementX, -1, "retreats away from the dig direction");
+
+  let reason = null;
+  for (let i = 0; i < 30 && !reason; i += 1) {
+    reason = tick(executor, player, world, output);
+  }
+  assert.equal(reason, "bomb-detonated");
+});
+
+test("bomb tactic does not trigger without charges or below the dig threshold", () => {
+  const gameState = { primaryTool: "platform", bombUnlockId: "bomb-1", bombCharges: 0, bombs: [] };
+  const { world, player, executor, output } = setup([
+    "..DDD.",
+    "######",
+  ], { column: 1, row: 0 }, { gameState });
+  executor.setPlan(makePlan([digStep(2, 0), digStep(3, 0), digStep(4, 0)]));
+  tick(executor, player, world, output);
+  assert.notEqual(executor.state, EXEC_STATE.BOMB_PLACE);
+
+  gameState.bombCharges = 2;
+  executor.setPlan(makePlan([digStep(2, 0, 1)])); // 1s of digging, under threshold
+  tick(executor, player, world, output);
+  assert.notEqual(executor.state, EXEC_STATE.BOMB_PLACE);
+});
+
+test("pickup nearby triggers a collect detour that steers toward it and times out", () => {
+  const { world, player, executor, output } = setup([
+    "......",
+    "######",
+  ], { column: 1, row: 0 }, { pacing: { collectTimeoutSeconds: 0.2 } });
+  world.entities.pickups = [{ transform: { x: 3 * 32, y: 8, width: 20 } }];
+  executor.setPlan(makePlan([{ column: 0, row: 0, kind: EDGE_KIND.WALK, seconds: 0.16, params: null }]));
+
+  tick(executor, player, world, output);
+  assert.equal(executor.state, EXEC_STATE.COLLECT);
+  assert.equal(output.movementX, 1);
+
+  let sawFollow = false;
+  for (let i = 0; i < 30; i += 1) {
+    tick(executor, player, world, output);
+    if (executor.state !== EXEC_STATE.COLLECT) {
+      sawFollow = true;
+      break;
+    }
+  }
+  assert.ok(sawFollow, "collect detour must time out and resume the plan");
+});
+
+test("collected pickup ends the detour immediately", () => {
+  const { world, player, executor, output } = setup([
+    "......",
+    "######",
+  ], { column: 1, row: 0 });
+  const pickup = { transform: { x: 3 * 32, y: 8, width: 20 } };
+  world.entities.pickups = [pickup];
+  executor.setPlan(makePlan([{ column: 0, row: 0, kind: EDGE_KIND.WALK, seconds: 0.16, params: null }]));
+  tick(executor, player, world, output);
+  assert.equal(executor.state, EXEC_STATE.COLLECT);
+  world.entities.pickups = [];
+  tick(executor, player, world, output);
+  assert.notEqual(executor.state, EXEC_STATE.COLLECT);
+});
