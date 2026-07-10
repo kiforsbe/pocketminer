@@ -204,6 +204,13 @@ export class AttractAiExecutor {
       }
     }
 
+    if (
+      (step.kind === EDGE_KIND.WALK || step.kind === EDGE_KIND.FALL || step.kind === EDGE_KIND.JUMP)
+      && !this.model.isOpen(step.column, step.row)
+    ) {
+      return false;
+    }
+
     return true;
   }
 

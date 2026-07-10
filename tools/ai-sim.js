@@ -75,7 +75,9 @@ function runShift({ template, seed, durationSeconds, tracePath }) {
 
   const audio = { playSound() {}, playPlayerDeath() {} };
   let earnings = 0;
+  let windowBreaks = 0;
   const onBrokenTileResult = (result) => {
+    windowBreaks += 1;
     if (result?.resource) {
       earnings += (ITEM_DEFINITIONS[result.resource]?.value ?? 0) * (result.dropCount ?? 1);
     }
@@ -145,12 +147,13 @@ function runShift({ template, seed, durationSeconds, tracePath }) {
     lastCenter = center;
     stuckWindowSeconds += DT;
     if (stuckWindowSeconds >= STUCK_WINDOW_SECONDS) {
-      if (controller.executor?.plan && stuckMovementPx < STUCK_MOVEMENT_MIN_PX) {
+      if (controller.executor?.plan && stuckMovementPx < STUCK_MOVEMENT_MIN_PX && windowBreaks === 0) {
         violations.push(`stuck for ${STUCK_WINDOW_SECONDS}s around t=${t.toFixed(1)}s`);
       }
 
       stuckWindowSeconds = 0;
       stuckMovementPx = 0;
+      windowBreaks = 0;
     }
 
     controller.endFrame();

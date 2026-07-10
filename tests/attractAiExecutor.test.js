@@ -153,6 +153,18 @@ test("a step whose cell became danger invalidates the plan", () => {
   assert.equal(reason, "invalidated");
 });
 
+test("a walk step whose cell became solid invalidates the plan", () => {
+  const { player, world, executor, output } = setup([
+    "....",
+    "####",
+  ], { column: 0, row: 0 }, { pacing: { reactionDelaySeconds: 0 } });
+  executor.setPlan(makePlan([{ column: 3, row: 0, kind: EDGE_KIND.WALK, seconds: 0.16, params: null }]));
+  tick(executor, player, world, output);
+  world.setType(3, 0, "stone"); // terrain resettled into the planned route
+  const reason = tick(executor, player, world, output);
+  assert.equal(reason, "invalidated");
+});
+
 test("dig watchdog trips when tile hp never decreases", () => {
   const { player, world, executor, output, model } = setup([
     ".D..",
