@@ -175,12 +175,18 @@ class AiDebugRenderer extends EntityTypeRenderer {
         continue;
       }
 
-      const centerX = cluster.column * TILE_SIZE - this.camera.x;
-      const centerY = cluster.row * TILE_SIZE - this.camera.y;
+      const clusterWorldX = Number.isFinite(cluster.x)
+        ? cluster.x
+        : cluster.column * TILE_SIZE + TILE_SIZE * 0.5;
+      const clusterWorldY = Number.isFinite(cluster.y)
+        ? cluster.y
+        : cluster.row * TILE_SIZE + TILE_SIZE * 0.5;
+      const centerX = clusterWorldX - this.camera.x;
+      const centerY = clusterWorldY - this.camera.y;
       const radius = Math.max(1.5, cluster.radiusTiles ?? 1.5) * TILE_SIZE;
       const minedRatio = Math.max(0, Math.min(1, cluster.minedRatio ?? 0));
       const valueColor = this.#getClusterValueColor(minedRatio);
-      const isSelected = cluster.status === "selected";
+      const isSelected = cluster.key === aiDebug.activeClusterKey || cluster.status === "selected";
       const isBlocked = cluster.status === "blocked";
       const strokeColor = isSelected
         ? valueColor
@@ -203,6 +209,26 @@ class AiDebugRenderer extends EntityTypeRenderer {
       this.ctx.strokeStyle = strokeColor;
       this.ctx.stroke();
       this.ctx.setLineDash([]);
+
+      this.ctx.beginPath();
+      this.ctx.arc(centerX, centerY, isSelected ? 6 : 4, 0, Math.PI * 2);
+      this.ctx.fillStyle = strokeColor;
+      this.ctx.fill();
+
+      if (Number.isFinite(cluster.goalColumn) && Number.isFinite(cluster.goalRow)) {
+        const goalPoint = this.#tileCenterToScreen(cluster.goalColumn, cluster.goalRow);
+        this.ctx.beginPath();
+        this.ctx.moveTo(centerX, centerY);
+        this.ctx.lineTo(goalPoint.x, goalPoint.y);
+        this.ctx.lineWidth = 1.25;
+        this.ctx.strokeStyle = isSelected ? strokeColor : "rgba(255, 255, 255, 0.22)";
+        this.ctx.stroke();
+
+        this.ctx.beginPath();
+        this.ctx.arc(goalPoint.x, goalPoint.y, 3, 0, Math.PI * 2);
+        this.ctx.fillStyle = isSelected ? "rgba(255, 210, 96, 0.95)" : "rgba(255, 255, 255, 0.55)";
+        this.ctx.fill();
+      }
 
       const initialValue = Number(cluster.initialValue ?? cluster.totalWorth ?? 0);
       const remainingValue = Number(cluster.remainingValue ?? initialValue);

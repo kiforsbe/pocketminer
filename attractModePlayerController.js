@@ -47,6 +47,7 @@ export class AttractModePlayerController {
     this.template = template ?? this.template;
     this.player = player ?? this.player;
     this.#resetRuntimeState();
+    this.stateMachine.initializeShiftClusters(this);
 
     if (this.world?.onTileChanged) {
       this.worldTileChangeUnsubscribe = this.world.onTileChanged((change) => this.stateMachine.handleWorldTileChanged(this, change));
@@ -111,9 +112,10 @@ export class AttractModePlayerController {
 
   getDebugSnapshot() {
     const debugTarget = this.currentTarget ? { ...this.currentTarget } : null;
+    const clusterScans = this.clusterScans?.map((cluster) => ({ ...cluster })) ?? [];
 
     return {
-      active: Boolean(this.currentTarget),
+      active: Boolean(this.currentTarget) || clusterScans.length > 0,
       state: this.state,
       routeIndex: this.routeIndex,
       planRefreshRemaining: this.planRefreshRemaining,
@@ -123,7 +125,7 @@ export class AttractModePlayerController {
       target: debugTarget,
       goal: this.currentPlan?.goal ? { ...this.currentPlan.goal } : null,
       waypoints: this.currentPlan?.waypoints?.map((waypoint, index) => ({ ...waypoint, index })) ?? [],
-      clusterScans: this.clusterScans?.map((cluster) => ({ ...cluster })) ?? [],
+      clusterScans,
       route: this.currentPlan?.route?.map((step) => ({ ...step })) ?? [],
       routeCosts: this.currentPlan?.routeCosts?.slice() ?? [],
       score: this.currentPlan?.score ?? 0,
@@ -134,8 +136,8 @@ export class AttractModePlayerController {
       jumpDown: this.actionsDown.has("jump"),
       pointerWorld: this.pointerWorld ? { ...this.pointerWorld } : null,
       miningTargetWorld: this.miningTargetWorld ? { ...this.miningTargetWorld } : null,
-      activeClusterKey: null,
-      activeClusterTarget: null,
+      activeClusterKey: this.currentPlan?.cluster?.key ?? null,
+      activeClusterTarget: this.currentPlan?.cluster?.goalTile ? { ...this.currentPlan.cluster.goalTile } : null,
       focusTile: debugTarget ? this.world?.getTile(debugTarget.column, debugTarget.row)?.definition?.label ?? null : null,
       currentMiningTarget: this.player?.actions?.currentMiningTarget
         ? {
@@ -167,7 +169,8 @@ export class AttractModePlayerController {
     this.pointerWorld = null;
     this.miningTargetWorld = null;
     this.placementAimWorld = null;
-    this.clusterScans = [];
+    this.clusterScans ??= [];
+    this.shiftClusters ??= [];
     this.movementVector.set(0, 0);
     this.actionsDown.clear();
     this.actionsPressed.clear();
@@ -197,7 +200,14 @@ export class AttractModePlayerController {
 
   #commitActions(nextActionsDown) {
     const previousDown = this.actionsDown;
-    this.actionsDown = new Set(nextActionsDown);
+    const resolvedActionsDown = new Set(nextActionsDown);
+    if (this.movementVector.x < 0) {
+      resolvedActionsDown.add("left");
+    } else if (this.movementVector.x > 0) {
+      resolvedActionsDown.add("right");
+    }
+
+    this.actionsDown = resolvedActionsDown;
 
     for (const action of this.actionsDown) {
       if (!previousDown.has(action)) {
