@@ -150,7 +150,7 @@ export class AttractAiExecutor {
     }
 
     const step = this.plan.steps[this.stepIndex];
-    if (!this.#isStepStillViable(step)) {
+    if (!this.#isStepStillViable(step, player)) {
       return "invalidated";
     }
 
@@ -194,7 +194,7 @@ export class AttractAiExecutor {
     return Boolean(player.motion?.grounded);
   }
 
-  #isStepStillViable(step) {
+  #isStepStillViable(step, player) {
     if (this.model.isDanger(step.column, step.row)) {
       return false;
     }
@@ -211,6 +211,25 @@ export class AttractAiExecutor {
       && !this.model.isOpen(step.column, step.row)
     ) {
       return false;
+    }
+
+    // A drop-through-platform FALL step is only reachable while the player is
+    // actually standing on the platform the plan expects them to drop through.
+    // Physics drift (knockback, a dig-then-fall landing off-center) can leave
+    // the player grounded on solid ground at the step's column instead — in
+    // that case dropPlatform is a no-op and the step can never progress, so
+    // invalidate immediately rather than let the watchdog stall out on it.
+    if (step.kind === EDGE_KIND.FALL && step.params?.dropThroughPlatform && player.motion?.grounded) {
+      const center = player.getCenter();
+      const stepColumnCenterX = step.column * TILE_SIZE + TILE_SIZE * 0.5;
+      const playerColumn = Math.floor(center.x / TILE_SIZE);
+      const playerRow = Math.floor(center.y / TILE_SIZE);
+      if (
+        Math.abs(center.x - stepColumnCenterX) <= TILE_SIZE * 0.5
+        && !this.model.world.isPlatform(playerColumn, playerRow + 1)
+      ) {
+        return false;
+      }
     }
 
     return true;
@@ -289,7 +308,12 @@ export class AttractAiExecutor {
         this.state = EXEC_STATE.FOLLOW;
         this.#steerToward(step, player, output);
         if (step.params?.dropThroughPlatform) {
-          output.actions.add("dropPlatform");
+          const center = player.getCenter();
+          const playerColumn = Math.floor(center.x / TILE_SIZE);
+          const playerRow = Math.floor(center.y / TILE_SIZE);
+          if (player.motion?.grounded && world.isPlatform(playerColumn, playerRow + 1)) {
+            output.actions.add("dropPlatform");
+          }
         }
         this.#applyReactiveRecovery(player, output);
         break;

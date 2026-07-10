@@ -242,6 +242,46 @@ test("reactive recovery hops a 1-tile ledge the plan did not encode", () => {
   assert.ok(output.actions.has("jump"), "must hop the unplanned ledge");
 });
 
+test("drop-through step invalidates when the player is not standing on the platform", () => {
+  const { player, world, executor, output } = setup([
+    ".",
+    "#",
+    ".",
+    "#",
+  ], { column: 0, row: 0 }, { pacing: { reactionDelaySeconds: 0 } });
+  // player stands on SOLID ground at (0,0), not a platform (row 1 is "#")
+  executor.setPlan(makePlan([{
+    column: 0,
+    row: 2,
+    kind: EDGE_KIND.FALL,
+    seconds: 0.5,
+    params: { dropThroughPlatform: true },
+  }]));
+  const reason = tick(executor, player, world, output);
+  assert.equal(reason, "invalidated");
+  assert.equal(output.actions.has("dropPlatform"), false);
+});
+
+test("drop-through step drives dropPlatform when the player is actually on the platform", () => {
+  const { player, world, executor, output } = setup([
+    ".",
+    "P",
+    ".",
+    "#",
+  ], { column: 0, row: 0 }, { pacing: { reactionDelaySeconds: 0 } });
+  // player stands on a real PLATFORM at (0,0) (row 1 is "P")
+  executor.setPlan(makePlan([{
+    column: 0,
+    row: 2,
+    kind: EDGE_KIND.FALL,
+    seconds: 0.5,
+    params: { dropThroughPlatform: true },
+  }]));
+  const reason = tick(executor, player, world, output);
+  assert.notEqual(reason, "invalidated");
+  assert.ok(output.actions.has("dropPlatform"));
+});
+
 test("reactive recovery mines through an unplanned blocker when it cannot hop", () => {
   const { player, world, executor, output } = setup([
     "#..#",
