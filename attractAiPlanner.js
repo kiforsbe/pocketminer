@@ -82,6 +82,7 @@ export class AttractAiPlanner {
     this.model = model;
     this.getGameState = getGameState;
     this.costGrid = new Float64Array(model.columns * model.rows);
+    this.costGrid.fill(Infinity);
     this.visited = new Uint8Array(model.columns * model.rows);
     this.cameFrom = new Map();
     this.heap = null;
@@ -228,7 +229,7 @@ export class AttractAiPlanner {
         if (Number.isFinite(digSeconds)) {
           const landing = model.isSupport(targetColumn, row + 1)
             ? { row, fallTiles: 0 }
-            : this.#findFallLanding(targetColumn, row);
+            : this.#findFallLanding(targetColumn, row, { assumeStartOpen: true });
           if (landing) {
             edges.push({
               column: targetColumn,
@@ -247,7 +248,7 @@ export class AttractAiPlanner {
     if (Number.isFinite(digDownSeconds)) {
       const landing = model.isSupport(column, belowRow + 1)
         ? { row: belowRow, fallTiles: 0 }
-        : this.#findFallLanding(column, belowRow);
+        : this.#findFallLanding(column, belowRow, { assumeStartOpen: true });
       if (landing) {
         edges.push({
           column,
@@ -314,9 +315,13 @@ export class AttractAiPlanner {
     return row * this.model.columns + column;
   }
 
-  #findFallLanding(column, startRow) {
+  #findFallLanding(column, startRow, { assumeStartOpen = false } = {}) {
     const model = this.model;
-    if (!model.isOpen(column, startRow) || model.isDanger(column, startRow)) {
+    if (model.isDanger(column, startRow)) {
+      return null;
+    }
+
+    if (!assumeStartOpen && !model.isOpen(column, startRow)) {
       return null;
     }
 
