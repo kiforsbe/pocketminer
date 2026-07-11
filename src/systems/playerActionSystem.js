@@ -1,11 +1,10 @@
 import { TILE_SIZE } from "../core/tile.js";
 import { Vector2d } from "../core/vector.js";
+import { DEFAULT_MOTION_GRAVITY, DEFAULT_MOTION_MAX_FALL_SPEED } from "../core/ecsComponents.js";
 
 const JUMP_LAND_DELAY = 0.1;
 const DROP_THROUGH_HOLD_TIME = 0.075;
 const HORIZONTAL_IMPULSE_DECAY = 1680;
-const MAX_FALL_SPEED = 920;
-const GRAVITY = 1400;
 
 export class PlayerActionSystem {
   update(player, dt, input, world) {
@@ -43,8 +42,8 @@ export class PlayerActionSystem {
       this.#jump(player);
     }
 
-    motion.gravity = GRAVITY;
-    motion.maxFallSpeed = MAX_FALL_SPEED;
+    motion.gravity = DEFAULT_MOTION_GRAVITY;
+    motion.maxFallSpeed = DEFAULT_MOTION_MAX_FALL_SPEED;
     motion.vx = controlledVx + motion.impulseVx;
 
     const physics = player.kinematicsSystem.update({
