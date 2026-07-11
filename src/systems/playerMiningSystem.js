@@ -2,7 +2,10 @@ import { TILE_SIZE } from "../core/tile.js";
 
 const MINING_RANGE_TILES = 3;
 const MINING_SWING_INTERVAL = 0.6;
-const MINING_SWING_DAMAGE_WINDOW = 0.18;
+// Also the calibration window tools.js uses to derive miningPower from tile hp
+// (oneSwingPowerFor) - keep these in sync, they encode the same "one calibrated
+// swing clears the block" invariant from opposite directions.
+export const MINING_SWING_DAMAGE_WINDOW = 0.18;
 const MINING_CRIT_CHANCE_BASE = 0.05;
 const MINING_CRIT_CHANCE_PER_MASTERY = 0.35;
 const MINING_CRIT_DAMAGE_MULTIPLIER = 1.75;

@@ -1,9 +1,9 @@
 import { TILE_DEFINITIONS, TILE_TYPES } from "./tile.js";
-
-const SWING_WINDOW_SECONDS = 0.18;
+import { MINING_SWING_DAMAGE_WINDOW } from "../systems/playerMiningSystem.js";
+import { SHEEP_BOMB_KIND } from "../systems/sheepBombEcs.js";
 
 function oneSwingPowerFor(tileType) {
-  return Math.ceil(TILE_DEFINITIONS[tileType].hp / SWING_WINDOW_SECONDS);
+  return Math.ceil(TILE_DEFINITIONS[tileType].hp / MINING_SWING_DAMAGE_WINDOW);
 }
 
 function createTool({
@@ -543,7 +543,7 @@ export const TOOL_DEFINITIONS = Object.freeze({
     tier: 4,
     bombDamage: 90,
     bombBlastRadius: 4,
-    bombKind: "dolly",
+    bombKind: SHEEP_BOMB_KIND,
     iconSrc: "./assets/sprites/sheep-spritesheet.png",
     iconFrameColumns: 7,
     iconFrameRows: 5,
