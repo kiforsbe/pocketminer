@@ -204,6 +204,12 @@ export function createStoreController({
       return;
     }
 
+    // Bank can change after the tree was last built (earnings settle
+    // asynchronously via the summary count-up, or the player amortizes debt)
+    // without anything re-populating the store, so every node's afford/lock
+    // state would otherwise go stale. Rebuild fresh whenever the store is
+    // actually shown rather than trying to catch every place bank can change.
+    populateOverlay();
     requestAnimationFrame(() => {
       syncStoreViewportState();
     });
