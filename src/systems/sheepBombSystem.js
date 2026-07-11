@@ -1,10 +1,12 @@
 import { TILE_SIZE } from "../core/tile.js";
+import {
+  SHEEP_BOMB_EXPLOSION_SECONDS,
+  SHEEP_BOMB_INITIAL_COUNTDOWN_SECONDS,
+  SHEEP_BOMB_WARNING_SECONDS,
+} from "../core/ecsComponents.js";
 
 const SHEEP_MOVE_SPEED = 84;
 const SHEEP_JUMP_HEIGHT_BLOCKS = 4;
-const SHEEP_INITIAL_COUNTDOWN_SECONDS = 2;
-const SHEEP_WARNING_SECONDS = 0.8;
-const SHEEP_EXPLOSION_SECONDS = 0.42;
 
 function sampleRange([min, max], randomValue) {
   if (max <= min) {
@@ -29,9 +31,9 @@ export class SheepBombSystem {
     motion.behaviorTimeRemaining = 0;
     motion.moveDirection = 0;
     countdown.phase = "active";
-    countdown.initialCountdownRemaining = SHEEP_INITIAL_COUNTDOWN_SECONDS;
-    countdown.warningTimeRemaining = SHEEP_WARNING_SECONDS;
-    countdown.explosionTimeRemaining = SHEEP_EXPLOSION_SECONDS;
+    countdown.initialCountdownRemaining = SHEEP_BOMB_INITIAL_COUNTDOWN_SECONDS;
+    countdown.warningTimeRemaining = SHEEP_BOMB_WARNING_SECONDS;
+    countdown.explosionTimeRemaining = SHEEP_BOMB_EXPLOSION_SECONDS;
     countdown.pendingDetonation = false;
     countdown.finished = false;
     return entity;
