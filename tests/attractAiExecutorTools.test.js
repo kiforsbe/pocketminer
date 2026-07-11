@@ -132,7 +132,30 @@ test("bomb tactic does not trigger without charges or below the dig threshold", 
   assert.notEqual(executor.state, EXEC_STATE.BOMB_PLACE);
 });
 
-test("pickup nearby triggers a collect detour that steers toward it and times out", () => {
+test("pickup nearby triggers a collect detour that steers toward it and times out (production gameState.pickups path)", () => {
+  const gameState = { pickups: [{ transform: { x: 3 * 32, y: 8, width: 20 } }] };
+  const { world, player, executor, output } = setup([
+    "......",
+    "######",
+  ], { column: 1, row: 0 }, { pacing: { collectTimeoutSeconds: 0.2 }, gameState });
+  executor.setPlan(makePlan([{ column: 0, row: 0, kind: EDGE_KIND.WALK, seconds: 0.16, params: null }]));
+
+  tick(executor, player, world, output);
+  assert.equal(executor.state, EXEC_STATE.COLLECT);
+  assert.equal(output.movementX, 1);
+
+  let sawFollow = false;
+  for (let i = 0; i < 30; i += 1) {
+    tick(executor, player, world, output);
+    if (executor.state !== EXEC_STATE.COLLECT) {
+      sawFollow = true;
+      break;
+    }
+  }
+  assert.ok(sawFollow, "collect detour must time out and resume the plan");
+});
+
+test("pickup nearby triggers a collect detour via world.getEntities fallback when gameState has no pickups", () => {
   const { world, player, executor, output } = setup([
     "......",
     "######",
@@ -203,17 +226,17 @@ test("bomb retreat refuses to walk into a danger cell", () => {
   assert.equal(output.movementX, 0, "retreat must not step into the danger buffer");
 });
 
-test("collected pickup ends the detour immediately", () => {
+test("collected pickup ends the detour immediately (production gameState.pickups path)", () => {
+  const pickup = { transform: { x: 3 * 32, y: 8, width: 20 } };
+  const gameState = { pickups: [pickup] };
   const { world, player, executor, output } = setup([
     "......",
     "######",
-  ], { column: 1, row: 0 });
-  const pickup = { transform: { x: 3 * 32, y: 8, width: 20 } };
-  world.entities.pickups = [pickup];
+  ], { column: 1, row: 0 }, { gameState });
   executor.setPlan(makePlan([{ column: 0, row: 0, kind: EDGE_KIND.WALK, seconds: 0.16, params: null }]));
   tick(executor, player, world, output);
   assert.equal(executor.state, EXEC_STATE.COLLECT);
-  world.entities.pickups = [];
+  gameState.pickups = [];
   tick(executor, player, world, output);
   assert.notEqual(executor.state, EXEC_STATE.COLLECT);
 });

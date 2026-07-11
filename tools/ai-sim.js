@@ -53,6 +53,7 @@ function createSimGameState(template) {
     bombCharges: 0,
     bombCooldown: 0,
     bombs: [],
+    pickups: [],
     hoverTarget: null,
     timeLeft: 0,
     aiDebug: { visible: false },

@@ -585,7 +585,7 @@ export class AttractAiExecutor {
   #updateCollect({ player, world, dt, output }) {
     if (this.state === EXEC_STATE.COLLECT) {
       this.collect.remaining -= dt;
-      const pickups = world.getEntities?.("pickups") ?? [];
+      const pickups = this.getGameState?.()?.pickups ?? world.getEntities?.("pickups") ?? [];
       const stillThere = pickups.includes(this.collect.pickup);
       if (!stillThere || this.collect.remaining <= 0) {
         this.collect = null;
@@ -608,7 +608,7 @@ export class AttractAiExecutor {
 
     this.collectScanRemaining = this.pacing.collectScanIntervalSeconds;
     const center = player.getCenter();
-    const pickups = world.getEntities?.("pickups") ?? [];
+    const pickups = this.getGameState?.()?.pickups ?? world.getEntities?.("pickups") ?? [];
     let nearest = null;
     let nearestDx = Infinity;
     for (const pickup of pickups) {

@@ -16,7 +16,7 @@
 - The controller interface consumed by `player.js` / `playerActionSystem.js` / `attractModeSystem.js` / `main.js` must be kept: `kind`, `attachPlayer`, `setSession({world, template, player})`, `reset()`, `update(player, dt, world)`, `isDown`, `wasPressed`, `wasReleased`, `getMovementVector()`, `getPointerWorld(renderer)`, `getMiningAimWorld()`, `getPlacementAimWorld(context)`, `getDebugSnapshot()`, `endFrame()`.
 - All AI edge costs are in **seconds**. Magma and a 1-tile buffer are infinite cost. Never dig a tile whose above neighbor is magma (magma flows down, see `world.js` `#flowMagmaIntoColumn`).
 - Game constants to reuse, not re-invent: `TILE_SIZE = 32`; move speed 200 px/s; jump speed 460 px/s; gravity 1400; mining reach 3 tiles (center-to-center px distance); swing interval `0.6 / (1 + swingRate)`; swing damage `baseMiningPower × (1 + toolDamage) × 0.18`; platform/bomb placement range 6 tiles; bomb fuse 2 s; bombs knock back but do not damage the player.
-- Run tests from repo root: `node --test tests/` (PowerShell).
+- Run tests from repo root: `node --test` (PowerShell). (Bare auto-discovery finds `tests/*.test.js`; `node --test tests/` fails on Windows/Node 26 with `Cannot find module ...\tests`.)
 
 ## File Structure
 
@@ -65,7 +65,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/",
+    "test": "node --test",
     "sim": "node tools/ai-sim.js"
   }
 }
@@ -1136,7 +1136,7 @@ Expected: PASS (10 tests). If the jump test fails, check `#isJumpArcClear` sampl
 
 - [ ] **Step 5: Run the whole suite**
 
-Run: `node --test tests/`
+Run: `node --test`
 Expected: PASS (all tests from Tasks 1-2)
 
 - [ ] **Step 6: Commit**
@@ -2411,7 +2411,7 @@ git commit -m "feat: add attract AI executor with step driving, watchdog, pacing
 - Test: `tests/attractAiExecutorTools.test.js`
 
 **Interfaces:**
-- Consumes: `gameState` fields `bombUnlockId`, `bombCharges`, `bombs` (array of bomb entities with `.transform.column/.row`), `primaryTool`; `world.getEntities("pickups")` (entries with `.transform.x/.y/.width`).
+- Consumes: `gameState` fields `bombUnlockId`, `bombCharges`, `bombs` (array of bomb entities with `.transform.column/.row`), `primaryTool`, `pickups` (production path — the world's own entity registry never receives pickups, so `gameState.pickups` is read first, with `world.getEntities("pickups")` kept only as a standalone-use fallback; entries have `.transform.x/.y/.width`).
 - Produces: `update()` may now return `"bomb-detonated"`; `EXEC_STATE.BOMB_PLACE/BOMB_RETREAT/COLLECT` become reachable. No signature changes.
 
 - [ ] **Step 1: Write the failing test `tests/attractAiExecutorTools.test.js`**
@@ -2765,7 +2765,7 @@ Replace `#updateBombTactic()` and `#updateCollect()` with:
   #updateCollect({ player, world, dt, output }) {
     if (this.state === EXEC_STATE.COLLECT) {
       this.collect.remaining -= dt;
-      const pickups = world.getEntities?.("pickups") ?? [];
+      const pickups = this.getGameState?.()?.pickups ?? world.getEntities?.("pickups") ?? [];
       const stillThere = pickups.includes(this.collect.pickup);
       if (!stillThere || this.collect.remaining <= 0) {
         this.collect = null;
@@ -2788,7 +2788,7 @@ Replace `#updateBombTactic()` and `#updateCollect()` with:
 
     this.collectScanRemaining = this.pacing.collectScanIntervalSeconds;
     const center = player.getCenter();
-    const pickups = world.getEntities?.("pickups") ?? [];
+    const pickups = this.getGameState?.()?.pickups ?? world.getEntities?.("pickups") ?? [];
     let nearest = null;
     let nearestDx = Infinity;
     for (const pickup of pickups) {
@@ -2834,7 +2834,7 @@ Replace `#updateBombTactic()` and `#updateCollect()` with:
 
 - [ ] **Step 4: Run the tests to verify they pass**
 
-Run: `node --test tests/attractAiExecutorTools.test.js` then `node --test tests/`
+Run: `node --test tests/attractAiExecutorTools.test.js` then `node --test`
 Expected: PASS (6 new tests; full suite green)
 
 - [ ] **Step 5: Commit**
@@ -3099,7 +3099,15 @@ export class AttractAiController {
       this.trace.record("replan", { reason: replanReason });
       this.executor.setPlan(null, { reason: replanReason });
       this.pendingReplanReason = replanReason;
-      this.refloodRemaining = 0;
+      // Start a fresh flood from the player's current cell immediately, rather than
+      // just zeroing refloodRemaining and falling through to #maybeChoosePlan(): that
+      // would let plan selection use the PREVIOUS flood (origin up to 2.5s old), so
+      // the new plan's step chain would start where the player used to be, causing a
+      // backtracking wobble. Starting a fresh flood here makes isFloodDone() go false
+      // so plan selection waits the 1-2 frames for current data.
+      const center = this.player.getCenter();
+      this.planner.startFlood(Math.floor(center.x / TILE_SIZE), Math.floor(center.y / TILE_SIZE));
+      this.refloodRemaining = REFLOOD_INTERVAL_SECONDS;
     }
 
     this.#maybeChoosePlan();
@@ -3310,7 +3318,7 @@ export function createAttractAiController(options = {}) {
 
 - [ ] **Step 4: Run the test to verify it passes**
 
-Run: `node --test tests/attractAiController.test.js` then `node --test tests/`
+Run: `node --test tests/attractAiController.test.js` then `node --test`
 Expected: PASS (6 new tests; full suite green)
 
 - [ ] **Step 5: Commit**
@@ -3414,7 +3422,7 @@ git rm attractModePlayerController.js attractModeStateMachine.js
 Run: `Select-String -Path *.js -Pattern "attractModePlayerController|attractModeStateMachine|ATTRACT_SCAN_RADIUS|ATTRACT_PLAN_SCAN"`
 Expected: no matches.
 
-Run: `node --test tests/`
+Run: `node --test`
 Expected: PASS.
 
 - [ ] **Step 6: Smoke-test in the browser**
@@ -3613,7 +3621,7 @@ Serve (`python -m http.server 8000`), idle into attract mode, press the `toggleA
 
 - [ ] **Step 3: Run the suite (no regressions)**
 
-Run: `node --test tests/`
+Run: `node --test`
 Expected: PASS.
 
 - [ ] **Step 4: Commit**
@@ -3711,6 +3719,7 @@ function createSimGameState(template) {
     bombCharges: 0,
     bombCooldown: 0,
     bombs: [],
+    pickups: [],
     hoverTarget: null,
     timeLeft: 0,
     aiDebug: { visible: false },
@@ -3882,7 +3891,7 @@ If import fails with a DOM error (e.g. `document is not defined`), find which mo
 
 - [ ] **Step 4: Run the whole suite**
 
-Run: `node --test tests/`
+Run: `node --test`
 Expected: PASS.
 
 - [ ] **Step 5: Commit**
@@ -4183,7 +4192,7 @@ The attract mode player is driven by a planning AI (`attractAiController.js`).
 
 - [ ] **Step 3: Full verification pass**
 
-1. `node --test tests/` → all green.
+1. `node --test` → all green.
 2. `node tools/ai-sim.js --shifts 6 --seed 42 --duration 180` → all `[OK]`, earnings > 0 on every shift.
 3. Serve the game, idle into attract mode, watch two full shift transitions with the overlay on. Confirm: AI digs toward ore, collects drops, places platforms to climb, uses bombs on the bomb-equipped templates, never enters magma, banner + "press any button" exit still work, trace button downloads a file the viewer can open.
 4. Confirm normal human play is unaffected (start a run, mine, place a platform, pause).
@@ -4202,4 +4211,5 @@ git commit -m "feat: add AI trace download button and document AI debug faciliti
 - **Spec coverage:** world model (T1), planner+scoring (T2-3), trace (T4), executor+watchdog+pacing (T5), platforms/bombs/collect (T6), controller+hysteresis+window hook (T7), input routing + old-code removal (T8), overlay (T9), sim harness + invariants (T10), viewer (T11), export button + docs + end-to-end verification (T12).
 - **Known simplifications vs. spec (intentional):** bombable segments are detected by the executor at runtime instead of planner tagging (same observable behavior, less coupling); sim uses fixed platform capacity/cooldown constants rather than reading tool definitions.
 - **Type consistency spot-checks:** plan object `{goal, rate, costSeconds, steps, candidates}` is produced in T3 and consumed with those exact names in T5/T7/T9/T11; step params names (`digColumn`, `digRow`, `mineOnly`, `placeColumn`, `placeRow`, `mode`, `dropThroughPlatform`) match between T2/T3 producers and T5/T6 consumers; trace event names (`shift-start`, `tick`, `plan`, `replan`, `tile`) match between T7 producer and T10/T11 consumers.
+- Spec's idle pointer-drift humanization intentionally descoped.
 

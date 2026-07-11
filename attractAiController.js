@@ -122,7 +122,9 @@ export class AttractAiController {
       this.trace.record("replan", { reason: replanReason });
       this.executor.setPlan(null, { reason: replanReason });
       this.pendingReplanReason = replanReason;
-      this.refloodRemaining = 0;
+      const center = this.player.getCenter();
+      this.planner.startFlood(Math.floor(center.x / TILE_SIZE), Math.floor(center.y / TILE_SIZE));
+      this.refloodRemaining = REFLOOD_INTERVAL_SECONDS;
     }
 
     this.#maybeChoosePlan();

@@ -100,3 +100,35 @@ test("trace begins a shift with grid snapshot on setSession", () => {
   assert.ok(json.shift.gridRle.length > 0);
   assert.ok(json.shift.tileLegend);
 });
+
+test("replan starts a fresh flood from the current cell instead of reusing the stale one", () => {
+  const { world, player, controller } = setup([
+    ".o..o",
+    "#####",
+  ], { column: 0, row: 0 });
+  for (let i = 0; i < 40; i += 1) {
+    controller.update(player, DT, world);
+    controller.endFrame();
+  }
+  assert.equal(controller.getDebugSnapshot().plan.goal.column, 1, "closer ore should be the initial goal");
+
+  world.setType(1, 0, "empty"); // goal mined externally -> forces a replan next frame
+  controller.update(player, DT, world);
+  controller.endFrame();
+
+  const events = controller.trace.toJSON().events;
+  assert.ok(events.some((event) => event.type === "replan"), "replan must be recorded on this frame");
+  assert.equal(
+    controller.planner.isFloodDone(),
+    false,
+    "a replan must start a fresh flood from the player's current cell immediately, not reuse the stale (up to 2.5s old) flood",
+  );
+
+  for (let i = 0; i < 40; i += 1) {
+    controller.update(player, DT, world);
+    controller.endFrame();
+  }
+  const snapshot = controller.getDebugSnapshot();
+  assert.ok(snapshot.plan, "a fresh plan must be chosen once the new flood completes");
+  assert.equal(snapshot.plan.goal.column, 4, "the remaining ore must become the new goal");
+});
