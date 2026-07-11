@@ -1,4 +1,3 @@
-import { ITEM_DEFINITIONS } from "../core/inventory.js";
 import {
   BOMB_CAPACITY_ROOT_ID,
   BOMB_TYPE_ROOT_ID,
@@ -7,14 +6,14 @@ import {
   DEFAULT_CAPACITY_ROOT_ID,
   DEFAULT_GAME_MODE,
   DEFAULT_PLATFORM_ROOT_ID,
-  DEFAULT_SLOT_COUNT,
-  DEFAULT_STACK_SIZE,
   DEFAULT_TIME_ROOT_ID,
   DEFAULT_TOOL_ID,
   GAME_MODE_DEFINITIONS,
   getToolBranchTools,
   getToolDefinition,
 } from "../core/tools.js";
+import { getToolActionLabel, getToolStatsHtml } from "./storeToolPresentation.js";
+import { createCategoryContent } from "./storeTreeRenderer.js";
 
 const STORE_CATEGORY_ORDER = Object.freeze([
   { id: "tools", label: "Tools", branchIds: ["pickaxe", "bomb-unlock", "bomb-capacity", "bomb-type"] },
@@ -266,136 +265,6 @@ export function createStoreController({
     });
   }
 
-  function createCategoryContent(category) {
-    const categoryLayout = document.createElement("div");
-    categoryLayout.className = "store-category-layout";
-
-    const bombUnlockBranch = category.branches.find((branch) => branch.id === "bomb-unlock");
-    const bombCapacityBranch = category.branches.find((branch) => branch.id === "bomb-capacity");
-    const bombTypeBranch = category.branches.find((branch) => branch.id === "bomb-type");
-    const regularBranches = category.branches.filter((branch) => !["bomb-unlock", "bomb-capacity", "bomb-type"].includes(branch.id));
-
-    if (regularBranches.length > 0) {
-      categoryLayout.append(createStoreBranchGrid(regularBranches));
-    }
-
-    if (bombUnlockBranch && bombCapacityBranch && bombTypeBranch) {
-      categoryLayout.append(createBombForkGrid({
-        unlockBranch: bombUnlockBranch,
-        capacityBranch: bombCapacityBranch,
-        typeBranch: bombTypeBranch,
-      }));
-    } else if (categoryLayout.childElementCount === 0) {
-      categoryLayout.append(createStoreBranchGrid(category.branches));
-    }
-
-    return categoryLayout;
-  }
-
-  function createStoreBranchGrid(branches = [], { showBranchLabels = true } = {}) {
-    const grid = document.createElement("div");
-    grid.className = "store-tree-grid";
-    grid.style.setProperty("--store-columns", String(Math.max(1, branches.length)));
-    const rowStart = showBranchLabels ? 2 : 1;
-
-    for (let branchIndex = 0; branchIndex < branches.length; branchIndex += 1) {
-      const branch = branches[branchIndex];
-      const column = String(branchIndex + 1);
-      if (showBranchLabels) {
-        const label = document.createElement("div");
-        label.className = "store-branch-label";
-        label.textContent = branch.label;
-        label.style.gridColumn = column;
-        label.style.gridRow = "1";
-        grid.append(label);
-      }
-
-      for (let nodeIndex = 0; nodeIndex < branch.nodes.length; nodeIndex += 1) {
-        const node = branch.nodes[nodeIndex];
-        const baseRow = rowStart + nodeIndex * 2;
-        const nodeWrap = document.createElement("div");
-        nodeWrap.className = "store-node-wrap";
-        nodeWrap.style.gridColumn = column;
-        nodeWrap.style.gridRow = String(baseRow);
-        nodeWrap.dataset.connected = nodeIndex > 0 ? "true" : "false";
-
-        const tierLabel = document.createElement("div");
-        tierLabel.className = "store-tier-label";
-        tierLabel.textContent = `Tier ${node.tool.tier}`;
-        nodeWrap.append(tierLabel);
-
-        nodeWrap.append(createStoreNode(node.tool, {
-          state: node.state,
-          interactive: node.state === "available",
-        }));
-
-        grid.append(nodeWrap);
-      }
-    }
-
-    return grid;
-  }
-
-  function createBombForkGrid({ unlockBranch, capacityBranch, typeBranch }) {
-    const wrapper = document.createElement("div");
-    wrapper.className = "store-bomb-fork";
-    const visibleCapacityBranch = {
-      ...capacityBranch,
-      nodes: capacityBranch.nodes.filter((node) => !node.tool.isRoot),
-    };
-    const visibleTypeBranch = {
-      ...typeBranch,
-      nodes: typeBranch.nodes.filter((node) => !node.tool.isRoot),
-    };
-
-    const unlockNode = unlockBranch.nodes[0];
-    const unlockLabel = document.createElement("div");
-    unlockLabel.className = "store-branch-label store-bomb-root-label";
-    unlockLabel.textContent = unlockBranch.label;
-    wrapper.append(unlockLabel);
-
-    const unlockWrap = document.createElement("div");
-    unlockWrap.className = "store-node-wrap store-bomb-root-wrap";
-    unlockWrap.dataset.connected = "false";
-
-    const unlockTier = document.createElement("div");
-    unlockTier.className = "store-tier-label store-bomb-root-tier";
-    unlockTier.textContent = `Tier ${unlockNode.tool.tier}`;
-    unlockWrap.append(unlockTier);
-
-    unlockWrap.append(createStoreNode(unlockNode.tool, {
-      state: unlockNode.state,
-      interactive: unlockNode.state === "available",
-    }));
-    wrapper.append(unlockWrap);
-
-    const childrenShell = document.createElement("div");
-    childrenShell.className = "store-bomb-children-shell";
-    childrenShell.append(createStoreBranchGrid([visibleCapacityBranch, visibleTypeBranch], { showBranchLabels: false }));
-    wrapper.append(childrenShell);
-
-    return wrapper;
-  }
-
-  function createStoreNode(tool, { state, interactive } = {}) {
-    const button = document.createElement("button");
-    button.className = "store-node";
-    button.dataset.toolId = tool.id;
-    button.dataset.state = state;
-    button.setAttribute("aria-disabled", interactive ? "false" : "true");
-
-    const visual = getToolVisual(tool);
-    const iconStyle = visual.image
-      ? `background:${visual.background}; box-shadow:${visual.glow}; background-image:url('${visual.image}'); background-size:${visual.imageSize ?? "72% 72%"}; background-position:${visual.imagePosition ?? "center"}; background-repeat:no-repeat;`
-      : `background:${visual.background}; box-shadow:${visual.glow};`;
-    button.innerHTML = `
-      <span class="store-node-icon" style="${iconStyle}">${visual.text}</span>
-      <span class="store-node-cost">${tool.price}€</span>
-      <span class="store-node-tier">${tool.tier}</span>
-    `;
-    return button;
-  }
-
   function getVisibleStoreCategories() {
     const categories = [];
 
@@ -470,210 +339,18 @@ export function createStoreController({
     return "available";
   }
 
-  function getToolActionLabel(state, tool) {
-    if (state === "current") {
-      return tool.category === "pickaxe" ? "Equipped" : "Installed";
-    }
-    if (state === "owned") {
-      return "Owned";
-    }
-    if (state === "locked") {
-      return "Locked";
-    }
-    if (state === "poor") {
-      return `Need ${tool.price}€`;
-    }
-    return "Buy Upgrade";
-  }
-
-  function getToolVisual(tool) {
-    if (tool.category === "bag-root") {
-      return {
-        text: "TP",
-        background: "linear-gradient(180deg, #7b6242, #4a3828)",
-        glow: "0 0 18px rgba(190, 144, 92, 0.28)",
-        material: "Pockets",
-      };
-    }
-
-    if (tool.category === "capacity-root") {
-      return {
-        text: "8x",
-        background: "linear-gradient(180deg, #5b7389, #243448)",
-        glow: "0 0 18px rgba(136, 185, 216, 0.28)",
-        material: "Small",
-      };
-    }
-
-    if (tool.category === "time-root") {
-      return {
-        text: "TM",
-        background: "linear-gradient(180deg, #6e6f78, #353741)",
-        glow: "0 0 18px rgba(182, 188, 216, 0.22)",
-        material: "Time",
-      };
-    }
-
-    if (tool.category === "platform-root" || tool.category === "platform") {
-      return {
-        text: `${tool.platformCapacity ?? 1}x`.slice(0, 3),
-        background: "linear-gradient(180deg, #6f6345, #2f2518)",
-        glow: "0 0 18px rgba(241, 208, 77, 0.24)",
-        material: "Rigging",
-      };
-    }
-
-    if (tool.category === "time") {
-      return {
-        text: `${tool.durationSeconds}s`,
-        background: "linear-gradient(180deg, #6e6f78, #353741)",
-        glow: "0 0 18px rgba(182, 188, 216, 0.22)",
-        material: "Clock",
-      };
-    }
-
-    if (tool.branchId === "bomb-capacity") {
-      return {
-        text: `${tool.bombCapacity ?? 1}x`,
-        background: "linear-gradient(180deg, #78423d, #2c1518)",
-        glow: "0 0 18px rgba(255, 145, 108, 0.26)",
-        material: "Explosive Rack",
-      };
-    }
-
-    if (tool.category === "bomb") {
-      const iconColumns = tool.iconFrameColumns ?? 4;
-      const iconRows = tool.iconFrameRows ?? 4;
-      const iconFrame = tool.iconFrame ?? 0;
-      const iconRow = tool.iconRow ?? Math.max(0, Math.min(iconRows - 1, tool.bombSpriteRow ?? 0));
-      const imagePositionX = iconColumns <= 1 ? 0 : (iconFrame / (iconColumns - 1)) * 100;
-      const imagePositionY = iconRows <= 1 ? 0 : (iconRow / (iconRows - 1)) * 100;
-      return {
-        text: "",
-        background: "linear-gradient(180deg, #78423d, #2c1518)",
-        glow: "0 0 18px rgba(255, 145, 108, 0.26)",
-        material: "Explosive",
-        image: tool.iconSrc ?? "./assets/sprites/bomb-spritesheet.png",
-        imageSize: `${iconColumns * 100}% ${iconRows * 100}%`,
-        imagePosition: `${imagePositionX}% ${imagePositionY}%`,
-      };
-    }
-
-    if (tool.category === "hands") {
-      return {
-        text: "H",
-        background: "linear-gradient(180deg, #7f624c, #5f4637)",
-        glow: "0 0 18px rgba(184, 133, 97, 0.28)",
-        material: "Root",
-      };
-    }
-
-    if (tool.id === "wood-pick") {
-      return {
-        text: "W",
-        background: "linear-gradient(180deg, #9a6d42, #6f482d)",
-        glow: "0 0 18px rgba(186, 122, 70, 0.22)",
-        material: "Wood",
-      };
-    }
-
-    if (tool.category === "bag") {
-      return {
-        text: "BG",
-        background: "linear-gradient(180deg, #7c5736, #4c311f)",
-        glow: "0 0 18px rgba(180, 121, 70, 0.24)",
-        material: "Bag",
-      };
-    }
-
-    if (tool.category === "capacity") {
-      return {
-        text: `${tool.stackSize}x`.slice(0, 3),
-        background: "linear-gradient(180deg, #5b7389, #243448)",
-        glow: "0 0 18px rgba(136, 185, 216, 0.28)",
-        material: "Capacity",
-      };
-    }
-
-    const item = tool.materialItemId ? ITEM_DEFINITIONS[tool.materialItemId] : null;
-    return {
-      text: item?.shortLabel ?? tool.label.slice(0, 1),
-      background: `linear-gradient(180deg, ${item?.color ?? "#6f7a89"}, #1b2432)`,
-      glow: `0 0 18px ${item?.glow ?? "rgba(136, 185, 216, 0.24)"}`,
-      material: item?.label ?? tool.branchLabel,
-    };
-  }
-
   function showTooltip(toolId, state, event) {
     if (!toolId || !storeTooltip || !storeTooltipTitle || !storeTooltipState || !storeTooltipCopy || !storeTooltipStats) {
       return;
     }
 
     const tool = getToolDefinition(toolId);
-    const visual = getToolVisual(tool);
     storeTooltip.hidden = false;
     storeTooltip.dataset.visible = "true";
     storeTooltipTitle.textContent = tool.label;
     storeTooltipState.textContent = getToolActionLabel(state, tool);
     storeTooltipCopy.textContent = tool.description;
-
-    if (tool.category === "pickaxe" || tool.category === "hands") {
-      storeTooltipStats.innerHTML = `
-        <div>Branch: ${tool.branchLabel}</div>
-        <div>Material: ${visual.material}</div>
-        <div>Cost: ${tool.price}€</div>
-        <div>Mining Power: ${tool.miningPower}</div>
-        <div>${tool.oneSwingBlockLabel ? `One-swing: ${tool.oneSwingBlockLabel}` : "No one-swing bonus yet"}</div>
-      `;
-    } else if (tool.category === "bag" || tool.category === "bag-root") {
-      storeTooltipStats.innerHTML = `
-        <div>Branch: ${tool.branchLabel}</div>
-        <div>Cost: ${tool.price}€</div>
-        <div>Total Slots: ${tool.slotCount ?? DEFAULT_SLOT_COUNT}</div>
-        <div>${tool.isRoot ? "Starting carry space" : "Bag Gain: +8 slots"}</div>
-      `;
-    } else if (tool.category === "capacity" || tool.category === "capacity-root") {
-      storeTooltipStats.innerHTML = `
-        <div>Branch: ${tool.branchLabel}</div>
-        <div>Cost: ${tool.price}€</div>
-        <div>Stack Size: ${tool.stackSize ?? DEFAULT_STACK_SIZE} per slot</div>
-        <div>${tool.isRoot ? "Starting slot size" : "Effect: 2x every slot"}</div>
-      `;
-    } else if (tool.category === "time-root") {
-      storeTooltipStats.innerHTML = `
-        <div>Branch: ${tool.branchLabel}</div>
-        <div>Status: Base branch ready</div>
-        <div>Shift Length: ${tool.durationSeconds ?? 60}s</div>
-      `;
-    } else if (tool.category === "time") {
-      storeTooltipStats.innerHTML = `
-        <div>Branch: ${tool.branchLabel}</div>
-        <div>Cost: ${tool.price}€</div>
-        <div>Shift Length: ${tool.durationSeconds}s</div>
-        <div>Effect: Longer mining shift</div>
-      `;
-    } else if (tool.category === "platform-root" || tool.category === "platform") {
-      storeTooltipStats.innerHTML = `
-        <div>Branch: ${tool.branchLabel}</div>
-        <div>Cost: ${tool.price}€</div>
-        <div>Ready Platforms: ${tool.platformCapacity ?? 1}</div>
-        <div>Reload: One platform every 3s</div>
-      `;
-    } else if (tool.category === "bomb") {
-      storeTooltipStats.innerHTML = `
-        <div>Branch: ${tool.branchLabel}</div>
-        <div>Cost: ${tool.price}€</div>
-        ${tool.bombDamage != null ? `<div>Payload: ${tool.bombDamage}</div>` : ""}
-        ${tool.bombCapacity != null ? `<div>Armed Bombs: ${tool.bombCapacity}</div>` : ""}
-        <div>Cooldown: 3s after emptying the rack</div>
-      `;
-    } else {
-      storeTooltipStats.innerHTML = `
-        <div>Branch: ${tool.branchLabel}</div>
-        <div>Base Slots: ${tool.slotCount ?? DEFAULT_SLOT_COUNT}</div>
-        <div>Base Stack Size: ${tool.stackSize ?? DEFAULT_STACK_SIZE}</div>
-      `;
-    }
+    storeTooltipStats.innerHTML = getToolStatsHtml(tool);
 
     positionTooltip(event);
   }
