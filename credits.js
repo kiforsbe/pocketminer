@@ -30,7 +30,8 @@ export const DEFAULT_GAME_CREDITS = Object.freeze([
     lines: Object.freeze([
       Object.freeze({ role: "Game Design", name: "Kim Forsberg" }),
       Object.freeze({ role: "Implementation", name: "GitHub Copilot" }),
-      Object.freeze({ role: "Tester", name: ["GitHub Copilot", "Kim Forsberg"] }),
+      Object.freeze({ role: "Attract Mode AI", name: "Claude Fable 5" }),
+      Object.freeze({ role: "Tester", name: ["GitHub Copilot", "Claude Fable 5", "Kim Forsberg"] }),
       Object.freeze({ role: "Technical Support", name: "Microsoft Copilot" }),
       Object.freeze({ role: "Art Design", name: ["GitHub Copilot", "Google Gemini"] }),
     ]),
@@ -66,6 +67,7 @@ export const DEFAULT_GAME_CREDITS = Object.freeze([
       "Google Gemini",
       "Microsoft Copilot",
       "GitHub Copilot",
+      "Claude Code",
       "Affinity",
       "PyMusicLooper",
     ]),
