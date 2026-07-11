@@ -497,6 +497,32 @@ aiTraceButton.style.cssText = "position:fixed;right:12px;bottom:12px;z-index:40;
 aiTraceButton.addEventListener("click", () => window.__aiTrace?.download());
 document.body.appendChild(aiTraceButton);
 
+// Debug/test hooks: let functional testing drive the game directly (skip shift
+// timers, grant bank, force phases) instead of simulating real input timing and
+// waiting out real-world shift clocks. All mutations go through the same
+// gameState fields the normal game loop reads, so behavior after calling these
+// is identical to reaching the same state through play.
+window.__testHooks = {
+  getState: () => ({
+    phase: gameState.phase,
+    round: gameState.round,
+    bank: gameState.bank,
+    debt: { ...gameState.debt },
+    timeLeft: gameState.timeLeft,
+    bombUnlockId: gameState.bombUnlockId,
+    equippedToolId: gameState.equippedToolId,
+  }),
+  setBank: (amount) => {
+    gameState.bank = amount;
+  },
+  skipShiftTimer: () => {
+    gameState.timeLeft = 0;
+  },
+  clearDebt: () => {
+    gameState.debt.current = 0;
+  },
+};
+
 // Debug probe: reports every live drop's current cell vs. spawn cell and the
 // solidity of each, to diagnose "drops inside solid blocks" style issues.
 window.__probePickups = () => {
