@@ -288,3 +288,21 @@ test("pickup resting inside a solid tile is never targeted", () => {
   assert.notEqual(executor.state, EXEC_STATE.COLLECT, "embedded pickup must be ignored by the scan");
   assert.ok(output.actions.has("mine"), "plan mining must proceed instead");
 });
+
+test("collect detour hops a 1-tile ledge to fetch a drop instead of waiting for magnetism", () => {
+  // drop rests in the freshly mined cell one up and one right of the player
+  const gameState = { pickups: [{ transform: { x: 38, y: 6, width: 20, height: 20 } }] };
+  const { world, player, executor, output } = setup([
+    "..",
+    ".D",
+    "##",
+  ], { column: 0, row: 1 }, { gameState });
+  executor.setPlan(makePlan([digStep(1, 1)]));
+
+  tick(executor, player, world, output);
+  assert.equal(executor.state, EXEC_STATE.COLLECT);
+  tick(executor, player, world, output);
+  assert.equal(executor.state, EXEC_STATE.COLLECT);
+  assert.equal(output.movementX, 1, "must walk toward the drop");
+  assert.ok(output.actions.has("jump"), "must hop the ledge rather than stand and wait");
+});

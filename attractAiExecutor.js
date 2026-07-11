@@ -625,6 +625,8 @@ export class AttractAiExecutor {
 
       if (approach > MOVE_DEADZONE_PX) {
         output.movementX = Math.sign(dx);
+        // fetch drops on ledges instead of waiting for magnetism to drag them down
+        this.#applyReactiveRecovery(player, output);
       }
 
       return true;
