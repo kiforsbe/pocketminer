@@ -1,7 +1,8 @@
 import { Entity, FloatingTextVisualComponent, LifetimeComponent, MotionComponent, TransformComponent } from "../core/ecsComponents.js";
+import { TILE_SIZE } from "../core/tile.js";
 
 const FLOATING_TEXT_LIFETIME = 0.65;
-const FLOATING_TEXT_SPAWN_RADIUS = 32 * 0.12;
+const FLOATING_TEXT_SPAWN_RADIUS = TILE_SIZE * 0.12;
 const FLOATING_TEXT_GRAVITY = 18;
 const SHOW_ORE_YIELD_FLOATING_TEXT = false;
 const SHOW_ORE_PICKUP_FLOATING_TEXT = true;
@@ -96,8 +97,8 @@ export function createFloatingTextSystem({ getFloatingTexts }) {
 
       spawnFloatingText({
         text: String(Math.ceil(miningResult.damageDealt)),
-        x: miningResult.target.column * 32 - FLOATING_TEXT_SPAWN_RADIUS,
-        y: miningResult.target.row * 32 - FLOATING_TEXT_SPAWN_RADIUS,
+        x: miningResult.target.column * TILE_SIZE - FLOATING_TEXT_SPAWN_RADIUS,
+        y: miningResult.target.row * TILE_SIZE - FLOATING_TEXT_SPAWN_RADIUS,
         vx: -(10 + Math.random() * 18),
         vy: -(42 + Math.random() * 18),
         life: FLOATING_TEXT_LIFETIME,
@@ -123,8 +124,8 @@ export function createFloatingTextSystem({ getFloatingTexts }) {
         count: miningResult.dropCount,
         itemId: miningResult.resource,
         normalCount: miningResult.normalDropCount ?? miningResult.dropCount ?? 1,
-        originX: (miningResult.column + 1) * 32 + FLOATING_TEXT_SPAWN_RADIUS,
-        originY: miningResult.row * 32 - FLOATING_TEXT_SPAWN_RADIUS,
+        originX: (miningResult.column + 1) * TILE_SIZE + FLOATING_TEXT_SPAWN_RADIUS,
+        originY: miningResult.row * TILE_SIZE - FLOATING_TEXT_SPAWN_RADIUS,
         vx: 10 + Math.random() * 18,
         vy: -(40 + Math.random() * 16),
       });
@@ -137,8 +138,8 @@ export function createFloatingTextSystem({ getFloatingTexts }) {
 
       spawnFloatingText({
         text: `+${miningResult.bonusDropCount}`,
-        x: (miningResult.column + 1) * 32 + FLOATING_TEXT_SPAWN_RADIUS,
-        y: miningResult.row * 32 - FLOATING_TEXT_SPAWN_RADIUS,
+        x: (miningResult.column + 1) * TILE_SIZE + FLOATING_TEXT_SPAWN_RADIUS,
+        y: miningResult.row * TILE_SIZE - FLOATING_TEXT_SPAWN_RADIUS,
         vx: 8 + Math.random() * 14,
         vy: -(54 + Math.random() * 14),
         life: FLOATING_TEXT_LIFETIME * 0.95,

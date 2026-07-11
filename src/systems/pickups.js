@@ -190,8 +190,8 @@ export class PickupSystem {
     }
 
     const player = this.getPlayer();
-    const originX = miningResult.column * 32 + 16;
-    const originY = miningResult.row * 32 + 18;
+    const originX = miningResult.column * TILE_SIZE + 16;
+    const originY = miningResult.row * TILE_SIZE + 18;
     const direction = player.getCenter().x <= originX ? 1 : -1;
 
     for (let index = 0; index < quantity; index += 1) {
@@ -215,8 +215,8 @@ export class PickupSystem {
 
   spawnTreasure(chest, column, row) {
     const player = this.getPlayer();
-    const originX = column * 32 + 16;
-    const originY = row * 32 + 18;
+    const originX = column * TILE_SIZE + 16;
+    const originY = row * TILE_SIZE + 18;
     const direction = player.getCenter().x <= originX ? 1 : -1;
 
     this.#spawnPickup({

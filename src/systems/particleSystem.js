@@ -1,5 +1,6 @@
 import { ITEM_DEFINITIONS } from "../core/inventory.js";
 import { Entity, LifetimeComponent, MotionComponent, ParticleVisualComponent, TransformComponent } from "../core/ecsComponents.js";
+import { TILE_SIZE } from "../core/tile.js";
 
 const PARTICLE_GRAVITY = 820;
 
@@ -63,8 +64,8 @@ export class ParticleSystem {
     }
 
     const player = this.getPlayer();
-    const originX = miningResult.column * 32 + 16;
-    const originY = miningResult.row * 32 + 16;
+    const originX = miningResult.column * TILE_SIZE + 16;
+    const originY = miningResult.row * TILE_SIZE + 16;
     const direction = player.getCenter().x <= originX ? 1 : -1;
     const count = 7 + Math.floor(Math.random() * 3);
 
