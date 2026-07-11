@@ -818,6 +818,33 @@ function attemptDebtAmortization(bank) {
   };
 }
 
+function resetTransientRoundState() {
+  gameState.miningResult = null;
+  gameState.hoverTarget = null;
+  gameState.lastMiningSoundAt = 0;
+  clearRuntimeEntityGroups();
+  gameState.platformCooldown = 0;
+  gameState.platformCharges = getPlatformCapacity();
+  gameState.bombCooldown = 0;
+  gameState.roundStats = createRoundStats();
+  gameState.summary = null;
+  gameState.chestReward = null;
+  gameState.notification = null;
+  gameState.pauseExiting = false;
+  gameState.gameOver = null;
+  gameState.alertFlags = {
+    halfway: false,
+    thirtySeconds: false,
+  };
+  gameState.countdownTickCooldown = 0;
+}
+
+function spawnFreshWorldAndPlayer() {
+  world = new World({ seed: World.createRandomSeed(), kinematicsSystem });
+  player = createPlayer();
+  renderer.setWorld(world);
+}
+
 function resetGameToIntro() {
   gameState.gameMode = DEFAULT_GAME_MODE;
   gameState.primaryTool = "platform";
@@ -830,33 +857,14 @@ function resetGameToIntro() {
   gameState.bombCapacityUpgradeId = null;
   gameState.bombTypeUpgradeId = null;
   gameState.inventory = new Inventory({ slotCount: DEFAULT_SLOT_COUNT, stackSize: DEFAULT_STACK_SIZE });
-  gameState.miningResult = null;
-  gameState.hoverTarget = null;
-  gameState.lastMiningSoundAt = 0;
-  clearRuntimeEntityGroups();
-  gameState.platformCooldown = 0;
-  gameState.platformCharges = getPlatformCapacity();
-  gameState.bombCooldown = 0;
-  gameState.bombCharges = 0;
   gameState.phase = "intro";
   gameState.round = 1;
   gameState.timeLeft = getToolDefinition(DEFAULT_TIME_ROOT_ID).durationSeconds ?? 60;
   gameState.bank = 0;
   gameState.debt = debtSystem.createDebtState();
   syncDebtForCurrentShift();
-  gameState.roundStats = createRoundStats();
-  gameState.summary = null;
-  gameState.chestReward = null;
-  gameState.notification = null;
   gameState.introExiting = false;
-  gameState.pauseExiting = false;
-  gameState.gameOver = null;
   gameState.playerBonuses = createPlayerBonuses();
-  gameState.alertFlags = {
-    halfway: false,
-    thirtySeconds: false,
-  };
-  gameState.countdownTickCooldown = 0;
   gameState.introIdleSeconds = 0;
   gameState.attractMode.active = false;
   gameState.attractMode.templateName = "";
@@ -866,10 +874,10 @@ function resetGameToIntro() {
     stepIndex: -1,
     remainingMs: 0,
   };
+  gameState.bombCharges = 0;
+  resetTransientRoundState();
 
-  world = new World({ seed: World.createRandomSeed(), kinematicsSystem });
-  player = createPlayer();
-  renderer.setWorld(world);
+  spawnFreshWorldAndPlayer();
   setShiftCountdownVisibility(false);
   chestRewardController.hideOverlay();
   cheatCodeController.reset();
@@ -1080,13 +1088,6 @@ function applyRestoredProgressFromPassword(decodedPassword) {
   gameState.bombCapacityUpgradeId = bombUnlocked ? getTierId(BOMB_CAPACITY_PASSWORD_TIERS, decodedPassword.bombCapacityTier) : null;
   gameState.bombTypeUpgradeId = bombUnlocked ? getTierId(BOMB_TYPE_PASSWORD_TIERS, decodedPassword.bombTypeTier) : null;
   gameState.inventory = createInventoryForLoadout();
-  gameState.miningResult = null;
-  gameState.hoverTarget = null;
-  gameState.lastMiningSoundAt = 0;
-  clearRuntimeEntityGroups();
-  gameState.platformCooldown = 0;
-  gameState.platformCharges = getPlatformCapacity();
-  gameState.bombCooldown = 0;
   gameState.bombCharges = bombUnlocked ? bombSystem.getCapacity() : 0;
   gameState.phase = previousPhase;
   gameState.round = decodedPassword.round;
@@ -1098,28 +1099,16 @@ function applyRestoredProgressFromPassword(decodedPassword) {
     amortizationPaymentsMade: decodedPassword.amortizationPaymentsMade ?? 0,
   });
   syncDebtForCurrentShift();
-  gameState.roundStats = createRoundStats();
-  gameState.summary = null;
-  gameState.chestReward = null;
-  gameState.notification = null;
   gameState.introExiting = false;
-  gameState.pauseExiting = false;
-  gameState.gameOver = null;
   gameState.playerBonuses = restoredBonuses;
-  gameState.alertFlags = {
-    halfway: false,
-    thirtySeconds: false,
-  };
-  gameState.countdownTickCooldown = 0;
   gameState.shiftCountdown = {
     active: false,
     stepIndex: -1,
     remainingMs: 0,
   };
+  resetTransientRoundState();
 
-  world = new World({ seed: World.createRandomSeed(), kinematicsSystem });
-  player = createPlayer();
-  renderer.setWorld(world);
+  spawnFreshWorldAndPlayer();
   syncPlayerBonuses();
   setShiftCountdownVisibility(false);
   chestRewardController.hideOverlay();
@@ -1491,28 +1480,9 @@ function startNextRound() {
   gameState.timeLeft = getRoundDuration();
   syncDebtForCurrentShift();
   gameState.inventory = createInventoryForLoadout();
-  gameState.miningResult = null;
-  gameState.hoverTarget = null;
-  clearRuntimeEntityGroups();
-  gameState.platformCooldown = 0;
-  gameState.platformCharges = getPlatformCapacity();
-  gameState.bombCooldown = 0;
   gameState.bombCharges = bombSystem.getCapacity();
-  gameState.roundStats = createRoundStats();
-  gameState.summary = null;
-  gameState.chestReward = null;
-  gameState.notification = null;
-  gameState.pauseExiting = false;
-  gameState.gameOver = null;
-  gameState.alertFlags = {
-    halfway: false,
-    thirtySeconds: false,
-  };
-  gameState.countdownTickCooldown = 0;
-  gameState.lastMiningSoundAt = 0;
-  world = new World({ seed: World.createRandomSeed(), kinematicsSystem });
-  player = createPlayer();
-  renderer.setWorld(world);
+  resetTransientRoundState();
+  spawnFreshWorldAndPlayer();
   chestRewardController.hideOverlay();
   cheatCodeController.reset();
   pauseScreenController.hide();
