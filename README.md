@@ -126,9 +126,9 @@ Cheat codes are enabled in the current project build.
 
 ## Attract Mode AI Debugging
 
-The attract mode player is driven by a planning AI (`attractAiController.js`).
+The attract mode player is driven by a planning AI (`src/ai/attractAiController.js`).
 
-- Press the AI debug key (see `toggleAiDebug` in `inputMethod.js`) during attract
+- Press the AI debug key (see `toggleAiDebug` in `src/input/inputMethod.js`) during attract
   mode to show the live overlay: the planned route color-coded by edge kind,
   candidate goals with €/s rates, the danger field, and executor status.
 - While the overlay is visible, a "Save AI trace" button appears (also
@@ -220,7 +220,7 @@ The generator is self-contained and recreates all terrain visuals procedurally, 
 
 ## Password Bit Layout
 
-The password system is implemented in `passwordSystem.js` as a compact fixed-width binary payload that is then encoded into a human-friendly alphabet.
+The password system is implemented in `src/systems/passwordSystem.js` as a compact fixed-width binary payload that is then encoded into a human-friendly alphabet.
 
 ### Character Format
 

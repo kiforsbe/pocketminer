@@ -1,14 +1,14 @@
 import fs from "node:fs";
-import { World } from "../world.js";
-import { Player } from "../player.js";
-import { KinematicsSystem } from "../kinematicsSystem.js";
-import { TILE_TYPES } from "../tile.js";
-import { ITEM_DEFINITIONS } from "../inventory.js";
-import { getToolDefinition } from "../tools.js";
-import { createPlatformPlacementSystem } from "../platformPlacement.js";
-import { createBombSystem } from "../bombSystem.js";
-import { createAttractAiController } from "../attractAiController.js";
-import { ATTRACT_TEMPLATES } from "../attractTemplates.js";
+import { World } from "../src/core/world.js";
+import { Player } from "../src/core/player.js";
+import { KinematicsSystem } from "../src/systems/kinematicsSystem.js";
+import { TILE_TYPES } from "../src/core/tile.js";
+import { ITEM_DEFINITIONS } from "../src/core/inventory.js";
+import { getToolDefinition } from "../src/core/tools.js";
+import { createPlatformPlacementSystem } from "../src/systems/platformPlacement.js";
+import { createBombSystem } from "../src/systems/bombSystem.js";
+import { createAttractAiController } from "../src/ai/attractAiController.js";
+import { ATTRACT_TEMPLATES } from "../src/ai/attractTemplates.js";
 
 const PLATFORM_COOLDOWN_SECONDS = 3;
 const DT = 1 / 60;

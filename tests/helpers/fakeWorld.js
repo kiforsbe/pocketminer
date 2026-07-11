@@ -1,4 +1,4 @@
-import { TILE_DEFINITIONS, TILE_SIZE, TILE_TYPES } from "../../tile.js";
+import { TILE_DEFINITIONS, TILE_SIZE, TILE_TYPES } from "../../src/core/tile.js";
 
 const LEGEND = Object.freeze({
   "#": TILE_TYPES.STONE,

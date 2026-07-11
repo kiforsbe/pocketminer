@@ -1,41 +1,41 @@
-import { AudioManager } from "./audio.js";
-import { createBombSystem } from "./bombSystem.js";
-import { createChestRewardController, createPlayerBonuses } from "./chestRewards.js";
-import { createCheatCodeController } from "./cheatCodes.js";
-import { EntityRegistry } from "./ecsComponents.js";
-import { createEndOfRoundSystem } from "./endOfRoundSystem.js";
+import { AudioManager } from "./src/audio/audio.js";
+import { createBombSystem } from "./src/systems/bombSystem.js";
+import { createChestRewardController, createPlayerBonuses } from "./src/systems/chestRewards.js";
+import { createCheatCodeController } from "./src/systems/cheatCodes.js";
+import { EntityRegistry } from "./src/core/ecsComponents.js";
+import { createEndOfRoundSystem } from "./src/systems/endOfRoundSystem.js";
 import {
   DEBT_TOTAL_SHIFTS,
   STARTING_DEBT,
   debtSystem,
-} from "./debtSystem.js";
-import { createFloatingTextSystem } from "./floatingText.js";
-import { createGameoverScreenController } from "./gameoverScreen.js";
-import { Inventory, ITEM_DEFINITIONS } from "./inventory.js";
-import { createIntroScreenController } from "./introScreen.js";
-import { Input } from "./inputSystem.js";
-import { createMusicManifest, createMusicSystem } from "./musicSystem.js";
-import { KinematicsSystem } from "./kinematicsSystem.js";
-import { PlayerActionSystem } from "./playerActionSystem.js";
-import { PlayerMiningSystem } from "./playerMiningSystem.js";
+} from "./src/systems/debtSystem.js";
+import { createFloatingTextSystem } from "./src/systems/floatingText.js";
+import { createGameoverScreenController } from "./src/screens/gameoverScreen.js";
+import { Inventory, ITEM_DEFINITIONS } from "./src/core/inventory.js";
+import { createIntroScreenController } from "./src/screens/introScreen.js";
+import { Input } from "./src/input/inputSystem.js";
+import { createMusicManifest, createMusicSystem } from "./src/audio/musicSystem.js";
+import { KinematicsSystem } from "./src/systems/kinematicsSystem.js";
+import { PlayerActionSystem } from "./src/systems/playerActionSystem.js";
+import { PlayerMiningSystem } from "./src/systems/playerMiningSystem.js";
 import {
   decodePassword,
   encodePassword,
   formatPassword,
   getPasswordHelpText,
   PASSWORD_BONUS_KEYS,
-} from "./passwordSystem.js";
-import { createPauseScreenController } from "./pauseScreen.js";
-import { createParticleSystem } from "./particleSystem.js";
-import { Player } from "./player.js";
-import { createAttractAiController } from "./attractAiController.js";
-import { createPlayerInputController } from "./playerControllers.js";
-import { AttractModeSystem } from "./attractModeSystem.js";
-import { createPlatformPlacementSystem } from "./platformPlacement.js";
-import { createPickupSystem } from "./pickups.js";
-import { Renderer } from "./renderer.js";
-import { createStoreController } from "./storeSystem.js";
-import { TILE_SIZE, TILE_TYPES } from "./tile.js";
+} from "./src/systems/passwordSystem.js";
+import { createPauseScreenController } from "./src/screens/pauseScreen.js";
+import { createParticleSystem } from "./src/systems/particleSystem.js";
+import { Player } from "./src/core/player.js";
+import { createAttractAiController } from "./src/ai/attractAiController.js";
+import { createPlayerInputController } from "./src/input/playerControllers.js";
+import { AttractModeSystem } from "./src/ai/attractModeSystem.js";
+import { createPlatformPlacementSystem } from "./src/systems/platformPlacement.js";
+import { createPickupSystem } from "./src/systems/pickups.js";
+import { Renderer } from "./src/render/renderer.js";
+import { createStoreController } from "./src/screens/storeSystem.js";
+import { TILE_SIZE, TILE_TYPES } from "./src/core/tile.js";
 import {
   BOMB_CAPACITY_ROOT_ID,
   BOMB_TYPE_ROOT_ID,
@@ -49,8 +49,8 @@ import {
   DEFAULT_TIME_ROOT_ID,
   DEFAULT_TOOL_ID,
   getToolDefinition,
-} from "./tools.js";
-import { World, WORLD_STRATA } from "./world.js";
+} from "./src/core/tools.js";
+import { World, WORLD_STRATA } from "./src/core/world.js";
 
 const INTRO_TITLE_IMAGE_SRC = "./assets/title.png";
 const PAUSE_TITLE_IMAGE_SRC = "./assets/pause.png";
