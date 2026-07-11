@@ -1,3 +1,5 @@
+import { formatPercent } from "../core/format.js";
+
 const CHEST_REWARD_DEFINITIONS = Object.freeze([
   Object.freeze({
     id: "moveSpeed",
@@ -78,10 +80,6 @@ export function createPlayerBonuses() {
   };
 }
 
-function formatBonusPercent(value) {
-  return `${Math.round(value * 100)}%`;
-}
-
 function getChestData(chest) {
   return chest?.chest ?? chest;
 }
@@ -138,10 +136,10 @@ export function createChestRewardController({
         <span class="card-choice-hotkey">${index + 1}</span>
         <strong class="card-choice-title">${choice.title}</strong>
         <span class="card-choice-stat">${choice.statLabel}</span>
-        <p class="card-choice-copy">${choice.description} Gain ${formatBonusPercent(choice.amount)}.</p>
+        <p class="card-choice-copy">${choice.description} Gain ${formatPercent(choice.amount)}.</p>
         <div class="card-choice-delta">
-          <span>Now ${formatBonusPercent(currentValue)}</span>
-          <strong>After ${formatBonusPercent(nextValue)}</strong>
+          <span>Now ${formatPercent(currentValue)}</span>
+          <strong>After ${formatPercent(nextValue)}</strong>
         </div>
       `;
       cardChoiceGrid.append(button);
@@ -184,7 +182,7 @@ export function createChestRewardController({
       const nextBombCooldownDuration = getBombCooldownDuration();
       gameState.bombCooldown *= nextBombCooldownDuration / previousBombCooldownDuration;
     }
-    showRoundNotification(`${choice.title}: +${formatBonusPercent(choice.amount)} ${choice.statLabel.toLowerCase()}.`);
+    showRoundNotification(`${choice.title}: ${formatPercent(choice.amount, { signed: true })} ${choice.statLabel.toLowerCase()}.`);
     gameState.chestReward = null;
     gameState.phase = "playing";
     hideOverlay();
