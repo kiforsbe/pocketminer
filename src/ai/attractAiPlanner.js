@@ -8,8 +8,6 @@ export const EDGE_KIND = Object.freeze({
   PLATFORM: "platform",
 });
 
-const MOVE_SPEED_PX = 200;
-const WALK_SECONDS = TILE_SIZE / MOVE_SPEED_PX;
 const DIG_OVERHEAD_SECONDS = 0.25;
 const JUMP_BASE_SECONDS = 0.5;
 const JUMP_SECONDS_PER_TILE = 0.12;
@@ -213,7 +211,7 @@ export class AttractAiPlanner {
       const targetColumn = column + direction;
 
       if (model.isStandable(targetColumn, row)) {
-        edges.push({ column: targetColumn, row, kind: EDGE_KIND.WALK, seconds: WALK_SECONDS, params: null });
+        edges.push({ column: targetColumn, row, kind: EDGE_KIND.WALK, seconds: model.walkSecondsPerTile, params: null });
       } else if (model.isOpen(targetColumn, row) && !model.isDanger(targetColumn, row)) {
         const landing = this.#findFallLanding(targetColumn, row);
         if (landing) {
@@ -221,7 +219,7 @@ export class AttractAiPlanner {
             column: targetColumn,
             row: landing.row,
             kind: EDGE_KIND.FALL,
-            seconds: WALK_SECONDS + landing.fallTiles * FALL_SECONDS_PER_TILE,
+            seconds: model.walkSecondsPerTile + landing.fallTiles * FALL_SECONDS_PER_TILE,
             params: null,
           });
         } else if (model.world.canPlacePlatform(targetColumn, row + 1) && !model.isDanger(targetColumn, row + 1)) {
@@ -231,7 +229,7 @@ export class AttractAiPlanner {
               column: targetColumn,
               row,
               kind: EDGE_KIND.PLATFORM,
-              seconds: WALK_SECONDS + platformSeconds,
+              seconds: model.walkSecondsPerTile + platformSeconds,
               params: { placeColumn: targetColumn, placeRow: row + 1, mode: "bridge" },
             });
           }

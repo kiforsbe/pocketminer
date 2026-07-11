@@ -1,4 +1,5 @@
 import { ITEM_DEFINITIONS } from "../core/inventory.js";
+import { computeMoveSpeed } from "../core/player.js";
 import { TILE_SIZE, TILE_TYPES } from "../core/tile.js";
 
 export const CHEST_TARGET_VALUE = 60;
@@ -30,6 +31,7 @@ export class AttractAiWorldModel {
     this.taints = new Map();
     this.damagePerSwing = 1;
     this.swingInterval = MINING_SWING_INTERVAL;
+    this.walkSecondsPerTile = TILE_SIZE / computeMoveSpeed();
     this.rebuild();
   }
 
@@ -39,6 +41,7 @@ export class AttractAiWorldModel {
     const miningPower = progress?.baseMiningPower ?? 60;
     this.damagePerSwing = Math.max(1, miningPower * (1 + (bonuses.toolDamage ?? 0)) * MINING_SWING_DAMAGE_WINDOW);
     this.swingInterval = MINING_SWING_INTERVAL / (1 + (bonuses.swingRate ?? 0));
+    this.walkSecondsPerTile = TILE_SIZE / computeMoveSpeed(bonuses);
     this.dangerGrid.fill(0);
     this.valueTargets.clear();
     this.taints.clear();

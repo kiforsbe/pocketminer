@@ -17,6 +17,10 @@ const MINING_CRIT_CHANCE_PER_MASTERY = 0.35;
 const MINING_CRIT_DAMAGE_MULTIPLIER = 1.75;
 const MAX_HORIZONTAL_IMPULSE_SPEED = 520;
 const MAX_VERTICAL_IMPULSE_SPEED = 760;
+export function computeMoveSpeed(bonuses) {
+  return MOVE_SPEED * (1 + (bonuses?.moveSpeed ?? 0));
+}
+
 const DEFAULT_PLAYER_BONUSES = Object.freeze({
   moveSpeed: 0,
   jumpPower: 0,
@@ -108,7 +112,7 @@ export class Player extends Entity {
   }
 
   getMoveSpeed() {
-    return MOVE_SPEED * (1 + this.progress.bonuses.moveSpeed);
+    return computeMoveSpeed(this.progress.bonuses);
   }
 
   getJumpSpeed() {
