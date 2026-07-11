@@ -480,8 +480,8 @@ export function createStoreController({
   }
 
   function purchaseTool(toolId) {
-    const state = getToolPurchaseState(toolId);
-    if (state !== "available") {
+    const purchaseState = getToolPurchaseState(toolId);
+    if (purchaseState !== "available") {
       return;
     }
 
