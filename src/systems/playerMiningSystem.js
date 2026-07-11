@@ -7,6 +7,14 @@ const MINING_CRIT_CHANCE_BASE = 0.05;
 const MINING_CRIT_CHANCE_PER_MASTERY = 0.35;
 const MINING_CRIT_DAMAGE_MULTIPLIER = 1.75;
 
+export function computeMiningSwingInterval(bonuses) {
+  return MINING_SWING_INTERVAL / (1 + (bonuses?.swingRate ?? 0));
+}
+
+export function computeMiningDamagePerSwing(miningPower, bonuses) {
+  return miningPower * (1 + (bonuses?.toolDamage ?? 0)) * MINING_SWING_DAMAGE_WINDOW;
+}
+
 export class PlayerMiningSystem {
   getMiningTarget(player, world, pointerWorld) {
     if (!pointerWorld) {
@@ -71,11 +79,11 @@ export class PlayerMiningSystem {
   }
 
   getMiningSwingInterval(player) {
-    return MINING_SWING_INTERVAL / (1 + player.progress.bonuses.swingRate);
+    return computeMiningSwingInterval(player.progress.bonuses);
   }
 
   getMiningDamage(player) {
-    return player.progress.baseMiningPower * (1 + player.progress.bonuses.toolDamage) * MINING_SWING_DAMAGE_WINDOW;
+    return computeMiningDamagePerSwing(player.progress.baseMiningPower, player.progress.bonuses);
   }
 
   #getMiningCriticalChance(player) {

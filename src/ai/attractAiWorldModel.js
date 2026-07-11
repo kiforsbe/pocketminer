@@ -1,13 +1,12 @@
 import { ITEM_DEFINITIONS } from "../core/inventory.js";
 import { computeMoveSpeed } from "../core/player.js";
 import { TILE_SIZE, TILE_TYPES } from "../core/tile.js";
+import { computeMiningDamagePerSwing, computeMiningSwingInterval } from "../systems/playerMiningSystem.js";
 
 export const CHEST_TARGET_VALUE = 60;
 const MAGMA_BUFFER_TILES = 1;
 const TAINT_DURATION_SECONDS = 10;
 const DEFAULT_TAINT_PENALTY_SECONDS = 8;
-const MINING_SWING_INTERVAL = 0.6;
-const MINING_SWING_DAMAGE_WINDOW = 0.18;
 
 export function cellKey(column, row) {
   return `${column},${row}`;
@@ -30,7 +29,7 @@ export class AttractAiWorldModel {
     this.valueTargets = new Map();
     this.taints = new Map();
     this.damagePerSwing = 1;
-    this.swingInterval = MINING_SWING_INTERVAL;
+    this.swingInterval = computeMiningSwingInterval();
     this.walkSecondsPerTile = TILE_SIZE / computeMoveSpeed();
     this.rebuild();
   }
@@ -39,8 +38,8 @@ export class AttractAiWorldModel {
     const progress = this.player?.progress;
     const bonuses = progress?.bonuses ?? {};
     const miningPower = progress?.baseMiningPower ?? 60;
-    this.damagePerSwing = Math.max(1, miningPower * (1 + (bonuses.toolDamage ?? 0)) * MINING_SWING_DAMAGE_WINDOW);
-    this.swingInterval = MINING_SWING_INTERVAL / (1 + (bonuses.swingRate ?? 0));
+    this.damagePerSwing = Math.max(1, computeMiningDamagePerSwing(miningPower, bonuses));
+    this.swingInterval = computeMiningSwingInterval(bonuses);
     this.walkSecondsPerTile = TILE_SIZE / computeMoveSpeed(bonuses);
     this.dangerGrid.fill(0);
     this.valueTargets.clear();
