@@ -96,7 +96,7 @@ export class Renderer {
     this.entityRenderer.drawParticles(particles);
     this.entityRenderer.drawPlayer(player);
     this.entityRenderer.drawAiDebug(aiDebug, player);
-    this.uiRenderer.drawHud(inventory, roundInfo);
+    this.uiRenderer.drawHud(roundInfo);
     this.uiRenderer.drawHotbar(inventory);
     this.uiRenderer.drawSurveyPanel(player, miningResult?.target ?? hoverTarget);
     this.entityRenderer.drawFloatingTexts(floatingTexts);
