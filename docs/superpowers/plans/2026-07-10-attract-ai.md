@@ -4206,6 +4206,28 @@ git commit -m "feat: add AI trace download button and document AI debug faciliti
 
 ---
 
+## Post-Merge Addendum (2026-07-11)
+
+The code blocks above reflect the implementation as merged. One post-merge fix
+round changed behavior beyond these blocks — the source files are
+authoritative for:
+
+- **Collect detour failure memory** (`attractAiExecutor.js`): pickups are
+  blacklisted for `collectBlacklistSeconds` (10 s) when a detour times out or
+  makes no approach progress for `collectStuckAfterSeconds` (0.5 s); the scan
+  also skips pickups whose cell is not open. Root cause: drops tossed into
+  walled-off pockets (which debris overlays paint to look solid) caused an
+  infinite re-lock loop — the player pinned against a wall, landing one
+  pickaxe swing per detour cycle.
+- **Pickups as planner goals** (`attractAiPlanner.js` `choosePlan`): stranded
+  drops (valued at `physics.massValue`) become `kind: "pickup"` goals reached
+  via normal dig-aware pathing, so walled-off drops get dug out.
+- **Trace enrichment**: new events `exec-state`, `collect-start`,
+  `collect-end` (executor → controller `onEvent` hook); tick samples carry
+  `step` and `pointer`. The viewer renders the new events and fields.
+- **Sim pickups** (`tools/ai-sim.js`): static pickups spawn on broken ore and
+  collect by proximity, so COLLECT and pickup-goals are exercised headlessly.
+
 ## Plan Self-Review Notes
 
 - **Spec coverage:** world model (T1), planner+scoring (T2-3), trace (T4), executor+watchdog+pacing (T5), platforms/bombs/collect (T6), controller+hysteresis+window hook (T7), input routing + old-code removal (T8), overlay (T9), sim harness + invariants (T10), viewer (T11), export button + docs + end-to-end verification (T12).

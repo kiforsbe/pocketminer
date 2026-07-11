@@ -56,7 +56,11 @@ export class AttractAiController {
 
     this.model = new AttractAiWorldModel({ world: this.world, player: this.player });
     this.planner = new AttractAiPlanner({ model: this.model, getGameState: this.getGameState });
-    this.executor = new AttractAiExecutor({ model: this.model, getGameState: this.getGameState });
+    this.executor = new AttractAiExecutor({
+      model: this.model,
+      getGameState: this.getGameState,
+      onEvent: (type, payload) => this.trace.record(type, payload),
+    });
     this.refloodRemaining = 0;
     this.replanCooldownRemaining = 0;
     this.pendingReplanReason = "session-start";
@@ -131,12 +135,17 @@ export class AttractAiController {
 
     this.trace.maybeSampleTick(() => {
       const center = this.player.getCenter();
+      const step = this.executor.plan?.steps[this.executor.stepIndex] ?? null;
       return {
         x: Math.round(center.x),
         y: Math.round(center.y),
         grounded: Boolean(this.player.motion?.grounded),
         state: this.executor.state,
         stepIndex: this.executor.stepIndex,
+        step: step ? { column: step.column, row: step.row, kind: step.kind } : null,
+        pointer: this.output.pointerWorld
+          ? { x: Math.round(this.output.pointerWorld.x), y: Math.round(this.output.pointerWorld.y) }
+          : null,
         movementX: this.output.movementX,
         actions: [...this.output.actions],
       };

@@ -358,6 +358,40 @@ export class AttractAiPlanner {
       }
     }
 
+    // Stranded drops (e.g. tossed into walled-off pockets) are goals too:
+    // their cells are reachable through ordinary dig edges.
+    for (const pickup of this.getGameState?.()?.pickups ?? []) {
+      const transform = pickup.transform;
+      if (!transform) {
+        continue;
+      }
+
+      const pickupX = transform.x + (transform.width ?? 0) * 0.5;
+      const pickupY = transform.y + (transform.height ?? transform.width ?? 0) * 0.5;
+      const column = Math.floor(pickupX / TILE_SIZE);
+      const row = Math.floor(pickupY / TILE_SIZE);
+      const reachSeconds = this.costTo(column, row);
+      if (!Number.isFinite(reachSeconds) || reachSeconds <= 0) {
+        continue;
+      }
+
+      if (reachSeconds > Math.max(0, timeLeft - GOAL_TIME_BUFFER_SECONDS)) {
+        continue;
+      }
+
+      const value = Math.max(1, pickup.physics?.massValue ?? pickup.massValue ?? 1);
+      let rate = value / Math.max(MIN_GOAL_SECONDS, reachSeconds);
+      if (Number.isFinite(timeLeft) && reachSeconds > timeLeft * 0.5) {
+        rate *= GOAL_TIME_DISCOUNT_FRACTION;
+      }
+
+      const candidate = { column, row, value, kind: "pickup", reachSeconds, rate, stance: null, isPickup: true };
+      candidates.push(candidate);
+      if (!best || rate > best.rate) {
+        best = candidate;
+      }
+    }
+
     if (!best) {
       return null;
     }
@@ -406,6 +440,10 @@ export class AttractAiPlanner {
   }
 
   #buildGoalSteps(candidate) {
+    if (candidate.isPickup) {
+      return this.buildPath(candidate.column, candidate.row);
+    }
+
     if (!candidate.stance) {
       return this.buildPath(candidate.column, candidate.row);
     }

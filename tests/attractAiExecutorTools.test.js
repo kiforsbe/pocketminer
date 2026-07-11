@@ -240,3 +240,51 @@ test("collected pickup ends the detour immediately (production gameState.pickups
   tick(executor, player, world, output);
   assert.notEqual(executor.state, EXEC_STATE.COLLECT);
 });
+
+test("unreachable pickup is abandoned and blacklisted instead of re-locking forever", () => {
+  const gameState = { pickups: [{ transform: { x: 4 * 32, y: 6, width: 20, height: 20 } }] };
+  const { world, player, executor, output } = setup([
+    "..D...",
+    "######",
+  ], { column: 1, row: 0 }, {
+    gameState,
+    pacing: { collectStuckAfterSeconds: 0.2, collectBlacklistSeconds: 5 },
+  });
+  executor.setPlan(makePlan([digStep(2, 0)]));
+
+  tick(executor, player, world, output);
+  assert.equal(executor.state, EXEC_STATE.COLLECT, "detour must start toward the pickup");
+
+  // the player never moves (pinned against the dirt wall); the detour must give up
+  let leftCollect = false;
+  let relocked = false;
+  let sawMine = false;
+  for (let i = 0; i < 90; i += 1) {
+    tick(executor, player, world, output);
+    if (executor.state !== EXEC_STATE.COLLECT) {
+      leftCollect = true;
+    } else if (leftCollect) {
+      relocked = true;
+    }
+    if (output.actions.has("mine")) {
+      sawMine = true;
+    }
+  }
+  assert.ok(leftCollect, "pinned detour must be abandoned");
+  assert.equal(relocked, false, "abandoned pickup must not be re-acquired while blacklisted");
+  assert.ok(sawMine, "plan mining must resume after the detour is abandoned");
+  assert.equal(executor.collectBlacklist.size, 1);
+});
+
+test("pickup resting inside a solid tile is never targeted", () => {
+  // pickup centered in the gold tile at (3,0)
+  const gameState = { pickups: [{ transform: { x: 3 * 32 + 6, y: 6, width: 20, height: 20 } }] };
+  const { world, player, executor, output } = setup([
+    "..Dg..",
+    "######",
+  ], { column: 1, row: 0 }, { gameState });
+  executor.setPlan(makePlan([digStep(2, 0)]));
+  tick(executor, player, world, output);
+  assert.notEqual(executor.state, EXEC_STATE.COLLECT, "embedded pickup must be ignored by the scan");
+  assert.ok(output.actions.has("mine"), "plan mining must proceed instead");
+});

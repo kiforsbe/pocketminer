@@ -24,6 +24,8 @@ export const DEFAULT_PACING = Object.freeze({
   platformRetrySeconds: 0.45,
   collectScanIntervalSeconds: 0.25,
   collectTimeoutSeconds: 2.5,
+  collectStuckAfterSeconds: 0.5,
+  collectBlacklistSeconds: 10,
   collectRangeTilesX: 4,
   collectRangeTilesY: 2.5,
   bombMinDigSeconds: 4,
@@ -36,6 +38,7 @@ export const DEFAULT_PACING = Object.freeze({
 const MOVE_DEADZONE_PX = 4;
 const MINING_REACH_PX = TILE_SIZE * 3;
 const STUCK_PROGRESS_EPSILON_PX = 2;
+const COLLECT_PROGRESS_EPSILON_PX = 2;
 const PLACEMENT_APPROACH_PX = TILE_SIZE * 5.5;
 
 export function createAiOutput() {
@@ -50,9 +53,10 @@ export function resetAiOutput(output) {
 }
 
 export class AttractAiExecutor {
-  constructor({ model, getGameState = null, pacing = {} }) {
+  constructor({ model, getGameState = null, pacing = {}, onEvent = null }) {
     this.model = model;
     this.getGameState = getGameState;
+    this.onEvent = onEvent;
     this.pacing = { ...DEFAULT_PACING, ...pacing };
     this.plan = null;
     this.stepIndex = 0;
@@ -69,9 +73,11 @@ export class AttractAiExecutor {
     this.platformStateSeconds = 0;
     this.collect = null;
     this.collectScanRemaining = 0;
+    this.collectBlacklist = new Map();
     this.bomb = null;
     this.bombTacticCooldownRemaining = 0;
     this.recoveryMineTarget = null;
+    this.lastEmittedState = this.state;
   }
 
   setPlan(plan, { reason = "planned" } = {}) {
@@ -91,6 +97,11 @@ export class AttractAiExecutor {
 
   update({ player, world, dt, output }) {
     this.timeSeconds += dt;
+    if (this.state !== this.lastEmittedState) {
+      this.#emit("exec-state", { from: this.lastEmittedState, to: this.state });
+      this.lastEmittedState = this.state;
+    }
+
     this.dwellRemaining = Math.max(0, this.dwellRemaining - dt);
     this.collectScanRemaining = Math.max(0, this.collectScanRemaining - dt);
     this.platformRetryRemaining = Math.max(0, this.platformRetryRemaining - dt);
@@ -586,16 +597,33 @@ export class AttractAiExecutor {
     if (this.state === EXEC_STATE.COLLECT) {
       this.collect.remaining -= dt;
       const pickups = this.getGameState?.()?.pickups ?? world.getEntities?.("pickups") ?? [];
-      const stillThere = pickups.includes(this.collect.pickup);
-      if (!stillThere || this.collect.remaining <= 0) {
+      if (!pickups.includes(this.collect.pickup)) {
+        this.#emit("collect-end", { reason: "collected" });
         this.collect = null;
         this.state = EXEC_STATE.FOLLOW;
         return false;
       }
 
+      if (this.collect.remaining <= 0) {
+        this.#abandonCollect("timeout");
+        return false;
+      }
+
       const targetX = this.collect.pickup.transform.x + (this.collect.pickup.transform.width ?? 0) * 0.5;
       const dx = targetX - player.getCenter().x;
-      if (Math.abs(dx) > MOVE_DEADZONE_PX) {
+      const approach = Math.abs(dx);
+      if (approach < this.collect.bestApproach - COLLECT_PROGRESS_EPSILON_PX) {
+        this.collect.bestApproach = approach;
+        this.collect.stuckSeconds = 0;
+      } else {
+        this.collect.stuckSeconds += dt;
+        if (this.collect.stuckSeconds >= this.pacing.collectStuckAfterSeconds) {
+          this.#abandonCollect("stuck");
+          return false;
+        }
+      }
+
+      if (approach > MOVE_DEADZONE_PX) {
         output.movementX = Math.sign(dx);
       }
 
@@ -617,16 +645,26 @@ export class AttractAiExecutor {
         continue;
       }
 
+      const bannedUntil = this.collectBlacklist.get(pickup);
+      if (bannedUntil !== undefined) {
+        if (bannedUntil > this.timeSeconds) {
+          continue;
+        }
+
+        this.collectBlacklist.delete(pickup);
+      }
+
       const pickupX = transform.x + (transform.width ?? 0) * 0.5;
+      const pickupY = transform.y + (transform.height ?? transform.width ?? 0) * 0.5;
       const dx = Math.abs(pickupX - center.x);
-      const dy = Math.abs(transform.y - center.y);
+      const dy = Math.abs(pickupY - center.y);
       if (dx > this.pacing.collectRangeTilesX * TILE_SIZE || dy > this.pacing.collectRangeTilesY * TILE_SIZE) {
         continue;
       }
 
       const column = Math.floor(pickupX / TILE_SIZE);
-      const row = Math.floor(transform.y / TILE_SIZE);
-      if (this.model.isDanger(column, row)) {
+      const row = Math.floor(pickupY / TILE_SIZE);
+      if (this.model.isDanger(column, row) || !this.model.isOpen(column, row)) {
         continue;
       }
 
@@ -640,14 +678,37 @@ export class AttractAiExecutor {
       return false;
     }
 
-    this.collect = { pickup: nearest, remaining: this.pacing.collectTimeoutSeconds };
-    this.state = EXEC_STATE.COLLECT;
     const targetX = nearest.transform.x + (nearest.transform.width ?? 0) * 0.5;
+    const targetY = nearest.transform.y + (nearest.transform.height ?? nearest.transform.width ?? 0) * 0.5;
     const dx = targetX - center.x;
+    this.collect = {
+      pickup: nearest,
+      remaining: this.pacing.collectTimeoutSeconds,
+      bestApproach: Math.abs(dx),
+      stuckSeconds: 0,
+    };
+    this.state = EXEC_STATE.COLLECT;
+    this.#emit("collect-start", {
+      x: Math.round(targetX),
+      y: Math.round(targetY),
+      column: Math.floor(targetX / TILE_SIZE),
+      row: Math.floor(targetY / TILE_SIZE),
+    });
     if (Math.abs(dx) > MOVE_DEADZONE_PX) {
       output.movementX = Math.sign(dx);
     }
 
     return true;
+  }
+
+  #abandonCollect(reason) {
+    this.collectBlacklist.set(this.collect.pickup, this.timeSeconds + this.pacing.collectBlacklistSeconds);
+    this.#emit("collect-end", { reason });
+    this.collect = null;
+    this.state = EXEC_STATE.FOLLOW;
+  }
+
+  #emit(type, payload) {
+    this.onEvent?.(type, payload);
   }
 }

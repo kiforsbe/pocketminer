@@ -77,3 +77,25 @@ test("returns null when no value targets remain", () => {
   ], { column: 0, row: 0 });
   assert.equal(planner.choosePlan({}), null);
 });
+
+test("a stranded pickup in a walled-off pocket becomes a dig-to goal", () => {
+  const world = new FakeWorld([
+    "..D.",
+    "####",
+  ]);
+  const player = fakePlayer({ column: 0, row: 0 });
+  const model = new AttractAiWorldModel({ world, player });
+  const gameState = { pickups: [{ transform: { x: 3 * 32 + 6, y: 6, width: 20, height: 20 }, massValue: 14 }] };
+  const planner = new AttractAiPlanner({ model, getGameState: () => gameState });
+  planner.startFlood(0, 0);
+  while (!planner.stepFlood(50)) { /* flood */ }
+
+  // no ore on the map: without the pickup there is nothing to plan for
+  const plan = planner.choosePlan({});
+  assert.ok(plan, "pickup must be plannable");
+  assert.equal(plan.goal.kind, "pickup");
+  assert.equal(plan.goal.column, 3);
+  const lastStep = plan.steps[plan.steps.length - 1];
+  assert.equal(lastStep.column, 3, "route must end in the pickup's cell");
+  assert.ok(plan.steps.some((step) => step.kind === EDGE_KIND.DIG), "reaching it requires digging the wall");
+});

@@ -15,6 +15,7 @@ const DT = 1 / 60;
 const STUCK_WINDOW_SECONDS = 5;
 const STUCK_MOVEMENT_MIN_PX = 8;
 const MAX_HARD_RESETS = 2;
+const SIM_PICKUP_COLLECT_RANGE_PX = 40;
 
 function parseArgs(argv) {
   const args = { shifts: 3, seed: 1000, template: null, duration: 180, trace: null };
@@ -88,11 +89,20 @@ function runShift({ template, seed, durationSeconds, tracePath }) {
 
   const audio = { playSound() {}, playPlayerDeath() {} };
   let earnings = 0;
+  let pickupsCollected = 0;
   let brokeTileThisFrame = false;
   const onBrokenTileResult = (result) => {
     brokeTileThisFrame = true;
     if (result?.resource) {
       earnings += (ITEM_DEFINITIONS[result.resource]?.value ?? 0) * (result.dropCount ?? 1);
+      // static stand-in for the game's tossed drops: exercises the AI's
+      // collect detours and dig-to-pickup goals headlessly
+      if (Number.isFinite(result.column) && Number.isFinite(result.row)) {
+        gameState.pickups.push({
+          transform: { x: result.column * 32 + 6, y: result.row * 32 + 6, width: 20, height: 20 },
+          massValue: ITEM_DEFINITIONS[result.resource]?.value ?? 1,
+        });
+      }
     }
   };
 
@@ -156,6 +166,17 @@ function runShift({ template, seed, durationSeconds, tracePath }) {
       break;
     }
 
+    if (gameState.pickups.length > 0) {
+      const playerCenter = player.getCenter();
+      const remaining = gameState.pickups.filter((pickup) => {
+        const pickupX = pickup.transform.x + pickup.transform.width * 0.5;
+        const pickupY = pickup.transform.y + pickup.transform.height * 0.5;
+        return Math.hypot(pickupX - playerCenter.x, pickupY - playerCenter.y) > SIM_PICKUP_COLLECT_RANGE_PX;
+      });
+      pickupsCollected += gameState.pickups.length - remaining.length;
+      gameState.pickups = remaining;
+    }
+
     const center = player.getCenter();
     const movedPx = Math.abs(center.x - progressAnchorX) + Math.abs(center.y - progressAnchorY);
     if (movedPx >= STUCK_MOVEMENT_MIN_PX || brokeTileThisFrame) {
@@ -184,7 +205,7 @@ function runShift({ template, seed, durationSeconds, tracePath }) {
     fs.writeFileSync(tracePath, JSON.stringify(controller.trace.toJSON()));
   }
 
-  return { earnings, violations, hardResets };
+  return { earnings, pickupsCollected, violations, hardResets };
 }
 
 const args = parseArgs(process.argv.slice(2));
@@ -206,7 +227,7 @@ for (let shift = 0; shift < args.shifts; shift += 1) {
   const result = runShift({ template, seed, durationSeconds: args.duration, tracePath });
   const wallMs = Math.round(performance.now() - startedAt);
   const status = result.violations.length === 0 ? "OK " : "FAIL";
-  console.log(`[${status}] shift ${shift} template="${template.name}" seed=${seed} earnings=${result.earnings}€ hardResets=${result.hardResets} wall=${wallMs}ms`);
+  console.log(`[${status}] shift ${shift} template="${template.name}" seed=${seed} earnings=${result.earnings}€ pickups=${result.pickupsCollected} hardResets=${result.hardResets} wall=${wallMs}ms`);
   for (const violation of result.violations) {
     console.log(`       - ${violation}`);
     anyViolation = true;

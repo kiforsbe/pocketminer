@@ -168,11 +168,14 @@ function render(t) {
     ctx.fill();
   }
 
+  const tickStep = tick?.payload.step;
+  const tickPointer = tick?.payload.pointer;
   infoEl.textContent = [
     `t=${t.toFixed(2)}s tick=${tick?.tick ?? "-"}`,
     `pos=${tick ? `${Math.round(tick.payload.x / 32)},${Math.round(tick.payload.y / 32)}` : "-"} state=${tick?.payload.state ?? "-"}`,
+    `step=${tickStep ? `${tickStep.kind}@${tickStep.column},${tickStep.row}` : "-"} aim=${tickPointer ? `${Math.round(tickPointer.x / 32)},${Math.round(tickPointer.y / 32)}` : "-"}`,
     `actions=[${(tick?.payload.actions ?? []).join(" ")}] mov=${tick?.payload.movementX ?? 0}`,
-    plan ? `plan: goal ${plan.payload.goal.column},${plan.payload.goal.row} rate=${plan.payload.rate} cost=${plan.payload.costSeconds}s (${plan.payload.reason})` : "plan: none",
+    plan ? `plan: goal ${plan.payload.goal.column},${plan.payload.goal.row} (${plan.payload.goal.kind ?? "?"}) rate=${plan.payload.rate} cost=${plan.payload.costSeconds}s (${plan.payload.reason})` : "plan: none",
   ].join("\n");
 
   for (const el of eventsEl.children) {
@@ -187,10 +190,13 @@ function renderEventList() {
     div.className = `event ${event.type}`;
     div.dataset.t = String(event.t);
     let detail = "";
-    if (event.type === "plan") detail = `goal ${event.payload.goal.column},${event.payload.goal.row} rate=${event.payload.rate} (${event.payload.reason})`;
+    if (event.type === "plan") detail = `goal ${event.payload.goal.column},${event.payload.goal.row} (${event.payload.goal.kind ?? "?"}) rate=${event.payload.rate} (${event.payload.reason})`;
     if (event.type === "replan") detail = event.payload.reason;
     if (event.type === "tile") detail = `${event.payload.column},${event.payload.row} -> ${event.payload.nextTypeId}`;
     if (event.type === "shift-start") detail = event.payload.templateName ?? "";
+    if (event.type === "exec-state") detail = `${event.payload.from} -> ${event.payload.to}`;
+    if (event.type === "collect-start") detail = `pickup @ ${event.payload.column},${event.payload.row}`;
+    if (event.type === "collect-end") detail = event.payload.reason;
     const timeSpan = document.createElement("span");
     timeSpan.className = "t";
     timeSpan.textContent = `${event.t.toFixed(2)}s`;
