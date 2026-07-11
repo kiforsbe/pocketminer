@@ -1,3 +1,4 @@
+import { formatPercent } from "../core/format.js";
 import { ITEM_DEFINITIONS } from "../core/inventory.js";
 import { TILE_DEFINITIONS, TILE_SIZE, TILE_TYPES } from "../core/tile.js";
 import { RendererSubsystem } from "./rendererSubsystem.js";
@@ -33,6 +34,37 @@ class RendererUiSection extends RendererSubsystem {
     }
 
     element.setAttribute(name, value);
+  }
+
+  // Redraw-skip guard shared by every section that memoizes its last-drawn
+  // signature in this.state: returns whether `signature` differs from the
+  // stored value for `key`, updating the stored value as a side effect.
+  hasSignatureChanged(key, signature) {
+    if (this.state[key] === signature) {
+      return false;
+    }
+
+    this.state[key] = signature;
+    return true;
+  }
+
+  renderOreChip(container, tileType) {
+    const definition = TILE_DEFINITIONS[tileType];
+    if (!definition) {
+      return;
+    }
+
+    const chip = document.createElement("span");
+    chip.className = "ore-chip";
+    const canvas = document.createElement("canvas");
+    canvas.width = 18;
+    canvas.height = 18;
+    const label = document.createElement("span");
+    label.textContent = definition.label.replace(" Ore", "");
+    chip.append(canvas, label);
+    container.append(chip);
+
+    this.worldRenderer.paintIcon(canvas, tileType);
   }
 }
 
@@ -93,8 +125,7 @@ class RendererUiHudSection extends RendererUiSection {
       toastUrgent,
     ].join("|");
 
-    if (hudSignature !== this.state.hudSignature) {
-      this.state.hudSignature = hudSignature;
+    if (this.hasSignatureChanged("hudSignature", hudSignature)) {
       this.setDataAttributeIfChanged(this.dom.roundTimer, "data-urgent", roundInfo.urgent ? "true" : "false");
       this.setTextContentIfChanged(this.dom.roundTimerValue, `${roundInfo.timeLeft}s`);
       this.setTextContentIfChanged(this.dom.roundValue, `${roundInfo.round}/${roundInfo.totalShifts ?? roundInfo.round}`);
@@ -126,11 +157,10 @@ class RendererUiHudSection extends RendererUiSection {
       .map(({ label, value, active }) => `${label}:${value}:${active ? 1 : 0}`)
       .join("|");
 
-    if (signature === this.state.bonusStatsSignature) {
+    if (!this.hasSignatureChanged("bonusStatsSignature", signature)) {
       return;
     }
 
-    this.state.bonusStatsSignature = signature;
     container.replaceChildren(...bonusStats.map(({ label, value, active }) => {
       const statEl = document.createElement("div");
       statEl.className = "bonus-stat";
@@ -166,13 +196,8 @@ class RendererUiHudSection extends RendererUiSection {
     return definitions.map(({ label, value }) => ({
       label,
       active: Math.abs(value) > 0.0001,
-      value: this.formatBonusStatValue(value),
+      value: formatPercent(value, { signed: true }),
     }));
-  }
-
-  formatBonusStatValue(value) {
-    const percent = Math.round(value * 100);
-    return `${percent >= 0 ? "+" : ""}${percent}%`;
   }
 }
 
@@ -188,8 +213,7 @@ class RendererUiSurveySection extends RendererUiSection {
       [...stratum.bonusFromPrev, ...stratum.bonusFromNext].map((ore) => ore.type).join(","),
     ].join("|");
 
-    if (stratumSignature !== this.state.stratumSignature) {
-      this.state.stratumSignature = stratumSignature;
+    if (this.hasSignatureChanged("stratumSignature", stratumSignature)) {
       if (this.state.lastStratumIconType !== stratum.base[0].type) {
         this.worldRenderer.paintIcon(this.dom.stratumIcon, stratum.base[0].type);
         this.state.lastStratumIconType = stratum.base[0].type;
@@ -200,14 +224,14 @@ class RendererUiSurveySection extends RendererUiSection {
       if (this.dom.stratumCoreSwatches) {
         this.dom.stratumCoreSwatches.replaceChildren();
         for (const ore of stratum.primaryOres) {
-          this.worldRenderer.renderOreChip(this.dom.stratumCoreSwatches, ore.type);
+          this.renderOreChip(this.dom.stratumCoreSwatches, ore.type);
         }
       }
 
       if (this.dom.stratumBonusSwatches) {
         this.dom.stratumBonusSwatches.replaceChildren();
         for (const ore of [...stratum.bonusFromPrev, ...stratum.bonusFromNext]) {
-          this.worldRenderer.renderOreChip(this.dom.stratumBonusSwatches, ore.type);
+          this.renderOreChip(this.dom.stratumBonusSwatches, ore.type);
         }
       }
     }
@@ -252,11 +276,10 @@ class RendererUiSurveySection extends RendererUiSection {
       blockYieldText,
     ].join("|");
 
-    if (blockSignature === this.state.blockSignature) {
+    if (!this.hasSignatureChanged("blockSignature", blockSignature)) {
       return;
     }
 
-    this.state.blockSignature = blockSignature;
     if (this.state.lastBlockIconType !== tile.type) {
       this.worldRenderer.paintIcon(this.dom.blockIcon, tile.type);
       this.state.lastBlockIconType = tile.type;
@@ -270,11 +293,10 @@ class RendererUiSurveySection extends RendererUiSection {
   }
 
   clearBlockPanel() {
-    if (this.state.blockSignature === "empty") {
+    if (!this.hasSignatureChanged("blockSignature", "empty")) {
       return;
     }
 
-    this.state.blockSignature = "empty";
     if (this.state.lastBlockIconType !== TILE_TYPES.EMPTY) {
       this.worldRenderer.paintIcon(this.dom.blockIcon, TILE_TYPES.EMPTY);
       this.state.lastBlockIconType = TILE_TYPES.EMPTY;
@@ -331,11 +353,10 @@ class RendererUiSurveySection extends RendererUiSection {
     }
 
     const summarySignature = [stratum.name, summary.tileType, summary.name, summary.value].join("|");
-    if (summarySignature === this.state.surveyCollapsedSignature) {
+    if (!this.hasSignatureChanged("surveyCollapsedSignature", summarySignature)) {
       return;
     }
 
-    this.state.surveyCollapsedSignature = summarySignature;
     if (this.state.lastSurveyCollapsedIconType !== summary.tileType) {
       this.worldRenderer.paintIcon(this.dom.surveyCollapsedIcon, summary.tileType);
       this.state.lastSurveyCollapsedIconType = summary.tileType;
@@ -676,10 +697,6 @@ class RendererUiHotbarSection extends RendererUiSection {
     this.hotbarElement.drawHotbar(inventory);
   }
 
-  getHotbarLayout(inventory) {
-    return this.hotbarElement.getHotbarLayout(inventory);
-  }
-
   drawToolCooldownIndicators(roundInfo) {
     this.toolCooldownIndicatorsElement.drawToolCooldownIndicators(roundInfo);
   }
@@ -770,7 +787,7 @@ export class RendererUiSubsystem extends RendererSubsystem {
     this.performanceSection.drawPerformanceCounters(roundInfo);
   }
 
-  drawHud(inventory, roundInfo) {
+  drawHud(roundInfo) {
     this.hudSection.drawHud(roundInfo);
     this.hotbarSection.drawToolCooldownIndicators(roundInfo);
   }

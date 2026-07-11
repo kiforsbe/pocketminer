@@ -404,35 +404,6 @@ export class RendererWorldSubsystem extends RendererSubsystem {
     }
   }
 
-  drawTileToContext(context, tile, x, y, column, row) {
-    if (tile.type === TILE_TYPES.EMPTY) {
-      if (tile.debrisType) {
-        this.drawDebrisLayer(context, tile, x, y);
-      }
-      return;
-    }
-
-    this.drawBaseTileLayer(context, tile, x, y, column, row);
-    this.drawSurfaceOverlayLayer(context, tile, x, y);
-    this.drawDebrisLayer(context, tile, x, y);
-    this.drawDamageLayer(context, tile, x, y);
-  }
-
-
-  drawPlatformTile(tile, column, row) {
-    const x = column * TILE_SIZE - this.camera.x;
-    const y = row * TILE_SIZE - this.camera.y;
-    this.drawBaseTileLayer(this.ctx, tile, x, y, column, row);
-  }
-
-  getDebrisDrawY(tile, y) {
-    if (tile.type === TILE_TYPES.PLATFORM) {
-      return y;
-    }
-
-    return y + TILE_SIZE - 8;
-  }
-
   drawFallingDebris(fallingDebris = []) {
     for (const debris of fallingDebris) {
       const x = debris.transform.x - this.camera.x;
@@ -480,27 +451,6 @@ export class RendererWorldSubsystem extends RendererSubsystem {
     const context = canvas.getContext("2d");
     context.imageSmoothingEnabled = false;
     this.drawTilePreviewFromAtlas(context, tileType, canvas.width);
-  }
-
-  renderOreChip(container, tileType) {
-    const definition = TILE_DEFINITIONS[tileType];
-    if (!definition) {
-      return;
-    }
-
-    const chip = document.createElement("span");
-    chip.className = "ore-chip";
-    const canvas = document.createElement("canvas");
-    canvas.width = 18;
-    canvas.height = 18;
-    const label = document.createElement("span");
-    label.textContent = definition.label.replace(" Ore", "");
-    chip.append(canvas, label);
-    container.append(chip);
-
-    const context = canvas.getContext("2d");
-    context.imageSmoothingEnabled = false;
-    this.drawTilePreviewFromAtlas(context, tileType, 18);
   }
 
   drawMiningHighlight(hoverTarget, miningResult) {

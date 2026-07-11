@@ -360,10 +360,6 @@ export class BombSystem {
     bombs.splice(0, bombs.length, ...remainingBombs);
   }
 
-  refillCharges() {
-    this.#refillChargesIfReady();
-  }
-
   getCapacity() {
     return this.#getCurrentBombCapacityDefinition()?.bombCapacity ?? 0;
   }

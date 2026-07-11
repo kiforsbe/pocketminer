@@ -18,25 +18,13 @@ function clampCurrencyAmount(value) {
   return Math.max(0, Math.round(value));
 }
 
+// Same non-negative-integer clamp as clampCurrencyAmount, aliased for the shift
+// counters below so a NaN/negative decoded password field can't produce NaN
+// state (Math.max(0, Math.round(NaN)) is NaN, not 0 - the plain Math.max/round
+// pairing used here previously didn't actually clamp non-finite input).
+const clampCount = clampCurrencyAmount;
+
 export class DebtSystem {
-  static instance = null;
-
-  static getInstance() {
-    if (!DebtSystem.instance) {
-      DebtSystem.instance = new DebtSystem();
-    }
-
-    return DebtSystem.instance;
-  }
-
-  constructor() {
-    if (DebtSystem.instance) {
-      return DebtSystem.instance;
-    }
-
-    DebtSystem.instance = this;
-  }
-
   get startingDebt() {
     return STARTING_DEBT;
   }
@@ -94,9 +82,9 @@ export class DebtSystem {
   } = {}) {
     return {
       current: clampCurrencyAmount(current),
-      consecutiveFailures: Math.max(0, Math.round(consecutiveFailures)),
-      amortizationPaymentsMade: Math.max(0, Math.round(amortizationPaymentsMade)),
-      lastAmortizationShift: Math.max(0, Math.round(lastAmortizationShift)),
+      consecutiveFailures: clampCount(consecutiveFailures),
+      amortizationPaymentsMade: clampCount(amortizationPaymentsMade),
+      lastAmortizationShift: clampCount(lastAmortizationShift),
       shiftGoal: 0,
       principalDue: 0,
       interestDue: 0,
@@ -233,4 +221,4 @@ export class DebtSystem {
   }
 }
 
-export const debtSystem = DebtSystem.getInstance();
+export const debtSystem = new DebtSystem();
