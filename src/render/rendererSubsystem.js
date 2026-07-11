@@ -22,4 +22,8 @@ export class RendererSubsystem {
   get assets() {
     return this.renderer.assets;
   }
+
+  worldToScreen(x, y) {
+    return { x: x - this.camera.x, y: y - this.camera.y };
+  }
 }

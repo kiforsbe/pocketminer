@@ -277,8 +277,7 @@ export class RendererWorldSubsystem extends RendererSubsystem {
     for (let row = startRow; row <= endRow; row += 1) {
       for (let column = startColumn; column <= endColumn; column += 1) {
         const noise = this.backgroundNoise(column, row);
-        const x = column * cellSize - this.camera.x;
-        const y = row * cellSize - this.camera.y;
+        const { x, y } = this.worldToScreen(column * cellSize, row * cellSize);
 
         if (noise > 0.72) {
           this.ctx.fillStyle = `${theme.horizon}12`;
@@ -359,8 +358,7 @@ export class RendererWorldSubsystem extends RendererSubsystem {
           tile,
           column,
           row,
-          x: column * TILE_SIZE - this.camera.x,
-          y: row * TILE_SIZE - this.camera.y,
+          ...this.worldToScreen(column * TILE_SIZE, row * TILE_SIZE),
         };
 
         if (tile.type === TILE_TYPES.PLATFORM) {
@@ -512,8 +510,7 @@ export class RendererWorldSubsystem extends RendererSubsystem {
     }
 
     const { column, row } = target;
-    const x = column * TILE_SIZE - this.camera.x;
-    const y = row * TILE_SIZE - this.camera.y;
+    const { x, y } = this.worldToScreen(column * TILE_SIZE, row * TILE_SIZE);
     this.ctx.strokeStyle = miningResult?.target ? "rgba(255, 228, 156, 0.9)" : "rgba(136, 185, 216, 0.8)";
     this.ctx.lineWidth = 2;
     this.ctx.strokeRect(x + 2, y + 2, TILE_SIZE - 4, TILE_SIZE - 4);

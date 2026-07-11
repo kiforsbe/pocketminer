@@ -158,10 +158,7 @@ class AiDebugRenderer extends EntityTypeRenderer {
   }
 
   #cellScreen(column, row) {
-    return {
-      x: column * TILE_SIZE - this.camera.x,
-      y: row * TILE_SIZE - this.camera.y,
-    };
+    return this.worldToScreen(column * TILE_SIZE, row * TILE_SIZE);
   }
 
   #drawDanger(aiDebug) {
@@ -250,8 +247,7 @@ class AiDebugRenderer extends EntityTypeRenderer {
   #drawAim(aiDebug) {
     this.ctx.save();
     if (aiDebug.pointerWorld) {
-      const x = aiDebug.pointerWorld.x - this.camera.x;
-      const y = aiDebug.pointerWorld.y - this.camera.y;
+      const { x, y } = this.worldToScreen(aiDebug.pointerWorld.x, aiDebug.pointerWorld.y);
       this.ctx.strokeStyle = "#ff6a5f";
       this.ctx.lineWidth = 2;
       this.ctx.beginPath();
@@ -260,8 +256,7 @@ class AiDebugRenderer extends EntityTypeRenderer {
     }
 
     if (aiDebug.placementAimWorld) {
-      const x = aiDebug.placementAimWorld.x - this.camera.x;
-      const y = aiDebug.placementAimWorld.y - this.camera.y;
+      const { x, y } = this.worldToScreen(aiDebug.placementAimWorld.x, aiDebug.placementAimWorld.y);
       this.ctx.strokeStyle = "#df8fff";
       this.ctx.lineWidth = 2;
       this.ctx.strokeRect(x - 8, y - 8, 16, 16);
@@ -298,8 +293,7 @@ class ParticleRenderer extends EntityTypeRenderer {
   draw(particles = []) {
     for (const particle of particles) {
       const { transform, visual, lifetime } = particle;
-      const x = transform.x - this.camera.x;
-      const y = transform.y - this.camera.y;
+      const { x, y } = this.worldToScreen(transform.x, transform.y);
       if (!this.isVisible(x, y, 0, 0, 24)) {
         continue;
       }
@@ -386,8 +380,7 @@ class CombatTextRenderer extends EntityTypeRenderer {
 
     for (const floatingText of floatingTexts) {
       const { transform, visual, lifetime } = floatingText;
-      const x = transform.x - this.camera.x;
-      const y = transform.y - this.camera.y;
+      const { x, y } = this.worldToScreen(transform.x, transform.y);
       if (!this.isVisible(x, y, 0, 0, 48)) {
         continue;
       }
@@ -431,8 +424,7 @@ class BombRenderer extends EntityTypeRenderer {
     const rowCount = sheet ? Math.max(1, Math.floor(sheet.height / frameHeight)) : 1;
 
     for (const bomb of bombs) {
-      const x = bomb.transform.x - this.camera.x;
-      const y = bomb.transform.y - this.camera.y;
+      const { x, y } = this.worldToScreen(bomb.transform.x, bomb.transform.y);
       if (!this.isVisible(x, y, frameWidth, frameHeight)) {
         continue;
       }
