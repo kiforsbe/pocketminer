@@ -2,6 +2,7 @@ import { AudioManager } from "./src/audio/audio.js";
 import { createBombSystem } from "./src/systems/bombSystem.js";
 import { createChestRewardController, createPlayerBonuses } from "./src/systems/chestRewards.js";
 import { createCheatCodeController } from "./src/systems/cheatCodes.js";
+import { createDebtController } from "./src/systems/debtController.js";
 import { EntityRegistry } from "./src/core/ecsComponents.js";
 import { createEndOfRoundSystem } from "./src/systems/endOfRoundSystem.js";
 import {
@@ -439,6 +440,12 @@ const storeController = createStoreController({
   onStartNextRound: startNextRound,
 });
 
+const debtController = createDebtController({
+  gameState,
+  debtSystem,
+  goodEndShift: GOOD_END_SHIFT,
+});
+
 const endOfRoundSystem = createEndOfRoundSystem({
   gameState,
   audio,
@@ -447,8 +454,8 @@ const endOfRoundSystem = createEndOfRoundSystem({
   onStartSummaryMusic: () => {
     return musicSystem.startSummary({ immediate: true });
   },
-  onResolveDebt: ({ bank }) => settleDebtForShift(bank),
-  onAttemptAmortization: ({ bank }) => attemptDebtAmortization(bank),
+  onResolveDebt: ({ bank }) => debtController.settleDebtForShift(bank),
+  onAttemptAmortization: ({ bank }) => debtController.attemptDebtAmortization(bank),
 });
 
 attractModeSystem = new AttractModeSystem({
@@ -474,7 +481,7 @@ attractModeSystem = new AttractModeSystem({
   getBombCapacity: () => bombSystem.getCapacity(),
   getRoundDuration,
   getShiftCountdownTotalDurationMs,
-  syncDebtForCurrentShift,
+  syncDebtForCurrentShift: debtController.syncDebtForCurrentShift,
   createInventoryForLoadout,
   clearRuntimeEntityGroups,
   createRoundStats,
@@ -706,35 +713,6 @@ function pauseCurrentShift() {
   }
 }
 
-function shouldTriggerGoodEnding() {
-  return gameState.phase === "summary"
-    && Boolean(gameState.summary?.completed)
-    && gameState.round >= GOOD_END_SHIFT
-    && gameState.debt.current <= 0;
-}
-
-function getDebtGameOverReason() {
-  if (gameState.phase !== "summary" || !gameState.summary?.completed) {
-    return null;
-  }
-
-  if ((gameState.summary.debtStatus?.consecutiveFailures ?? 0) >= 3) {
-    return {
-      titleText: "Game Over",
-      copyText: "Three missed dues in a row let the debt swallow the operation.",
-    };
-  }
-
-  if (gameState.round >= GOOD_END_SHIFT && gameState.debt.current > 0) {
-    return {
-      titleText: "Game Over",
-      copyText: `Shift ${GOOD_END_SHIFT} closed with ${gameState.debt.current}€ still unpaid.`,
-    };
-  }
-
-  return null;
-}
-
 function triggerGameOver({ endingType, titleText, copyText }) {
   if (gameState.phase === "gameover") {
     return;
@@ -763,48 +741,6 @@ function triggerGameOver({ endingType, titleText, copyText }) {
       ? `You cleared ${STARTING_DEBT}€ of debt across ${GOOD_END_SHIFT} shifts and closed Pocket Miner clean.`
       : "The mine won this time."),
   });
-}
-
-function syncDebtForCurrentShift() {
-  debtSystem.syncDebtStateForShift(gameState.debt, gameState.round);
-}
-
-function settleDebtForShift(bank) {
-  const debtStatus = debtSystem.resolveDebtShift({
-    debtState: gameState.debt,
-    shift: gameState.round,
-    bank,
-  });
-  gameState.bank = debtStatus.bankAfterSettlement;
-  syncDebtForCurrentShift();
-  return {
-    ...debtStatus,
-    canAmortize: debtSystem.canAmortizeDebt(gameState.debt, gameState.round),
-    amortizationAmount: debtSystem.getAmortizationAmount(gameState.debt),
-    amortizedAmount: 0,
-  };
-}
-
-function attemptDebtAmortization(bank) {
-  const result = debtSystem.applyDebtAmortization({
-    debtState: gameState.debt,
-    shift: gameState.round,
-    bank,
-  });
-
-  if (!result.applied) {
-    return {
-      ...result,
-      canAmortize: debtSystem.canAmortizeDebt(gameState.debt, gameState.round),
-    };
-  }
-
-  gameState.bank = result.bankAfterAmortization;
-  syncDebtForCurrentShift();
-  return {
-    ...result,
-    canAmortize: debtSystem.canAmortizeDebt(gameState.debt, gameState.round),
-  };
 }
 
 function resetTransientRoundState() {
@@ -851,7 +787,7 @@ function resetGameToIntro() {
   gameState.timeLeft = getToolDefinition(DEFAULT_TIME_ROOT_ID).durationSeconds ?? 60;
   gameState.bank = 0;
   gameState.debt = debtSystem.createDebtState();
-  syncDebtForCurrentShift();
+  debtController.syncDebtForCurrentShift();
   gameState.introExiting = false;
   gameState.playerBonuses = createPlayerBonuses();
   gameState.introIdleSeconds = 0;
@@ -984,7 +920,7 @@ function applyRestoredProgressFromPassword(decodedPassword) {
     consecutiveFailures: decodedPassword.debtFailureStreak ?? 0,
     amortizationPaymentsMade: decodedPassword.amortizationPaymentsMade ?? 0,
   });
-  syncDebtForCurrentShift();
+  debtController.syncDebtForCurrentShift();
   gameState.introExiting = false;
   gameState.playerBonuses = restoredBonuses;
   gameState.shiftCountdown = {
@@ -1150,12 +1086,12 @@ function update(dt, timeSeconds) {
 
   if (gameState.phase === "summary") {
     endOfRoundSystem.update(dt);
-    const debtGameOver = getDebtGameOverReason();
+    const debtGameOver = debtController.getDebtGameOverReason();
     if (debtGameOver) {
       triggerGameOver({ endingType: "bad", ...debtGameOver });
       return;
     }
-    if (shouldTriggerGoodEnding()) {
+    if (debtController.shouldTriggerGoodEnding()) {
       triggerGameOver({ endingType: "good" });
     }
     return;
@@ -1364,7 +1300,7 @@ function startNextRound() {
   gameState.attractMode.sessionSeed = 0;
   gameState.primaryTool = gameState.bombUnlockId ? gameState.primaryTool : "platform";
   gameState.timeLeft = getRoundDuration();
-  syncDebtForCurrentShift();
+  debtController.syncDebtForCurrentShift();
   gameState.inventory = createInventoryForLoadout();
   gameState.bombCharges = bombSystem.getCapacity();
   resetTransientRoundState();
