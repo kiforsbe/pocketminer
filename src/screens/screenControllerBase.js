@@ -69,12 +69,12 @@ export class PanelScreenController {
   }
 
   clearBackgroundArt() {
-    this.screen?.style.removeProperty("--intro-art");
+    this.screen?.style.removeProperty("--screen-art");
     this.screen?.setAttribute("data-has-art", "false");
   }
 
   setBackgroundArt(imageSrc) {
-    this.screen?.style.setProperty("--intro-art", `url("${imageSrc}")`);
+    this.screen?.style.setProperty("--screen-art", `url("${imageSrc}")`);
     this.screen?.setAttribute("data-has-art", "true");
   }
 
@@ -196,7 +196,7 @@ export class PanelScreenController {
     }
 
     this.setActionButtonVisible(false);
-    this.overlay.style.setProperty("--intro-fade-duration", `${normalizedDurationMs}ms`);
+    this.overlay.style.setProperty("--screen-fade-duration", `${normalizedDurationMs}ms`);
     this.overlay.setAttribute("data-visible", "false");
 
     if (normalizedDurationMs === 0) {
@@ -221,7 +221,7 @@ export class PanelScreenController {
     this.suppressInputUntil = performance.now() + Math.max(0, suppressInputDelayMs);
     this.advanceBlocked = false;
     this.setActionButtonVisible(showActionButton);
-    this.overlay?.style.removeProperty("--intro-fade-duration");
+    this.overlay?.style.removeProperty("--screen-fade-duration");
     this.overlay?.removeAttribute("hidden");
     this.overlay?.setAttribute("data-visible", "true");
   }
