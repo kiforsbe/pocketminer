@@ -34,6 +34,7 @@ import { createPlayerInputController } from "./src/input/playerControllers.js";
 import { AttractModeSystem } from "./src/ai/attractModeSystem.js";
 import { createPlatformPlacementSystem } from "./src/systems/platformPlacement.js";
 import { createPickupSystem } from "./src/systems/pickups.js";
+import { SHEEP_BOMB_KIND } from "./src/systems/sheepBombEcs.js";
 import { Renderer } from "./src/render/renderer.js";
 import { createStoreController } from "./src/screens/storeSystem.js";
 import { TILE_SIZE, TILE_TYPES } from "./src/core/tile.js";
@@ -1265,7 +1266,7 @@ function render() {
         : 0,
       bombCharges: gameState.bombCharges,
       bombCapacity: bombSystem.getCapacity(),
-      bombVisual: currentBombDefinition?.bombKind === "dolly"
+      bombVisual: currentBombDefinition?.bombKind === SHEEP_BOMB_KIND
         ? {
           sheet: "sheep",
           iconFrame: currentBombDefinition.iconFrame ?? 0,

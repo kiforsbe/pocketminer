@@ -1,6 +1,6 @@
 import { TILE_SIZE } from "../core/tile.js";
 import { BOMB_CAPACITY_ROOT_ID, BOMB_TYPE_ROOT_ID, getToolDefinition } from "../core/tools.js";
-import { SheepBombEntity } from "./sheepBombEcs.js";
+import { SHEEP_BOMB_KIND, SheepBombEntity } from "./sheepBombEcs.js";
 import { Entity, BombStateComponent, MotionComponent, TransformComponent } from "../core/ecsComponents.js";
 import { BombRuntimeSystem } from "./bombRuntimeSystem.js";
 import { SheepBombSystem } from "./sheepBombSystem.js";
@@ -255,7 +255,7 @@ export class BombSystem {
     const damage = currentBomb?.bombDamage ?? DEFAULT_BOMB_DAMAGE;
     const blastRadius = currentBomb?.bombBlastRadius ?? DEFAULT_BOMB_BLAST_RADIUS;
 
-    if (currentBomb?.bombKind === "dolly") {
+    if (currentBomb?.bombKind === SHEEP_BOMB_KIND) {
       return this.sheepBombSystem.initialize(new SheepBombEntity({
         x: target.x + 4,
         y: target.y + 8,

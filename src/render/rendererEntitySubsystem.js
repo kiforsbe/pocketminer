@@ -1,6 +1,7 @@
 import { ITEM_DEFINITIONS } from "../core/inventory.js";
 import { RendererSubsystem } from "./rendererSubsystem.js";
 import { TILE_SIZE } from "../core/tile.js";
+import { SHEEP_BOMB_KIND } from "../systems/sheepBombEcs.js";
 
 const PLAYER_FRAME_WIDTH = 32;
 const PLAYER_FRAME_HEIGHT = 32;
@@ -477,7 +478,7 @@ class NpcRenderer extends EntityTypeRenderer {
     const frameHeight = sheet ? Math.max(1, Math.floor(sheet.height / SHEEP_FRAME_ROWS)) : 32;
 
     for (const npc of npcs) {
-      if (npc.kind === "dolly") {
+      if (npc.kind === SHEEP_BOMB_KIND) {
         this.drawSheepBomb(npc, sheet, frameWidth, frameHeight);
       }
     }
@@ -604,8 +605,8 @@ export class RendererEntitySubsystem extends RendererSubsystem {
   }
 
   drawBombs(bombs = []) {
-    const staticBombs = bombs.filter((bomb) => bomb.kind !== "dolly");
-    const npcs = bombs.filter((bomb) => bomb.kind === "dolly");
+    const staticBombs = bombs.filter((bomb) => bomb.kind !== SHEEP_BOMB_KIND);
+    const npcs = bombs.filter((bomb) => bomb.kind === SHEEP_BOMB_KIND);
     this.bombRenderer.draw(staticBombs);
     this.drawNpcs(npcs);
   }
