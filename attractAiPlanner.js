@@ -24,6 +24,8 @@ const FLOOD_ITERATIONS_PER_BUDGET_CHECK = 128;
 const JUMP_ARC_SAMPLES = 8;
 const MIN_GOAL_SECONDS = 0.5;
 const GOAL_TIME_BUFFER_SECONDS = 3;
+// drops this close together get collected in one visit (magnet reach ~86px)
+const PICKUP_CLUSTER_RADIUS_PX = 64;
 const GOAL_TIME_DISCOUNT_FRACTION = 0.5;
 const DEBUG_CANDIDATE_COUNT = 5;
 // stance offsets from which an adjacent-but-not-entered tile can be mined
@@ -359,8 +361,12 @@ export class AttractAiPlanner {
     }
 
     // Stranded drops (e.g. tossed into walled-off pockets) are goals too:
-    // their cells are reachable through ordinary dig edges.
-    for (const pickup of this.getGameState?.()?.pickups ?? []) {
+    // their cells are reachable through ordinary dig edges. One visit sweeps
+    // every drop within magnet reach, so a drop is valued as the cluster it
+    // anchors — a bomb crater full of small drops is worth the trip even
+    // though no single drop would be.
+    const pickups = this.getGameState?.()?.pickups ?? [];
+    for (const pickup of pickups) {
       const transform = pickup.transform;
       if (!transform) {
         continue;
@@ -379,7 +385,20 @@ export class AttractAiPlanner {
         continue;
       }
 
-      const value = Math.max(1, pickup.physics?.massValue ?? pickup.massValue ?? 1);
+      let value = 0;
+      for (const other of pickups) {
+        const otherTransform = other.transform;
+        if (!otherTransform) {
+          continue;
+        }
+
+        const otherX = otherTransform.x + (otherTransform.width ?? 0) * 0.5;
+        const otherY = otherTransform.y + (otherTransform.height ?? otherTransform.width ?? 0) * 0.5;
+        if (Math.hypot(otherX - pickupX, otherY - pickupY) <= PICKUP_CLUSTER_RADIUS_PX) {
+          value += Math.max(1, other.physics?.massValue ?? other.massValue ?? 1);
+        }
+      }
+
       let rate = value / Math.max(MIN_GOAL_SECONDS, reachSeconds);
       if (Number.isFinite(timeLeft) && reachSeconds > timeLeft * 0.5) {
         rate *= GOAL_TIME_DISCOUNT_FRACTION;

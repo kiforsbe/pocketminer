@@ -63,6 +63,9 @@ export class PickupEntity {
       itemId,
       chest,
     }));
+    // spawn origin kept for debugging drop physics (see window.__probePickups)
+    this.spawnX = x;
+    this.spawnY = y;
   }
   #getMassValue() {
     if (typeof this.physics.massValue === "number") {

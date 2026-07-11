@@ -140,6 +140,9 @@ The attract mode player is driven by a planning AI (`attractAiController.js`).
 - `node tools/ai-sim.js --shifts 5` runs full headless shifts and fails on
   invariant violations (magma touch, stuck episodes, excessive hard resets).
   Add `--trace out.json` to inspect a run in the viewer.
+- `window.__probePickups()` in the console lists every live drop with its
+  current cell, spawn cell, and whether either is solid — for diagnosing
+  stray-drop issues in any game mode.
 
 ## Play Online
 

@@ -119,3 +119,24 @@ test("fully enclosed ore cannot be stance-mined; it must be tunneled to", () => 
   const lastStep = plan.steps[plan.steps.length - 1];
   assert.notEqual(lastStep.params?.mineOnly, true, "must not seal the drop in a rock pocket via stance-mining");
 });
+
+test("nearby drops are valued as one cluster (a crater full of small drops is worth the trip)", () => {
+  const world = new FakeWorld([
+    "..D..",
+    "#####",
+  ]);
+  const player = fakePlayer({ column: 0, row: 0 });
+  const model = new AttractAiWorldModel({ world, player });
+  const gameState = { pickups: [
+    { transform: { x: 3 * 32 + 6, y: 6, width: 20, height: 20 }, massValue: 2 },
+    { transform: { x: 4 * 32 + 6, y: 6, width: 20, height: 20 }, massValue: 3 },
+  ] };
+  const planner = new AttractAiPlanner({ model, getGameState: () => gameState });
+  planner.startFlood(0, 0);
+  while (!planner.stepFlood(50)) { /* flood */ }
+
+  const plan = planner.choosePlan({});
+  assert.ok(plan);
+  assert.equal(plan.goal.kind, "pickup");
+  assert.equal(plan.goal.value, 5, "the visit is worth the whole cluster, not one drop");
+});

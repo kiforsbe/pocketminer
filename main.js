@@ -35,7 +35,7 @@ import { createPlatformPlacementSystem } from "./platformPlacement.js";
 import { createPickupSystem } from "./pickups.js";
 import { Renderer } from "./renderer.js";
 import { createStoreController } from "./storeSystem.js";
-import { TILE_TYPES } from "./tile.js";
+import { TILE_SIZE, TILE_TYPES } from "./tile.js";
 import {
   BOMB_CAPACITY_ROOT_ID,
   BOMB_TYPE_ROOT_ID,
@@ -487,6 +487,7 @@ attractModeSystem = new AttractModeSystem({
   getShiftCountdownTotalDurationMs,
   syncDebtForCurrentShift,
   createInventoryForLoadout,
+  clearRuntimeEntityGroups,
   createRoundStats,
   createWorld: () => new World({ seed: World.createRandomSeed(), kinematicsSystem }),
   createPlayer,
@@ -499,6 +500,30 @@ aiTraceButton.textContent = "Save AI trace";
 aiTraceButton.style.cssText = "position:fixed;right:12px;bottom:12px;z-index:40;display:none;";
 aiTraceButton.addEventListener("click", () => window.__aiTrace?.download());
 document.body.appendChild(aiTraceButton);
+
+// Debug probe: reports every live drop's current cell vs. spawn cell and the
+// solidity of each, to diagnose "drops inside solid blocks" style issues.
+window.__probePickups = () => {
+  const describeCell = (x, y) => {
+    const column = Math.floor(x / TILE_SIZE);
+    const row = Math.floor(y / TILE_SIZE);
+    const tile = world?.getTile(column, row);
+    return { column, row, type: tile?.type ?? "?", solid: Boolean(tile?.solid), debris: tile?.debrisType ?? null };
+  };
+  return (gameState.pickups ?? []).map((pickup) => {
+    const centerX = pickup.transform.x + pickup.transform.width * 0.5;
+    const centerY = pickup.transform.y + pickup.transform.height * 0.5;
+    return {
+      kind: pickup.visual?.kind ?? "resource",
+      item: pickup.collectable?.itemId ?? null,
+      x: Math.round(centerX),
+      y: Math.round(centerY),
+      now: describeCell(centerX, centerY),
+      spawn: Number.isFinite(pickup.spawnX) ? describeCell(pickup.spawnX + pickup.transform.width * 0.5, pickup.spawnY + pickup.transform.height * 0.5) : null,
+      traveledPx: Number.isFinite(pickup.spawnX) ? Math.round(Math.hypot(pickup.transform.x - pickup.spawnX, pickup.transform.y - pickup.spawnY)) : null,
+    };
+  });
+};
 
 roundTimer?.addEventListener("click", () => {
   if (gameState.phase !== "playing") {

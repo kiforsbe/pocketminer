@@ -70,6 +70,7 @@ export class AttractModeSystem {
     getShiftCountdownTotalDurationMs,
     syncDebtForCurrentShift,
     createInventoryForLoadout,
+    clearRuntimeEntityGroups,
     createRoundStats,
     createWorld,
     createPlayer,
@@ -99,6 +100,7 @@ export class AttractModeSystem {
     this.getShiftCountdownTotalDurationMs = getShiftCountdownTotalDurationMs;
     this.syncDebtForCurrentShift = syncDebtForCurrentShift;
     this.createInventoryForLoadout = createInventoryForLoadout;
+    this.clearRuntimeEntityGroups = clearRuntimeEntityGroups;
     this.createRoundStats = createRoundStats;
     this.createWorld = createWorld;
     this.createPlayer = createPlayer;
@@ -196,6 +198,11 @@ export class AttractModeSystem {
     this.gameState.miningResult = null;
     this.gameState.hoverTarget = null;
     this.gameState.lastMiningSoundAt = 0;
+    // Every world is new but the entity registry is not: without this,
+    // uncollected drops (and live bombs) from the previous attract shift
+    // persist into the fresh world at stale coordinates — often inside
+    // solid rock. The human shift paths already clear these groups.
+    this.clearRuntimeEntityGroups?.();
     this.gameState.platformCooldown = 0;
     this.gameState.platformCharges = this.getPlatformCapacity();
     this.gameState.bombCooldown = 0;
