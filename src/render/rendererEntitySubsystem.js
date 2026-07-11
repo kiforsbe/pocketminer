@@ -5,8 +5,8 @@ import { SHEEP_BOMB_KIND } from "../systems/sheepBombEcs.js";
 
 const PLAYER_FRAME_WIDTH = 32;
 const PLAYER_FRAME_HEIGHT = 32;
-const SHEEP_FRAME_COLUMNS = 7;
-const SHEEP_FRAME_ROWS = 5;
+export const SHEEP_FRAME_COLUMNS = 7;
+export const SHEEP_FRAME_ROWS = 5;
 
 class EntityTypeRenderer extends RendererSubsystem {
   isVisible(x, y, width, height, padding = 0) {

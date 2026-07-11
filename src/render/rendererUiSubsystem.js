@@ -1,6 +1,7 @@
 import { ITEM_DEFINITIONS } from "../core/inventory.js";
 import { TILE_DEFINITIONS, TILE_SIZE, TILE_TYPES } from "../core/tile.js";
 import { RendererSubsystem } from "./rendererSubsystem.js";
+import { SHEEP_FRAME_COLUMNS, SHEEP_FRAME_ROWS } from "./rendererEntitySubsystem.js";
 
 class RendererUiSection extends RendererSubsystem {
   constructor(uiRenderer) {
@@ -604,8 +605,8 @@ class RendererUiToolCooldownIndicatorsElement extends RendererUiSection {
   drawBombRackIcon(bombVisual = {}) {
     const spriteRow = bombVisual.spriteRow ?? 0;
     if (bombVisual.sheet === "sheep" && this.assets?.sheepSpritesheet) {
-      const frameWidth = Math.max(1, Math.floor(this.assets.sheepSpritesheet.width / 7));
-      const frameHeight = Math.max(1, Math.floor(this.assets.sheepSpritesheet.height / 5));
+      const frameWidth = Math.max(1, Math.floor(this.assets.sheepSpritesheet.width / SHEEP_FRAME_COLUMNS));
+      const frameHeight = Math.max(1, Math.floor(this.assets.sheepSpritesheet.height / SHEEP_FRAME_ROWS));
       this.ctx.drawImage(
         this.assets.sheepSpritesheet,
         (bombVisual.iconFrame ?? 0) * frameWidth,
