@@ -20,11 +20,12 @@ import { PlayerActionSystem } from "./src/systems/playerActionSystem.js";
 import { PlayerMiningSystem } from "./src/systems/playerMiningSystem.js";
 import {
   decodePassword,
-  encodePassword,
   formatPassword,
   getPasswordHelpText,
   PASSWORD_BONUS_KEYS,
 } from "./src/systems/passwordSystem.js";
+import { resolveLoadoutFromDecodedPassword } from "./src/systems/passwordProgress.js";
+import { createPasswordPanelController } from "./src/screens/passwordPanels.js";
 import { createPauseScreenController } from "./src/screens/pauseScreen.js";
 import { createParticleSystem } from "./src/systems/particleSystem.js";
 import { Player } from "./src/core/player.js";
@@ -37,9 +38,7 @@ import { Renderer } from "./src/render/renderer.js";
 import { createStoreController } from "./src/screens/storeSystem.js";
 import { TILE_SIZE, TILE_TYPES } from "./src/core/tile.js";
 import {
-  BOMB_CAPACITY_ROOT_ID,
   BOMB_TYPE_ROOT_ID,
-  BOMB_UNLOCK_ROOT_ID,
   DEFAULT_BAG_ROOT_ID,
   DEFAULT_CAPACITY_ROOT_ID,
   DEFAULT_GAME_MODE,
@@ -122,23 +121,6 @@ const pausePasswordToggle = document.getElementById("pause-password-toggle");
 const pausePasswordSubmit = document.getElementById("pause-password-submit");
 const pausePasswordStatus = document.getElementById("pause-password-status");
 
-const PICKAXE_PASSWORD_TIERS = Object.freeze([
-  DEFAULT_TOOL_ID,
-  "wood-pick",
-  "copper-pick",
-  "tin-pick",
-  "iron-pick",
-  "silver-pick",
-  "gold-pick",
-  "ruby-pick",
-  "sapphire-pick",
-]);
-const BAG_PASSWORD_TIERS = Object.freeze([DEFAULT_BAG_ROOT_ID, "bag-1", "bag-2"]);
-const CAPACITY_PASSWORD_TIERS = Object.freeze([DEFAULT_CAPACITY_ROOT_ID, "capacity-1", "capacity-2", "capacity-3", "capacity-4"]);
-const TIME_PASSWORD_TIERS = Object.freeze([DEFAULT_TIME_ROOT_ID, "time-1", "time-2", "time-3"]);
-const PLATFORM_PASSWORD_TIERS = Object.freeze([DEFAULT_PLATFORM_ROOT_ID, "platform-1", "platform-2"]);
-const BOMB_CAPACITY_PASSWORD_TIERS = Object.freeze([BOMB_CAPACITY_ROOT_ID, "bomb-capacity-2", "bomb-capacity-3", "bomb-capacity-5"]);
-const BOMB_TYPE_PASSWORD_TIERS = Object.freeze([BOMB_TYPE_ROOT_ID, "bomb-type-2", "bomb-type-3", "bomb-type-4", "bomb-type-5"]);
 const PASSWORD_ENTRY_HELP_TEXT = getPasswordHelpText();
 
 function isMusicActivePhase(phase = gameState.phase) {
@@ -354,6 +336,12 @@ const passwordPanels = Object.freeze([
   },
 ]);
 
+const passwordPanelController = createPasswordPanelController({
+  panels: passwordPanels,
+  gameState,
+  helpText: PASSWORD_ENTRY_HELP_TEXT,
+});
+
 const gameoverScreenController = createGameoverScreenController({
   goodEndImageSrc: GOOD_END_IMAGE_SRC,
   badEndImageSrc: BAD_END_IMAGE_SRC,
@@ -479,7 +467,7 @@ attractModeSystem = new AttractModeSystem({
   setPlayer: (nextPlayer) => { player = nextPlayer; },
   setShiftCountdownVisibility,
   beginShiftCountdown,
-  updatePasswordDisplays,
+  updatePasswordDisplays: () => passwordPanelController.updateDisplays(),
   showRoundNotification,
   getPlatformCapacity,
   getBombCapacity: () => bombSystem.getCapacity(),
@@ -554,11 +542,11 @@ roundTimer?.addEventListener("blur", () => {
 });
 
 for (const panel of passwordPanels) {
-  panel.toggleEl?.addEventListener("click", () => togglePasswordEntry(panel));
+  panel.toggleEl?.addEventListener("click", () => passwordPanelController.toggleEntry(panel));
   panel.submitEl?.addEventListener("click", () => submitPasswordEntry(panel));
   panel.inputEl?.addEventListener("input", () => {
     panel.inputEl.value = formatPassword(panel.inputEl.value);
-    setPasswordStatus(panel, PASSWORD_ENTRY_HELP_TEXT);
+    passwordPanelController.setStatus(panel, PASSWORD_ENTRY_HELP_TEXT);
   });
   panel.inputEl?.addEventListener("keydown", (event) => {
     if (event.key === "Enter") {
@@ -569,7 +557,7 @@ for (const panel of passwordPanels) {
 
     if (event.key === "Escape") {
       event.preventDefault();
-      setPasswordEntryOpen(panel, false);
+      passwordPanelController.setEntryOpen(panel, false);
     }
   });
 }
@@ -652,9 +640,9 @@ async function bootstrap() {
   await introScreenController.init();
   await pauseScreenController.init();
   await gameoverScreenController.init();
-  setPasswordEntryOpen(passwordPanels[0], false);
-  setPasswordEntryOpen(passwordPanels[1], false);
-  updatePasswordDisplays();
+  passwordPanelController.setEntryOpen(passwordPanels[0], false);
+  passwordPanelController.setEntryOpen(passwordPanels[1], false);
+  passwordPanelController.updateDisplays();
   attachAudioUnlock();
   endOfRoundSystem.attachControls(startNextRound);
   storeController.attachControls();
@@ -709,8 +697,8 @@ function pauseCurrentShift() {
 
   gameState.pauseExiting = false;
   gameState.phase = "paused";
-  setPasswordEntryOpen(passwordPanels[1], false);
-  updatePasswordDisplays();
+  passwordPanelController.setEntryOpen(passwordPanels[1], false);
+  passwordPanelController.updateDisplays();
   pauseScreenController.show();
   if (gameState.audioReady) {
     musicSystem.startPause();
@@ -886,9 +874,9 @@ function resetGameToIntro() {
   storeController.reset();
   endOfRoundSystem.reset();
   musicSystem.resetForIntro({ immediate: true });
-  setPasswordEntryOpen(passwordPanels[0], false);
-  setPasswordEntryOpen(passwordPanels[1], false);
-  updatePasswordDisplays();
+  passwordPanelController.setEntryOpen(passwordPanels[0], false);
+  passwordPanelController.setEntryOpen(passwordPanels[1], false);
+  passwordPanelController.updateDisplays();
   attractModeSystem.reset();
   introScreenController.show();
 }
@@ -965,112 +953,9 @@ function beginShiftCountdown() {
   advanceShiftCountdownStep();
 }
 
-function getTierIndex(tiers, currentId, fallbackIndex = 0) {
-  const tierIndex = tiers.indexOf(currentId);
-  return tierIndex >= 0 ? tierIndex : fallbackIndex;
-}
-
-function getTierId(tiers, tierIndex, fallbackIndex = 0) {
-  return tiers[Math.max(0, Math.min(tiers.length - 1, tierIndex))] ?? tiers[fallbackIndex];
-}
-
-function createPasswordProgressSnapshot() {
-  const bonuses = {};
-  for (const bonusKey of PASSWORD_BONUS_KEYS) {
-    bonuses[bonusKey] = gameState.playerBonuses[bonusKey] ?? 0;
-  }
-
-  return {
-    pickaxeTier: getTierIndex(PICKAXE_PASSWORD_TIERS, gameState.equippedToolId),
-    bagTier: getTierIndex(BAG_PASSWORD_TIERS, gameState.bagUpgradeId, 0),
-    capacityTier: getTierIndex(CAPACITY_PASSWORD_TIERS, gameState.capacityUpgradeId, 0),
-    timeTier: getTierIndex(TIME_PASSWORD_TIERS, gameState.timeUpgradeId, 0),
-    platformTier: getTierIndex(PLATFORM_PASSWORD_TIERS, gameState.platformUpgradeId, 0),
-    bombUnlocked: Boolean(gameState.bombUnlockId),
-    bombCapacityTier: getTierIndex(BOMB_CAPACITY_PASSWORD_TIERS, gameState.bombCapacityUpgradeId ?? BOMB_CAPACITY_ROOT_ID, 0),
-    bombTypeTier: getTierIndex(BOMB_TYPE_PASSWORD_TIERS, gameState.bombTypeUpgradeId ?? BOMB_TYPE_ROOT_ID, 0),
-    round: gameState.round,
-    bank: gameState.bank,
-    debt: gameState.debt.current,
-    debtFailureStreak: gameState.debt.consecutiveFailures,
-    amortizationPaymentsMade: gameState.debt.amortizationPaymentsMade,
-    bonuses,
-  };
-}
-
-function setPasswordStatus(panel, message, state = "info") {
-  if (!panel.statusEl) {
-    return;
-  }
-
-  panel.statusEl.textContent = message;
-  panel.statusEl.dataset.state = state;
-}
-
-function updatePasswordDisplays() {
-  const formattedPassword = formatPassword(encodePassword(createPasswordProgressSnapshot()));
-  for (const panel of passwordPanels) {
-    if (panel.displayEl) {
-      panel.displayEl.textContent = formattedPassword;
-    }
-
-    setPasswordStatus(panel, PASSWORD_ENTRY_HELP_TEXT);
-  }
-}
-
-function setPasswordEntryOpen(panel, open) {
-  panel.controller?.setAdvanceBlocked(open);
-
-  if (panel.panelEl) {
-    panel.panelEl.hidden = panel.hidePanelWhenClosed ? !open : false;
-  }
-
-  if (panel.entryEl) {
-    panel.entryEl.hidden = !open;
-    panel.entryEl.dataset.visible = open ? "true" : "false";
-  }
-
-  if (panel.toggleEl) {
-    const label = open ? panel.openLabel : panel.closedLabel;
-    const labelEl = panel.toggleEl.querySelector(".intro-password-action-label");
-    if (labelEl) {
-      labelEl.textContent = label;
-    } else {
-      panel.toggleEl.setAttribute("aria-label", label);
-      panel.toggleEl.setAttribute("title", label);
-    }
-  }
-
-  if (panel.inputEl) {
-    if (open) {
-      panel.inputEl.value = "";
-      window.setTimeout(() => {
-        panel.inputEl?.focus();
-        panel.inputEl?.select();
-      }, 0);
-    } else {
-      panel.inputEl.value = "";
-      panel.inputEl.blur();
-    }
-  }
-
-  setPasswordStatus(panel, PASSWORD_ENTRY_HELP_TEXT);
-}
-
-function togglePasswordEntry(panel) {
-  const nextOpen = panel.entryEl?.hidden ?? true;
-  for (const currentPanel of passwordPanels) {
-    if (currentPanel !== panel) {
-      setPasswordEntryOpen(currentPanel, false);
-    }
-  }
-
-  setPasswordEntryOpen(panel, nextOpen);
-}
-
 function applyRestoredProgressFromPassword(decodedPassword) {
   const previousPhase = gameState.phase;
-  const bombUnlocked = Boolean(decodedPassword.bombUnlocked);
+  const loadout = resolveLoadoutFromDecodedPassword(decodedPassword);
   const restoredBonuses = createPlayerBonuses();
 
   for (const bonusKey of PASSWORD_BONUS_KEYS) {
@@ -1079,16 +964,16 @@ function applyRestoredProgressFromPassword(decodedPassword) {
 
   gameState.gameMode = DEFAULT_GAME_MODE;
   gameState.primaryTool = "platform";
-  gameState.equippedToolId = getTierId(PICKAXE_PASSWORD_TIERS, decodedPassword.pickaxeTier);
-  gameState.bagUpgradeId = getTierId(BAG_PASSWORD_TIERS, decodedPassword.bagTier);
-  gameState.capacityUpgradeId = getTierId(CAPACITY_PASSWORD_TIERS, decodedPassword.capacityTier);
-  gameState.timeUpgradeId = getTierId(TIME_PASSWORD_TIERS, decodedPassword.timeTier);
-  gameState.platformUpgradeId = getTierId(PLATFORM_PASSWORD_TIERS, decodedPassword.platformTier);
-  gameState.bombUnlockId = bombUnlocked ? BOMB_UNLOCK_ROOT_ID : null;
-  gameState.bombCapacityUpgradeId = bombUnlocked ? getTierId(BOMB_CAPACITY_PASSWORD_TIERS, decodedPassword.bombCapacityTier) : null;
-  gameState.bombTypeUpgradeId = bombUnlocked ? getTierId(BOMB_TYPE_PASSWORD_TIERS, decodedPassword.bombTypeTier) : null;
+  gameState.equippedToolId = loadout.equippedToolId;
+  gameState.bagUpgradeId = loadout.bagUpgradeId;
+  gameState.capacityUpgradeId = loadout.capacityUpgradeId;
+  gameState.timeUpgradeId = loadout.timeUpgradeId;
+  gameState.platformUpgradeId = loadout.platformUpgradeId;
+  gameState.bombUnlockId = loadout.bombUnlockId;
+  gameState.bombCapacityUpgradeId = loadout.bombCapacityUpgradeId;
+  gameState.bombTypeUpgradeId = loadout.bombTypeUpgradeId;
   gameState.inventory = createInventoryForLoadout();
-  gameState.bombCharges = bombUnlocked ? bombSystem.getCapacity() : 0;
+  gameState.bombCharges = loadout.bombUnlockId ? bombSystem.getCapacity() : 0;
   gameState.phase = previousPhase;
   gameState.round = decodedPassword.round;
   gameState.timeLeft = getRoundDuration();
@@ -1116,7 +1001,7 @@ function applyRestoredProgressFromPassword(decodedPassword) {
   gameoverScreenController.hide();
   storeController.reset();
   endOfRoundSystem.reset();
-  updatePasswordDisplays();
+  passwordPanelController.updateDisplays();
   showRoundNotification("Password restored. Bank, debt, and bonuses were rounded to password tiers.");
 }
 
@@ -1169,8 +1054,8 @@ function startRestoredGameFromPause(decodedPassword) {
 function submitPasswordEntry(panel) {
   try {
     const decodedPassword = decodePassword(panel.inputEl?.value ?? "");
-    setPasswordEntryOpen(panel, false);
-    setPasswordStatus(panel, "Password accepted.", "success");
+    passwordPanelController.setEntryOpen(panel, false);
+    passwordPanelController.setStatus(panel, "Password accepted.", "success");
     if (panel.controller === introScreenController) {
       startRestoredGameFromIntro(decodedPassword);
       return;
@@ -1181,7 +1066,7 @@ function submitPasswordEntry(panel) {
       return;
     }
   } catch (error) {
-    setPasswordStatus(panel, error instanceof Error ? error.message : "Password could not be read.", "error");
+    passwordPanelController.setStatus(panel, error instanceof Error ? error.message : "Password could not be read.", "error");
   }
 }
 
@@ -1490,7 +1375,7 @@ function startNextRound() {
   storeController.reset();
   musicSystem.resetForNextRound({ immediate: true });
   endOfRoundSystem.reset();
-  updatePasswordDisplays();
+  passwordPanelController.updateDisplays();
   attractModeSystem.reset();
   beginShiftCountdown();
 }
