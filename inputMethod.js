@@ -14,6 +14,7 @@ export const DEFAULT_BINDINGS = Object.freeze({
   pause: ["KeyP", "Pause", "Escape", "GamepadStart"],
   togglePerformance: ["KeyR", "GamepadBack"],
   toggleAiDebug: ["KeyY"],
+  startAttract: ["KeyT"],
   toggleSurveyPanel: ["KeyF", "GamepadBack"],
   rewardPrev: ["KeyA", "ArrowLeft", "KeyW", "ArrowUp", "GamepadMoveLeft", "GamepadMoveUp"],
   rewardNext: ["KeyD", "ArrowRight", "KeyS", "ArrowDown", "GamepadMoveRight", "GamepadMoveDown"],

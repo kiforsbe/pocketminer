@@ -48,6 +48,7 @@ At the start of a run, Platform is the primary tool and Bombs are secondary once
 ### Other
 
 - `R`: toggle the performance readout
+- `T` on the title screen: start the attract mode demo immediately (any other input returns to the title)
 - Intro and pause screens show a 12-character password you can enter later to restore your progress profile
 
 ## Shift Flow

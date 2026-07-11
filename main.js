@@ -1221,6 +1221,15 @@ function update(dt, timeSeconds) {
   handleOverlayAdvanceInput(phaseAtFrameStart);
 
   if (gameState.phase === "intro") {
+    // startAttract is deliberately absent from USER_ACTIVITY_ACTIONS: it must
+    // neither count as "start the game" input nor kick a running demo back to
+    // the title. Guarded against the password field having focus (T is a
+    // valid password character).
+    if (input.wasPressed("startAttract") && !(document.activeElement instanceof HTMLInputElement)) {
+      attractModeSystem.startAttractMode();
+      return;
+    }
+
     attractModeSystem.updateIntroIdleTimer(dt);
     return;
   }
