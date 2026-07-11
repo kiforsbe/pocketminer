@@ -1,7 +1,14 @@
 import { PanelScreenController } from "./screenControllerBase.js";
 
+class IntroScreenController extends PanelScreenController {
+  async init() {
+    await super.init();
+    this.show();
+  }
+}
+
 export function createIntroScreenController({ titleImageSrc = "", onStartAttempt } = {}) {
-  const controller = new PanelScreenController({
+  return new IntroScreenController({
     overlayId: "intro-overlay",
     screenSelector: ".intro-screen",
     titleImageId: "intro-title-image",
@@ -10,11 +17,4 @@ export function createIntroScreenController({ titleImageSrc = "", onStartAttempt
     titleImageSrc,
     onAdvanceAttempt: onStartAttempt,
   });
-
-  controller.init = async () => {
-    await PanelScreenController.prototype.init.call(controller);
-    controller.show();
-  };
-
-  return controller;
 }
