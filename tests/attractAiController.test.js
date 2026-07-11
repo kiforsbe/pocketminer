@@ -132,3 +132,31 @@ test("replan starts a fresh flood from the current cell instead of reusing the s
   assert.ok(snapshot.plan, "a fresh plan must be chosen once the new flood completes");
   assert.equal(snapshot.plan.goal.column, 4, "the remaining ore must become the new goal");
 });
+
+test("after mining a goal, the next plan waits for the drop-settle window", () => {
+  const { world, player, controller } = setup([
+    ".o..o",
+    "#####",
+  ], { column: 0, row: 0 });
+  for (let i = 0; i < 40; i += 1) {
+    controller.update(player, DT, world);
+    controller.endFrame();
+  }
+  assert.equal(controller.getDebugSnapshot().plan.goal.column, 1);
+
+  world.setType(1, 0, "empty"); // goal mined
+  // a few frames: replan fires, flood restarts, but the commit must hold
+  for (let i = 0; i < 12; i += 1) {
+    controller.update(player, DT, world);
+    controller.endFrame();
+  }
+  assert.equal(controller.getDebugSnapshot().plan, null, "plan commit must wait out the settle window");
+  assert.ok(controller.planCommitDelayRemaining > 0);
+
+  // after the window, the remaining ore is targeted
+  for (let i = 0; i < 40; i += 1) {
+    controller.update(player, DT, world);
+    controller.endFrame();
+  }
+  assert.equal(controller.getDebugSnapshot().plan.goal.column, 4);
+});

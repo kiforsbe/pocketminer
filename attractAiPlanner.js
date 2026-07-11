@@ -420,7 +420,12 @@ export class AttractAiPlanner {
       best = { totalSeconds: directCost, stance: null };
     }
 
-    if (Number.isFinite(digSeconds)) {
+    // Breaking a tile only pays off if its drops can reach the player. A
+    // stance-mine (no line-of-sight requirement) on fully enclosed ore seals
+    // the drop in a rock pocket, so it is only allowed when the tile has an
+    // open face for the drop to escape through. Enclosed ore stays reachable
+    // via the direct route above, which tunnels in and opens its own face.
+    if (Number.isFinite(digSeconds) && this.#hasOpenFaceNeighbor(target.column, target.row)) {
       for (const { dx, dy } of MINE_STANCE_OFFSETS) {
         const stanceColumn = target.column + dx;
         const stanceRow = target.row + dy;
@@ -437,6 +442,18 @@ export class AttractAiPlanner {
     }
 
     return best;
+  }
+
+  #hasOpenFaceNeighbor(column, row) {
+    for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const neighborColumn = column + dc;
+      const neighborRow = row + dr;
+      if (this.model.isOpen(neighborColumn, neighborRow) && !this.model.isDanger(neighborColumn, neighborRow)) {
+        return true;
+      }
+    }
+
+    return false;
   }
 
   #buildGoalSteps(candidate) {

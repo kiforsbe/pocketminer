@@ -93,16 +93,15 @@ function runShift({ template, seed, durationSeconds, tracePath }) {
   let brokeTileThisFrame = false;
   const onBrokenTileResult = (result) => {
     brokeTileThisFrame = true;
-    if (result?.resource) {
-      earnings += (ITEM_DEFINITIONS[result.resource]?.value ?? 0) * (result.dropCount ?? 1);
-      // static stand-in for the game's tossed drops: exercises the AI's
-      // collect detours and dig-to-pickup goals headlessly
-      if (Number.isFinite(result.column) && Number.isFinite(result.row)) {
-        gameState.pickups.push({
-          transform: { x: result.column * 32 + 6, y: result.row * 32 + 6, width: 20, height: 20 },
-          massValue: ITEM_DEFINITIONS[result.resource]?.value ?? 1,
-        });
-      }
+    if (result?.resource && Number.isFinite(result.column) && Number.isFinite(result.row)) {
+      // Breaking a tile is worth nothing by itself: the value rides on the
+      // drop, and earnings are only credited when the player collects it.
+      // Static stand-in for the game's tossed drops — exercises the AI's
+      // collect detours and dig-to-pickup goals headlessly.
+      gameState.pickups.push({
+        transform: { x: result.column * 32 + 6, y: result.row * 32 + 6, width: 20, height: 20 },
+        massValue: (ITEM_DEFINITIONS[result.resource]?.value ?? 1) * (result.dropCount ?? 1),
+      });
     }
   };
 
@@ -171,9 +170,14 @@ function runShift({ template, seed, durationSeconds, tracePath }) {
       const remaining = gameState.pickups.filter((pickup) => {
         const pickupX = pickup.transform.x + pickup.transform.width * 0.5;
         const pickupY = pickup.transform.y + pickup.transform.height * 0.5;
-        return Math.hypot(pickupX - playerCenter.x, pickupY - playerCenter.y) > SIM_PICKUP_COLLECT_RANGE_PX;
+        if (Math.hypot(pickupX - playerCenter.x, pickupY - playerCenter.y) > SIM_PICKUP_COLLECT_RANGE_PX) {
+          return true;
+        }
+
+        earnings += pickup.massValue ?? 0;
+        pickupsCollected += 1;
+        return false;
       });
-      pickupsCollected += gameState.pickups.length - remaining.length;
       gameState.pickups = remaining;
     }
 

@@ -99,3 +99,23 @@ test("a stranded pickup in a walled-off pocket becomes a dig-to goal", () => {
   assert.equal(lastStep.column, 3, "route must end in the pickup's cell");
   assert.ok(plan.steps.some((step) => step.kind === EDGE_KIND.DIG), "reaching it requires digging the wall");
 });
+
+test("fully enclosed ore cannot be stance-mined; it must be tunneled to", () => {
+  // ore at (0,0) has no open face: (1,0) is solid, (0,1) is solid, others out of bounds
+  const world = new FakeWorld([
+    "g#.",
+    "#..",
+    "...",
+    "###",
+  ]);
+  const player = fakePlayer({ column: 0, row: 2 });
+  const model = new AttractAiWorldModel({ world, player });
+  const planner = new AttractAiPlanner({ model });
+  planner.startFlood(0, 2);
+  while (!planner.stepFlood(50)) { /* flood */ }
+
+  const plan = planner.choosePlan({});
+  assert.ok(plan, "enclosed ore must still be reachable by tunneling");
+  const lastStep = plan.steps[plan.steps.length - 1];
+  assert.notEqual(lastStep.params?.mineOnly, true, "must not seal the drop in a rock pocket via stance-mining");
+});

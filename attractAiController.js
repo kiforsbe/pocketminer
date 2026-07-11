@@ -9,6 +9,7 @@ const FLOOD_BUDGET_MS = 2;
 const REFLOOD_INTERVAL_SECONDS = 2.5;
 const REPLAN_RATE_ADVANTAGE = 1.25;
 const REPLAN_MIN_INTERVAL_SECONDS = 1.5;
+const DROP_SETTLE_SECONDS = 0.5;
 
 export class AttractAiController {
   constructor({ getGameState = null } = {}) {
@@ -30,6 +31,7 @@ export class AttractAiController {
     this.placementAimWorld = null;
     this.refloodRemaining = 0;
     this.replanCooldownRemaining = 0;
+    this.planCommitDelayRemaining = 0;
     this.pendingReplanReason = null;
     this.tileChangeUnsubscribe = null;
 
@@ -63,6 +65,7 @@ export class AttractAiController {
     });
     this.refloodRemaining = 0;
     this.replanCooldownRemaining = 0;
+    this.planCommitDelayRemaining = 0;
     this.pendingReplanReason = "session-start";
     this.#clearOutputState();
 
@@ -91,6 +94,7 @@ export class AttractAiController {
     this.planner = null;
     this.executor = null;
     this.pendingReplanReason = null;
+    this.planCommitDelayRemaining = 0;
     this.#clearOutputState();
   }
 
@@ -109,6 +113,7 @@ export class AttractAiController {
     this.model.update(dt);
     this.refloodRemaining -= dt;
     this.replanCooldownRemaining = Math.max(0, this.replanCooldownRemaining - dt);
+    this.planCommitDelayRemaining = Math.max(0, this.planCommitDelayRemaining - dt);
 
     if (this.refloodRemaining <= 0) {
       const center = this.player.getCenter();
@@ -123,6 +128,14 @@ export class AttractAiController {
     resetAiOutput(this.output);
     const replanReason = this.executor.update({ player: this.player, world: this.world, dt, output: this.output });
     if (replanReason) {
+      // Breaking a tile realizes no value by itself — the drops do. Hold the
+      // next plan commit for a settle window so the just-spawned drops land
+      // and get vacuumed by the collect detour (or become pickup goals),
+      // instead of instantly marching off to the next ore.
+      const completedGoalKind = this.executor.plan?.goal.kind ?? null;
+      this.planCommitDelayRemaining = replanReason === "plan-completed" && completedGoalKind !== "pickup"
+        ? DROP_SETTLE_SECONDS
+        : 0;
       this.trace.record("replan", { reason: replanReason });
       this.executor.setPlan(null, { reason: replanReason });
       this.pendingReplanReason = replanReason;
@@ -219,7 +232,7 @@ export class AttractAiController {
   }
 
   #maybeChoosePlan() {
-    if (!this.planner.isFloodDone()) {
+    if (!this.planner.isFloodDone() || this.planCommitDelayRemaining > 0) {
       return;
     }
 
