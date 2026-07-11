@@ -1,12 +1,19 @@
 import { TILE_SIZE } from "../core/tile.js";
 import { BOMB_CAPACITY_ROOT_ID, BOMB_TYPE_ROOT_ID, getToolDefinition } from "../core/tools.js";
 import { SHEEP_BOMB_KIND, SheepBombEntity } from "./sheepBombEcs.js";
-import { Entity, BombStateComponent, MotionComponent, TransformComponent } from "../core/ecsComponents.js";
+import {
+  DEFAULT_MOTION_GRAVITY,
+  DEFAULT_MOTION_MAX_FALL_SPEED,
+  Entity,
+  BombStateComponent,
+  MotionComponent,
+  TransformComponent,
+} from "../core/ecsComponents.js";
 import { BombRuntimeSystem } from "./bombRuntimeSystem.js";
 import { SheepBombSystem } from "./sheepBombSystem.js";
+import { getGridPlacementTarget } from "./gridTargeting.js";
 
 const BOMB_PLACE_RANGE_TILES = 6;
-const BOMB_FALL_GRAVITY = 1400;
 const BOMB_COOLDOWN_SECONDS = 3;
 const BOMB_BLAST_RADIUS = 1;
 const DEFAULT_BOMB_DAMAGE = 10;
@@ -34,8 +41,8 @@ export class BombEntity extends Entity {
     this.motion = this.addComponent("motion", new MotionComponent({
       vx: 0,
       vy: 0,
-      gravity: BOMB_FALL_GRAVITY,
-      maxFallSpeed: 920,
+      gravity: DEFAULT_MOTION_GRAVITY,
+      maxFallSpeed: DEFAULT_MOTION_MAX_FALL_SPEED,
       grounded: false,
     }));
     this.transform.column = column;
@@ -121,27 +128,6 @@ export class BombSystem {
     return offsets;
   }
 
-  #hasLineOfSightToCell(origin, target, targetColumn, targetRow) {
-    const world = this.getWorld();
-    const distance = Math.hypot(target.x - origin.x, target.y - origin.y);
-    const steps = Math.max(1, Math.ceil(distance / 8));
-    for (let step = 1; step <= steps; step += 1) {
-      const progress = step / steps;
-      const sampleX = origin.x + (target.x - origin.x) * progress;
-      const sampleY = origin.y + (target.y - origin.y) * progress;
-      const column = Math.floor(sampleX / TILE_SIZE);
-      const row = Math.floor(sampleY / TILE_SIZE);
-      if (column === targetColumn && row === targetRow) {
-        return true;
-      }
-      if (world.isSolid(column, row)) {
-        return false;
-      }
-    }
-
-    return true;
-  }
-
   #hasExplosionLineOfSight(origin, target) {
     const world = this.getWorld();
     const distance = Math.hypot(target.x - origin.x, target.y - origin.y);
@@ -164,57 +150,15 @@ export class BombSystem {
     return this.gameState.bombs.some((bomb) => bomb.transform?.column === column && bomb.transform?.row === row);
   }
 
-  #playerOccupiesCell(column, row) {
-    const player = this.getPlayer();
-    const { transform } = player;
-    const left = column * TILE_SIZE;
-    const top = row * TILE_SIZE;
-    const right = left + TILE_SIZE;
-    const bottom = top + TILE_SIZE;
-    return !(
-      transform.x + transform.width <= left
-      || transform.x >= right
-      || transform.y + transform.height <= top
-      || transform.y >= bottom
-    );
-  }
-
   #getPlacementTarget() {
-    const world = this.getWorld();
-    const player = this.getPlayer();
-    const aimWorld = this.input.getPlacementAimWorld?.({
-      player,
+    return getGridPlacementTarget({
+      getWorld: this.getWorld,
+      getPlayer: this.getPlayer,
+      input: this.input,
       renderer: this.renderer,
-      maxRangeTiles: BOMB_PLACE_RANGE_TILES,
+      rangeTiles: BOMB_PLACE_RANGE_TILES,
+      isBlocked: (column, row) => this.#hasBombAt(column, row),
     });
-    if (!aimWorld) {
-      return null;
-    }
-
-    const column = Math.floor(aimWorld.x / TILE_SIZE);
-    const row = Math.floor(aimWorld.y / TILE_SIZE);
-
-    if ((!world.canPlacePlatform(column, row) && !this.#playerOccupiesCell(column, row)) || this.#hasBombAt(column, row)) {
-      return null;
-    }
-
-    const playerCenter = player.getCenter();
-    const targetCenterX = column * TILE_SIZE + TILE_SIZE * 0.5;
-    const targetCenterY = row * TILE_SIZE + TILE_SIZE * 0.5;
-    if (Math.hypot(targetCenterX - playerCenter.x, targetCenterY - playerCenter.y) > BOMB_PLACE_RANGE_TILES * TILE_SIZE) {
-      return null;
-    }
-
-    if (!this.#hasLineOfSightToCell(playerCenter, { x: targetCenterX, y: targetCenterY }, column, row)) {
-      return null;
-    }
-
-    return {
-      column,
-      row,
-      x: column * TILE_SIZE,
-      y: row * TILE_SIZE,
-    };
   }
 
   #refillChargesIfReady() {

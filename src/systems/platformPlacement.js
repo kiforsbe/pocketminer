@@ -1,4 +1,4 @@
-import { TILE_SIZE } from "../core/tile.js";
+import { getGridPlacementTarget } from "./gridTargeting.js";
 
 const PLATFORM_PLACE_RANGE_TILES = 6;
 
@@ -12,73 +12,14 @@ export function createPlatformPlacementSystem({
   getPlatformCapacity,
   getPlatformCooldownDuration,
 }) {
-  function hasLineOfSightToCell(origin, target, targetColumn, targetRow) {
-    const world = getWorld();
-    const distance = Math.hypot(target.x - origin.x, target.y - origin.y);
-    const steps = Math.max(1, Math.ceil(distance / 8));
-    for (let step = 1; step <= steps; step += 1) {
-      const progress = step / steps;
-      const sampleX = origin.x + (target.x - origin.x) * progress;
-      const sampleY = origin.y + (target.y - origin.y) * progress;
-      const column = Math.floor(sampleX / 32);
-      const row = Math.floor(sampleY / 32);
-      if (column === targetColumn && row === targetRow) {
-        return true;
-      }
-      if (world.isSolid(column, row)) {
-        return false;
-      }
-    }
-
-    return true;
-  }
-
-  function playerOccupiesCell(column, row) {
-    const player = getPlayer();
-    const { transform } = player;
-    const left = column * TILE_SIZE;
-    const top = row * TILE_SIZE;
-    const right = left + TILE_SIZE;
-    const bottom = top + TILE_SIZE;
-    return !(
-      transform.x + transform.width <= left
-      || transform.x >= right
-      || transform.y + transform.height <= top
-      || transform.y >= bottom
-    );
-  }
-
   function getPlatformPlacementTarget() {
-    const world = getWorld();
-    const player = getPlayer();
-    const aimWorld = input.getPlacementAimWorld?.({
-      player,
+    return getGridPlacementTarget({
+      getWorld,
+      getPlayer,
+      input,
       renderer,
-      maxRangeTiles: PLATFORM_PLACE_RANGE_TILES,
+      rangeTiles: PLATFORM_PLACE_RANGE_TILES,
     });
-    if (!aimWorld) {
-      return null;
-    }
-
-    const column = Math.floor(aimWorld.x / TILE_SIZE);
-    const row = Math.floor(aimWorld.y / TILE_SIZE);
-
-    if (!world.canPlacePlatform(column, row) && !playerOccupiesCell(column, row)) {
-      return null;
-    }
-
-    const playerCenter = player.getCenter();
-    const targetCenterX = column * TILE_SIZE + TILE_SIZE * 0.5;
-    const targetCenterY = row * TILE_SIZE + TILE_SIZE * 0.5;
-    if (Math.hypot(targetCenterX - playerCenter.x, targetCenterY - playerCenter.y) > PLATFORM_PLACE_RANGE_TILES * TILE_SIZE) {
-      return null;
-    }
-
-    if (!hasLineOfSightToCell(playerCenter, { x: targetCenterX, y: targetCenterY }, column, row)) {
-      return null;
-    }
-
-    return { column, row };
   }
 
   return {
