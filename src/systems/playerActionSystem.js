@@ -12,7 +12,7 @@ export class PlayerActionSystem {
 
     actions.mineCooldown = Math.max(0, actions.mineCooldown - dt);
     motion.jumpLockout = Math.max(0, motion.jumpLockout - dt);
-    actions.jumpedThisFrame = false;
+    motion.jumpedThisFrame = false;
 
     const jumpHeld = input.isDown("jump");
     const movementVector = input.getMovementVector?.() ?? Vector2d.zero();
@@ -103,6 +103,7 @@ export class PlayerActionSystem {
   }
 
   #jump(player) {
+    player.motion.jumpSpeed = player.getJumpSpeed();
     player.motion.jump();
   }
 

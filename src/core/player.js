@@ -1,5 +1,5 @@
 import { TILE_SIZE } from "./tile.js";
-import { Entity, MotionComponent, PlayerActionComponent, PlayerProgressComponent, TransformComponent } from "./ecsComponents.js";
+import { DEFAULT_MOTION_MAX_FALL_SPEED, Entity, MotionComponent, PlayerActionComponent, PlayerProgressComponent, TransformComponent } from "./ecsComponents.js";
 import { PlayerActionSystem } from "../systems/playerActionSystem.js";
 import { PlayerMiningSystem } from "../systems/playerMiningSystem.js";
 
@@ -95,11 +95,11 @@ export class Player extends Entity {
   }
 
   consumeJump() {
-    if (!this.actions.jumpedThisFrame) {
+    if (!this.motion.jumpedThisFrame) {
       return false;
     }
 
-    this.actions.jumpedThisFrame = false;
+    this.motion.jumpedThisFrame = false;
     return true;
   }
 
@@ -108,7 +108,9 @@ export class Player extends Entity {
   }
 
   getJumpSpeed() {
-    return JUMP_SPEED * (1 + this.progress.bonuses.jumpPower);
+    // Collision only checks the tile at the end of each step, so launch speed
+    // shares the fall-speed cap: faster could skip through a one-tile ceiling.
+    return Math.min(DEFAULT_MOTION_MAX_FALL_SPEED, JUMP_SPEED * (1 + (this.progress.bonuses.jumpPower ?? 0)));
   }
 
   getCenter() {

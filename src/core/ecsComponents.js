@@ -341,7 +341,6 @@ export class PlayerActionComponent {
   constructor() {
     this.animation = "idle";
     this.animationTime = 0;
-    this.jumpedThisFrame = false;
     this.footstepDistance = 0;
     this.mineCooldown = 0;
     this.currentMiningTarget = null;
