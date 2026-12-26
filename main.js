@@ -596,6 +596,10 @@ for (const panel of passwordPanels) {
   });
 }
 
+function isTextEntryFocused() {
+  return document.activeElement instanceof HTMLInputElement;
+}
+
 function isPasswordEntryOpenFor(controller) {
   return passwordPanels.some((panel) => panel.controller === controller && panel.entryEl?.dataset.visible === "true");
 }
@@ -683,6 +687,12 @@ async function bootstrap() {
   chestRewardController.attachControls();
   cheatCodeController.attach();
   window.addEventListener("resize", () => renderer.resize());
+  window.addEventListener("blur", pauseOnFocusLoss);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      pauseOnFocusLoss();
+    }
+  });
   requestAnimationFrame(frame);
 }
 
@@ -736,6 +746,12 @@ function pauseCurrentShift() {
   pauseScreenController.show();
   if (gameState.audioReady) {
     musicSystem.startPause();
+  }
+}
+
+function pauseOnFocusLoss() {
+  if (!gameState.attractMode.active) {
+    pauseCurrentShift();
   }
 }
 
@@ -1087,8 +1103,13 @@ function update(dt, timeSeconds) {
     // neither count as "start the game" input nor kick a running demo back to
     // the title. Guarded against the password field having focus (T is a
     // valid password character).
-    if (input.wasPressed("startAttract") && !(document.activeElement instanceof HTMLInputElement)) {
+    if (input.wasPressed("startAttract") && !isTextEntryFocused()) {
       attractModeSystem.startAttractMode();
+      return;
+    }
+
+    if (isTextEntryFocused()) {
+      gameState.introIdleSeconds = 0;
       return;
     }
 

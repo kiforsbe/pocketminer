@@ -3,6 +3,10 @@ import { Vector2d } from "../core/vector.js";
 
 const PREVENT_DEFAULT_KEY_CODES = Object.freeze(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space", "Tab"]);
 
+function isTextField(target) {
+  return Boolean(target?.matches?.("input, textarea, select, [contenteditable]"));
+}
+
 export class KeyboardMouseInputMethod extends InputMethod {
   constructor({ keyboardTarget, pointerTarget, bindings, keyPressListeners }) {
     super({ id: "keyboardMouse", bindings });
@@ -21,6 +25,7 @@ export class KeyboardMouseInputMethod extends InputMethod {
     this.movement = new Vector2d();
     this.onKeyDown = (event) => this.#handleKeyDown(event);
     this.onKeyUp = (event) => this.#handleKeyUp(event);
+    this.onBlur = () => this.#releaseAll();
     this.onPointerMove = (event) => this.#handlePointerMove(event);
     this.onPointerEnter = (event) => this.#handlePointerEnter(event);
     this.onPointerLeave = () => this.#handlePointerLeave();
@@ -30,6 +35,7 @@ export class KeyboardMouseInputMethod extends InputMethod {
 
     this.keyboardTarget.addEventListener("keydown", this.onKeyDown);
     this.keyboardTarget.addEventListener("keyup", this.onKeyUp);
+    this.keyboardTarget.addEventListener("blur", this.onBlur);
     this.pointerTarget.addEventListener("pointermove", this.onPointerMove);
     this.pointerTarget.addEventListener("pointerenter", this.onPointerEnter);
     this.pointerTarget.addEventListener("pointerleave", this.onPointerLeave);
@@ -38,7 +44,20 @@ export class KeyboardMouseInputMethod extends InputMethod {
     this.pointerTarget.addEventListener("contextmenu", this.onContextMenu);
   }
 
+  // No keyup or mouseup arrives while the window is unfocused, so anything still
+  // held would otherwise stay down until pressed again.
+  #releaseAll() {
+    this.keysDown.clear();
+    this.keysPressed.clear();
+    this.pointer.buttonsDown.clear();
+    this.pointer.buttonsPressed.clear();
+  }
+
   #handleKeyDown(event) {
+    if (isTextField(event.target)) {
+      return;
+    }
+
     if (PREVENT_DEFAULT_KEY_CODES.includes(event.code)) {
       event.preventDefault();
     }
@@ -185,6 +204,7 @@ export class KeyboardMouseInputMethod extends InputMethod {
   destroy() {
     this.keyboardTarget.removeEventListener("keydown", this.onKeyDown);
     this.keyboardTarget.removeEventListener("keyup", this.onKeyUp);
+    this.keyboardTarget.removeEventListener("blur", this.onBlur);
     this.pointerTarget.removeEventListener("pointermove", this.onPointerMove);
     this.pointerTarget.removeEventListener("pointerenter", this.onPointerEnter);
     this.pointerTarget.removeEventListener("pointerleave", this.onPointerLeave);
