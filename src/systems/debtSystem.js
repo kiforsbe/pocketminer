@@ -103,9 +103,15 @@ export class DebtSystem {
     return schedule;
   }
 
-  getAmortizationAmount(debtState) {
+  // The final shift is the last chance to clear the debt, so it offers the whole
+  // remainder instead of the next step.
+  getAmortizationAmount(debtState, shift) {
     if (!debtState || debtState.current <= 0) {
       return 0;
+    }
+
+    if (shift >= DEBT_TOTAL_SHIFTS) {
+      return clampCurrencyAmount(debtState.current);
     }
 
     const requestedAmount = Math.round(INITIAL_AMORTIZATION_SIZE * Math.pow(AMORTIZATION_GROWTH, debtState.amortizationPaymentsMade ?? 0));
@@ -119,7 +125,7 @@ export class DebtSystem {
 
     const normalizedShift = Math.max(1, Math.round(shift));
     return normalizedShift <= DEBT_TOTAL_SHIFTS
-      && normalizedShift % AMORTIZATION_PERIOD === 0
+      && (normalizedShift % AMORTIZATION_PERIOD === 0 || normalizedShift === DEBT_TOTAL_SHIFTS)
       && debtState.lastAmortizationShift !== normalizedShift;
   }
 
@@ -142,7 +148,7 @@ export class DebtSystem {
         consecutiveFailures: debtState?.consecutiveFailures ?? 0,
         bankAfterSettlement: startingBank,
         canAmortize: this.canAmortizeDebt(debtState, shift),
-        amortizationAmount: this.getAmortizationAmount(debtState),
+        amortizationAmount: this.getAmortizationAmount(debtState, shift),
       };
     }
 
@@ -180,7 +186,7 @@ export class DebtSystem {
       consecutiveFailures: debtState.consecutiveFailures,
       bankAfterSettlement: nextBank,
       canAmortize: this.canAmortizeDebt(debtState, shift),
-      amortizationAmount: this.getAmortizationAmount(debtState),
+      amortizationAmount: this.getAmortizationAmount(debtState, shift),
     };
   }
 
@@ -192,11 +198,11 @@ export class DebtSystem {
         amount: 0,
         remainingDebt: debtState?.current ?? 0,
         bankAfterAmortization: startingBank,
-        nextAmortizationAmount: this.getAmortizationAmount(debtState),
+        nextAmortizationAmount: this.getAmortizationAmount(debtState, shift),
       };
     }
 
-    const amount = this.getAmortizationAmount(debtState);
+    const amount = this.getAmortizationAmount(debtState, shift);
     if (amount <= 0 || startingBank < amount) {
       return {
         applied: false,
@@ -216,7 +222,7 @@ export class DebtSystem {
       amount,
       remainingDebt: debtState.current,
       bankAfterAmortization: startingBank - amount,
-      nextAmortizationAmount: this.getAmortizationAmount(debtState),
+      nextAmortizationAmount: this.getAmortizationAmount(debtState, shift),
     };
   }
 }

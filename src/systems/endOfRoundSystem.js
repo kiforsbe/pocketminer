@@ -11,6 +11,7 @@ export function createEndOfRoundSystem({
   worldRenderer,
   onStartSummaryMusic,
   onResolveDebt,
+  isFinalPaymentPending = () => false,
   onAttemptAmortization,
 }) {
   const roundOverlay = document.getElementById("round-overlay");
@@ -65,8 +66,15 @@ export function createEndOfRoundSystem({
 
   function updateSummaryActionState() {
     const summaryCompleted = Boolean(gameState.summary?.completed);
-    nextRoundButton?.toggleAttribute("disabled", !summaryCompleted);
-    storeController.updateSummaryActionState(summaryCompleted);
+    const finalPaymentPending = isFinalPaymentPending();
+    // Paying is the only way forward here: starting another shift is impossible
+    // and shopping could spend the money needed to win.
+    const canContinue = summaryCompleted && !finalPaymentPending;
+    nextRoundButton?.toggleAttribute("disabled", !canContinue);
+    storeController.updateSummaryActionState(canContinue);
+    if (finalPaymentPending && roundSubtitle) {
+      roundSubtitle.textContent = "Final shift. Pay off the remaining debt to finish the run.";
+    }
 
     if (!summaryAmortizeButton) {
       return;
@@ -117,7 +125,8 @@ export function createEndOfRoundSystem({
     }
 
     if (summaryAmortizeButton) {
-      summaryAmortizeButton.textContent = `Amortize ${debtStatus.amortizationAmount ?? 0}€`;
+      const label = isFinalPaymentPending() ? "Pay Off" : "Amortize";
+      summaryAmortizeButton.textContent = `${label} ${debtStatus.amortizationAmount ?? 0}€`;
     }
 
     updateSummaryActionState();
@@ -172,7 +181,7 @@ export function createEndOfRoundSystem({
       summaryEarnings.textContent = `${gameState.summary.displayedEarnings}€`;
     }
     if (summaryBank) {
-      summaryBank.textContent = `${gameState.summary.startingBank}€`;
+      summaryBank.textContent = `${gameState.summary.bankAwarded ? gameState.bank : gameState.summary.startingBank}€`;
     }
     gameState.summary.debtStatus = gameState.summary.debtStatus ?? {
       shiftGoal: gameState.debt?.shiftGoal ?? 0,

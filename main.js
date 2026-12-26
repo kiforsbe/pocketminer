@@ -455,6 +455,7 @@ const endOfRoundSystem = createEndOfRoundSystem({
     return musicSystem.startSummary({ immediate: true });
   },
   onResolveDebt: ({ bank }) => debtController.settleDebtForShift(bank),
+  isFinalPaymentPending: () => debtController.isFinalPaymentPending(),
   onAttemptAmortization: ({ bank }) => debtController.attemptDebtAmortization(bank),
 });
 

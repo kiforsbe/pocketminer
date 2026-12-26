@@ -92,10 +92,10 @@ test("resolveDebtShift missed payment increases debt and the failure streak", ()
   assert.equal(result.bankAfterSettlement, 0);
 });
 
-test("canAmortizeDebt is true exactly on amortization-interval shifts with outstanding debt", () => {
+test("canAmortizeDebt is true exactly on amortization-interval shifts and the final shift with outstanding debt", () => {
   const state = debtSystem.createDebtState();
   for (let shift = 1; shift <= DEBT_TOTAL_SHIFTS; shift += 1) {
-    assert.equal(debtSystem.canAmortizeDebt(state, shift), shift % AMORTIZATION_PERIOD === 0, `shift ${shift}`);
+    assert.equal(debtSystem.canAmortizeDebt(state, shift), shift % AMORTIZATION_PERIOD === 0 || shift === DEBT_TOTAL_SHIFTS, `shift ${shift}`);
   }
   assert.equal(debtSystem.canAmortizeDebt(state, DEBT_TOTAL_SHIFTS + 1), false);
   assert.equal(debtSystem.canAmortizeDebt({ ...state, current: 0 }, AMORTIZATION_PERIOD), false);

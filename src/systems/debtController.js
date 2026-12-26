@@ -6,6 +6,16 @@ export function createDebtController({ gameState, debtSystem, goodEndShift }) {
       && gameState.debt.current <= 0;
   }
 
+  // The run is over after the final shift, but a player who can still cover the
+  // remaining debt gets to pay it from the summary screen first.
+  function isFinalPaymentPending() {
+    return gameState.phase === "summary"
+      && Boolean(gameState.summary?.completed)
+      && gameState.round >= goodEndShift
+      && debtSystem.canAmortizeDebt(gameState.debt, gameState.round)
+      && gameState.bank >= debtSystem.getAmortizationAmount(gameState.debt, gameState.round);
+  }
+
   function getDebtGameOverReason() {
     if (gameState.phase !== "summary" || !gameState.summary?.completed) {
       return null;
@@ -18,7 +28,7 @@ export function createDebtController({ gameState, debtSystem, goodEndShift }) {
       };
     }
 
-    if (gameState.round >= goodEndShift && gameState.debt.current > 0) {
+    if (gameState.round >= goodEndShift && gameState.debt.current > 0 && !isFinalPaymentPending()) {
       return {
         titleText: "Game Over",
         copyText: `Shift ${goodEndShift} closed with ${gameState.debt.current}€ still unpaid.`,
@@ -43,7 +53,7 @@ export function createDebtController({ gameState, debtSystem, goodEndShift }) {
     return {
       ...debtStatus,
       canAmortize: debtSystem.canAmortizeDebt(gameState.debt, gameState.round),
-      amortizationAmount: debtSystem.getAmortizationAmount(gameState.debt),
+      amortizationAmount: debtSystem.getAmortizationAmount(gameState.debt, gameState.round),
       amortizedAmount: 0,
     };
   }
@@ -72,6 +82,7 @@ export function createDebtController({ gameState, debtSystem, goodEndShift }) {
 
   return {
     shouldTriggerGoodEnding,
+    isFinalPaymentPending,
     getDebtGameOverReason,
     syncDebtForCurrentShift,
     settleDebtForShift,
