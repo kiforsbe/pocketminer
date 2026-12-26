@@ -1,4 +1,4 @@
-const DEFAULT_IGNORED_ADVANCE_KEYS = Object.freeze([
+export const DEFAULT_IGNORED_ADVANCE_KEYS = Object.freeze([
   "Alt",
   "AltGraph",
   "CapsLock",
@@ -36,7 +36,7 @@ export class PanelScreenController {
     this.titleText = document.getElementById(titleTextId);
     this.actionButton = document.getElementById(actionButtonId);
     this.titleImageSrc = titleImageSrc;
-    this.ignoredAdvanceKeys = new Set(ignoredAdvanceKeys);
+    this.ignoredAdvanceKeys = new Set(ignoredAdvanceKeys.map((key) => key.toLowerCase()));
     this.showInputDelayMs = showInputDelayMs;
     this.onAdvanceAttempt = onAdvanceAttempt;
     this.exitTimeoutId = null;
@@ -44,7 +44,7 @@ export class PanelScreenController {
     this.advanceBlocked = false;
     this.controlsAttached = false;
     this.handleKeydown = (event) => {
-      if (this.ignoredAdvanceKeys.has(event.key)) {
+      if (this.ignoredAdvanceKeys.has(event.key?.toLowerCase())) {
         return;
       }
 

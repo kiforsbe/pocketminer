@@ -1,4 +1,4 @@
-import { PanelScreenController } from "./screenControllerBase.js";
+import { DEFAULT_IGNORED_ADVANCE_KEYS, PanelScreenController } from "./screenControllerBase.js";
 
 class IntroScreenController extends PanelScreenController {
   async init() {
@@ -15,6 +15,8 @@ export function createIntroScreenController({ titleImageSrc = "", onStartAttempt
     titleTextId: "intro-title-text",
     actionButtonId: "intro-start-button",
     titleImageSrc,
+    // T starts the attract demo (see startAttract in inputMethod.js).
+    ignoredAdvanceKeys: [...DEFAULT_IGNORED_ADVANCE_KEYS, "t"],
     onAdvanceAttempt: onStartAttempt,
   });
 }
