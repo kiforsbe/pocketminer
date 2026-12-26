@@ -92,10 +92,12 @@ test("resolveDebtShift missed payment increases debt and the failure streak", ()
   assert.equal(result.bankAfterSettlement, 0);
 });
 
-test("canAmortizeDebt is only true on amortization-interval shifts with outstanding debt", () => {
+test("canAmortizeDebt is true exactly on amortization-interval shifts with outstanding debt", () => {
   const state = debtSystem.createDebtState();
-  assert.equal(debtSystem.canAmortizeDebt(state, AMORTIZATION_PERIOD - 1), false);
-  assert.equal(debtSystem.canAmortizeDebt(state, AMORTIZATION_PERIOD), true);
+  for (let shift = 1; shift <= DEBT_TOTAL_SHIFTS; shift += 1) {
+    assert.equal(debtSystem.canAmortizeDebt(state, shift), shift % AMORTIZATION_PERIOD === 0, `shift ${shift}`);
+  }
+  assert.equal(debtSystem.canAmortizeDebt(state, DEBT_TOTAL_SHIFTS + 1), false);
   assert.equal(debtSystem.canAmortizeDebt({ ...state, current: 0 }, AMORTIZATION_PERIOD), false);
 });
 
@@ -127,8 +129,9 @@ test("applyDebtAmortization does not apply without enough bank", () => {
 });
 
 test("applyDebtAmortization does not apply on an ineligible shift", () => {
+  // Past the final shift is ineligible whatever AMORTIZATION_PERIOD is.
   const state = debtSystem.createDebtState();
-  const result = debtSystem.applyDebtAmortization({ debtState: state, shift: 1, bank: 999999 });
+  const result = debtSystem.applyDebtAmortization({ debtState: state, shift: DEBT_TOTAL_SHIFTS + 1, bank: 999999 });
   assert.equal(result.applied, false);
   assert.equal(state.current, STARTING_DEBT);
 });

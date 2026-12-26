@@ -1,6 +1,6 @@
 export const STARTING_DEBT = 15000;
 export const DEBT_TOTAL_SHIFTS = 30;
-export const AMORTIZATION_PERIOD = 5;
+export const AMORTIZATION_PERIOD = 1;
 
 const EXPECTED_INCOME_MIN = 15;
 const EXPECTED_INCOME_MAX = 35000;
