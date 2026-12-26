@@ -259,7 +259,7 @@ class RendererUiSurveySection extends RendererUiSection {
       ? `${ITEM_DEFINITIONS[tile.definition.drop]?.value ?? 0}€`
       : (tile.type === TILE_TYPES.CHEST ? "Reward" : "0€");
     const blockRangeText = target.distance ? `${(target.distance / TILE_SIZE).toFixed(1)} tiles` : "In range";
-    const dropRange = this.world.getOreDropRange(target.row, tile.type, player?.bonuses);
+    const dropRange = this.world.getOreDropRange(target.row, tile.type, player?.progress?.bonuses);
     const blockYieldText = tile.type === TILE_TYPES.CHEST
       ? "1 card pick"
       : dropRange
