@@ -1,6 +1,6 @@
 # For coding assistants
 
-Pocket Miner is a comic incremental digging game in plain JavaScript on one canvas. It runs by double-clicking `index.html`. The rebuilt game is on branch `prototype/escape`; the old one is on `main`.
+Pocket Miner is a comic incremental digging game in plain JavaScript on one canvas. It runs by double-clicking `index.html`. The game before the rebuild is at the tag `v2.0.0`.
 
 ## Read first
 

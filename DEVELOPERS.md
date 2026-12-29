@@ -357,7 +357,7 @@ Keep lines short enough to read in under three seconds.
 
    `ready` matters: pictures load while the game already runs.
 
-The art of the old game is on the `main` branch.
+The art of the old game is at the tag `v2.0.0`.
 
 ## Saves
 

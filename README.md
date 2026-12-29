@@ -11,7 +11,7 @@ Pocket Miner is a comic digging game. Take the lift down, dig out ore, haul it h
 | ![Digging a tunnel beside the lift](docs/screenshots/digging.png) | ![The shop, with the mole explaining what he sells](docs/screenshots/shop.png) |
 | ![The estate agent and all the mines](docs/screenshots/mines.png) | ![The shelf with bombs](docs/screenshots/bombs.png) |
 
-> **Work in progress.** This branch (`prototype/escape`) is a complete rebuild of the game. Things will change, and a new version may not be able to read your old save. The older game is on the `main` branch.
+> **Version 3 is a complete rebuild of the game.** It cannot read saves of the older versions, and later versions may not be able to read yours. The older game is still there: get the tag [v2.0.0](https://github.com/kiforsbe/pocketminer/tree/v2.0.0).
 
 ## Start the game
 

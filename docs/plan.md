@@ -544,7 +544,7 @@ The current game breaks these rules: it draws at full screen resolution, uses sm
 
 Use Codex image generation for the main artwork, Gemini for alternatives, and free tools to turn the results into proper pixel art. Retire the scripts that draw terrain with code.
 
-Image generators imitate pixel art: their “pixels” are uneven, blurred and full of extra colours. This now works for characters, using a better prompt and an import script on the `prototype/escape` branch. These two animations are true pixel art, enlarged six times, with real transparency:
+Image generators imitate pixel art: their “pixels” are uneven, blurred and full of extra colours. This now works for characters, using a better prompt and an import script. These two animations are true pixel art, enlarged six times, with real transparency:
 
 *Image: Six frames of the miner walking*
 
