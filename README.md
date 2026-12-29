@@ -36,10 +36,10 @@ The game is made for a gamepad, but everything also works with keyboard and mous
 | Go home early (in the lift) | `B` | `E` or `Enter` |
 | Map | View | `M` or `Tab` |
 | Pause | Menu | `Esc` or `P` |
-| Choose in a menu | `A` | `Enter`, `Space`, `E` or click |
+| Choose in a menu | `A` | `Enter`, `Space` or click |
 | Back in a menu | `B` | `Esc` or `Backspace` |
 | Go dig, from the shop | `B` | `Esc` or `Backspace` |
-| Shop, skills, bombs, relics, perks: next and previous page | `RB` and `LB` | `R` and `Q` |
+| Shop, skills, bombs, relics, perks: next and previous page | `RB` and `LB` | `E` and `Q` |
 | Poke whoever is behind the counter | `Y` | `T`, or click on him |
 | Full screen | In the options | `F11`, `Alt`+`Enter`, or in the options |
 

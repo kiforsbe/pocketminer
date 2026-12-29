@@ -275,7 +275,7 @@
     },
     keyboard: {
       jump: [key("Space")], dig: [key("J"), mouse("left")], ladder: [key("Q"), mouse("right")], use: [key("E")], skill: [key("K")], switchSkill: [key("R")], knob: [key("T")], switchBomb: [key("G")], map: [key("M")], pause: [key("Esc")],
-      ride: [key("↑"), key("↓")], move: [key("WASD")], confirm: [key("Enter")], back: [key("Esc")], pageBack: [key("Q")], pageOn: [key("R")],
+      ride: [key("↑"), key("↓")], move: [key("WASD")], confirm: [key("Enter")], back: [key("Esc")], pageBack: [key("Q")], pageOn: [key("E")],
     },
   });
   // The colours printed on the usual controller.

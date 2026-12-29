@@ -19,13 +19,13 @@
   // Numbers of the "standard" gamepad layout, with Xbox names.
   const BUTTON = Object.freeze({ a: 0, b: 1, x: 2, y: 3, leftShoulder: 4, rightShoulder: 5, leftTrigger: 6, rightTrigger: 7, view: 8, menu: 9, leftStick: 10, rightStick: 11, up: 12, down: 13, left: 14, right: 15 });
   // Physical key positions (event.code), so WASD sits in the same place on every
-  // keyboard. One key may mean two things: Enter is `use` in the mine, `confirm` in menus.
+  // keyboard. One key may mean two things: Enter is `use` in the mine, `confirm` in menus, and E is `use` or the next page.
   const KEYS = Object.freeze({
     left: ["KeyA", "ArrowLeft"], right: ["KeyD", "ArrowRight"], up: ["KeyW", "ArrowUp"], down: ["KeyS", "ArrowDown"],
     jump: ["Space"], dig: ["KeyJ", "KeyX"], ladder: ["KeyL", "KeyQ"], use: ["KeyE", "Enter"],
     skill: ["KeyK", "KeyF"], switchSkill: ["KeyR"], knob: ["KeyT", "KeyC"], switchBomb: ["KeyG"],
-    poke: ["KeyT", "KeyC"], pageBack: ["KeyQ", "PageUp"], pageOn: ["KeyR", "PageDown"],
-    map: ["KeyM", "Tab"], pause: ["Escape", "KeyP"], confirm: ["Enter", "Space", "KeyE"], back: ["Escape", "Backspace"],
+    poke: ["KeyT", "KeyC"], pageBack: ["KeyQ", "PageUp"], pageOn: ["KeyE", "PageDown"],
+    map: ["KeyM", "Tab"], pause: ["Escape", "KeyP"], confirm: ["Enter", "Space"], back: ["Escape", "Backspace"],
   });
 
   // Pushing gently walks slowly. Full strength is reached at 0.92, because many
