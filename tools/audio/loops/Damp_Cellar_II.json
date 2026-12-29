@@ -1,0 +1,37 @@
+{
+ "madeWith": "ACE Music v1 Flash",
+ "structure": "[Intro - bass flute]\n\n[Main Theme - bass flute]\n\n[Variation - synth bells]\n\n[Main Theme - bass flute and synth bells]\n\n[Variation - synth bells]\n\n[Main Theme - bass flute and synth bells]\n\n[Outro]",
+ "key": "D minor",
+ "time": 4,
+ "seconds": 110,
+ "bpm": 86,
+ "title": "Jungle 2, Damp Cellar B",
+ "caption": "A dark, dreamy instrumental for a jungle at night in a 16-bit adventure. A bass flute plays a slow, memorable melody over deep synth bass, soft log drums and distant night sounds, and glowing synth bells answer it. The mix is clear and punchy, like the best 16-bit game soundtracks, and the energy stays steady.",
+ "number": 14,
+ "seed": 15396965,
+ "song": "175ba365c01847639d6f38f9c4640755",
+ "file": "take-14.mp3",
+ "length": 104.88,
+ "loudness": -14.4,
+ "rawLoudness": -16.0,
+ "eq": [
+  1.3,
+  -0.2,
+  -0.3,
+  0.2,
+  -0.4,
+  -0.3,
+  0.7,
+  0.5,
+  -0.4,
+  -1.2
+ ],
+ "pressed": [
+  2.9,
+  1.2
+ ],
+ "raw": "take-14-raw.mp3",
+ "from": 9.852375,
+ "to": 87.55547916666667,
+ "likeness": 0.928
+}

@@ -1,0 +1,37 @@
+{
+ "madeWith": "ACE Music v1 Flash",
+ "structure": "[Intro - kalimba]\n\n[Main Theme - kalimba]\n\n[Variation - chiptune lead]\n\n[Main Theme - kalimba and chiptune lead]\n\n[Variation - chiptune lead]\n\n[Main Theme - kalimba and chiptune lead]\n\n[Outro]",
+ "key": "C major",
+ "time": 4,
+ "seconds": 110,
+ "bpm": 122,
+ "title": "Jungle 1, Mushroom Mulch B",
+ "caption": "A lively, warm instrumental in the style of a 16-bit treetop level. A kalimba plays a catchy, rolling melody over bongos, claves and a round synth bass, and a bright chiptune lead takes over in the middle. The mix is clear and punchy, like the best 16-bit game soundtracks, and the energy stays steady.",
+ "number": 13,
+ "seed": 737146,
+ "song": "a45b50d3d6084068966b14f39591bdaf",
+ "file": "take-13.mp3",
+ "length": 109.96,
+ "loudness": -14.5,
+ "rawLoudness": -16.0,
+ "eq": [
+  1.8,
+  0.8,
+  -0.1,
+  -0.5,
+  -1.6,
+  -1.2,
+  0.5,
+  0.7,
+  -0.0,
+  -0.4
+ ],
+ "pressed": [
+  3.0,
+  1.8
+ ],
+ "raw": "take-13-raw.mp3",
+ "from": 38.893,
+ "to": 86.10322916666667,
+ "likeness": 0.959
+}

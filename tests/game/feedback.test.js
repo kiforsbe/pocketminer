@@ -42,7 +42,9 @@ test("the music of the layer plays, faster once the siren is on", () => {
   const feedback = createFeedback(audio);
   const session = shiftSession();
   feedback.update(session, null, STEP);
-  assert.deepEqual(audio.music, { name: REGIONS.grassland.tunes[0][0], rate: 1, calm: false, resume: false, seam: false });
+  const { name, ...how } = audio.music;
+  assert.ok(REGIONS.grassland.tunes[0].includes(name));
+  assert.deepEqual(how, { rate: 1, calm: false, resume: false, seam: false });
   session.shift.timeLeft = 5;
   feedback.update(session, null, STEP);
   assert.ok(audio.music.rate > 1);
@@ -84,14 +86,14 @@ test("the music changes only well inside another layer, and the same on the way 
   const audio = fakeAudio();
   const feedback = createFeedback(audio);
   const session = shiftSession();
-  const [[first], [second]] = REGIONS.grassland.tunes;
+  const [first, second] = [0, 1]; // layers
   const border = LAYERS[0].toRow;
   const stayAt = (row, seconds = 4) => {
     session.shift.miner.position.y = row * 32;
     for (let time = 0; time < seconds; time += STEP) {
       feedback.update(session, null, STEP);
     }
-    return audio.music.name;
+    return REGIONS.grassland.tunes.findIndex((tunes) => tunes.includes(audio.music.name));
   };
   assert.equal(stayAt(border - 1), first);
   assert.equal(stayAt(border + 3, 20), first); // over the line, however long

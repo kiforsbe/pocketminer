@@ -1,0 +1,37 @@
+{
+ "madeWith": "ACE Music v1 Flash",
+ "structure": "[Intro - brass section]\n\n[Main Theme - brass section]\n\n[Variation - synth lead]\n\n[Main Theme - brass section and synth lead]\n\n[Variation - synth lead]\n\n[Main Theme - brass section and synth lead]\n\n[Outro]",
+ "key": "E minor",
+ "time": 4,
+ "seconds": 110,
+ "bpm": 120,
+ "title": "Desert 4, The Hot Bit B",
+ "caption": "A burning, heavy instrumental in the style of a 16-bit volcano temple. A low brass section plays a threatening, memorable melody over war drums and a distorted synth bass, and a screaming synth lead rises out of it. The mix is clear and punchy, like the best 16-bit game soundtracks, and the energy stays steady.",
+ "number": 8,
+ "seed": 5091774,
+ "song": "36f1ed32232a46579fd1ef992c16a747",
+ "file": "take-8.mp3",
+ "length": 104.04,
+ "loudness": -14.1,
+ "rawLoudness": -16.0,
+ "eq": [
+  2.8,
+  1.8,
+  0.3,
+  -0.2,
+  -0.3,
+  -0.5,
+  -0.8,
+  -0.7,
+  -0.9,
+  -1.6
+ ],
+ "pressed": [
+  2.7,
+  1.1
+ ],
+ "raw": "take-8-raw.mp3",
+ "from": 38.27525,
+ "to": 94.27491666666667,
+ "likeness": 0.979
+}

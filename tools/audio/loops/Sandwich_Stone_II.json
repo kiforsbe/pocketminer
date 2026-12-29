@@ -1,0 +1,37 @@
+{
+ "madeWith": "ACE Music v1 Flash",
+ "structure": "[Intro - plucked qanun]\n\n[Main Theme - plucked qanun]\n\n[Variation - square wave lead]\n\n[Main Theme - plucked qanun and square wave lead]\n\n[Variation - square wave lead]\n\n[Main Theme - plucked qanun and square wave lead]\n\n[Outro]",
+ "key": "D minor",
+ "time": 4,
+ "seconds": 110,
+ "bpm": 108,
+ "title": "Desert 2, Sandwich Stone B",
+ "caption": "A mysterious, flowing instrumental in the style of a 16-bit pyramid level. A plucked qanun plays a winding, memorable melody over a deep synth bass, frame drums and shakers, and a mellow square wave lead repeats it like an echo in a long corridor. The mix is clear and punchy, like the best 16-bit game soundtracks, and the energy stays steady.",
+ "number": 6,
+ "seed": 5173435,
+ "song": "b1272b480e334faa8cc6fe0160a0b985",
+ "file": "take-6.mp3",
+ "length": 109.96,
+ "loudness": -14.1,
+ "rawLoudness": -16.0,
+ "eq": [
+  2.7,
+  1.7,
+  0.8,
+  0.3,
+  -0.4,
+  -1.0,
+  -1.2,
+  -1.1,
+  -0.9,
+  -1.0
+ ],
+ "pressed": [
+  2.5,
+  1.1
+ ],
+ "raw": "take-6-raw.mp3",
+ "from": 25.4506875,
+ "to": 96.56995833333333,
+ "likeness": 0.844
+}

@@ -1,0 +1,37 @@
+{
+ "madeWith": "ACE Music v1 Flash",
+ "structure": "[Intro - harpsichord]\n\n[Main Theme - harpsichord]\n\n[Variation - string section]\n\n[Main Theme - harpsichord and string section]\n\n[Variation - string section]\n\n[Main Theme - harpsichord and string section]\n\n[Outro]",
+ "key": "D minor",
+ "time": 4,
+ "seconds": 110,
+ "bpm": 132,
+ "title": "Grasslands 4, Abyssal Crown B",
+ "caption": "An urgent, elegant instrumental in the style of a castle level in a 16-bit gothic action game. A harpsichord plays a fast, memorable melody over a running synth bass and rock drums, and a dramatic string section answers it. The mix is clear and punchy, like the best 16-bit game soundtracks, and the energy stays steady.",
+ "number": 4,
+ "seed": 15013529,
+ "song": "159ed17cf088475485bea4ba545ec11c",
+ "file": "take-4.mp3",
+ "length": 109.56,
+ "loudness": -14.0,
+ "rawLoudness": -16.0,
+ "eq": [
+  2.0,
+  1.1,
+  0.3,
+  0.5,
+  0.6,
+  -0.2,
+  -0.9,
+  -1.0,
+  -1.0,
+  -1.5
+ ],
+ "pressed": [
+  2.6,
+  1.0
+ ],
+ "raw": "take-4-raw.mp3",
+ "from": 55.66283333333333,
+ "to": 102.93447916666666,
+ "likeness": 0.976
+}

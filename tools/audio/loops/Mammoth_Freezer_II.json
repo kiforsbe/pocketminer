@@ -1,0 +1,37 @@
+{
+ "madeWith": "ACE Music v1 Flash",
+ "structure": "[Intro - low strings]\n\n[Main Theme - low strings]\n\n[Variation - horn]\n\n[Main Theme - low strings and horn]\n\n[Variation - horn]\n\n[Main Theme - low strings and horn]\n\n[Outro]",
+ "key": "G minor",
+ "time": 4,
+ "seconds": 110,
+ "bpm": 104,
+ "title": "Frozen 3, Mammoth Freezer B",
+ "caption": "A powerful, marching instrumental in the style of an ancient ice hall in a 16-bit adventure. Low strings play a heavy, memorable melody over big drums and a grinding synth bass, and a lonely horn calls over the top. The mix is clear and punchy, like the best 16-bit game soundtracks, and the energy stays steady.",
+ "number": 11,
+ "seed": 2033117,
+ "song": "d8cbea1fcfda4610a9568075cd948c22",
+ "file": "take-11.mp3",
+ "length": 109.52,
+ "loudness": -14.1,
+ "rawLoudness": -16.0,
+ "eq": [
+  0.4,
+  -0.3,
+  -0.6,
+  0.3,
+  1.1,
+  1.1,
+  0.5,
+  -0.4,
+  -0.9,
+  -1.2
+ ],
+ "pressed": [
+  2.5,
+  1.2
+ ],
+ "raw": "take-11-raw.mp3",
+ "from": 45.89975,
+ "to": 101.28883333333333,
+ "likeness": 0.958
+}

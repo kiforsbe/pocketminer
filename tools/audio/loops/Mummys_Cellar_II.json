@@ -1,0 +1,37 @@
+{
+ "madeWith": "ACE Music v1 Flash",
+ "structure": "[Intro - electric organ]\n\n[Main Theme - electric organ]\n\n[Variation - clarinet]\n\n[Main Theme - electric organ and clarinet]\n\n[Variation - clarinet]\n\n[Main Theme - electric organ and clarinet]\n\n[Outro]",
+ "key": "G minor",
+ "time": 4,
+ "seconds": 110,
+ "bpm": 118,
+ "title": "Desert 3, Mummy's Cellar B",
+ "caption": "A creeping, groovy instrumental in the style of a 16-bit crypt level. An old electric organ plays a dark, catchy melody over a funky synth bass, rattling percussion and tight drums, and a low clarinet slides in between. The mix is clear and punchy, like the best 16-bit game soundtracks, and the energy stays steady.",
+ "number": 7,
+ "seed": 12624704,
+ "song": "8dbd801264d94a09ad4936f47e0ce02d",
+ "file": "take-7.mp3",
+ "length": 109.24,
+ "loudness": -14.2,
+ "rawLoudness": -16.0,
+ "eq": [
+  0.6,
+  -1.0,
+  -1.5,
+  -0.5,
+  0.5,
+  0.5,
+  -0.0,
+  -0.1,
+  0.5,
+  1.0
+ ],
+ "pressed": [
+  2.7,
+  1.6
+ ],
+ "raw": "take-7-raw.mp3",
+ "from": 11.424833333333334,
+ "to": 91.04783333333333,
+ "likeness": 0.959
+}

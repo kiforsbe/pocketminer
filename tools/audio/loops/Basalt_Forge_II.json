@@ -1,0 +1,37 @@
+{
+ "madeWith": "ACE Music v1 Flash",
+ "structure": "[Intro - electric guitar]\n\n[Main Theme - electric guitar]\n\n[Variation - chiptune lead]\n\n[Main Theme - electric guitar and chiptune lead]\n\n[Variation - chiptune lead]\n\n[Main Theme - electric guitar and chiptune lead]\n\n[Outro]",
+ "key": "G minor",
+ "time": 4,
+ "seconds": 110,
+ "bpm": 112,
+ "title": "Grasslands 3, Basalt Forge B",
+ "caption": "A stomping instrumental in the style of a 16-bit machine level. A chugging electric guitar plays a stubborn, catchy riff over pounding drums, clanking metal percussion and a thick synth bass, and a sharp chiptune lead sings above it. The mix is clear and punchy, like the best 16-bit game soundtracks, and the energy stays steady.",
+ "number": 3,
+ "seed": 4867204,
+ "song": "a51467d7d94348d6bc70014aebdc31d3",
+ "file": "take-3.mp3",
+ "length": 104.68,
+ "loudness": -14.0,
+ "rawLoudness": -16.0,
+ "eq": [
+  2.7,
+  1.5,
+  0.4,
+  0.3,
+  0.5,
+  0.2,
+  -0.7,
+  -1.4,
+  -1.7,
+  -1.8
+ ],
+ "pressed": [
+  2.4,
+  1.0
+ ],
+ "raw": "take-3-raw.mp3",
+ "from": 32.569916666666664,
+ "to": 102.74629166666666,
+ "likeness": 0.905
+}

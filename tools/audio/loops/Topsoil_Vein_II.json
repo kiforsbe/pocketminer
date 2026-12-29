@@ -1,0 +1,37 @@
+{
+ "madeWith": "ACE Music v1 Flash",
+ "structure": "[Intro - fiddle-like square wave]\n\n[Main Theme - fiddle-like square wave]\n\n[Variation - accordion]\n\n[Main Theme - fiddle-like square wave and accordion]\n\n[Variation - accordion]\n\n[Main Theme - fiddle-like square wave and accordion]\n\n[Outro]",
+ "key": "D major",
+ "time": 4,
+ "seconds": 110,
+ "bpm": 126,
+ "title": "Grasslands 1, Topsoil Vein B",
+ "caption": "A sunny, springy instrumental in the style of a 16-bit village on a market day. A quick square wave lead plays a cheerful, catchy tune with short, skipping notes over a hopping synth bass, hand claps and light drums, and a small accordion answers it. The mix is clear and punchy, like the best 16-bit game soundtracks, and the energy stays steady.",
+ "number": 1,
+ "seed": 10735847,
+ "song": "180ad4a20c264afdac4404f5e1cd7251",
+ "file": "take-1.mp3",
+ "length": 109.16,
+ "loudness": -14.1,
+ "rawLoudness": -16.0,
+ "eq": [
+  3.0,
+  2.4,
+  1.4,
+  0.7,
+  -0.6,
+  -1.5,
+  -1.5,
+  -1.2,
+  -1.1,
+  -1.5
+ ],
+ "pressed": [
+  2.6,
+  1.1
+ ],
+ "raw": "take-1-raw.mp3",
+ "from": 30.188083333333335,
+ "to": 91.15179166666667,
+ "likeness": 0.966
+}

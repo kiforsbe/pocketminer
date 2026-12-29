@@ -1,0 +1,37 @@
+{
+ "madeWith": "ACE Music v1 Flash",
+ "structure": "[Intro - accordion synth]\n\n[Main Theme - accordion synth]\n\n[Variation - bright bells]\n\n[Main Theme - accordion synth and bright bells]\n\n[Variation - bright bells]\n\n[Main Theme - accordion synth and bright bells]\n\n[Outro]",
+ "key": "C major",
+ "time": 4,
+ "seconds": 110,
+ "bpm": 138,
+ "title": "Frozen 1, Yellow Snow B",
+ "caption": "A fast, merry instrumental in the style of a 16-bit sledging level. A reedy synth plays a catchy, tumbling melody over a galloping bass, sleigh bells and snappy drums, and bright bells answer it. The mix is clear and punchy, like the best 16-bit game soundtracks, and the energy stays steady.",
+ "number": 9,
+ "seed": 9020391,
+ "song": "6c9429d0e36e48519d4deab16d85582a",
+ "file": "take-9.mp3",
+ "length": 109.96,
+ "loudness": -14.0,
+ "rawLoudness": -16.0,
+ "eq": [
+  2.8,
+  1.6,
+  0.6,
+  0.6,
+  0.4,
+  -0.3,
+  -1.0,
+  -1.3,
+  -1.6,
+  -1.8
+ ],
+ "pressed": [
+  2.6,
+  1.1
+ ],
+ "raw": "take-9-raw.mp3",
+ "from": 44.60625,
+ "to": 100.25275,
+ "likeness": 0.974
+}

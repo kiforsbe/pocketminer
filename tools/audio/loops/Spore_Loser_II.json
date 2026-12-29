@@ -1,0 +1,37 @@
+{
+ "madeWith": "ACE Music v1 Flash",
+ "structure": "[Intro - wah-wah synth]\n\n[Main Theme - wah-wah synth]\n\n[Variation - electric piano]\n\n[Main Theme - wah-wah synth and electric piano]\n\n[Variation - electric piano]\n\n[Main Theme - wah-wah synth and electric piano]\n\n[Outro]",
+ "key": "F minor",
+ "time": 4,
+ "seconds": 110,
+ "bpm": 96,
+ "title": "Jungle 3, Spore Loser B",
+ "caption": "A strange, groovy instrumental in the style of a 16-bit poison swamp. A wah-wah synth plays a catchy, bubbling melody over a fat, slow funk bass and loose drums, and a wobbling electric piano drifts in and out. The mix is clear and punchy, like the best 16-bit game soundtracks, and the energy stays steady.",
+ "number": 15,
+ "seed": 15032339,
+ "song": "14cdbd2414df441a82a50b134687b088",
+ "file": "take-15.mp3",
+ "length": 109.04,
+ "loudness": -14.1,
+ "rawLoudness": -16.0,
+ "eq": [
+  0.3,
+  0.2,
+  -0.1,
+  0.3,
+  0.7,
+  0.4,
+  0.2,
+  0.2,
+  -0.4,
+  -1.5
+ ],
+ "pressed": [
+  3.0,
+  1.4
+ ],
+ "raw": "take-15-raw.mp3",
+ "from": 45.0495,
+ "to": 100.05025,
+ "likeness": 0.916
+}

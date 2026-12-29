@@ -10,10 +10,10 @@
   // The music of each layer from top to bottom, as names in assets/music. A layer may have
   // any number of them; playlist.js decides when it is time for another one.
   const TUNES = Object.freeze({
-    grassland: [["Topsoil_Vein"], ["Shale_Shelf"], ["Basalt_Forge"], ["Abyssal_Crown"]],
-    desert: [["Sand_Mostly"], ["Sandwich_Stone"], ["Mummys_Cellar"], ["The_Hot_Bit"]],
-    frozen: [["Yellow_Snow"], ["Permafrown"], ["Mammoth_Freezer"], ["Absolute_Zero"]],
-    jungle: [["Mushroom_Mulch"], ["Damp_Cellar"], ["Spore_Loser"], ["The_Big_Fungus"]],
+    grassland: [["Topsoil_Vein", "Topsoil_Vein_II"], ["Shale_Shelf", "Shale_Shelf_II"], ["Basalt_Forge", "Basalt_Forge_II"], ["Abyssal_Crown", "Abyssal_Crown_II"]],
+    desert: [["Sand_Mostly", "Sand_Mostly_II"], ["Sandwich_Stone", "Sandwich_Stone_II"], ["Mummys_Cellar", "Mummys_Cellar_II"], ["The_Hot_Bit", "The_Hot_Bit_II"]],
+    frozen: [["Yellow_Snow", "Yellow_Snow_II"], ["Permafrown", "Permafrown_II"], ["Mammoth_Freezer", "Mammoth_Freezer_II"], ["Absolute_Zero", "Absolute_Zero_II"]],
+    jungle: [["Mushroom_Mulch", "Mushroom_Mulch_II"], ["Damp_Cellar", "Damp_Cellar_II"], ["Spore_Loser", "Spore_Loser_II"], ["The_Big_Fungus", "The_Big_Fungus_II"]],
   });
 
   // Where a mine can be. Regions differ in looks, names and music only: `layers` are the names

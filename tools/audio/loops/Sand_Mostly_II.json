@@ -1,0 +1,37 @@
+{
+ "madeWith": "ACE Music v1 Flash",
+ "structure": "[Intro - twangy guitar]\n\n[Main Theme - twangy guitar]\n\n[Variation - whistle synth]\n\n[Main Theme - twangy guitar and whistle synth]\n\n[Variation - whistle synth]\n\n[Main Theme - twangy guitar and whistle synth]\n\n[Outro]",
+ "key": "A minor",
+ "time": 4,
+ "seconds": 110,
+ "bpm": 124,
+ "title": "Desert 1, Sand, Mostly B",
+ "caption": "A dusty, cheerful instrumental in the style of a 16-bit western level. A twangy guitar plays a simple, catchy melody over a trotting synth bass, woodblocks and snare, and a high whistling synth answers it. The mix is clear and punchy, like the best 16-bit game soundtracks, and the energy stays steady.",
+ "number": 5,
+ "seed": 9398039,
+ "song": "29cbd3c71bb84b7683a3fa93bc258f07",
+ "file": "take-5.mp3",
+ "length": 110.0,
+ "loudness": -14.0,
+ "rawLoudness": -16.0,
+ "eq": [
+  2.4,
+  1.1,
+  0.3,
+  0.1,
+  -0.2,
+  -0.4,
+  -0.3,
+  -0.4,
+  -0.9,
+  -1.7
+ ],
+ "pressed": [
+  2.4,
+  1.3
+ ],
+ "raw": "take-5-raw.mp3",
+ "from": 40.91475,
+ "to": 71.87791666666666,
+ "likeness": 0.975
+}

@@ -13,11 +13,11 @@ const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const TUNES = [
   "Pocket Miner Theme", "Pocket Miner Theme 2", "Pickaxe_Waltz", "Underground_Hearth", "Grand_Payout",
   "Pocket Miner Outro",
-  // One for every layer of every region.
-  "Topsoil_Vein", "Shale_Shelf", "Basalt_Forge", "Abyssal_Crown",
-  "Sand_Mostly", "Sandwich_Stone", "Mummys_Cellar", "The_Hot_Bit",
-  "Yellow_Snow", "Permafrown", "Mammoth_Freezer", "Absolute_Zero",
-  "Mushroom_Mulch", "Damp_Cellar", "Spore_Loser", "The_Big_Fungus",
+  // Two for every layer of every region.
+  "Topsoil_Vein", "Topsoil_Vein_II", "Shale_Shelf", "Shale_Shelf_II", "Basalt_Forge", "Basalt_Forge_II", "Abyssal_Crown", "Abyssal_Crown_II",
+  "Sand_Mostly", "Sand_Mostly_II", "Sandwich_Stone", "Sandwich_Stone_II", "Mummys_Cellar", "Mummys_Cellar_II", "The_Hot_Bit", "The_Hot_Bit_II",
+  "Yellow_Snow", "Yellow_Snow_II", "Permafrown", "Permafrown_II", "Mammoth_Freezer", "Mammoth_Freezer_II", "Absolute_Zero", "Absolute_Zero_II",
+  "Mushroom_Mulch", "Mushroom_Mulch_II", "Damp_Cellar", "Damp_Cellar_II", "Spore_Loser", "Spore_Loser_II", "The_Big_Fungus", "The_Big_Fungus_II",
 ];
 
 mkdirSync(`${ROOT}assets/music`, { recursive: true });

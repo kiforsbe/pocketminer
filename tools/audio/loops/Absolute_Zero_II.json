@@ -1,0 +1,37 @@
+{
+ "madeWith": "ACE Music v1 Flash",
+ "structure": "[Intro - chiptune lead]\n\n[Main Theme - chiptune lead]\n\n[Variation - piano]\n\n[Main Theme - chiptune lead and piano]\n\n[Variation - piano]\n\n[Main Theme - chiptune lead and piano]\n\n[Outro]",
+ "key": "F# minor",
+ "time": 4,
+ "seconds": 110,
+ "bpm": 128,
+ "title": "Frozen 4, Absolute Zero B",
+ "caption": "A tense, sparkling instrumental in the style of the last ice level of a 16-bit action game. A quick chiptune lead plays a sharp, memorable melody over fast electronic drums and a driving synth bass, and a cold, echoing piano takes over in the middle. The mix is clear and punchy, like the best 16-bit game soundtracks, and the energy stays steady.",
+ "number": 12,
+ "seed": 10612427,
+ "song": "97cd28e2dcab49d8b5cea5039c21b0bb",
+ "file": "take-12.mp3",
+ "length": 108.88,
+ "loudness": -14.0,
+ "rawLoudness": -16.0,
+ "eq": [
+  -1.1,
+  0.0,
+  0.6,
+  0.8,
+  0.7,
+  0.7,
+  0.4,
+  -0.1,
+  -0.7,
+  -1.4
+ ],
+ "pressed": [
+  2.7,
+  1.2
+ ],
+ "raw": "take-12-raw.mp3",
+ "from": 40.32191666666667,
+ "to": 85.214125,
+ "likeness": 0.973
+}
