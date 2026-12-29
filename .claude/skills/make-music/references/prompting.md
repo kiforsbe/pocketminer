@@ -63,6 +63,7 @@ Comic, warm, a little shabby, and nostalgic like the 16-bit days, but played by 
 | --- | --- | --- |
 | Gary_Stomp | A list of keywords: villain march, stomping tuba, frantic xylophone, clown horns, silly but menacing, 132 bpm | Three takes, all thrown out by the user. Too much at once, and not written as prose |
 | Round_2 | Three directions as prose: bluegrass, 16-bit rock, sneaking clarinet | All thrown out by the user: "tinny", "the audio is messed up" |
+| Flash_1 | The same prose captions, but played by ACE Music v1 Flash | "SO MUCH BETTER", said after the first tunes. So the captions were fine and the old model was the problem |
 
 ## Sources
 
