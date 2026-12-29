@@ -10,7 +10,7 @@
   // The music of each layer from top to bottom, as names in assets/music. A layer with several
   // tunes plays another one every shift.
   const TUNES = Object.freeze({
-    grassland: [["Topsoil_Vein", "Morning_Shift_at_the_Quarry"], ["Shale_Shelf", "Iron_Throat"], ["Basalt_Forge", "Vein_of_Obsidian"], ["Abyssal_Crown", "Crucible_of_the_Deep"]],
+    grassland: [["Topsoil_Vein"], ["Shale_Shelf"], ["Basalt_Forge"], ["Abyssal_Crown"]],
     desert: [["Sand_Mostly"], ["Sandwich_Stone"], ["Mummys_Cellar"], ["The_Hot_Bit"]],
     frozen: [["Yellow_Snow"], ["Permafrown"], ["Mammoth_Freezer"], ["Absolute_Zero"]],
     jungle: [["Mushroom_Mulch"], ["Damp_Cellar"], ["Spore_Loser"], ["The_Big_Fungus"]],
