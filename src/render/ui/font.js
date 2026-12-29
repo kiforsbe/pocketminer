@@ -1,8 +1,13 @@
 "use strict";
 
-// The game's own letters: a chunky 5x7 pixel font, drawn from the pictures in
-// this file, plus the few text helpers every screen needs (measuring, wrapping
-// and writing money).
+// The game's own letters, drawn from the pictures in this file, plus the few text
+// helpers every screen needs (measuring, wrapping and writing money). It must not
+// know about any screen.
+//
+// There are two alphabets. The body letters are 10 pixels high with strokes two
+// pixels wide, so they can be read from a sofa; they are `scale: 1`. The headline
+// letters are drawn 7 high and only ever used enlarged with rounded steps, for
+// headings and numbers; see SIZES.
 //
 // Canvas text is always smoothed, which would break the rule that one art pixel
 // is one picture pixel, so letters are painted as small squares instead. A
@@ -10,9 +15,159 @@
 // letters square by square every frame would be slow.
 (() => {
   // Each block is a row of letters: first their names, then their pixels, "#"
-  // for ink. Letters may have any width. Rows 1-7 are the letter itself and
-  // rows 8-9, when present, hang below the line (g, j, p, q, y).
-  const LETTER_SHEET = [`
+  // for ink. Letters may have any width. Rows 1-10 are the letter itself and rows
+  // 11-13, when present, hang below the line (g, j, p, q, y).
+  const BODY_SHEET = [`
+A        B        C        D        E       F       G        H        I    J
+..####.. #######. .######. ######.. ####### ####### .######. ##....## #### .....##
+.######. ######## ######## #######. ####### ####### ######## ##....## .##. .....##
+###..### ##....## ##....## ##...### ##..... ##..... ##....## ##....## .##. .....##
+##....## ##....## ##...... ##....## ##..... ##..... ##...... ##....## .##. .....##
+##....## #######. ##...... ##....## ######. ######. ##..#### ######## .##. .....##
+######## #######. ##...... ##....## ######. ######. ##..#### ######## .##. .....##
+######## ##....## ##...... ##....## ##..... ##..... ##....## ##....## .##. .....##
+##....## ##....## ##....## ##...### ##..... ##..... ##....## ##....## .##. ##...##
+##....## ######## ######## #######. ####### ##..... ######## ##....## .##. #######
+##....## #######. .######. ######.. ####### ##..... .######. ##....## #### .#####.
+`, `
+K        L       M          N        O        P        Q        R        S
+##...### ##..... ##......## ##....## .######. #######. .######. #######. .######.
+##..###. ##..... ###....### ###...## ######## ######## ######## ######## ########
+##.###.. ##..... ####..#### ####..## ##....## ##....## ##....## ##....## ##....##
+#####... ##..... ########## #####.## ##....## ##....## ##....## ##....## ###.....
+####.... ##..... ##.####.## ##.##### ##....## ##....## ##....## ######## #######.
+####.... ##..... ##..##..## ##..#### ##....## ######## ##....## #######. .#######
+#####... ##..... ##......## ##...### ##....## #######. ##.##.## ##.###.. .....###
+##.###.. ##..... ##......## ##....## ##....## ##...... ##..#### ##..###. ##....##
+##..###. ####### ##......## ##....## ######## ##...... #######. ##...### ########
+##...### ####### ##......## ##....## .######. ##...... .####.## ##....## .######.
+`, `
+T        U        V        W          X        Y        Z
+######## ##....## ##....## ##......## ##....## ##....## ########
+######## ##....## ##....## ##......## ###..### ##....## ########
+...##... ##....## ##....## ##......## .######. ###..### .....###
+...##... ##....## ##....## ##......## ..####.. .######. ....###.
+...##... ##....## ##....## ##..##..## ...##... ..####.. ...###..
+...##... ##....## ###..### ##..##..## ...##... ...##... ..###...
+...##... ##....## .##..##. ##.####.## ..####.. ...##... .###....
+...##... ##....## .######. ########## .######. ...##... ###.....
+...##... ######## ..####.. ####..#### ###..### ...##... ########
+...##... .######. ...##... ###....### ##....## ...##... ########
+`, `
+a       b       c      d       e       f     g       h       i  j    k       l
+....... ##..... ...... .....## ....... ..### ....... ##..... ## ..## ##..... ##.
+....... ##..... ...... .....## ....... .#### ....... ##..... ## ..## ##..... ##.
+....... ##..... ...... .....## ....... .##.. ....... ##..... .. .... ##..... ##.
+.#####. ######. .##### .###### .#####. ##### .###### ######. ## ..## ##..### ##.
+.###### ####### ###### ####### ####### ##### ####### ####### ## ..## ##.###. ##.
+.....## ##...## ##.... ##...## ##...## .##.. ##...## ##...## ## ..## #####.. ##.
+.###### ##...## ##.... ##...## ####### .##.. ##...## ##...## ## ..## ####... ##.
+##...## ##...## ##.... ##...## ##..... .##.. ##...## ##...## ## ..## #####.. ##.
+####### ####### ###### ####### ####### .##.. ####### ##...## ## ..## ##.###. ###
+.###### ######. .##### .###### .#####. .##.. .###### ##...## ## ..## ##..### .##
+....... ....... ...... ....... ....... ..... .....## ....... .. ..## ....... ...
+....... ....... ...... ....... ....... ..... ####### ....... .. #### ....... ...
+....... ....... ...... ....... ....... ..... ######. ....... .. ###. ....... ...
+`, `
+m          n       o       p       q       r     s      t     u       v
+.......... ....... ....... ....... ....... ..... ...... ..... ....... ........
+.......... ....... ....... ....... ....... ..... ...... .##.. ....... ........
+.......... ....... ....... ....... ....... ..... ...... .##.. ....... ........
+#########. ######. .#####. ######. .###### ##.## .##### ##### ##...## ##....##
+########## ####### ####### ####### ####### ##### ###### ##### ##...## ##....##
+##..##..## ##...## ##...## ##...## ##...## ###.. ##.... .##.. ##...## ###..###
+##..##..## ##...## ##...## ##...## ##...## ##... .####. .##.. ##...## .##..##.
+##..##..## ##...## ##...## ##...## ##...## ##... ....## .##.. ##...## .######.
+##..##..## ##...## ####### ####### ####### ##... ###### .#### ####### ..####..
+##..##..## ##...## .#####. ######. .###### ##... #####. ..### .###### ...##...
+.......... ....... ....... ##..... .....## ..... ...... ..... ....... ........
+.......... ....... ....... ##..... .....## ..... ...... ..... ....... ........
+.......... ....... ....... ##..... .....## ..... ...... ..... ....... ........
+`, `
+w          x       y       z
+.......... ....... ....... .......
+.......... ....... ....... .......
+.......... ....... ....... .......
+##......## ##...## ##...## #######
+##..##..## ###.### ##...## #######
+##..##..## .#####. ##...## ...###.
+##..##..## ..###.. ##...## ..###..
+##.####.## .#####. ##...## .###...
+.########. ###.### ####### #######
+..##..##.. ##...## .###### #######
+.......... ....... .....## .......
+.......... ....... ####### .......
+.......... ....... ######. .......
+`, `
+0       1      2       3       4        5       6       7       8       9
+.#####. ..##.. .#####. .#####. ....###. ####### .#####. ####### .#####. .#####.
+####### .###.. ####### ####### ...####. ####### ####### ####### ####### #######
+##...## ####.. ##...## ##...## ..##.##. ##..... ##...## .....## ##...## ##...##
+##...## ..##.. .....## .....## .##..##. ######. ##..... ....### ##...## ##...##
+##...## ..##.. ....### ..####. ##...##. ####### ######. ....##. .#####. #######
+##...## ..##.. ...###. ..####. ######## .....## ####### ...###. ####### .######
+##...## ..##.. ..###.. .....## ######## .....## ##...## ...##.. ##...## .....##
+##...## ..##.. .###... ##...## .....##. ##...## ##...## ..###.. ##...## ##...##
+####### ###### ####### ####### .....##. ####### ####### ..##... ####### #######
+.#####. ###### ####### .#####. .....##. .#####. .#####. ..##... .#####. .#####.
+`, `
+!  "     #       $        %         &         '  (    )    *        +      ,   -     .  /
+## ##.## .##.##. ...##... ###....## ..####... ## ..## ##.. ........ ...... ... ..... .. ....##
+## ##.## .##.##. .####### ###....## .##..##.. ## .### ###. ...##... ...... ... ..... .. ....##
+## ##.## ####### ######## ###...### .##..##.. ## ##.. ..## ##.##.## ...... ... ..... .. ...##.
+## ..... ####### ##.##... .....###. ..####... .. ##.. ..## .######. ..##.. ... ..... .. ...##.
+## ..... .##.##. #######. ....###.. .####.... .. ##.. ..## ..####.. ..##.. ... ..... .. ..##..
+## ..... .##.##. .####### ...###... ##.###.## .. ##.. ..## .######. ###### ... ##### .. ..##..
+## ..... ####### ...##.## ..###.... ##..####. .. ##.. ..## ##.##.## ###### ... ##### .. .##...
+.. ..... ####### ######## ###...### ##...###. .. ##.. ..## ...##... ..##.. ... ..... .. .##...
+## ..... .##.##. #######. ##....### ########. .. .### ###. ........ ..##.. .## ..... ## ##....
+## ..... .##.##. ...##... ##....### .####..## .. ..## ##.. ........ ...... .## ..... ## ##....
+.. ..... ....... ........ ......... ......... .. .... .... ........ ...... .## ..... .. ......
+.. ..... ....... ........ ......... ......... .. .... .... ........ ...... ##. ..... .. ......
+.. ..... ....... ........ ......... ......... .. .... .... ........ ...... ... ..... .. ......
+`, `
+:  ;   <      =      >      ?       @         [    \\      ]    ^        _        \`   {     |  }     ~
+.. ... ...... ...... ...... .#####. .#######. #### ##.... #### ...##... ........ ##. ..### ## ###.. ........
+.. ... ...... ...... ...... ####### ##.....## #### ##.... #### ..####.. ........ .## .#### ## ####. ........
+.. ... ...### ...... ###... ##...## ##..##### ##.. .##... ..## .##..##. ........ ... .##.. ## ..##. ........
+## .## ..###. ###### .###.. .....## ##.##..## ##.. .##... ..## ##....## ........ ... .##.. ## ..##. ........
+## .## .###.. ###### ..###. ....### ##.##..## ##.. ..##.. ..## ........ ........ ... ###.. ## ..### .###..##
+.. ... ###... ...... ...### ...###. ##.##..## ##.. ..##.. ..## ........ ........ ... ###.. ## ..### ########
+.. ... .###.. ###### ..###. ...##.. ##..##### ##.. ...##. ..## ........ ........ ... .##.. ## ..##. ##..###.
+.. ... ..###. ###### .###.. ....... ##....... ##.. ...##. ..## ........ ........ ... .##.. ## ..##. ........
+## .## ...### ...... ###... ...##.. ##.....## #### ....## #### ........ ........ ... .#### ## ####. ........
+## .## ...... ...... ...... ...##.. .#######. #### ....## #### ........ ######## ... ..### ## ###.. ........
+.. .## ...... ...... ...... ....... ......... .... ...... .... ........ ######## ... ..... ## ..... ........
+.. ##. ...... ...... ...... ....... ......... .... ...... .... ........ ........ ... ..... ## ..... ........
+.. ... ...... ...... ...... ....... ......... .... ...... .... ........ ........ ... ..... .. ..... ........
+`, `
+€         ×       →          ←          ↑        ↓        •    …
+..######. ....... .......... .......... ...##... ...##... .... ........
+.######## ....... .....##... ...##..... ..####.. ...##... .... ........
+.##....## ##...## .....###.. ..###..... .######. ...##... .... ........
+.##...... ###.### .....####. .####..... ######## ...##... .##. ........
+#######.. .#####. ########## ########## ...##... ...##... #### ........
+.##...... ..###.. ########## ########## ...##... ...##... #### ........
+#######.. .#####. .....####. .####..... ...##... ######## .##. ........
+.##....## ###.### .....###.. ..###..... ...##... .######. .... ........
+.######## ##...## .....##... ...##..... ...##... ..####.. .... ##.##.##
+..######. ....... .......... .......... ...##... ...##... .... ##.##.##
+`, `
+Å        Ä        Ö        å       ä       ö
+..####.. .##..##. .##..##. ..###.. .##.##. .##.##.
+..#..#.. .##..##. .##..##. ..#.#.. .##.##. .##.##.
+..####.. ........ ........ ..###.. ....... .......
+.######. .######. .######. .#####. .#####. .#####.
+##....## ######## ######## .###### .###### #######
+##....## ##....## ##....## .....## .....## ##...##
+######## ######## ##....## .###### .###### ##...##
+##....## ##....## ##....## ##...## ##...## ##...##
+##....## ##....## ######## ####### ####### #######
+##....## ##....## .######. .###### .###### .#####.
+`];
+
+  // Laid out the same way, with 7 rows for the letter and 2 below the line.
+  const HEADLINE_SHEET = [`
 A     B     C     D     E    F    G     H     I   J     K     L    M
 .###. ####. .###. ####. #### #### .#### #...# ### ..### #...# #... #.....#
 #...# #...# #...# #...# #... #... #.... #...# .#. ...#. #..#. #... ##...##
@@ -53,14 +208,14 @@ o     p     q     r    s    t    u     v     w       x     y     z
 ..... #.... ....# .... .... .... ..... ..... ....... ..... ....# ....
 ..... #.... ....# .... .... .... ..... ..... ....... ..... .###. ....
 `, `
-0     1    2     3     4     5     6     7     8     9
-.###. .##. .###. .###. ...## ##### .###. ##### .###. .###.
-#...# ###. #...# #...# ..#.# #.... #...# ....# #...# #...#
-#...# .##. ....# ....# .#..# ####. #.... ...#. #...# #...#
-#...# .##. ...#. ..##. #...# ....# ####. ...#. .###. .####
-#...# .##. ..#.. ....# ##### ....# #...# ..#.. #...# ....#
-#...# .##. .#... #...# ....# #...# #...# ..#.. #...# #...#
-.###. #### ##### .###. ....# .###. .###. ..#.. .###. .###.
+0     1   2     3     4     5     6     7     8     9
+.###. .#. .###. .###. ...## ##### .###. ##### .###. .###.
+#...# ##. #...# #...# ..#.# #.... #...# ....# #...# #...#
+#...# .#. ....# ....# .#..# ####. #.... ...#. #...# #...#
+#...# .#. ...#. ..##. #...# ....# ####. ...#. .###. .####
+#...# .#. ..#.. ....# ##### ....# #...# ..#.. #...# ....#
+#...# .#. .#... #...# ....# #...# #...# ..#.. #...# #...#
+.###. ### ##### .###. ....# .###. .###. ..#.. .###. .###.
 `, `
 ! " # $ % & ' ( ) * + , - . /
 #. #.# .#.#. ..#.. ##..# .##.. # .# #. ..... ..... .. .... .. ...#
@@ -94,9 +249,6 @@ o     p     q     r    s    t    u     v     w       x     y     z
 ..###. #...# ...#... ...#... ..#.. ..#.. ... #.#.# #...# #...# .###. .#### .#### .###.
 `];
 
-  const LETTER_HEIGHT = 7;
-  const BELOW_LINE = 2; // rows a "g" hangs below the line
-  const SPACE_WIDTH = 3;
   const UNKNOWN = "?"; // drawn for a character the font does not have
   const KEPT_STRINGS = 400; // enough for the fullest screen several times over
 
@@ -104,9 +256,9 @@ o     p     q     r    s    t    u     v     w       x     y     z
 
   // Turns the sheet into, per letter, its width and a list of ink runs
   // {x, y, length}, so a horizontal line is one rectangle instead of many.
-  function readLetters() {
-    const letters = new Map([[" ", { width: SPACE_WIDTH, runs: [] }]]);
-    for (const block of LETTER_SHEET) {
+  function readLetters(sheet, spaceWidth) {
+    const letters = new Map([[" ", { width: spaceWidth, runs: [] }]]);
+    for (const block of sheet) {
       const [names, ...rows] = block.trim().split("\n").map((line) => line.trim().split(/\s+/));
       names.forEach((name, index) => {
         const picture = rows.map((row) => row[index]);
@@ -116,22 +268,35 @@ o     p     q     r    s    t    u     v     w       x     y     z
     return letters;
   }
 
-  const LETTERS = readLetters();
+  // `height` is the letter itself and `below` the rows a "g" hangs under the line.
+  const BODY = { letters: readLetters(BODY_SHEET, 4), height: 10, below: 3 };
+  const HEADLINE = { letters: readLetters(HEADLINE_SHEET, 3), height: 7, below: 2 };
 
-  const letterOf = (character) => LETTERS.get(character) ?? LETTERS.get(UNKNOWN);
+  // What each `scale` means: an alphabet and how many times it is enlarged. The steps are
+  // deliberately smaller than the numbers say: letters of 10, 14, 20 and 30 pixels.
+  const SIZES = Object.freeze({
+    1: { ...BODY, zoom: 1 }, 2: { ...HEADLINE, zoom: 2 }, 3: { ...BODY, zoom: 2 }, 4: { ...BODY, zoom: 3 },
+  });
+
+  const letterOf = (size, character) => size.letters.get(character) ?? size.letters.get(UNKNOWN);
 
   // Bold letters are one font pixel wider: every stroke is drawn thicker sideways.
-  const advanceOf = (character, bold) => letterOf(character).width + 1 + (bold && character !== " " ? 1 : 0);
+  const advanceOf = (size, character, bold) => letterOf(size, character).width + 1 + (bold && character !== " " ? 1 : 0);
 
-  function textWidth(text, { scale = 1, bold = false } = {}) {
+  // The width before enlarging, without a gap after the last letter.
+  function plainWidth(text, size, bold) {
     let width = 0;
-    for (const character of String(text)) {
-      width += advanceOf(character, bold);
+    for (const character of text) {
+      width += advanceOf(size, character, bold);
     }
-    return Math.max(0, width - 1) * scale; // no gap after the last letter
+    return Math.max(0, width - 1);
   }
 
-  const textHeight = (scale = 1) => LETTER_HEIGHT * scale;
+  // How wide a line of text is, in pixels.
+  const textWidth = (text, { scale = 1, bold = false } = {}) => plainWidth(String(text), SIZES[scale], bold) * SIZES[scale].zoom;
+
+  // How high its capitals are, in pixels. A "g" hangs a little lower.
+  const textHeight = (scale = 1) => SIZES[scale].height * SIZES[scale].zoom;
 
   // Breaks text into lines no wider than `width`. "\n" always starts a new line;
   // a single word that is too long keeps a line of its own.
@@ -177,25 +342,25 @@ o     p     q     r    s    t    u     v     w       x     y     z
   }
 
   // Big letters carry a thicker outline, or it would look thin beside them.
-  const outlineWidth = ({ outline, scale }) => (outline ? Math.max(1, scale - 1) : 0);
+  const outlineWidth = ({ outline, scale }) => (outline ? Math.max(1, SIZES[scale].zoom - 1) : 0);
 
-  // The ink of a whole line as rows of true and false, enlarged by `scale` with rounded
+  // The ink of a whole line as rows of true and false, enlarged with rounded
   // steps instead of big blocks. Every pixel of the game has the same size, so big letters
   // need real detail. This is the known Scale2x rule: a corner between two neighbours of
-  // the same kind is filled or cut. Scale 3 works the same way on thirds.
+  // the same kind is filled or cut. Three times as large works the same way on thirds.
   function smoothInk(text, style) {
-    const width = textWidth(text, { bold: style.bold }) + 1;
-    const small = Array.from({ length: LETTER_HEIGHT + BELOW_LINE }, () => Array(width).fill(false));
+    const size = SIZES[style.scale];
+    const { zoom } = size;
+    const width = plainWidth(text, size, style.bold) + 1;
+    const small = Array.from({ length: size.height + size.below }, () => Array(width).fill(false));
     eachRun(text, style, ({ x, y, length }) => small[y].fill(true, x, x + length));
     const at = (x, y) => small[y]?.[x] ?? false;
-    const { scale } = style;
     const square = squareColumns(text, style);
-    const rounds = scale === 2 || scale === 3;
-    return Array.from({ length: small.length * scale }, (_, bigY) => Array.from({ length: width * scale }, (__, bigX) => {
-      const [x, y] = [Math.floor(bigX / scale), Math.floor(bigY / scale)];
-      const [partX, partY] = [bigX % scale, bigY % scale];
-      const inMiddle = scale === 3 && (partX === 1 || partY === 1);
-      if (!rounds || inMiddle || square.has(x)) {
+    return Array.from({ length: small.length * zoom }, (_, bigY) => Array.from({ length: width * zoom }, (__, bigX) => {
+      const [x, y] = [Math.floor(bigX / zoom), Math.floor(bigY / zoom)];
+      const [partX, partY] = [bigX % zoom, bigY % zoom];
+      const inMiddle = zoom === 3 && (partX === 1 || partY === 1);
+      if (zoom === 1 || inMiddle || square.has(x)) {
         return at(x, y);
       }
       const side = at(x + (partX ? 1 : -1), y);
@@ -207,11 +372,11 @@ o     p     q     r    s    t    u     v     w       x     y     z
   }
 
   // Rounding fills the corners of a plus until it looks like an arrow, so it stays square.
-  function squareColumns(text, { bold }) {
+  function squareColumns(text, { scale, bold }) {
     const columns = new Set();
     let left = 0;
     for (const character of text) {
-      const advance = advanceOf(character, bold);
+      const advance = advanceOf(SIZES[scale], character, bold);
       for (let x = left; character === "+" && x < left + advance; x += 1) {
         columns.add(x);
       }
@@ -226,10 +391,11 @@ o     p     q     r    s    t    u     v     w       x     y     z
   }
 
   function paintString(text, style, canvas) {
-    const { color, shade, outline, scale, bold } = style;
+    const { color, shade, outline } = style;
+    const height = textHeight(style.scale);
     const edge = outlineWidth(style);
     canvas.width = textWidth(text, style) + edge * 2;
-    canvas.height = (LETTER_HEIGHT + BELOW_LINE) * scale + edge * 2;
+    canvas.height = height + SIZES[style.scale].below * SIZES[style.scale].zoom + edge * 2;
     const context = canvas.getContext("2d");
     const runs = bigRuns(text, style);
     if (outline) {
@@ -238,19 +404,19 @@ o     p     q     r    s    t    u     v     w       x     y     z
     }
     for (const { x, y, length } of runs) {
       // `shade` colours the lower half, like the game's logo.
-      context.fillStyle = shade && y >= (LETTER_HEIGHT * scale) / 2 ? shade : color;
+      context.fillStyle = shade && y >= height / 2 ? shade : color;
       context.fillRect(x + edge, y + edge, length, 1);
     }
     return { canvas, edge };
   }
 
-  function eachRun(text, { bold }, visit) {
+  function eachRun(text, { scale, bold }, visit) {
     let left = 0;
     for (const character of text) {
-      for (const run of letterOf(character).runs) {
+      for (const run of letterOf(SIZES[scale], character).runs) {
         visit({ x: left + run.x, y: run.y, length: run.length + (bold ? 1 : 0) });
       }
-      left += advanceOf(character, bold);
+      left += advanceOf(SIZES[scale], character, bold);
     }
   }
 
@@ -296,7 +462,8 @@ o     p     q     r    s    t    u     v     w       x     y     z
   // be seen to make a difference. 14992 becomes "14 992€".
   const formatFullMoney = (euros) => (euros >= 1e7 ? formatMoney(euros) : `${String(Math.floor(euros)).replace(/\B(?=(\d{3})+$)/g, " ")}€`);
 
-  const hasLetter = (character) => LETTERS.has(character);
+  // Whether both alphabets have this character.
+  const hasLetter = (character) => BODY.letters.has(character) && HEADLINE.letters.has(character);
 
   Object.assign(PocketMiner, { drawText, textWidth, textHeight, smoothInk, wrapText, hasLetter, formatMoney, formatFullMoney });
 })();

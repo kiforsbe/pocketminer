@@ -7,11 +7,11 @@ import { loadGame } from "../helpers/loadGame.js";
 const { fitPicture } = loadGame();
 
 for (const [name, window, picture, scale] of [
-  ["1080p", [1920, 1080], [960, 540], 2],
-  ["1440p", [2560, 1440], [960, 540], 8 / 3],
-  ["4K", [3840, 2160], [960, 540], 4],
-  ["a 16:10 laptop", [1920, 1200], [960, 600], 2],
-  ["an old 4:3 screen", [1920, 1440], [960, 720], 2],
+  ["1080p", [1920, 1080], [768, 432], 2.5],
+  ["1440p", [2560, 1440], [768, 432], 10 / 3],
+  ["4K", [3840, 2160], [768, 432], 5],
+  ["a 16:10 laptop", [1920, 1200], [768, 480], 2.5],
+  ["an old 4:3 screen", [1920, 1440], [768, 576], 2.5],
 ]) {
   test(`${name} is filled completely`, () => {
     const fit = fitPicture(...window);
@@ -21,7 +21,7 @@ for (const [name, window, picture, scale] of [
 
 test("odd windows get the shape that fills most of them, centred between bars", () => {
   const wide = fitPicture(3440, 1440);
-  assert.deepEqual([wide.width, wide.height], [960, 540]);
+  assert.deepEqual([wide.width, wide.height], [768, 432]);
   assert.equal(wide.left, (3440 - 2560) / 2);
   assert.equal(wide.top, 0);
   const tall = fitPicture(900, 1400);

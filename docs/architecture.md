@@ -46,7 +46,9 @@ flowchart TD
 
 **Fixed time step.** The game always moves in steps of 1/60 second (`STEP`). `main.js` runs as many steps as real time asks for, then draws once. So the game plays the same on a 60 Hz and a 144 Hz display, and the tests give the same result every time. After a hiccup at most five steps are caught up; the rest of the time is dropped.
 
-**One small picture.** Everything is drawn into one small canvas that is then enlarged (`engine/screen.js`), so every art pixel has the same size. The miner and the 32 × 32 tiles set that size; no picture may be enlarged while drawing. It has one of three normal shapes: 960 × 540 (16:9), 960 × 600 (16:10) or 960 × 720 (4:3). The wide one that fills more of the window is used, with dark bars around it if the window has another shape. 4:3 is only for windows that really are 4:3. 1080p and 4K are whole multiples and exactly sharp; at other sizes the edges of the pixels are slightly softened.
+**One small picture.** Everything is drawn into one small canvas that is then enlarged (`engine/screen.js`), so every art pixel has the same size. The miner and the 32 × 32 tiles set that size; no picture may be enlarged while drawing. It has one of three normal shapes: 768 × 432 (16:9), 768 × 480 (16:10) or 768 × 576 (4:3). The wide one that fills more of the window is used, with dark bars around it if the window has another shape. 4:3 is only for windows that really are 4:3. 4K is 5 times as large and exactly sharp. 1080p is 2.5 times as large; there, and at other in-between sizes, the edges of the pixels are slightly softened.
+
+**Two alphabets.** All text is painted by `render/ui/font.js`. `scale: 1` is the normal text, 10 pixels high. Scales 2, 3 and 4 are 14, 20 and 30 pixels high, for headings and numbers; their corners are rounded in single pixels, so big letters have as much detail as the rest of the picture.
 
 ## Screens
 

@@ -35,7 +35,9 @@
     boss: "assets/sprites/boss.png", // 6x4 cells of 144x108: walk, walk, crouch, leap, dizzy, asleep; one row per layer
     grub: "assets/sprites/grub.png", // 4x1 cells of 48x32
     chest: "assets/sprites/chest.png", // 4x1 cells of 32x24: wooden closed, wooden open, golden closed, golden open
-    goods: "assets/sprites/goods.png", // 10x1 cells of 48x48: the ten upgrades in shop order, as they stand on the shelf
+    goodsBig: "assets/sprites/goods-big.png", // 10x1 cells of 96x96: the ten upgrades in shop order, standing on the last row
+    goods: "assets/sprites/goods.png", // 10x1 cells of 48x48: the ten upgrades in shop order, shown until the big ones have loaded
+    shopkeeperHuge: "assets/sprites/shopkeeper-huge.png", // the same cells as shopkeeperBig at 240x216
     shopkeeperBig: "assets/sprites/shopkeeper-big.png", // 2x4 cells of 160x144: mouth closed, open; rows smiling, nose twitch, eyes open, hand up
     nuggets: "assets/sprites/nuggets.png", // 8 ores across, 4 looks down, cells of 12x12
     icons: "assets/sprites/icons.png", // 11x1 cells of 24x24: the ten upgrades in shop order, then a coin

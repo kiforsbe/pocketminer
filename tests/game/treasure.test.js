@@ -144,7 +144,7 @@ test("the game waits while you choose, and a held button does not choose for you
   const step = (menu = {}) => updateSession(session, { controls: NO_CONTROLS, menu: { x: 0, y: 0, ...menu } });
   step();
   assert.equal(session.screen, "chest");
-  assert.equal(menuItems(session, 960, 540).length, 3);
+  assert.equal(menuItems(session, 768, 432).length, 3);
   const { timeLeft } = session.shift;
   step({ confirm: true });
   assert.equal(session.screen, "chest", "too soon to be meant");

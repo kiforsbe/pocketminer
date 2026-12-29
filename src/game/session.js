@@ -60,7 +60,7 @@
       idle: 0, time: 0, endingIn: 0, shownAt: 0,
       confirmingNewGame: false,
       waitForRelease: false, // see show
-      events: [], sounds: [], picture: { width: 960, height: 540 },
+      events: [], sounds: [], picture: { width: 768, height: 432 },
     };
   }
 

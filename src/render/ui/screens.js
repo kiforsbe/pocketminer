@@ -9,7 +9,7 @@
 // the game's own data stays free of them.
 (() => {
   const {
-    COLOURS, MAP_COLOURS, ORES, STARTING_MORTGAGE, TITLE_STYLE, UPGRADES, box, drawBar, drawBeam, drawBolt, drawBrackets, drawBubbleBody, drawButton, drawChestChoice, drawGoods, drawHints, drawIcon,
+    BUBBLE_LINE, BUBBLE_TOP, COLOURS, GOODS_SIZE, MAP_COLOURS, ORES, STARTING_MORTGAGE, TITLE_STYLE, UPGRADES, box, bubbleHeight, drawBar, drawBeam, drawBolt, drawBrackets, drawBubbleBody, drawButton, drawChestChoice, drawGoods, drawHints, drawIcon,
     drawPanel, drawPlate, drawSkills, drawText, drawTooth, effectOf, formatFullMoney, formatMoney, isMaxed, lettersSaid, menuItems, mouthOpen, nextPayment, priceOf, shopLayout, speckle, textWidth, wrapText,
   } = PocketMiner;
 
@@ -66,8 +66,8 @@
     ["#0a4fe0", "#1c6cf0", "#3f8ff5", "#6fb4fa"].forEach((color, index) => box(context, color, 0, index * band, width, band));
     box(context, "#5cb832", 0, ground, width, 10);
     box(context, "#5e3a20", 0, ground + 10, width, height - ground - 10);
-    drawText(context, "POCKET", width / 2, 30, { ...TITLE_STYLE, scale: 7, align: "center" });
-    drawText(context, "MINER", width / 2, 94, { ...TITLE_STYLE, scale: 7, align: "center" });
+    drawText(context, "POCKET", width / 2, 50, { ...TITLE_STYLE, scale: 4, align: "center" });
+    drawText(context, "MINER", width / 2, 90, { ...TITLE_STYLE, scale: 4, align: "center" });
   }
 
   const darken = (context, width, height, amount) => box(context, `rgba(8, 5, 18, ${amount})`, 0, 0, width, height);
@@ -85,26 +85,26 @@
       return;
     }
     // A dark strip keeps the controls readable on any picture.
-    const top = height - 26;
+    const top = height - 32;
     box(context, "rgba(8, 5, 18, 0.88)", 0, top, width, height - top);
     box(context, COLOURS.ink, 0, top - 1, width, 1);
     drawButtons(context, view);
-    const waiting = "or wait for a demonstration";
-    const room = width - textWidth(waiting) - 24;
-    drawHints(context, TITLE_HINTS, device, room / 2 + 4, height - 20, room);
-    drawText(context, waiting, width - 10, height - 17, { align: "right", color: COLOURS.quiet });
+    const waiting = "or just wait";
+    const room = width - textWidth(waiting) - 32;
+    drawHints(context, TITLE_HINTS, device, room / 2 + 6, height - 25, room);
+    drawText(context, waiting, width - 14, height - 21, { align: "right", color: COLOURS.quiet });
   }
 
   function drawNewGameWarning(context, view) {
     const { art, items, session, width, height } = view;
     darken(context, width, height, 0.6);
-    const panel = drawMenuPanel(context, art, items, "Start a new hole?", { above: 52, least: 320 });
+    const panel = drawMenuPanel(context, art, items, "Start a new hole?", { above: 76, least: 440 });
     const lines = [
       ["This fills in your mine and takes back", COLOURS.text],
       [`every upgrade and all ${formatMoney(session.economy.money)}.`, COLOURS.text],
       ["There is no undo. Only regret.", COLOURS.bad],
     ];
-    lines.forEach(([line, color], index) => drawText(context, line, panel.x + panel.width / 2, panel.y + 40 + index * 13, { align: "center", color }));
+    lines.forEach(([line, color], index) => drawText(context, line, panel.x + panel.width / 2, panel.y + 58 + index * 18, { align: "center", color }));
     drawButtons(context, view);
   }
 
@@ -112,11 +112,11 @@
   // of extra room between the heading and the first button.
   function drawMenuPanel(context, art, items, heading, { above = 0, least = 0 } = {}) {
     const [first, last] = [items[0], items.at(-1)];
-    const width = Math.max(least, first.width + 48);
-    const y = first.y - 40 - above;
-    const panel = { x: Math.round(first.x + (first.width - width) / 2), y, width, height: last.y + last.height + 18 - y };
+    const width = Math.max(least, first.width + 64);
+    const y = first.y - 60 - above;
+    const panel = { x: Math.round(first.x + (first.width - width) / 2), y, width, height: last.y + last.height + 26 - y };
     drawPanel(context, art, panel.x, panel.y, panel.width, panel.height);
-    drawText(context, heading, panel.x + panel.width / 2, panel.y + 16, { ...TITLE_STYLE, scale: 2, align: "center" });
+    drawText(context, heading, panel.x + panel.width / 2, panel.y + 24, { ...TITLE_STYLE, scale: 3, align: "center" });
     return panel;
   }
 
@@ -135,7 +135,7 @@
     const { art, device, items, width, height } = view;
     drawMenuPanel(context, art, items, heading);
     drawButtons(context, view);
-    drawHints(context, [{ action: "confirm", text: "choose" }, { action: "back", text: backText }], device, width / 2, height - 20, width);
+    drawHints(context, [{ action: "confirm", text: "choose" }, { action: "back", text: backText }], device, width / 2, height - 28, width);
   }
 
   // --- The pay slip -----------------------------------------------------------
@@ -146,9 +146,12 @@
   });
 
   const LINE_SECONDS = 0.35; // how long one kind of ore takes to be counted
-  const SLIP_WIDTH = 330;
-  const SLIP_LINE = 13;
-  const NOTE_LINE = 12;
+  const SLIP_WIDTH = 480;
+  const SLIP_SIDE = 24; // the margins of the paper
+  const SLIP_HEAD = 46; // its heading, down to the first kind of ore
+  const SLIP_LINE = 18;
+  const SLIP_TOTAL = 50; // the double line and the total
+  const NOTE_LINE = 17;
 
   // When each pay slip was first shown. Kept by result, so a new one starts over.
   const slipStarts = new WeakMap();
@@ -212,12 +215,12 @@
       notes.push({ text: `New record: ${result.newDepth} metres down!`, tone: "good" });
     }
     const oreRows = slipRows(result.lines) + (result.lost > 0 ? 1 : 0);
-    const slip = { width: SLIP_WIDTH, height: 29 + oreRows * SLIP_LINE + 30 + notes.length * NOTE_LINE + 6 };
+    const slip = { width: SLIP_WIDTH, height: SLIP_HEAD + oreRows * SLIP_LINE + SLIP_TOTAL + notes.length * NOTE_LINE + 8 };
     slip.x = Math.round((width - slip.width) / 2);
-    slip.y = Math.round(34 + (height - 34 - 46 - slip.height) / 2) // between the heading and the button;
+    slip.y = Math.round(52 + (height - 52 - 62 - slip.height) / 2); // between the heading and the button
     const headings = HEADINGS[missed ? "missed" : "home"];
     const alarming = missed ? { color: "#ffb09a", shade: COLOURS.bad } : {};
-    drawText(context, headings[economy.shiftsWorked % headings.length], width / 2, slip.y - 30, { ...TITLE_STYLE, ...alarming, scale: 3, align: "center" });
+    drawText(context, headings[economy.shiftsWorked % headings.length], width / 2, slip.y - 42, { ...TITLE_STYLE, ...alarming, scale: 4, align: "center" });
     drawPaper(context, slip);
     drawSlipText(context, art, slip, { result, economy, notes, seconds });
     drawButtons(context, view);
@@ -239,19 +242,19 @@
   }
 
   function drawSlipText(context, art, slip, { result, economy, notes, seconds }) {
-    const left = slip.x + 16;
-    const right = slip.x + slip.width - 16;
+    const left = slip.x + SLIP_SIDE;
+    const right = slip.x + slip.width - SLIP_SIDE;
     const write = (text, x, y, options) => drawText(context, text, x, y, { color: COLOURS.ink, outline: null, ...options });
-    write("PAY SLIP", left, slip.y + 9, { bold: true });
-    write(`Shift ${economy.shiftsWorked}`, right, slip.y + 9, { align: "right" });
-    box(context, COLOURS.ink, left, slip.y + 20, right - left, 1);
+    write("PAY SLIP", left, slip.y + 13, { bold: true, scale: 2 });
+    write(`Shift ${economy.shiftsWorked}`, right, slip.y + 16, { align: "right" });
+    box(context, COLOURS.ink, left, slip.y + 33, right - left, 2);
 
-    let y = slip.y + 27;
+    let y = slip.y + SLIP_HEAD;
     if (result.lines.length === 0) {
       write("Nothing. Not even a pebble.", left, y);
     }
     const rows = slipRows(result.lines);
-    const between = 16; // the gap between two columns
+    const between = 24; // the gap between two columns
     const columnWidth = slipColumns(result.lines) === 2 ? (right - left - between) / 2 : right - left;
     result.lines.forEach((line, index) => {
       if (seconds >= index * LINE_SECONDS) {
@@ -265,10 +268,10 @@
       y += SLIP_LINE;
     }
     box(context, COLOURS.ink, left, y, right - left, 1);
-    box(context, COLOURS.ink, left, y + 2, right - left, 1);
-    write("Total", left, y + 9, { scale: 2, bold: true });
-    write(formatMoney(countedMoney(result.lines, seconds)), right, y + 9, { scale: 2, bold: true, align: "right", color: INK_TONES.good });
-    y += 32;
+    box(context, COLOURS.ink, left, y + 3, right - left, 1);
+    write("Total", left, y + 14, { scale: 3, bold: true });
+    write(formatMoney(countedMoney(result.lines, seconds)), right, y + 14, { scale: 3, bold: true, align: "right", color: INK_TONES.good });
+    y += SLIP_TOTAL;
     for (const { text, tone } of notes) {
       write(text, left, y, { color: INK_TONES[tone], bold: tone !== "quiet" });
       y += NOTE_LINE;
@@ -279,16 +282,16 @@
   function drawOreLine(context, art, { ore, count, money }, x, y, width, part) {
     const ink = { color: COLOURS.ink, outline: null };
     const what = `${ORES[ore].label} ×${count}`;
-    drawNugget(context, art, ore, x, y - 3);
-    drawText(context, what, x + 16, y, ink);
+    drawNugget(context, art, ore, x, y - 1);
+    drawText(context, what, x + 18, y, ink);
     drawText(context, formatMoney(money * part), x + width, y, { ...ink, align: "right", bold: true });
     // The dots leave room for the full amount, so they stand still while it counts.
-    drawDots(context, x + 20 + textWidth(what), x + width - 5 - textWidth(formatMoney(money), { bold: true }), y + 6);
+    drawDots(context, x + 24 + textWidth(what), x + width - 6 - textWidth(formatMoney(money), { bold: true }), y + 8);
   }
 
   function drawDots(context, from, to, y) {
-    for (let x = from - (from % 4) + 4; x < to; x += 4) {
-      box(context, "#a97f4e", x, y, 1, 1);
+    for (let x = from - (from % 6) + 6; x < to - 1; x += 6) {
+      box(context, "#a97f4e", x, y, 2, 2);
     }
   }
 
@@ -306,15 +309,18 @@
 
   // --- The shop ---------------------------------------------------------------
 
-  const KEEPER = { width: 160, height: 144 };
-  const KEEPER_LAP = 20; // rows at the bottom that do not move when he breathes
+  // His picture, as parts of its size: rows that do not move when he breathes, and rows
+  // that are empty above his hat.
+  const KEEPER = { width: 240, height: 216, lap: 5 / 36, aboveHat: 1 / 4 };
   const BREATH = 2; // pixels his head sinks
   const CHEER_SECONDS = 0.7; // how long he is pleased about a sale
-  const EMPTY_ABOVE_KEEPER = 36; // rows of his picture above the hat
-  const COUNTER_HEIGHT = 24; // how much of the counter can be seen
+  const COUNTER_HEIGHT = 34; // how much of the counter can be seen
+  const BEHIND_COUNTER = 12; // how far he goes on behind it
   const FLASH_SECONDS = 0.45;
-  const SHELF_THICKNESS = 11;
-  const ROOM_FOR_LANTERN = 700; // width inside the posts
+  const POST = 8; // thickness of the upright beams
+  const SHELF_THICKNESS = 14;
+  const TAG_HEIGHT = 26; // a price tag hangs from the top of the shelf down
+  const ROOM_FOR_LANTERN = 24; // free wall between a price tag and the next shelf's goods
 
   // What the shop screen remembers about each session: the levels it last drew,
   // when each upgrade was last bought, and what the shopkeeper began to say, about
@@ -356,6 +362,7 @@
     const layout = shopLayout(width, height);
     const memory = rememberShop(session, time);
     context.drawImage(shopRoom(art, layout, width, height), 0, 0);
+    drawLanterns(context, art, layout, time);
     const cards = items.filter((item) => item.upgrade);
     // The chosen card last, so its gold corners lie on top of its neighbours.
     cards.sort((a, b) => Number(a.id === session.selected) - Number(b.id === session.selected));
@@ -363,10 +370,9 @@
       const sinceBought = time - (memory.boughtAt[card.upgrade] ?? -Infinity);
       drawCard(context, art, session.economy, card, { selected: card.id === session.selected, sinceBought, time });
     }
-    drawLanterns(context, art, layout, time);
     drawShopHeader(context, art, session.economy, layout);
     drawKeeper(context, view, layout, memory);
-    drawLedger(context, art, session.economy, layout.ledger);
+    drawLedger(context, art, session.economy, layout);
     drawButtons(context, view);
   }
 
@@ -386,24 +392,19 @@
     return room.canvas;
   }
 
-  const shelfTop = (layout, shelf) => layout.header + (shelf + 1) * layout.shelfPitch - 21;
+  const shelfTop = (layout, shelf) => layout.header + (shelf + 1) * layout.shelfPitch - TAG_HEIGHT;
 
   function paintRoom(context, art, layout, width, height) {
     context.imageSmoothingEnabled = false;
     paintCaveWall(context, art, width, height);
     const shelves = Array.from({ length: layout.shelves }, (_, shelf) => shelfTop(layout, shelf));
-    const posts = [layout.left - 14, layout.left + layout.inside + 4];
+    const posts = [layout.left - POST - 2, layout.left + layout.inside];
     for (const y of shelves) {
-      box(context, "rgba(5, 4, 14, 0.55)", posts[0], y + SHELF_THICKNESS, posts[1] - posts[0], 6);
+      box(context, "rgba(5, 4, 14, 0.55)", posts[0], y + SHELF_THICKNESS, posts[1] - posts[0], 8);
       drawBeam(context, posts[0], y, posts[1] - posts[0], SHELF_THICKNESS);
     }
-    // On a wide screen the cave goes on in the dark outside the posts.
-    if (posts[0] > 0) {
-      box(context, "rgba(5, 4, 14, 0.5)", 0, 0, posts[0], height);
-      box(context, "rgba(5, 4, 14, 0.5)", posts[1], 0, width - posts[1], height);
-    }
     for (const x of posts) {
-      drawBeam(context, x, 0, 10, height);
+      drawBeam(context, x, 0, POST, height);
       shelves.forEach((y) => drawBolt(context, x - 1, y - 1, 12));
     }
     drawBeam(context, 0, 0, width, 9);
@@ -435,6 +436,7 @@
   // A lantern's light is three circles of thin orange on top of each other. The
   // picture of it is painted once and reused.
   const GLOW_RADIUS = 72;
+  const LANTERN = 16; // width of its picture
   let glow = null;
 
   function glowPicture() {
@@ -455,31 +457,26 @@
   }
 
   function drawLanterns(context, art, layout, time) {
-    // Small ones hang from the beam in front of the two gaps nearest the middle,
-    // clear of the sign, the money and the goods.
-    const half = Math.floor(layout.columns / 2);
-    [half, layout.columns - half].forEach((gap, index) => {
-      const x = layout.left + gap * (layout.cardWidth + layout.gap) - layout.gap / 2;
-      const flicker = Math.floor(time * 7 + index * 3) % 5 === 0 ? 2 : 0; // now and then, not both at once
-      context.drawImage(glowPicture(), x - GLOW_RADIUS, 30 - GLOW_RADIUS + flicker);
-      drawLantern(context, art, "lantern", x - 8, 9);
-    });
-    // With room to spare a big one hangs from the lowest shelf and lights the counter.
-    if (layout.inside >= ROOM_FOR_LANTERN) {
-      const x = layout.ledger.x - 44;
-      const y = shelfTop(layout, layout.shelves - 1) + SHELF_THICKNESS;
-      context.drawImage(glowPicture(), x + 16 - GLOW_RADIUS, y + 40 - GLOW_RADIUS);
-      drawLantern(context, art, "lanternBig", x, y);
+    // One hangs above the counter. In higher pictures more of them hang below the upper
+    // shelf, where they light the goods without covering any.
+    const spots = [[layout.left - LANTERN - 2, 9]];
+    if (layout.shelfPitch - layout.cardHeight >= ROOM_FOR_LANTERN) {
+      const gap = (count) => layout.left + count * (layout.cardWidth + layout.gap) - (layout.gap + LANTERN) / 2;
+      spots.push([gap(1), shelfTop(layout, 0) + SHELF_THICKNESS], [gap(4), shelfTop(layout, 0) + SHELF_THICKNESS]);
     }
+    spots.forEach(([x, y], index) => {
+      const flicker = Math.floor(time * 7 + index * 3) % 5 === 0 ? 2 : 0; // now and then, not all at once
+      context.drawImage(glowPicture(), x + LANTERN / 2 - GLOW_RADIUS, y + 20 - GLOW_RADIUS + flicker);
+      drawLantern(context, art, x, y);
+    });
   }
 
-  function drawLantern(context, art, name, x, y) {
-    if (art.ready(name)) {
-      context.drawImage(art.images[name], x, y);
+  function drawLantern(context, art, x, y) {
+    if (art.ready("lantern")) {
+      context.drawImage(art.images.lantern, x, y);
       return;
     }
-    const zoom = name === "lanternBig" ? 2 : 1;
-    const part = (color, dx, dy, width, height) => box(context, color, x + dx * zoom, y + dy * zoom, width * zoom, height * zoom);
+    const part = (color, dx, dy, width, height) => box(context, color, x + dx, y + dy, width, height);
     part(COLOURS.ink, 7, 0, 2, 8);
     part(COLOURS.ink, 1, 7, 14, 20);
     part(COLOURS.metal, 2, 8, 12, 3);
@@ -489,20 +486,20 @@
   }
 
   function drawShopHeader(context, art, economy, layout) {
-    drawText(context, "Mole & Sons", layout.left + 2, 11, { ...TITLE_STYLE, scale: 2 });
+    drawText(context, "Mole & Sons", 14, 16, { ...TITLE_STYLE, scale: 3 });
     const money = formatMoney(economy.money);
-    const right = layout.left + layout.inside - 2;
-    drawText(context, money, right, 11, { ...TITLE_STYLE, scale: 2, align: "right" });
-    const coin = right - textWidth(money, { scale: 2, bold: true }) - 28;
-    drawIcon(context, art, "coin", coin, 6);
+    const right = layout.left + layout.inside - 8;
+    drawText(context, money, right, 14, { ...TITLE_STYLE, scale: 2, align: "right" });
+    const coin = right - textWidth(money, { scale: 2, bold: true }) - 30;
+    drawIcon(context, art, "coin", coin, 9);
     const teeth = String(economy.teeth);
-    const toothX = coin - 46 - textWidth(teeth, { scale: 2, bold: true });
-    drawTooth(context, art, toothX, 6);
-    drawText(context, teeth, toothX + 27, 11, { ...TITLE_STYLE, scale: 2 });
+    const toothX = coin - 50 - textWidth(teeth, { scale: 2, bold: true });
+    drawTooth(context, art, toothX, 9);
+    drawText(context, teeth, toothX + 28, 14, { ...TITLE_STYLE, scale: 2 });
   }
 
-  // One upgrade: its name, its picture standing on the shelf, its level and a
-  // price tag. What it does is told by the shopkeeper, one upgrade at a time.
+  // One upgrade: its name, its picture standing on the shelf with its level, and a price
+  // tag. What it does is told by the shopkeeper, one upgrade at a time.
   function drawCard(context, art, economy, card, { selected, sinceBought, time }) {
     const id = card.upgrade;
     const level = economy.levels[id];
@@ -510,13 +507,18 @@
     const { x, width } = card;
     const y = card.y - (selected ? 2 : 0);
     const middle = x + Math.round(width / 2);
-    const boardHeight = card.height - 21; // the part above the shelf
-    const board = selected ? "#2b3f8f" : card.disabled ? "rgba(12, 12, 34, 0.86)" : "rgba(24, 32, 82, 0.92)";
+    const boardHeight = card.height - TAG_HEIGHT; // the part above the shelf
+    const board = selected ? "#2b3f8f" : card.disabled ? "rgba(12, 12, 34, 0.8)" : "rgba(24, 32, 82, 0.9)";
     drawPlate(context, x, y, width, boardHeight, board);
-    drawShelf(context, art, id, middle, y + boardHeight, { level, shaded: card.disabled && !maxed });
-    // After the picture: in the lowest pictures the two just touch.
-    drawText(context, UPGRADES[id].label, middle, y + 5, { align: "center", bold: true, color: selected ? COLOURS.gold : COLOURS.text });
-    drawPriceTag(context, art, middle, y + card.height - 21, { price: maxed ? null : priceOf(id, level), affordable: !card.disabled, selected });
+    // What he cannot afford yet lies in the shade.
+    context.globalAlpha = card.disabled && !maxed && !selected ? 0.55 : 1;
+    drawGoods(context, art, id, middle - GOODS_SIZE / 2, y + boardHeight - GOODS_SIZE + 1);
+    context.globalAlpha = 1;
+    if (level > 0) {
+      drawLevelBadge(context, x + 2, y + boardHeight - BADGE_HEIGHT - 2, level);
+    }
+    drawText(context, UPGRADES[id].label, middle, y + 4, { align: "center", color: selected ? COLOURS.gold : COLOURS.text });
+    drawPriceTag(context, art, middle, y + boardHeight, { price: maxed ? null : priceOf(id, level), affordable: !card.disabled, selected });
     if (selected) {
       drawBrackets(context, x, y, width, card.height, time);
     }
@@ -525,23 +527,13 @@
     }
   }
 
-  // The goods stand on the shelf, whose top is at `bottom`, with their level
-  // beside them. What he cannot afford yet lies in the shade.
-  function drawShelf(context, art, id, middle, bottom, { level, shaded }) {
-    const size = 48;
-    const x = middle - Math.round((size + 4 + 46) / 2); // 46 is the width of "×2 at 10"
-    const y = bottom - size + 1;
-    context.globalAlpha = shaded ? 0.5 : 1;
-    drawGoods(context, art, id, x, y);
-    context.globalAlpha = 1;
+  const BADGE_HEIGHT = 17;
 
-    const textX = x + size + 4;
-    drawText(context, "Level", textX, y + 5, { color: COLOURS.quiet });
-    drawText(context, String(level), textX, y + 15, { ...TITLE_STYLE, scale: 2 });
-    const milestone = nextMilestone(id, level);
-    if (milestone) {
-      drawText(context, `×2 at ${milestone}`, textX, y + 35, { color: COLOURS.gold });
-    }
+  // How many of it he already has, on a small plate in the corner.
+  function drawLevelBadge(context, x, y, level) {
+    const text = `Lv ${level}`;
+    drawPlate(context, x, y, textWidth(text) + 10, BADGE_HEIGHT, COLOURS.ink);
+    drawText(context, text, x + 5, y + 4, { color: COLOURS.gold, outline: null });
   }
 
   // Bright tag with a coin: can be bought. Dull tag without one: not yet. Green
@@ -552,7 +544,7 @@
     const scale = soldOut ? 1 : 2;
     const coinRoom = affordable ? 20 : 0;
     const inner = textWidth(text, { scale, bold: true });
-    const width = Math.max(58, inner + 18 + coinRoom);
+    const width = Math.max(70, inner + 16 + coinRoom);
     const x = middle - Math.round(width / 2);
     const face = soldOut ? "#2f6e28" : !affordable ? "#8b84a3" : selected ? COLOURS.gold : COLOURS.paper;
     const edge = soldOut ? "#69b44f" : affordable ? "#fff8dc" : "#aaa4bf";
@@ -560,20 +552,20 @@
       box(context, COLOURS.ink, hook - 1, y - 5, 4, 8);
       box(context, COLOURS.metalLight, hook, y - 4, 2, 6);
     }
-    drawPlate(context, x, y, width, 21, COLOURS.ink);
-    drawPlate(context, x + 1, y + 1, width - 2, 19, face);
+    drawPlate(context, x, y, width, TAG_HEIGHT, COLOURS.ink);
+    drawPlate(context, x + 1, y + 1, width - 2, TAG_HEIGHT - 2, face);
     box(context, edge, x + 3, y + 1, width - 6, 1);
     const textX = middle - Math.round((inner + coinRoom) / 2) + coinRoom;
-    drawText(context, text, textX, y + (soldOut ? 7 : 4), { scale, bold: true, outline: null, color: soldOut ? "#ffffff" : COLOURS.ink });
+    drawText(context, text, textX, y + (soldOut ? 8 : 6), { scale, bold: true, outline: null, color: soldOut ? "#ffffff" : COLOURS.ink });
     if (affordable) {
-      drawIcon(context, art, "coin", textX - 25, y - 2);
+      drawIcon(context, art, "coin", textX - 25, y + 1);
     }
   }
 
   // The card lights up and "+1" jumps off it. `part` runs from 0 to 1.
   function drawPurchase(context, x, y, width, height, part) {
     drawPlate(context, x, y, width, height, `rgba(255, 246, 190, ${((1 - part) * 0.6).toFixed(2)})`);
-    drawText(context, "+1", x + width - 18, y + 26 - Math.round(part * 18), { ...TITLE_STYLE, scale: 2, align: "center" });
+    drawText(context, "+1", x + width - 26, y + 44 - Math.round(part * 24), { ...TITLE_STYLE, scale: 3, align: "center" });
   }
 
   // --- Behind the counter -------------------------------------------------------
@@ -613,6 +605,18 @@
     return isMaxed(economy, id) ? [now] : [now, `→ ${show(effectOf(id, level + 1))}`];
   }
 
+  // The heading of the bubble: which upgrade, how many he has and when it doubles. Null
+  // for the other buttons.
+  function aboutUpgrade({ selected, economy }) {
+    if (!selected?.startsWith("buy:")) {
+      return null;
+    }
+    const id = selected.slice(4);
+    const level = economy.levels[id];
+    const milestone = nextMilestone(id, level);
+    return { name: UPGRADES[id].label, level: `Level ${level}${milestone ? `, ×2 at ${milestone}` : ""}` };
+  }
+
   // How the shopkeeper sits still without looking stuffed. Returns the row of his picture
   // (0 smiling, 1 nose twitch, 2 eyes open, 3 hand up) and whether he has breathed out,
   // 0 or 1. The odd lengths keep it from looking like a pattern.
@@ -641,26 +645,29 @@
     // A purchase can change his words. He does not say those aloud, so they show at once.
     const letters = words === memory.spoken ? lettersSaid(words, seconds) : words.length;
     const counterY = height - COUNTER_HEIGHT;
-    const x = layout.left + 6;
-    // His lowest rows are behind the counter; in a low picture he stoops, so his
-    // hat (the picture has empty rows above it) stays clear of the price tags.
-    const shelfEnd = layout.header + layout.shelves * layout.shelfPitch;
-    const y = Math.max(counterY + 8 - KEEPER.height, shelfEnd - EMPTY_ABOVE_KEEPER);
-    if (art.ready("shopkeeperBig")) {
-      const { row, breath } = keeperPose(time, time - Math.max(-Infinity, ...Object.values(memory.boughtAt)));
-      const [column, cell] = [talking ? KEEPER.width : 0, row * KEEPER.height];
-      // Breathing: everything above his lap sinks a little, the rest stays put.
-      const lap = KEEPER.height - KEEPER_LAP;
-      context.drawImage(art.images.shopkeeperBig, column, cell + lap, KEEPER.width, KEEPER_LAP, x, y + lap, KEEPER.width, KEEPER_LAP);
-      context.drawImage(art.images.shopkeeperBig, column, cell, KEEPER.width, lap, x, y + breath * BREATH, KEEPER.width, lap);
+    const floor = counterY + BEHIND_COUNTER;
+    const middle = layout.keeper.x + layout.keeper.width / 2;
+    const name = ["shopkeeperHuge", "shopkeeperBig"].find((candidate) => art.ready(candidate));
+    if (name) {
+      const pose = keeperPose(time, time - Math.max(-Infinity, ...Object.values(memory.boughtAt)));
+      drawKeeperPicture(context, art.images[name], middle, floor, pose, talking);
     } else {
-      drawPlainKeeper(context, x, y, talking);
+      drawPlainKeeper(context, middle - 80, floor - 144, talking);
     }
     drawCounter(context, art, width, counterY);
-    // Beside his raised hand, level with his nose.
-    const bubbleX = x + KEEPER.width - 20;
-    const lantern = layout.inside >= ROOM_FOR_LANTERN ? 50 : 6;
-    drawKeeperBubble(context, { words, letters, facts: upgradeFacts(session) }, bubbleX, y + 76, layout.ledger.x - lantern - bubbleX);
+    drawKeeperBubble(context, { words, letters, facts: upgradeFacts(session), about: aboutUpgrade(session) }, layout.keeper, keeperBubbleRoom(layout, height));
+  }
+
+  // Both his pictures have the same cells: mouth closed and open, four poses down. He is
+  // never enlarged; a smaller picture stands on the same floor.
+  function drawKeeperPicture(context, picture, middle, floor, { row, breath }, talking) {
+    const [width, height] = [picture.naturalWidth / 2, picture.naturalHeight / 4];
+    const [column, cell] = [talking ? width : 0, row * height];
+    const [x, y] = [middle - width / 2, floor - height];
+    // Breathing: everything above his lap sinks a little, the rest stays put.
+    const lap = Math.round(height * KEEPER.lap);
+    context.drawImage(picture, column, cell + height - lap, width, lap, x, floor - lap, width, lap);
+    context.drawImage(picture, column, cell, width, height - lap, x, y + breath * BREATH, width, height - lap);
   }
 
   // A mole made of blocks, until the real picture has loaded.
@@ -691,8 +698,6 @@
     drawBeam(context, 0, y, width, 13);
   }
 
-  const FACT_LINE = 11;
-
   // The part of each wrapped line that has been said after so many letters. The
   // space or line break between two lines counts as one letter.
   function saidLines(lines, letters) {
@@ -704,52 +709,79 @@
     });
   }
 
-  // His bubble stands beside him, with its tail towards his mouth: first what the
-  // upgrade does, in strong letters, then what he thinks of it. The
-  // bubble has its full size from the start and `letters` of the words are written.
-  function drawKeeperBubble(context, { words, letters, facts }, x, mouthY, roomWidth) {
-    const lines = wrapText(words, Math.min(200, roomWidth - 26));
-    const factsHeight = facts.length ? facts.length * FACT_LINE + 4 : 0;
-    const width = Math.max(...lines.map((line) => textWidth(line)), ...facts.map((fact) => textWidth(fact, { bold: true }))) + 16;
-    const height = factsHeight + lines.length * FACT_LINE + 9;
-    const bubble = { x: x + 8, y: mouthY - Math.round(height / 2), width, height };
-    drawBubbleBody(context, bubble);
-    const middle = bubble.x + width / 2;
-    facts.forEach((fact, index) => drawText(context, fact, middle, bubble.y + 6 + index * FACT_LINE, { align: "center", bold: true, outline: null, color: index ? INK_TONES.good : COLOURS.ink }));
+  const BUBBLE_SIDE = 8; // free space beside the bubble
+  const BUBBLE_TAIL = 10;
+
+  // Where his bubble may be: from below the shop's name down to his hat.
+  function keeperBubbleRoom({ header }, height) {
+    const hat = height - COUNTER_HEIGHT + BEHIND_COUNTER - Math.round(KEEPER.height * (1 - KEEPER.aboveHat));
+    return { top: header + 14, bottom: hat - 3 - BUBBLE_TAIL };
+  }
+
+  // Divides what is in the bubble over lines: his own words, the strong lines about the
+  // upgrade above them, and how high all of it is.
+  function measureKeeperBubble({ words, facts, about }, width) {
+    const lines = wrapText(words, width - 20);
+    const strong = facts.flatMap((fact, index) => wrapText(fact, width - 20, { bold: true }).map((text) => ({ text, color: index ? INK_TONES.good : COLOURS.ink })));
+    const headHeight = about ? 38 + strong.length * BUBBLE_LINE + 5 : 0;
+    return { lines, strong, headHeight, height: headHeight + bubbleHeight(lines.length) };
+  }
+
+  // His bubble hangs above him, its tail at his hat, as high as it needs to be between
+  // `top` and `bottom`. First the upgrade's name, level and what it does, then what he
+  // thinks of it. It has its full size from the start and `letters` of the words are written.
+  function drawKeeperBubble(context, { words, letters, facts, about }, place, { top, bottom }) {
+    const width = place.width - BUBBLE_SIDE * 2;
+    const middle = place.x + place.width / 2;
+    const { lines, strong, headHeight, height } = measureKeeperBubble({ words, facts, about }, width);
+    const y = Math.max(top, bottom - height);
+    drawBubbleBody(context, { x: middle - width / 2, y, width, height });
+    if (about) {
+      drawText(context, about.name, middle, y + BUBBLE_TOP, { align: "center", bold: true, scale: 2, outline: null, color: "#8a3d08" });
+      drawText(context, about.level, middle, y + 28, { align: "center", outline: null, color: INK_TONES.quiet });
+      strong.forEach(({ text, color }, index) => drawText(context, text, middle, y + 46 + index * BUBBLE_LINE, { align: "center", bold: true, outline: null, color }));
+      box(context, "#d5d3e6", middle - width / 2 + 14, y + headHeight + 2, width - 28, 1);
+    }
     saidLines(lines, letters).forEach((said, index) => {
       // Each line starts where the whole line will, so the letters do not slide.
       const left = middle - textWidth(lines[index]) / 2;
-      drawText(context, said, left, bubble.y + 6 + factsHeight + index * FACT_LINE, { outline: null, color: INK_TONES.quiet });
+      drawText(context, said, left, y + BUBBLE_TOP + headHeight + index * BUBBLE_LINE, { outline: null, color: INK_TONES.quiet });
     });
-    for (let step = 0; step < 8; step += 1) {
-      const half = Math.floor((8 - step) / 2);
-      box(context, COLOURS.ink, bubble.x + 1 - step, mouthY - half - 2, 1, half * 2 + 5);
-      box(context, "#ffffff", bubble.x + 1 - step, mouthY - half, 1, half * 2 + 1);
+    for (let step = 0; step < BUBBLE_TAIL; step += 1) {
+      const half = Math.floor((BUBBLE_TAIL - step) / 2);
+      box(context, COLOURS.ink, middle - half - 2, y + height - 2 + step, half * 2 + 5, 1);
+      box(context, "#ffffff", middle - half, y + height - 2 + step, half * 2 + 1, 1);
     }
   }
 
-  // The mortgage: how much is left, how far he has come and what is due when.
-  function drawLedger(context, art, economy, { x, y, width, height }) {
-    drawPanel(context, art, x, y, width, height);
-    const [left, right, middle] = [x + 13, x + width - 13, x + width / 2];
-    if (economy.mortgage <= 0) {
-      drawText(context, "Mortgage paid!", middle, y + 18, { ...TITLE_STYLE, scale: 2, align: "center" });
-      drawText(context, "The hole is yours. Congratulations?", middle, y + 44, { align: "center" });
-      return;
-    }
-    drawText(context, "Mortgage", left, y + 11, { bold: true });
-    drawText(context, formatFullMoney(economy.mortgage), right, y + 11, { bold: true, align: "right", color: COLOURS.gold });
-    const taken = economy.repossessed;
-    if (taken.length) { // more urgent than how far he has come
-      drawText(context, `The Bailiff has your ${taken.join(" and ")}.`, left, y + 22, { color: COLOURS.bad });
-    } else {
-      drawBar(context, left - 1, y + 21, width - 24, 8, 1 - economy.mortgage / STARTING_MORTGAGE, "#4fae34", "#a5ec6a");
-    }
+  // What the bank wants next, short enough for the mortgage box.
+  function billWords(economy) {
     const bill = nextPayment(economy);
     const shifts = economy.shiftsUntilPayment;
-    const when = shifts <= 1 ? "after the next shift" : `in ${shifts} shifts`;
-    drawText(context, bill > 0 ? `Next bill: ${formatMoney(bill)} ${when}` : "Next bill: paid", left, y + 32, { color: bill > 0 && shifts <= 1 ? COLOURS.bad : COLOURS.text });
+    return bill > 0 ? `Bill: ${formatMoney(bill)} ${shifts <= 1 ? "after this shift" : `in ${shifts} shifts`}` : "Next bill: paid";
   }
 
-  Object.assign(PocketMiner, { drawScreen, paymentLines, countedMoney, nextMilestone, keeperPose, keeperWords, saidLines, upgradeFacts });
+  // The mortgage: how much is left, how far he has come and what is due when. Its buttons
+  // are on the right.
+  function drawLedger(context, art, economy, { ledger: { x, y, width, height }, ledgerText }) {
+    drawPanel(context, art, x, y, width, height);
+    const left = x + 14;
+    const right = left + ledgerText;
+    if (economy.mortgage <= 0) {
+      drawText(context, "Mortgage paid! The hole is yours.", x + width / 2, y + 26, { ...TITLE_STYLE, scale: 2, align: "center" });
+      return;
+    }
+    drawText(context, "Mortgage", left, y + 13, { bold: true });
+    drawText(context, formatFullMoney(economy.mortgage), right, y + 13, { bold: true, align: "right", color: COLOURS.gold });
+    const taken = economy.repossessed;
+    if (taken.length) { // more urgent than how far he has come
+      drawText(context, `Seized: ${taken.join(", ")}`, left, y + 27, { color: COLOURS.bad });
+    } else {
+      drawBar(context, left, y + 27, ledgerText, 9, 1 - economy.mortgage / STARTING_MORTGAGE, "#4fae34", "#a5ec6a");
+    }
+    const urgent = nextPayment(economy) > 0 && economy.shiftsUntilPayment <= 1;
+    drawText(context, billWords(economy), left, y + 41, { color: urgent ? COLOURS.bad : COLOURS.text });
+  }
+
+  Object.assign(PocketMiner, { drawScreen, paymentLines, countedMoney, nextMilestone, aboutUpgrade, billWords, keeperBubbleRoom, measureKeeperBubble, keeperPose, keeperWords, saidLines, upgradeFacts });
 })();

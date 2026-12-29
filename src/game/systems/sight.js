@@ -5,7 +5,7 @@
 (() => {
   const { BLOCK, centreOf } = PocketMiner;
 
-  const LAMP_REACH = 8; // blocks
+  const LAMP_REACH = 7; // blocks
   const DARK_REACH = 4; // after the Bailiff has taken the lamp
 
   // How far the lamp shines, in blocks.

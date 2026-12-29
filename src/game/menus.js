@@ -10,7 +10,7 @@
 
   // Buttons below each other in the middle of the picture. `lower` moves them
   // down to make room for the heading and text the screen puts above them.
-  function column(buttons, width, height, { buttonWidth = 230, buttonHeight = 22, gap = 5, lower = 0 } = {}) {
+  function column(buttons, width, height, { buttonWidth = 320, buttonHeight = 32, gap = 7, lower = 0 } = {}) {
     const total = buttons.length * (buttonHeight + gap) - gap;
     const top = Math.round((height - total) / 2) + lower;
     return buttons.map((button, index) => ({
@@ -18,8 +18,8 @@
     }));
   }
 
-  const TITLE_BUTTON = { width: 156, height: 30, gap: 6 };
-  const TITLE_FOOTER = 34; // the line with the controls, and some air above it
+  const TITLE_BUTTON = { width: 190, height: 36, gap: 8 };
+  const TITLE_FOOTER = 44; // the line with the controls, and some air above it
 
   // The title's buttons stand in the lower left corner, because the name of the
   // game is above them and the miner's face is in the middle.
@@ -43,114 +43,101 @@
     { id: "toggle:shake", label: "Screen shake", on: settings.shake },
   ];
 
-  const SHOP_HEADER = 26; // the beam, the sign and the money
-  const COUNTER_ROOM = 150; // the shopkeeper, the way to the skills, the counter and the mortgage
-  const SHOP_SIDE = 16; // the posts at both sides
-  const WIDEST_SHOP = 900; // on very wide screens the goods stay together
-  const CARD_GAP = 6;
-  const TALLEST_CARD = 84; // higher shelves show more wall and lantern light instead
-  const LOWEST_SHELF = 81; // from one shelf to the next: a name, a picture and a price
-  const TALLEST_SHELF = 180;
-  const PAY_GAP = 6;
-  const LEAVE_WIDTH = 92; // the button back to the title, smaller than the one that goes on
+  const SHOP_HEADER = 32; // the beam, the sign and the money
+  const KEEPER_ROOM = 230; // the left side belongs to the shopkeeper and what he says
+  const COLUMNS = 5;
+  const SHELVES = 2;
+  const CARD = Object.freeze({ width: 104, height: 137, gap: 2 }); // a name, a picture of 96 and a price tag
+  const LEDGER = Object.freeze({ height: 64, side: 14 }); // side: its frame and some air
+  const PAY = Object.freeze({ next: 108, all: 136, height: 28, gap: 8 });
+  const EXIT = Object.freeze({ skills: 150, leave: 130, height: 38, gap: 6 }); // the way on gets the rest
+  const SHOP_FOOT = 12; // the counter's edge below the lowest buttons
 
-  // The shop is two shelves of five goods with the counter below them. A
-  // picture taller than it is wide gets four shorter shelves instead.
+  // The shopkeeper stands on the left. On the right are two shelves of five goods, with
+  // the mortgage and the ways out below them. A higher picture moves the shelves apart.
   function shopLayout(width, height) {
-    const shelves = height > width ? 4 : 2;
-    const columns = Math.ceil(Object.keys(UPGRADES).length / shelves);
-    const inside = Math.min(width, WIDEST_SHOP) - SHOP_SIDE * 2;
-    const left = Math.round((width - inside) / 2);
-    // Room to spare is shared: a little more for the shelves than for the counter.
-    const spare = Math.max(0, height - SHOP_HEADER - COUNTER_ROOM - LOWEST_SHELF * shelves);
-    const shelfPitch = Math.min(TALLEST_SHELF, LOWEST_SHELF + Math.floor((spare * 0.6) / shelves));
-    const ledgerWidth = 250;
+    const left = KEEPER_ROOM + CARD.gap;
+    const inside = COLUMNS * (CARD.width + CARD.gap) - CARD.gap;
+    const exits = height - SHOP_FOOT - EXIT.height;
+    const ledger = { x: left, y: exits - EXIT.gap - LEDGER.height, width: inside, height: LEDGER.height };
     return {
-      columns, shelves, left, inside, shelfPitch, header: SHOP_HEADER, gap: CARD_GAP,
-      cardWidth: Math.floor((inside - CARD_GAP * (columns - 1)) / columns),
-      cardHeight: Math.min(TALLEST_CARD, shelfPitch - 2),
-      // The mortgage lies at the bottom right, with the way out below it.
-      ledger: { x: left + inside - ledgerWidth, y: height - 109, width: ledgerWidth, height: 72 },
+      columns: COLUMNS, shelves: SHELVES, left, inside, header: SHOP_HEADER, gap: CARD.gap,
+      shelfPitch: Math.floor((ledger.y - EXIT.gap - SHOP_HEADER) / SHELVES),
+      cardWidth: CARD.width, cardHeight: CARD.height, ledger, exits,
+      keeper: { x: 0, width: KEEPER_ROOM },
+      // What is left of the mortgage box for words, beside its buttons.
+      ledgerText: inside - LEDGER.side * 2 - PAY.next - PAY.all - PAY.gap - 10,
     };
   }
 
   function shopCards(economy, layout) {
-    const ids = Object.keys(UPGRADES);
-    return ids.map((id, index) => {
-      const shelf = Math.floor(index / layout.columns);
-      const onShelf = Math.min(layout.columns, ids.length - shelf * layout.columns);
-      const emptyWidth = (layout.columns - onShelf) * (layout.cardWidth + CARD_GAP);
-      return {
-        id: `buy:${id}`, upgrade: id,
-        x: layout.left + Math.floor(emptyWidth / 2) + (index % layout.columns) * (layout.cardWidth + CARD_GAP),
-        y: layout.header + (shelf + 1) * layout.shelfPitch - layout.cardHeight,
-        width: layout.cardWidth, height: layout.cardHeight,
-        disabled: isMaxed(economy, id) || economy.money < priceOf(id, economy.levels[id]),
-      };
-    });
+    return Object.keys(UPGRADES).map((id, index) => ({
+      id: `buy:${id}`, upgrade: id,
+      x: layout.left + (index % COLUMNS) * (CARD.width + CARD.gap),
+      y: layout.header + (Math.floor(index / COLUMNS) + 1) * layout.shelfPitch - CARD.height,
+      width: CARD.width, height: CARD.height,
+      disabled: isMaxed(economy, id) || economy.money < priceOf(id, economy.levels[id]),
+    }));
   }
 
   function shopItems({ economy }, width, height) {
     // Read late, because the font file is loaded after this one.
     const { formatMoney } = PocketMiner;
     const layout = shopLayout(width, height);
-    const { ledger } = layout;
+    const { ledger, left, inside } = layout;
     const bill = nextPayment(economy); // 0 when he has already paid ahead
-    const payments = [
-      economy.mortgage > 0 && bill > 0 && { id: "payNext", label: `Pay ${formatMoney(Math.min(bill, economy.money || bill))}` },
-      economy.mortgage > 0 && { id: "payAll", label: "Pay all I have" },
-    ].filter(Boolean);
-    const payWidth = Math.floor((ledger.width - 24 - PAY_GAP * (payments.length - 1)) / payments.length);
-    const bottom = { y: ledger.y + ledger.height + 5, height: 28 };
+    const pay = { y: ledger.y + (LEDGER.height - PAY.height) / 2, height: PAY.height, disabled: economy.money < 1 };
+    const payAllX = left + inside - LEDGER.side - PAY.all;
+    const exit = { y: layout.exits, height: EXIT.height };
+    const digX = left + EXIT.skills + EXIT.leave + EXIT.gap * 2;
     return [
       ...shopCards(economy, layout),
-      ...payments.map((payment, index) => ({
-        ...payment, x: ledger.x + 12 + index * (payWidth + PAY_GAP), y: ledger.y + ledger.height - 29, width: payWidth, height: 20, disabled: economy.money < 1,
-      })),
-      { id: "toSkills", label: "Special skills", important: economy.teeth > 0, x: ledger.x, y: ledger.y - 34, width: ledger.width, height: 28 },
-      { id: "toTitle", label: "Call it a day", x: ledger.x, width: LEAVE_WIDTH, ...bottom },
-      { id: "nextShift", label: "Go dig!", important: true, x: ledger.x + LEAVE_WIDTH + 8, width: ledger.width - LEAVE_WIDTH - 8, ...bottom },
-    ];
+      economy.mortgage > 0 && bill > 0 && { id: "payNext", label: `Pay ${formatMoney(Math.min(bill, economy.money || bill))}`, x: payAllX - PAY.gap - PAY.next, width: PAY.next, ...pay },
+      economy.mortgage > 0 && { id: "payAll", label: "Pay all I have", x: payAllX, width: PAY.all, ...pay },
+      { id: "toSkills", label: "Special skills", important: economy.teeth > 0, x: left, width: EXIT.skills, ...exit },
+      { id: "toTitle", label: "Call it a day", x: left + EXIT.skills + EXIT.gap, width: EXIT.leave, ...exit },
+      { id: "nextShift", label: "Go dig!", important: true, x: digX, width: left + inside - digX, ...exit },
+    ].filter(Boolean);
   }
 
   const MENUS = {
     title(session, width, height) {
       if (session.confirmingNewGame) {
-        return column([{ id: "cancelNewGame", label: "Keep my mine" }, { id: "newGame", label: "Start over, lose everything" }], width, height, { lower: 34 });
+        return column([{ id: "cancelNewGame", label: "Keep my mine" }, { id: "newGame", label: "Start over, lose everything" }], width, height, { lower: 56 });
       }
       return titleItems(session, width, height);
     },
-    options: (session, width, height) => column([...settingItems(session), { id: "closeOptions", label: "Back" }], width, height, { lower: 8 }),
+    options: (session, width, height) => column([...settingItems(session), { id: "closeOptions", label: "Back" }], width, height, { lower: 10 }),
     // Giving up costs the same as missing the lift, so the button says so.
     pause: (session, width, height) => column([
       { id: "resume", label: "Back to work", important: true }, ...settingItems(session), { id: "giveUp", label: "Give up, lose half the bag" },
-    ], width, height, { lower: 8 }),
-    result: (session, width, height) => [{ id: "toShop", label: "To the shop", important: true, x: Math.round(width / 2) - 95, y: height - 38, width: 190, height: 30 }],
+    ], width, height, { lower: 10 }),
+    result: (session, width, height) => [{ id: "toShop", label: "To the shop", important: true, x: Math.round(width / 2) - 125, y: height - 50, width: 250, height: 40 }],
     shop: shopItems,
     chest: chestItems,
     skills: skillItems,
   };
 
-  const SKILL_CARD = Object.freeze({ width: 174, height: 270, gap: 10 });
+  const SKILL_CARD = Object.freeze({ width: 146, height: 312, gap: 5 });
 
   // One card for every big skill, and the ways out below them.
   function skillItems({ economy }, width, height) {
     const ids = Object.keys(SKILLS);
     const total = ids.length * (SKILL_CARD.width + SKILL_CARD.gap) - SKILL_CARD.gap;
     const left = Math.round((width - total) / 2);
-    const top = Math.round((height - SKILL_CARD.height) / 2) + 16;
-    const bottom = { y: top + SKILL_CARD.height + 44, height: 30 };
+    const top = Math.round((height - SKILL_CARD.height) / 2) + 6;
+    const bottom = { y: top + SKILL_CARD.height + 9, height: 36 };
     return [
       ...ids.map((id, index) => ({
         id: `skill:${id}`, skill: id, disabled: !canBuySkill(economy, id),
         x: left + index * (SKILL_CARD.width + SKILL_CARD.gap), y: top, width: SKILL_CARD.width, height: SKILL_CARD.height,
       })),
-      { id: "toShop", label: "Back to the shop", x: left, width: 200, ...bottom },
-      { id: "nextShift", label: "Go dig!", important: true, x: left + total - 200, width: 200, ...bottom },
+      { id: "toShop", label: "Back to the shop", x: left, width: 220, ...bottom },
+      { id: "nextShift", label: "Go dig!", important: true, x: left + total - 220, width: 220, ...bottom },
     ];
   }
 
-  const PRIZE_CARD = Object.freeze({ width: 150, height: 148, gap: 14 });
+  const PRIZE_CARD = Object.freeze({ width: 214, height: 246, gap: 14 });
 
   // The three cards of a golden chest, side by side.
   function chestItems({ shift }, width, height) {
@@ -159,7 +146,7 @@
     return options.map((option, index) => ({
       id: `pick:${index}`, prize: option,
       x: Math.round((width - total) / 2) + index * (PRIZE_CARD.width + PRIZE_CARD.gap),
-      y: Math.round((height - PRIZE_CARD.height) / 2) + 22,
+      y: Math.round((height - PRIZE_CARD.height) / 2) + 26,
       width: PRIZE_CARD.width, height: PRIZE_CARD.height,
     }));
   }

@@ -6,7 +6,7 @@
 // Pictures come from art.js. Any of them may be missing, so each function here
 // asks `art.ready` first and otherwise paints something simple of the same size.
 (() => {
-  const { UPGRADES, drawText, textWidth, wrapText } = PocketMiner;
+  const { UPGRADES, drawText, textHeight, textWidth, wrapText } = PocketMiner;
 
   // One set of colours for the whole display, so the screens belong together.
   const COLOURS = Object.freeze({
@@ -114,7 +114,7 @@
   // Four gold corners around the chosen thing; they breathe slowly outwards.
   function drawBrackets(context, x, y, width, height, time = 0) {
     const out = 3 + (time % 0.8 < 0.4 ? 1 : 0);
-    const arm = Math.min(12, Math.floor(height / 3) + 2);
+    const arm = Math.min(16, Math.floor(height / 3) + 2);
     const [left, top, right, bottom] = [x - out, y - out, x + width + out, y + height + out];
     for (const [color, grow] of [[COLOURS.ink, 1], [COLOURS.gold, 0]]) {
       const g = grow;
@@ -153,18 +153,26 @@
     } else {
       box(context, COLOURS.ink, x + 2 * scale, y + 2 * scale, size - 4 * scale, size - 4 * scale);
       box(context, "#4d5a86", x + 3 * scale, y + 3 * scale, size - 6 * scale, size - 6 * scale);
-      drawText(context, UPGRADES[name].label[0], x + size / 2, y + size / 2 - 3.5 * scale, { scale, align: "center", bold: true });
+      drawText(context, UPGRADES[name].label[0], x + size / 2, y + size / 2 - textHeight(scale) / 2, { scale, align: "center", bold: true });
     }
   }
 
-  const GOODS_SIZE = 48;
+  const GOODS_SIZE = 96; // room every upgrade gets on a shelf or card
 
-  // An upgrade as a thing on a shelf, 48 x 48, for screens that show it closely.
+  // An upgrade as a thing on a shelf, for screens that show it closely. x and y are the
+  // corner of its 96 x 96 room. Smaller pictures stand in the middle of the same floor.
   function drawGoods(context, art, id, x, y) {
-    if (art.ready("goods")) {
-      context.drawImage(art.images.goods, ICON_ORDER.indexOf(id) * GOODS_SIZE, 0, GOODS_SIZE, GOODS_SIZE, x, y, GOODS_SIZE, GOODS_SIZE);
+    const copy = (name) => {
+      const size = art.images[name].naturalHeight; // the cells are square
+      const [left, top] = [x + (GOODS_SIZE - size) / 2, y + GOODS_SIZE - size];
+      context.drawImage(art.images[name], ICON_ORDER.indexOf(id) * size, 0, size, size, left, top, size, size);
+    };
+    if (art.ready("goodsBig")) {
+      copy("goodsBig");
+    } else if (art.ready("goods")) {
+      copy("goods");
     } else {
-      drawIcon(context, art, id, x, y, GOODS_SIZE / ICON_SIZE);
+      drawIcon(context, art, id, x + (GOODS_SIZE - ICON_SIZE * 2) / 2, y + GOODS_SIZE - ICON_SIZE * 2, 2);
     }
   }
 
@@ -196,7 +204,10 @@
     return BUTTON_LOOKS[important ? (selected ? "goSelected" : "go") : selected ? "selected" : "plain"];
   }
 
-  const BIG_BUTTON = 28; // from this height an important button gets big letters
+  const BIG_BUTTON = 32; // from this height an important button gets big letters
+
+  // The size of a button's letters, see SIZES in font.js.
+  const buttonScale = ({ important, label, width, height }) => (important && height >= BIG_BUTTON && textWidth(label, { scale: 2, bold: true }) <= width - 16 ? 2 : 1);
 
   // A thick wooden key. The chosen one is lighter, raised and has gold corners,
   // so it can be found without telling the colours apart.
@@ -204,33 +215,35 @@
     const { x, width, height } = item;
     const y = item.y - (selected ? 1 : 0);
     const look = lookOf(item, selected);
-    const depth = 3; // how thick the button looks from the front
+    const depth = 4; // how thick the button looks from the front
     drawPlate(context, x, y, width, height + (selected ? 1 : 0), COLOURS.ink);
     box(context, look.edge, x + 2, y + 2, width - 4, height - 4);
     box(context, look.face, x + 2, y + 2, width - 4, height - 4 - depth);
     box(context, look.light, x + 2, y + 2, width - 4, 1);
     box(context, look.light, x + 2, y + 2, 1, height - 4 - depth);
-    const scale = item.important && height >= BIG_BUTTON ? 2 : 1;
-    const textY = y + Math.round((height - depth - 7 * scale) / 2);
+    const scale = buttonScale(item);
+    const textY = y + Math.round((height - depth - textHeight(scale)) / 2);
     const color = item.disabled ? "#a9a4c2" : "#ffffff";
     if (item.on === undefined) {
       drawText(context, item.label, x + width / 2, textY, { align: "center", bold: true, color, scale });
     } else {
-      drawText(context, item.label, x + 12, textY, { bold: true, color });
-      drawSwitch(context, x + width - 58, y + Math.round((height - depth - 13) / 2) + 1, item.on);
+      drawText(context, item.label, x + 16, textY, { bold: true, color });
+      drawSwitch(context, x + width - 84, y + Math.round((height - depth - SWITCH_HEIGHT) / 2), item.on);
     }
     if (selected) {
       drawBrackets(context, x, y, width, height, time);
     }
   }
 
-  // An on/off switch: the knob moves, and the word is written beside it.
+  const SWITCH_HEIGHT = 18;
+
+  // An on/off switch, 72 pixels wide with its word: the knob moves, and the word is written beside it.
   function drawSwitch(context, x, y, on) {
-    drawText(context, on ? "ON" : "OFF", x + 20, y + 3, { align: "right", bold: true, color: on ? COLOURS.good : COLOURS.quiet });
-    box(context, COLOURS.ink, x + 24, y, 26, 13);
-    box(context, on ? "#3fa52c" : "#4b4866", x + 25, y + 1, 24, 11);
-    box(context, COLOURS.metalLight, x + (on ? 38 : 25), y + 1, 11, 11);
-    box(context, COLOURS.metal, x + (on ? 38 : 25), y + 9, 11, 3);
+    drawText(context, on ? "ON" : "OFF", x + 28, y + 4, { align: "right", bold: true, color: on ? COLOURS.good : COLOURS.quiet });
+    box(context, COLOURS.ink, x + 34, y, 38, SWITCH_HEIGHT);
+    box(context, on ? "#3fa52c" : "#4b4866", x + 35, y + 1, 36, SWITCH_HEIGHT - 2);
+    box(context, COLOURS.metalLight, x + (on ? 55 : 35), y + 1, 16, SWITCH_HEIGHT - 2);
+    box(context, COLOURS.metal, x + (on ? 55 : 35), y + 13, 16, 4);
   }
 
   // --- Which button does what -------------------------------------------------
@@ -252,38 +265,34 @@
   });
   // The colours printed on the usual controller.
   const ROUND_COLOURS = Object.freeze({ A: "#3f9e2f", B: "#d23a2e", X: "#2f6fe0", Y: "#d99a00" });
-  const ROUND_WIDTHS = [5, 9, 11, 11, 13, 13, 13, 13, 13, 11, 11, 9, 5];
-  const MARK_HEIGHT = 14;
-  const MARK_GAP = 2;
+  const MARK_HEIGHT = 18; // also the width of a round button
+  const MOUSE_WIDTH = 14;
+  const MARK_GAP = 3;
 
-  const markWidth = (mark) => (mark.round ? 13 : mark.mouse ? 11 : Math.max(13, textWidth(mark.key, { bold: true }) + 8));
+  const markWidth = (mark) => (mark.round ? MARK_HEIGHT : mark.mouse ? MOUSE_WIDTH : Math.max(MARK_HEIGHT, textWidth(mark.key, { bold: true }) + 10));
 
   function drawMark(context, mark, x, y) {
     if (mark.round) {
-      ROUND_WIDTHS.forEach((width, row) => {
-        box(context, COLOURS.ink, x + (13 - width) / 2, y + row, width, 1);
-        if (row > 0 && row < 12) {
-          box(context, ROUND_COLOURS[mark.round], x + (13 - width) / 2 + 1, y + row, width - 2, 1);
-        }
-      });
-      drawText(context, mark.round, x + 4, y + 3, { outline: null, color: "#ffffff" });
+      drawDisc(context, x, y, COLOURS.ink, 1, 0);
+      drawDisc(context, x, y, ROUND_COLOURS[mark.round], 1, 1);
+      drawText(context, mark.round, x + 5, y + 4, { outline: null, color: "#ffffff" });
     } else if (mark.mouse) {
-      drawPlate(context, x, y, 11, 14, COLOURS.ink);
-      box(context, COLOURS.metalLight, x + 1, y + 2, 9, 10);
-      box(context, COLOURS.ink, x + 5, y + 1, 1, 5);
-      box(context, COLOURS.ink, x + 1, y + 6, 9, 1);
-      box(context, COLOURS.alarm, x + (mark.mouse === "left" ? 1 : 6), y + 2, 4, 4);
+      drawPlate(context, x, y, MOUSE_WIDTH, MARK_HEIGHT, COLOURS.ink);
+      drawPlate(context, x + 1, y + 1, MOUSE_WIDTH - 2, MARK_HEIGHT - 2, COLOURS.metalLight);
+      box(context, COLOURS.ink, x + 6, y + 1, 2, 7);
+      box(context, COLOURS.ink, x + 1, y + 7, MOUSE_WIDTH - 2, 1);
+      box(context, COLOURS.alarm, x + (mark.mouse === "left" ? 2 : 8), y + 2, 4, 5);
     } else {
       const width = markWidth(mark);
       drawPlate(context, x, y, width, MARK_HEIGHT, COLOURS.ink);
-      box(context, COLOURS.metal, x + 1, y + 2, width - 2, 10);
-      box(context, "#f4f1ff", x + 2, y + 1, width - 4, 9);
+      box(context, COLOURS.metal, x + 1, y + 2, width - 2, MARK_HEIGHT - 4);
+      box(context, "#f4f1ff", x + 2, y + 1, width - 4, 14);
       drawText(context, mark.key, x + width / 2, y + 2, { align: "center", outline: null, color: COLOURS.ink, bold: true });
     }
   }
 
   const marksWidth = (marks) => marks.reduce((sum, mark) => sum + markWidth(mark) + MARK_GAP, -MARK_GAP);
-  const hintWidth = ({ action, text }, device) => marksWidth(BUTTON_MARKS[device][action]) + 5 + textWidth(text);
+  const hintWidth = ({ action, text }, device) => marksWidth(BUTTON_MARKS[device][action]) + 6 + textWidth(text);
 
   // One hint: the buttons for an action and what they do, e.g. "(X) [RT] dig".
   function drawHint(context, hint, device, x, y) {
@@ -292,7 +301,7 @@
       drawMark(context, mark, left, y);
       left += markWidth(mark) + MARK_GAP;
     }
-    drawText(context, hint.text, left + 3, y + 3);
+    drawText(context, hint.text, left + 3, y + 4);
   }
 
   // Several hints in the middle of a line. They go on more lines if they must.
@@ -300,13 +309,14 @@
     for (const [index, line] of hintLines(hints, device, width).entries()) {
       let x = Math.round(centre - line.width / 2);
       for (const hint of line.hints) {
-        drawHint(context, hint, device, x, y + index * (MARK_HEIGHT + 4));
+        drawHint(context, hint, device, x, y + index * HINT_LINE);
         x += hintWidth(hint, device) + HINT_GAP;
       }
     }
   }
 
-  const HINT_GAP = 14;
+  const HINT_GAP = 18;
+  const HINT_LINE = MARK_HEIGHT + 6; // from one line of hints to the next
 
   function hintLines(hints, device, width) {
     const lines = [];
@@ -328,8 +338,8 @@
   // A fat arrowhead pointing along (dx, dy), which must have length 1. Each
   // pixel is tested against the triangle, so any direction stays sharp.
   function drawArrow(context, centreX, centreY, dx, dy, color) {
-    const reach = 13;
-    for (const [paint, size] of [[COLOURS.ink, 11], [color, 8]]) {
+    const reach = 17;
+    for (const [paint, size] of [[COLOURS.ink, 15], [color, 11]]) {
       context.fillStyle = paint;
       for (let y = -reach; y <= reach; y += 1) {
         for (let x = -reach; x <= reach; x += 1) {
@@ -343,16 +353,20 @@
     }
   }
 
-  const BUBBLE_TEXT_WIDTH = 150;
-  const BUBBLE_LINE = 11; // from one line of text to the next
-  const TAIL = 7;
+  const BUBBLE_TEXT_WIDTH = 210;
+  const BUBBLE_LINE = 16; // from one line of text to the next
+  const BUBBLE_TOP = 8; // from the edge of the bubble to the first letters
+  const TAIL = 9;
+
+  // Room for so many lines of text, with the last one's hanging tails.
+  const bubbleHeight = (lines) => lines * BUBBLE_LINE + BUBBLE_TOP + 5;
 
   // Where a bubble lies when its tail points at (x, y): above that point if
   // there is room, otherwise below it, and always inside the picture.
   function placeBubble(text, x, y, { width, height }) {
-    const lines = wrapText(text, Math.min(BUBBLE_TEXT_WIDTH, width - 24));
-    const w = Math.max(...lines.map((line) => textWidth(line))) + 16;
-    const h = lines.length * BUBBLE_LINE + 9;
+    const lines = wrapText(text, Math.min(BUBBLE_TEXT_WIDTH, width - 32));
+    const w = Math.max(...lines.map((line) => textWidth(line))) + 24;
+    const h = bubbleHeight(lines.length);
     const above = y - TAIL - h >= 2;
     const left = Math.round(Math.max(2, Math.min(width - w - 2, x - w / 2)));
     const top = Math.round(Math.max(2, Math.min(height - h - 2, above ? y - TAIL - h : y + TAIL)));
@@ -362,9 +376,9 @@
   function drawSpeechBubble(context, text, x, y, picture) {
     const bubble = placeBubble(text, x, y, picture);
     // The tail stays clear of the bubble's round corners.
-    const tailX = Math.round(Math.max(bubble.x + 8, Math.min(bubble.x + bubble.width - 9, x)));
+    const tailX = Math.round(Math.max(bubble.x + 10, Math.min(bubble.x + bubble.width - 11, x)));
     drawBubbleBody(context, bubble);
-    bubble.lines.forEach((line, index) => drawText(context, line, bubble.x + bubble.width / 2, bubble.y + 6 + index * BUBBLE_LINE, { align: "center", color: COLOURS.ink, outline: null }));
+    bubble.lines.forEach((line, index) => drawText(context, line, bubble.x + bubble.width / 2, bubble.y + BUBBLE_TOP + index * BUBBLE_LINE, { align: "center", color: COLOURS.ink, outline: null }));
     for (let row = 0; row < TAIL; row += 1) {
       const half = Math.floor((TAIL - row) / 2);
       const line = bubble.above ? bubble.y + bubble.height - 2 + row : bubble.y + 1 - row;
@@ -381,7 +395,7 @@
   }
 
   Object.assign(PocketMiner, {
-    COLOURS, TITLE_STYLE, BUTTON_MARKS, box, speckle, drawBeam, drawBolt, drawPanel, drawPlate, drawBrackets, drawBar, drawIcon, drawGoods, drawButton,
-    drawHint, drawHints, hintWidth, hintLines, drawArrow, placeBubble, drawBubbleBody, drawSpeechBubble,
+    COLOURS, TITLE_STYLE, BUTTON_MARKS, BUBBLE_LINE, BUBBLE_TOP, GOODS_SIZE, HINT_LINE, box, speckle, drawBeam, drawBolt, drawPanel, drawPlate, drawBrackets, drawBar, drawIcon, drawGoods, buttonScale, drawButton,
+    drawHint, drawHints, hintWidth, hintLines, drawArrow, bubbleHeight, placeBubble, drawBubbleBody, drawSpeechBubble,
   });
 })();
