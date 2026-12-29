@@ -276,10 +276,10 @@ The targets, for the simulated player: 22 to 30 shifts for the first mine, at mo
 
 | Mine | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Shifts | 24.0 | 13.9 | 12.8 | 13.9 | 11.0 | 7.9 | 10.3 | 9.9 |
-| Of the first | 100% | 58% | 53% | 58% | 46% | 33% | 43% | 41% |
+| Shifts | 26.9 | 14.1 | 13.6 | 12.6 | 11.1 | 8.3 | 10.6 | 10.3 |
+| Of the first | 100% | 52% | 50% | 47% | 41% | 31% | 39% | 38% |
 
-A single mine can differ a lot: the first one took between 17 and 31 shifts. Seeds 1 to 16 took 27.7 shifts for the first mine. No game got stuck. The AI is weaker than a person, so only the ratios mean something.
+A single mine can differ a lot: the first one took between 17 and 38 shifts. No game got stuck. Before there were hearts, monsters and traps the first mine took 24.0 shifts with the same seeds. The AI is weaker than a person, so only the ratios mean something.
 
 How the first mine goes: the shale is reached in about shift 6, the basalt in about shift 18, and there is something to buy after nearly every shift until the last three to five, when everything goes to the bank.
 

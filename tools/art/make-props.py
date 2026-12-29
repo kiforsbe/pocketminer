@@ -1,7 +1,6 @@
-"""Puts together scenery, the shopkeeper, the estate agent, the stamping Bailiff, the icons,
-the screen parts and the title.
+"""Puts together scenery, the icons, the screen parts and the title.
 
-Run: python tools/art/make-props.py
+Run: python tools/art/make-props.py        (then: python tools/art/make-monsters.py shop, which adds the heart to the icons)
 Generated figures come from tools/art/source, already snapped to real pixels by
 snap-figures.py. Everything else is drawn here.
 """
@@ -24,7 +23,7 @@ def source(name):
 # --- Shop and screens ---------------------------------------------------------
 
 def icons():
-    """The ten upgrades in shop order, then the coin, each centred in 24x24."""
+    """The first ten upgrades in shop order, then the coin, each centred in 24x24."""
     names = ["pick", "mug", "bag", "coins", "boots", "ladder", "goat", "gloves", "clock", "lift", "coin"]
     sheet = blank(24 * len(names), 24)
     for i, name in enumerate(names):
@@ -36,168 +35,6 @@ def icons():
             raise ValueError(f"icon-{name} is too big for its cell")
         sheet.alpha_composite(icon, (i * 24 + (24 - icon.width) // 2, (24 - icon.height) // 2))
     return sheet
-
-
-def shopkeeper():
-    """Columns: mouth closed, mouth open. Rows: smiling, nose twitch, eyes open, hand up.
-
-    Every cell is the same picture with one small part changed, so he never jitters.
-    """
-    closed, opened = source("shopkeeper-closed"), source("shopkeeper-open")
-    mouth = (22, 28, 43, 38)
-    talking = closed.copy()
-    talking.paste(opened.crop(mouth), mouth[:2])
-    sheet = blank(160, 288)
-    for column, frame in enumerate((closed, talking)):
-        smiling = blank(80, 72)
-        smiling.alpha_composite(frame, ((80 - frame.width) // 2, 72 - frame.height))
-        for row, change in enumerate((None, twitch_nose, open_eyes, raise_hand)):
-            cell = smiling.copy()
-            if change:
-                change(cell)
-            sheet.alpha_composite(cell, (column * 80, row * 72))
-    return sheet
-
-
-def move_up(cell, box, pixels):
-    """Moves a part up; what it leaves behind stays, so no hole appears."""
-    part = cell.crop(box)
-    cell.alpha_composite(part, (box[0], box[1] - pixels))
-
-
-def twitch_nose(cell):
-    move_up(cell, (45, 34, 57, 42), 1)
-
-
-def open_eyes(cell):
-    skin = cell.getpixel((29, 41))
-    for x, y, width in ((31, 34, 7), (42, 33, 4)):
-        for dy in range(6):
-            for dx in range(width):
-                if sum(cell.getpixel((x + dx, y + dy))[:3]) < 150:  # only the dark lines of the smile
-                    cell.putpixel((x + dx, y + dy), skin)
-    for x, y in ((33, 35), (43, 34)):
-        rect(cell, x, y, 3, 4, "140a12")
-        dot(cell, x + 1, y, "fff4d6")
-
-
-def raise_hand(cell):
-    """Lifts hand and sleeve; the lowest rows stay, so the arm still reaches the counter."""
-    arm = cell.crop((58, 43, 74, 72))
-    cell.paste(blank(16, 26), (58, 43))
-    cell.alpha_composite(arm.crop((0, 0, 16, 26)), (58, 40))
-    cell.paste(arm.crop((0, 23, 9, 29)), (58, 66))
-
-
-# --- The estate agent and the Bailiff at his desk -------------------------------
-
-def sheet_of(frames, columns):
-    """Lays pictures of 80x72 out in rows."""
-    sheet = blank(80 * columns, 72 * -(-len(frames) // columns))
-    for i, frame in enumerate(frames):
-        sheet.alpha_composite(frame, (i % columns * 80, i // columns * 72))
-    return sheet
-
-
-FUR, EDGE, WHITE = "c85938", "070203", "fcf3e2"  # of the agent
-
-
-def agent():
-    """Columns: mouth closed, mouth open. Rows: smiling, winking, looking at you, celebrating.
-
-    The generated weasel is a little too big for his cell, so his neck is shortened
-    and his arm pulled in. He is put together from one head, one body and one arm.
-    """
-    closed, opened = source("agent-closed"), source("agent-open")
-    neck, arm_in = 6, 7  # rows taken out of the neck, columns the arm moves in
-    body, arm = closed.crop((0, 40 + neck, 56, 74)), closed.crop((55, 39, 85, 74))
-    smile = closed.crop((0, 0, 68, 46))
-    smile.paste(blank(12, 7), (56, 39))  # the hand does not belong to the head
-    smile.paste(blank(68, 6), (0, 40))
-    talk = smile.copy()
-    talk.paste(blank(50, 6), (10, 34))
-    talk.alpha_composite(open_jaw(opened), (10, 34))
-    left, top, cells = 1, neck - 2, []
-    for change in (None, wink, look_at_you, count_money):
-        for head in (smile.copy(), talk.copy()):
-            if change:
-                change(head)
-            cell = blank(80, 72)
-            cell.alpha_composite(body, (left, top + 40))
-            cell.alpha_composite(head, (left, top))
-            x, y = left + 55 - arm_in, top + 39 - neck
-            if change is count_money:  # the hand goes up; the elbow stays where it was
-                cell.alpha_composite(arm.crop((0, 20, 30, 35)), (x, y + 20))
-                cell.alpha_composite(arm.crop((0, 0, 30, 24)), (x, y - 4))
-            else:
-                cell.alpha_composite(arm, (x, y))
-            cells.append(cell)
-    return sheet_of(cells, 2)
-
-
-def open_jaw(opened):
-    """The lower half of the talking mouth. Below the chin only the jaw itself
-    is kept, so that the throat stays behind the collar."""
-    jaw = opened.crop((12, 34, 52, 46))
-    for y in range(6, 12):
-        x = 0
-        while x < 40 and (x < 18 or sum(jaw.getpixel((x, y))[:3]) > 60):
-            jaw.putpixel((x, y), (0, 0, 0, 0))
-            x += 1
-    return jaw
-
-
-def wink(head):
-    """The near eye shuts and the brow above it goes up."""
-    brow = head.crop((29, 13, 40, 18))
-    rect(head, 29, 13, 11, 11, FUR)
-    head.alpha_composite(brow, (29, 12))
-    for x, y in ((29, 22), (30, 21), (31, 20), (32, 19), (33, 19), (34, 19), (35, 19), (36, 20), (37, 21), (38, 22)):
-        dot(head, x, y, EDGE)
-        dot(head, x, y + 1, EDGE)
-
-
-# A wide open eye: heavy lid, white, pupil. The far eye is the same but narrower.
-NEAR_EYE = [".#######.", "#########", "#ooooooo#", "#oopppoo#", "#ooppwoo#", ".#opppo#.", "..#####.."]
-FAR_EYE = [".####.", "######", "#oooo#", "#oppo#", "#opwo#", ".####."]
-
-
-def wide_eyes(head, pupil, glint):
-    colours = {"#": EDGE, "o": WHITE, "p": pupil, "w": glint}
-    rect(head, 29, 18, 11, 5, FUR)
-    head.alpha_composite(ascii_art(NEAR_EYE, colours), (30, 17))
-    head.alpha_composite(ascii_art(FAR_EYE, colours), (44, 18))
-
-
-def look_at_you(head):
-    """Both eyes open, with the pupils in the middle."""
-    wide_eyes(head, "1a0c0a", "1a0c0a")
-
-
-def count_money(head):
-    """The same eyes with a gold coin for a pupil. His hand goes up as well, see agent()."""
-    wide_eyes(head, "f0a818", "fff0a0")
-
-
-def bailiff_stamp():
-    """Stamp raised, coming down, pressed. Only the stamp arm differs between the cells."""
-    raised, halfway, pressed = (source(f"bailiff-stamp-{i}") for i in range(3))
-    still = blank(62, halfway.height)  # a little room on the right for the raised stamp
-    still.paste(halfway, (0, 0))
-    still.paste(blank(18, 30), (42, 22))  # the Bailiff without his stamp arm
-    frames = []
-    for picture, pieces, shift in (
-        (raised, ((45, 4, 60, 22), (43, 22, 60, 30), (40, 30, 60, 46)), (1, 0)),
-        (halfway, ((42, 22, 60, 50),), (0, 0)),
-        (pressed, ((42, 34, 61, 52), (44, 50, 61, 57)), (-1, -1)),
-    ):
-        frame = still.copy()
-        for box in pieces:
-            frame.alpha_composite(picture.crop(box), (box[0] + shift[0], box[1] + shift[1]))
-        cell = blank(80, 72)
-        cell.alpha_composite(frame, (10, 72 - frame.height))
-        frames.append(cell)
-    return sheet_of(frames, 3)
 
 
 def deed_icons():
@@ -414,9 +251,6 @@ def painting(name):
 
 if __name__ == "__main__":
     save(icons(), "sprites/shop/icons.png")
-    save(shopkeeper(), "sprites/people/shopkeeper-small.png")
-    save(agent(), "sprites/people/agent-small.png")
-    save(bailiff_stamp(), "sprites/people/bailiff-stamp-small.png")
     save(deed_icons(), "sprites/shop/perk-icons.png")
     save(for_sale(), "tiles/for-sale.png")
     for region, horizon in horizons.HORIZONS.items():

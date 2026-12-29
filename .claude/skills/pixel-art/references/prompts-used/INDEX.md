@@ -228,3 +228,36 @@ Image 1 was two pieces of `ruins.png` with the miner (big) or `icons.png` (small
 | [frozen-landmark-1](frozen-landmark-1.txt) | assets/tiles/frozen/landmarks.png 1 (source/frozen-landmark-1.png) | Used, at the first try. |
 | [frozen-landmark-2](frozen-landmark-2.txt) | assets/tiles/frozen/landmarks.png 2 (source/frozen-landmark-2.png) | Used, at the first try. The steam stands apart, so the whole picture is cut as one figure. |
 | [frozen-landmark-3](frozen-landmark-3.txt) | assets/tiles/frozen/landmarks.png 3 (source/frozen-landmark-3.png) | Used, at the first try. |
+
+## Monsters, traps, finds and hearts
+
+Made by `make-monsters.py`; the mimic, the fainting miner, the slug, boards, display hearts and seed are drawn there without a generated picture. Two lessons:
+
+- The tone: asked for "funny", the generator draws rolling eyes, grins and clothes, and the owner turned that down. "A serious 16-bit fantasy adventure game of 1995 ... NOT comical, NOT cute", with the older critters as reference, gave the right look at once.
+- The size: when a good design came out too fine, it was snapped to the wanted size although that made it muddy, enlarged again and sent as Image 1 ("THE EXACT PIXEL GRID, badly shrunk"), with the fine picture as Image 2. The answer then nearly always had the right number of blocks.
+
+| Prompt | Result | What happened |
+| --- | --- | --- |
+| [hat-slug-comic](hat-slug-comic.txt) | no game file | Rejected by the owner: far too comical. Also 31 blocks instead of 20. |
+| [hat-slug-comic-2](hat-slug-comic-2.txt) | no game file | Right size, but the same comical design. |
+| [hat-slug-design](hat-slug-design.txt) | the design of hat-slug.png | Right tone and colours; the hanging one looked like a jug. |
+| [hat-slug-grid](hat-slug-grid.txt) | no game file | Right size, but still a jug. The script draws the slug after its colours. |
+| [pickpocket-comic](pickpocket-comic.txt) | no game file | Rejected by the owner: a rat with mask and jersey is far too comical. |
+| [pickpocket-comic-2](pickpocket-comic-2.txt) | no game file | Exactly the size asked for, but the same comical design. |
+| [pickpocket-design](pickpocket-design.txt) | Image 2 of pickpocket.txt | Right tone, but about 41 blocks wide instead of 29. |
+| [pickpocket](pickpocket.txt) | assets/sprites/creatures/pickpocket.png (source/pickpocket.png) | Used. 36 blocks wide; the script takes up to four columns out of the tail. |
+| [rude-flower-comic](rude-flower-comic.txt) | no game file | Rejected by the owner: a flower with thick lips is far too comical. |
+| [rude-flower](rude-flower.txt) | assets/sprites/creatures/rude-flower.png (source/rude-flower.png) | Used, at the first try. The script makes the stem five pixels longer. |
+| [previous-owner-comic](previous-owner-comic.txt) | no game file | Rejected by the owner: far too comical. Also 46 blocks instead of 34. |
+| [previous-owner-comic-2](previous-owner-comic-2.txt) | no game file | Right size, but the same comical design. |
+| [previous-owner-design](previous-owner-design.txt) | Image 2 of previous-owner.txt | Right tone, but 50 to 64 blocks wide instead of 37. |
+| [previous-owner](previous-owner.txt) | assets/sprites/creatures/previous-owner.png (source/previous-owner.png) | Used. |
+| [finds-comic](finds-comic.txt) | no game file | Right size, but too bright and comical; the portrait was not readable. |
+| [finds-design](finds-design.txt) | Image 2 of finds.txt | Right tone, but 25 blocks wide instead of 20. |
+| [finds](finds.txt) | assets/sprites/things/finds.png (source/finds.png) | Used. |
+| [traps-comic](traps-comic.txt) | no game file | Not used: the puffball had a face. |
+| [traps-design](traps-design.txt) | Image 2 of traps.txt | Right tone, but twice as fine as asked. |
+| [traps](traps.txt) | assets/tiles/traps.png 6 to 9 (source/traps.png) | Used. Boards and stone plate are drawn by the script. |
+| [heart-big-comic](heart-big-comic.txt) | no game file | Rejected by the owner: belt, patch and scar are far too comical. |
+| [heart-small-comic](heart-small-comic.txt) | no game file | Not used, same design; 60 blocks instead of 46. |
+| [heart-big](heart-big.txt) | assets/sprites/shop/goods-big.png 11, goods.png 11 (source/heart-big.png) | Used, at the first try. So plain that it also survives at 44 pixels; the icon is written out in the script. |

@@ -23,7 +23,7 @@ Most of phases 1 to 7 can be played, from the first shift to selling the mine an
 **Changed from the plan**
 
 - **Gold teeth replace deeds.** There is one rare currency. Bosses, golden chests and the estate agent pay in it, and it buys skills and perks.
-- **The first mortgage is 500,000€**, not 15,000€. Chests and relics made the ground much richer, and the simulated player was done after 6 shifts. Now it takes about 24.
+- **The first mortgage is 500,000€**, not 15,000€. Chests and relics made the ground much richer, and the simulated player was done after 6 shifts. Now it takes about 27.
 - **Upgrade prices grow by 35 to 40% a level**, not 15%, for the same reason.
 - **There are hearts after all.** Three hits end the shift, but never cost more than half the bag.
 - **The regions differ in looks and twists only.** Pouring sand, slippery ice and bouncing mushrooms are not built yet.

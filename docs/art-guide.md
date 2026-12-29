@@ -9,6 +9,7 @@ How the pictures in Pocket Miner are made, and how to add one. The list of pictu
 - Use few colours: 8 to 24 for one figure. The title picture has 128.
 - Light comes from the top left. Highlights sit there, shadows at the bottom right.
 - Characters, props and ore have a dark outline. Rock, clouds and mountains do not.
+- Creatures look natural and a little eerie, like the grub, the bats and the critters: no grins, no big cartoon eyes, no clothes on animals.
 - Rock must stay calm, so that the miner and the ore stand out.
 - Anything that repeats must join up without a seam. Avoid single striking details in it, because they show up as a grid.
 
@@ -18,14 +19,14 @@ How the pictures in Pocket Miner are made, and how to add one. The list of pictu
 | --- | --- |
 | `sprites/miner/` | The miner, one sheet for each thing he does |
 | `sprites/people/` | Those who speak: the shopkeeper, the agent, the Bailiff |
-| `sprites/creatures/` | Bosses, grubs, Kevin, bats, Dolly |
+| `sprites/creatures/` | Bosses, grubs, Kevin, bats, Dolly, and what bites, steals, spits and haunts |
 | `sprites/things/` | What lies, flies or stands in the mine: chests, nuggets, bombs, the sign |
 | `sprites/shop/` | Large pictures and small icons of everything one can own |
 | `tiles/` | Parts of the mine that are the same in every region |
 | `tiles/grasslands/`, `desert/`, `frozen/`, `jungle/` | The same set of file names in each: rock, plants, ruins, landmarks, animals |
 | `ui/` | The title picture, panels, lanterns, the counter |
 
-Only what the game loads belongs in `assets/`. Sources for pictures are in `tools/art/source`, those for music in `tools/audio/loops`. Files whose name ends in `-small` are the first, smaller versions of people and are not used.
+Only what the game loads belongs in `assets/`. Sources for pictures are in `tools/art/source`, those for music in `tools/audio/loops`.
 
 ## Sizes
 
@@ -43,13 +44,22 @@ Sizes are in pixels. Cells are read left to right, then top to bottom.
 | `sprites/miner/shout` | 192x64 | 3x1 of 64x64: deep breath, shouting 1, shouting 2 |
 | `sprites/miner/drill-side`, `-up`, `-down` | 128x64 | 2x1 of 64x64, the bit turns between the two |
 | `sprites/people/bailiff` | 40x56 | One picture |
+| `sprites/miner/faint` | 192x40 | 4x1 of 48x40, on the last row: staggering, falling over backwards, lying still with his helmet beside him, the same with the lamp gone out |
 | `sprites/creatures/grub` | 192x32 | 4x1 of 48x32 |
-| `sprites/people/shopkeeper-small` | 160x288 | 2x4 of 80x72: mouth closed, mouth open; rows smiling, nose twitch, eyes open, hand up |
-| `sprites/people/shopkeeper-big`, `-huge` | 320x576, 480x864 | The same 2x4 in cells of 160x144 and 240x216 |
+| `sprites/creatures/hat-slug` | 96x24 | 4x1 of 24x24, a cave slug: hanging from row 0, falling, clinging to a head, the same breathing in. The last two stand on the last row with a hollow underside |
+| `sprites/creatures/pickpocket` | 256x24 | 8x1 of 32x24, a cave rat on the last row: running 1 to 4, the same with a pouch in its mouth |
+| `sprites/creatures/rude-flower` | 128x40 | 4x1 of 32x40, a pitcher plant on the last row: hanging left, hanging right, throat full, spitting. Its open mouth is at the right edge of the plant, about 24 pixels above the ground |
+| `sprites/creatures/not-a-chest` | 200x36 | 5x1 of 40x36: closed like `sprites/things/chest` (which begins at column 4, row 12) with a glint in the keyhole, peeking, wide open, hopping 5 pixels off the ground, shut on a bone |
+| `sprites/creatures/previous-owner` | 160x48 | 4x1 of 40x48, a floating ghost whose tail ends about row 43: hiding his face 1, 2, reaching out 1, 2 |
+| `sprites/things/finds` | 192x24 | 8x1 of 24x24, on the last row: coins, wallet, pocket watch, spoon, portrait of the Bailiff, false teeth, toy duck, sandwich |
+| `sprites/things/hearts` | 64x14 | 4x1 of 16x14: full, empty, cracking, in two |
+| `sprites/things/seed` | 20x10 | 2x1 of 10x10: flying, turned a little |
+| `tiles/traps` | 288x32 | 9x1 of 32x32: boards over a hole whole, cracked and sagging, broken off (all in the top rows, full width); loose stone plate, pressed down; puffball ripe, burst; bear trap open, shut (all on the last row) |
+| `sprites/people/shopkeeper-big`, `-huge` | 320x576, 480x864 | 2x4 in cells of 160x144 and 240x216: mouth closed, mouth open; rows smiling, nose twitch, eyes open, hand up |
 | `sprites/people/agent` | 480x864 | 2x4 of 240x216: mouth closed, mouth open; rows smiling, winking, looking at you, coins in his eyes |
 | `sprites/people/bailiff-stamp` | 720x216 | 3x1 of 240x216: stamp raised, coming down, pressed |
 | `sprites/people/bailiff-bald`, `bailiff-hat` | 240x216, 108x68 | The last of those cells taken apart, for when he laughs his hat off. The hat belongs at column 58, row 14 |
-| `sprites/shop/goods`, `goods-big` | 480x48, 960x96 | The eleven upgrades in the order of `icons`, standing on the last row |
+| `sprites/shop/goods`, `goods-big` | 528x48, 1056x96 | The eleven upgrades in the order of `icons`, standing on the last row |
 | `sprites/things/chest` | 128x24 | 4x1 of 32x24: wooden closed, open, golden closed, open |
 | `sprites/creatures/boss` | 864x432 | 6x4 of 144x108: walk 1, walk 2, crouch, leap, dizzy, asleep; rows Gary, Dad, Mum, Grandma |
 | `sprites/things/tooth` | 24x24 | Gold tooth |
@@ -58,8 +68,6 @@ Sizes are in pixels. Cells are read left to right, then top to bottom.
 | `sprites/shop/chest-big` | 640x144 | 4x1 of 160x144: closed, rattling, half open, wide open; the same from row 81 down |
 | `sprites/creatures/kevin`, `kevin-pilot` | 128x32 | 4x1 of 32x32: fly 1, fly 2, biting, happy |
 | `sprites/shop/fusions`, `fusion-icons` | 560x80, 168x24 | 7x1: Grandma's Revenge, Black Hole Cat, Meteor Boots, Kevin's Squadron, Midas Flu, the Bailiff's Day Off, Revolving Door |
-| `sprites/people/agent-small` | 160x288 | 2x4 of 80x72: mouth closed, mouth open; rows smiling, winking, looking at you, celebrating (coins in his eyes, hand up) |
-| `sprites/people/bailiff-stamp-small` | 240x72 | 3x1 of 80x72: stamp raised, coming down, pressed on the paper. Desk included, on the last row |
 | `sprites/shop/perks` | 480x80 | 6x1 of 80x80: biceps, charm, luggage, lift, tube, lawyer |
 | `sprites/shop/perk-icons` | 168x24 | 7x1 of 24x24: biceps, charm, luggage, lift, tube, lawyer, then a deed |
 | `sprites/shop/bombs-big`, `bomb-icons` | 480x96, 120x24 | 5x1: dynamite, Dolly, gum, melon, the Really Big One. The big ones stand on the last row |
@@ -72,7 +80,7 @@ Sizes are in pixels. Cells are read left to right, then top to bottom.
 | `tiles/grasslands/critters` | 96x96 | 4x6 of 24x16, facing right. Rows: blob (crawl 1, 2, squashed, splat), beetle (run 1, 2, sitting, on its back), mouse (run 1, 2, sitting, with cheese), worm (peeking 1, 2, wiggling 1, 2), salamander (run 1, 2, sitting, tongue out), jelly (one pulse, floats in the middle of its cell) |
 | `sprites/creatures/bat` | 192x48 | 6x2 of 32x24: asleep, one eye open, wings up, level, down, startled; row 0 brown, row 1 purple. Hanging ones begin at row 0 |
 | `sprites/things/nuggets` | 96x48 | 8 ores across, 4 looks down, 12x12 each |
-| `sprites/shop/icons` | 264x24 | 11x1 of 24x24: pick, coffee, bag, haggling, boots, ladder, goat, gloves, clock, lift, coin |
+| `sprites/shop/icons` | 288x24 | 12x1 of 24x24: pick, coffee, bag, haggling, boots, ladder, goat, gloves, clock, lift, heart, then the coin |
 | `tiles/grasslands/rock`, `tiles/grasslands/wall` | 128x512 | Four seamless 128x128 textures: topsoil, shale, basalt, abyss |
 | `tiles/ore` | 128x128 | 8 columns of 16x16, 8 ores down (see below) |
 | `tiles/cracks` | 48x16 | 3x1 of 16x16, light to heavy |
@@ -174,13 +182,14 @@ Most pictures are drawn by scripts that always give the same result. They need P
 | --- | --- |
 | `tools/art/make-tiles.py` | Rock, wall and grass of every region, ore, nuggets, cracks, ladder, shaft, lift. The stones themselves come from `stones.py` |
 | `tools/art/make-miner.py` | Dig, climb, jump and all `-bare` sheets |
-| `tools/art/make-props.py` | Icons, deed icons, shopkeeper, estate agent, stamping Bailiff, sign, plants, screen parts, title. The horizons come from `horizons.py` |
+| `tools/art/make-props.py` | Icons, deed icons, sign, plants, screen parts, title. The horizons come from `horizons.py` |
 | `tools/art/make-shop.py` | Chests, goods, `shopkeeper-big`, big lantern and counter |
 | `tools/art/make-people.py` | `shopkeeper-huge`, `agent-big`, `bailiff-stamp-big` |
 | `tools/art/make-skills.py` | Bosses, tooth, skill emblems, the miner's punch, flop, shout and drill sheets |
 | `tools/art/make-perks.py` | The emblems of the perks |
 | `tools/art/make-relics.py` | Relics, fusions and their icons, the big chest, Kevin |
 | `tools/art/make-bombs.py` | The five bombs, large and small, Dolly the sheep, melon slices, the blast |
+| `tools/art/make-monsters.py` | Cave slug, rat, pitcher plant, mimic, ghost, traps, finds, hearts, seed and the fainting miner. `shop` adds the heart to goods and icons: run it after `make-shop.py goods` or `make-props.py`, which leave it out |
 | `tools/art/make-doors.py` | The doorknob's signpost, the turning door |
 | `tools/art/make-life.py` | Critters, bats, cave plants, moss, rails, ruins |
 | `tools/art/make-region-jungle.py` | Everything below ground that only the jungle has |

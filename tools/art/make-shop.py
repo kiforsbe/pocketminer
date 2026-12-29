@@ -1,6 +1,7 @@
 """The treasure chests, and everything in the shop that is drawn large.
 
 Run: python tools/art/make-shop.py [chest] [goods] [keeper] [lantern] [counter]     (nothing named: all)
+After `goods` run python tools/art/make-monsters.py shop: it adds the eleventh thing, the heart.
 
 The screen is 640x360 and enlarged as a whole, so everything has to be drawn at the
 size it is shown. These replace pictures that the shop used to draw at double size.
