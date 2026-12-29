@@ -36,7 +36,7 @@
     airy: { label: "Open-plan living", pitch: "Bright, airy and flowing.", truth: "Twice the caves. Less to dig, but less ore too.", caves: 2 },
     hurried: { label: "A short commute", pitch: "Be home before you know it.", truth: "Shifts are 10 seconds shorter. Ore pays 20% more.", seconds: -10, value: 1.2 },
     bank: { label: "Close to the bank", pitch: "Handy for all your banking.", truth: "The Bailiff is 40% faster. The mortgage is 25% smaller.", bailiff: 1.4, mortgage: 0.75 },
-    fixer: { label: "Has potential", pitch: "Bring your imagination.", truth: "Half the coal. Twice the silver, gold and gems.", ores: { coal: 0.5, silver: 2, gold: 2, ruby: 2, sapphire: 2 } },
+    fixer: { label: "Has potential", pitch: "Bring your imagination.", truth: "Half the coal. 50% more silver, gold and gems.", ores: { coal: 0.5, silver: 1.5, gold: 1.5, ruby: 1.5, sapphire: 1.5 } },
   });
 
   // Permanent upgrades, the same shape as UPGRADES but priced in gold teeth. The keys are
