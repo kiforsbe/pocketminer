@@ -103,7 +103,7 @@ Levels 10, 25 and 50 double the effect of pick power, bag size and haggling. Hol
 
 The game saves in your browser after every shift, every purchase and every payment. It does not save the shift you are in, so finish it before you close the page. Private windows may forget everything, and clearing the browser's data also deletes your save.
 
-*Continue* on the title screen takes you straight into the next shift. *New game* is on the title screen too, and deletes your mine, money and upgrades once the first new shift is over. To get to the title screen from a running game, reload the page.
+*Continue* on the title screen takes you straight into the next shift. *New game* is on the title screen too, and deletes your mine, money and upgrades once the first new shift is over. *Call it a day* in the shop takes you back to the title screen.
 
 ## The demo
 

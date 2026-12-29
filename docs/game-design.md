@@ -122,7 +122,7 @@ Without the lamp you see 3 blocks far instead of 6. Without trousers you are col
 
 | | Value |
 | --- | --- |
-| Miner | 16 × 28 pixels, so he fits through a gap one quarter wide |
+| Miner | 12 × 26 pixels: his body only, so he fits through a gap one quarter wide. Digging up or down always clears a whole block, so a ladder fits |
 | Steps over | one quarter, without jumping |
 | Full bag | up to 12% slower |
 | Climbing | 92 pixels per second |

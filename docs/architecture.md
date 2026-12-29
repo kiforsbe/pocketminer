@@ -131,10 +131,10 @@ shift.emit("grubPop", { ...at, count: ores.length });
 
 ## Saving
 
-The save is one JSON text in the browser's `localStorage` under `pocket-miner`:
+The settings are saved on their own, under `pocket-miner-settings`, because they can change in the middle of a shift. The game itself is one JSON text in the browser's `localStorage` under `pocket-miner`, written after a shift and after every purchase:
 
 ```js
-{ version, economy, settings, mine: { seed, columns, rows, liftStop, blocks } }
+{ version, economy, mine: { seed, columns, rows, liftStop, blocks } }
 ```
 
 The rock is not stored. It is built again from the seed. `blocks` has one letter per block for what has changed: which quarters are left, whether there is a ladder, whether it is on the map. That makes about 35 KB.
@@ -166,6 +166,7 @@ The price is that order matters: a script can only use what was loaded before it
 | File in `src/render/` | Draws |
 | --- | --- |
 | `art.js` | Nothing; loads the pictures and lists them |
+| `edges.js` | The shapes of rock edges and borders, as plain calculation without drawing |
 | `terrain.js` | Rock, ore, ladders and cracks, kept in painted chunks |
 | `light.js` | Darkness and lamps |
 | `surface.js` | Sky, trees, grass, the tower over the shaft |
@@ -184,3 +185,12 @@ Tests use Node's own test runner and need no packages.
 `tests/helpers/loadGame.js` reads the list of scripts from `index.html` and runs them in that order, without `main.js`. A forgotten or misplaced script therefore fails every test at once. It also means no script may use the page while it is being loaded.
 
 The tests play the game: they build a small mine, hold some buttons for some seconds, and look at what happened. The AI miner plays whole shifts to check the balance. [game-design.md](game-design.md#what-the-tests-guard) lists which test guards what.
+
+## How rock is drawn
+
+A mine block is 32 × 32 pixels and breaks into four quarters of 16 × 16. Two rules in `src/render/edges.js` make that look natural:
+
+- **Rock against air.** This is the idea of a "blob 47" tile set, worked out per quarter. Each quarter looks at its own neighbours and gets an edge, a rounded outer corner or a filled inner corner. Four quarters together give all 47 blob tiles, plus every half-broken block, which a set of whole tiles cannot show. Ore veins use the same rule for their rounded ends (`oreLook`).
+- **Rock against other rock.** The border is not stored in tiles at all. `layerCoverage` blends the four nearest block centres and adds a little noise, so steps of whole blocks become an uneven slope. Any two rock types fit together without extra art.
+
+Only the picture is rounded. Collisions still use the square quarters, and floors are kept almost flat so nobody seems to float.
