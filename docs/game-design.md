@@ -419,7 +419,7 @@ Every layer of every region has its own list of tunes, `TUNES` in `src/game/esta
 - **Otherwise it goes on where it was left**, after the shop, a boss or another layer, instead of starting from the top every shift.
 - **What comes next** is by chance, but never the same one again, and nothing twice before all have been heard once.
 - **A layer with one tune** just goes on.
-- **A boss** cuts in: his tune fades straight into its loop and, when he is beaten, straight out again. The tune of the layer then goes on where it was.
+- **A boss** cuts in with a tune of his own. Gary and Grandma have two each, which take turns from fight to fight. The tune fades straight into its loop and, when he is beaten, straight out again. The tune of the layer then goes on where it was.
 
 ## Tuning
 

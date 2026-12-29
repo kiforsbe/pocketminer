@@ -79,6 +79,7 @@ From the makers' [prompting guide](https://github.com/ACE-Music/ACE-Music-V1-Fla
 | Round_2 | Three directions as prose: bluegrass, 16-bit rock, sneaking clarinet | All thrown out by the user: "tinny", "the audio is messed up" |
 | Flash_1 | The same prose captions, but played by ACE Music v1 Flash | "SO MUCH BETTER", said after the first tunes. So the captions were fine and the old model was the problem |
 | | Votes on that round | Fantasy RPG with chiptune: up, "decent for like jungle at night". 16-bit boss rock: up, "could work". Bluegrass: down, "nah, not my style". Sneaking in the depths: "maybe dark mines 1st level?". **So lean on 16-bit game music and chiptune blends, and leave folk bands alone** |
+| Bosses_1 | Six boss fights as prose: 16-bit action, a melody "instantly memorable", two instruments that take turns, "the energy stays high from the first second to the last", 138 to 164 bpm | All six up, no remarks. The bosses play only the loop, so the intro does not matter there |
 
 ## Sources
 

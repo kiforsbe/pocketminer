@@ -1,0 +1,37 @@
+{
+ "madeWith": "ACE Music v1 Flash",
+ "structure": "[Intro - synth lead]\n\n[Main Theme - synth lead]\n\n[Variation - slap bass]\n\n[Main Theme - synth lead and slap bass]\n\n[Variation - slap bass]\n\n[Main Theme - synth lead and slap bass]\n\n[Variation - slap bass]\n\n[Main Theme - synth lead and slap bass]",
+ "key": "G minor",
+ "time": 4,
+ "seconds": 110,
+ "bpm": 164,
+ "title": "Gary, another try",
+ "caption": "A frantic, funky boss battle instrumental in the style of a 16-bit platform game. A bright synth lead plays a quick, catchy melody full of short notes over a slapping bass, tight drums and stabbing synth chords, and the slap bass gets a wild turn of its own. The mix is clear and punchy, like the best 16-bit game soundtracks, and the energy stays high from the first second to the last.",
+ "number": 5,
+ "seed": 5355143,
+ "song": "8a2fb67b1c724fbaa86abfdb20b8cf2b",
+ "file": "take-5.mp3",
+ "length": 110.0,
+ "loudness": -14.0,
+ "rawLoudness": -16.0,
+ "eq": [
+  2.6,
+  1.3,
+  -0.0,
+  0.2,
+  0.6,
+  0.2,
+  -0.4,
+  -1.0,
+  -1.6,
+  -2.0
+ ],
+ "pressed": [
+  2.1,
+  1.3
+ ],
+ "raw": "take-5-raw.mp3",
+ "from": 44.303333333333335,
+ "to": 79.41402083333334,
+ "likeness": 0.976
+}

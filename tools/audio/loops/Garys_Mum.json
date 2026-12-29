@@ -1,0 +1,37 @@
+{
+ "madeWith": "ACE Music v1 Flash",
+ "structure": "[Intro - violin]\n\n[Main Theme - violin]\n\n[Variation - harpsichord]\n\n[Main Theme - violin and harpsichord]\n\n[Variation - harpsichord]\n\n[Main Theme - violin and harpsichord]\n\n[Variation - harpsichord]\n\n[Main Theme - violin and harpsichord]",
+ "key": "A minor",
+ "time": 4,
+ "seconds": 110,
+ "bpm": 160,
+ "title": "Gary's Mum",
+ "caption": "A furious, elegant boss battle instrumental in the style of a 16-bit gothic action game. A fast violin plays a dramatic, memorable melody over racing rock drums and a running synth bass, and a harpsichord throws sparkling runs in between. The mix is clear and punchy, like the best 16-bit game soundtracks, and the energy stays high from the first second to the last.",
+ "number": 3,
+ "seed": 5731940,
+ "song": "a5d987af5a254d5baf619581ad05fe89",
+ "file": "take-3.mp3",
+ "length": 109.88,
+ "loudness": -14.0,
+ "rawLoudness": -16.0,
+ "eq": [
+  2.3,
+  0.9,
+  0.2,
+  0.9,
+  1.0,
+  0.0,
+  -1.4,
+  -1.8,
+  -1.3,
+  -0.8
+ ],
+ "pressed": [
+  1.9,
+  0.8
+ ],
+ "raw": "take-3-raw.mp3",
+ "from": 46.5895,
+ "to": 94.5849375,
+ "likeness": 0.962
+}

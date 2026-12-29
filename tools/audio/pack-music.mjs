@@ -11,8 +11,10 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const TUNES = [
-  "Pocket Miner Theme", "Pocket Miner Theme 2", "Pickaxe_Waltz", "Underground_Hearth", "Grand_Payout",
+  "Pocket Miner Theme", "Pocket Miner Theme 2", "Pickaxe_Waltz", "Underground_Hearth",
   "Pocket Miner Outro",
+  // Whom he fights, one or two for each.
+  "Gary", "Gary_II", "Garys_Dad", "Garys_Mum", "Grandma_Gary", "Grandma_Gary_II",
   // Two or three for every layer of every region.
   "Topsoil_Vein", "Topsoil_Vein_II", "Shale_Shelf", "Shale_Shelf_II", "Basalt_Forge", "Basalt_Forge_II", "Abyssal_Crown", "Abyssal_Crown_II",
   "Sand_Mostly", "Sand_Mostly_II", "Sand_Mostly_III", "Sandwich_Stone", "Sandwich_Stone_II", "Mummys_Cellar", "Mummys_Cellar_II", "The_Hot_Bit", "The_Hot_Bit_II",

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { loadGame } from "../helpers/loadGame.js";
 
-const { LAYERS, REGIONS, STEP, createFeedback, createSession, updateSession } = loadGame();
+const { BOSS_MUSIC, LAYERS, REGIONS, STEP, createFeedback, createSession, updateSession } = loadGame();
 const NOTHING = { controls: { moveX: 0, moveY: 0, aimX: 0, aimY: 0 }, menu: { x: 0, y: 0 } };
 
 // Writes down what would have been heard.
@@ -48,6 +48,29 @@ test("the music of the layer plays, faster once the siren is on", () => {
   session.shift.timeLeft = 5;
   feedback.update(session, null, STEP);
   assert.ok(audio.music.rate > 1);
+});
+
+test("every boss has his own tune, and one with two changes it from shift to shift, not during a fight", () => {
+  const audio = fakeAudio();
+  const feedback = createFeedback(audio);
+  const heard = [0, 1].map(() => {
+    const session = shiftSession();
+    feedback.update(session, null, STEP);
+    const { boss } = session.shift.entities.with("boss").find((entity) => entity.boss.layer === 0);
+    boss.mood = "walking";
+    feedback.update(session, null, STEP);
+    const { name, loopOnly } = audio.music;
+    assert.ok(loopOnly && BOSS_MUSIC[0].includes(name), name);
+    boss.mood = "asleep";
+    feedback.update(session, null, STEP);
+    assert.ok(REGIONS.grassland.tunes[0].includes(audio.music.name), "the tune of the layer comes back");
+    boss.mood = "leaping";
+    feedback.update(session, null, STEP);
+    assert.equal(audio.music.name, name);
+    return name;
+  });
+  assert.notEqual(heard[0], heard[1]);
+  assert.equal(BOSS_MUSIC.length, LAYERS.length);
 });
 
 test("the controller stays still when vibration is off", () => {

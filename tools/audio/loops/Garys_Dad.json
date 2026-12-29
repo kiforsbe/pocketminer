@@ -1,0 +1,37 @@
+{
+ "madeWith": "ACE Music v1 Flash",
+ "structure": "[Intro - electric guitar]\n\n[Main Theme - electric guitar]\n\n[Variation - synth brass]\n\n[Main Theme - electric guitar and synth brass]\n\n[Variation - synth brass]\n\n[Main Theme - electric guitar and synth brass]\n\n[Variation - synth brass]\n\n[Main Theme - electric guitar and synth brass]",
+ "key": "D minor",
+ "time": 4,
+ "seconds": 110,
+ "bpm": 138,
+ "title": "Gary's Dad",
+ "caption": "A heavy, stomping boss battle instrumental in the style of a 16-bit game with a giant opponent. A down-tuned electric guitar hammers a stubborn, catchy riff over pounding drums and a thick synth bass, and proud synth brass plays a menacing, memorable melody above it. The mix is clear and punchy, like the best 16-bit game soundtracks, and the energy stays high from the first second to the last.",
+ "number": 2,
+ "seed": 10176838,
+ "song": "d079f0adf2d9430d8980a1bc8a385091",
+ "file": "take-2.mp3",
+ "length": 104.72,
+ "loudness": -14.3,
+ "rawLoudness": -16.0,
+ "eq": [
+  0.9,
+  0.6,
+  0.5,
+  1.2,
+  1.5,
+  0.4,
+  -1.0,
+  -1.4,
+  -1.2,
+  -1.5
+ ],
+ "pressed": [
+  2.9,
+  1.0
+ ],
+ "raw": "take-2-raw.mp3",
+ "from": 27.65275,
+ "to": 76.348375,
+ "likeness": 0.943
+}

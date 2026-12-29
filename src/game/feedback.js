@@ -50,7 +50,7 @@
   });
 
   const MUSIC = Object.freeze({ title: "Pocket Miner Theme", options: "Pocket Miner Theme", password: "Pocket Miner Theme", enterPassword: "Pocket Miner Theme", replaceGame: "Pocket Miner Theme", demo: "Pocket Miner Theme 2", result: "Pickaxe_Waltz", skills: "Underground_Hearth", bombs: "Underground_Hearth", shop: "Underground_Hearth", cleared: "Underground_Hearth", agent: "Pickaxe_Waltz", mines: "Pickaxe_Waltz", perks: "Underground_Hearth", credits: "Pocket Miner Outro" });
-  const BOSS_MUSIC = "Grand_Payout";
+  const BOSS_MUSIC = Object.freeze([["Gary", "Gary_II"], ["Garys_Dad"], ["Garys_Mum"], ["Grandma_Gary", "Grandma_Gary_II"]]); // by layer; they take turns from fight to fight
   const QUIET_SCREENS = Object.freeze(["pause", "map", "relics"]); // the tune goes on, softer
   const SIREN_MUSIC_RATE = 1.22; // the same tune, but now he is in a hurry
   // The music of a layer starts once he is this deep inside it and has stayed there this long.
@@ -83,6 +83,8 @@
     let streakLeft = 0;
     let trackLayer = 0;
     let trackShift = null; // the shift that tune belongs to
+    let fight = { boss: null, tune: null };
+    const turns = new Map(); // layer -> which of the tunes of its boss is next
     let inNewLayer = 0;
     const playlist = createPlaylist();
     let untilHeartbeat = 0;
@@ -323,6 +325,17 @@
       }
     }
 
+    // One boss keeps his tune for the whole shift, also when he dozes off in between.
+    function fightTune(boss) {
+      if (fight.boss !== boss) {
+        const tunes = BOSS_MUSIC[boss.layer];
+        const turn = turns.get(boss.layer) ?? Math.floor(Math.random() * tunes.length);
+        turns.set(boss.layer, turn + 1);
+        fight = { boss, tune: tunes[turn % tunes.length] };
+      }
+      return fight.tune;
+    }
+
     // Menus change tunes quickly. In the mine the tune follows the layer, but only when he is
     // well inside it and stays, so digging along a border does not make it flicker. An
     // awake boss has a tune of its own.
@@ -345,10 +358,10 @@
         trackLayer = layer;
         trackShift = shift;
       }
-      const fighting = shift.entities.with("boss").some(({ boss }) => boss.mood !== "asleep");
+      const fighting = shift.entities.with("boss").find(({ boss }) => boss.mood !== "asleep");
       const rate = shift.timeLeft < SIREN_SECONDS && screen !== "demo" ? SIREN_MUSIC_RATE : 1;
       if (fighting) {
-        audio.playMusic(BOSS_MUSIC, { rate, loopOnly: true });
+        audio.playMusic(fightTune(fighting.boss), { rate, loopOnly: true });
         return;
       }
       // A tune goes on where it was interrupted, by a boss, another layer or the end of the last

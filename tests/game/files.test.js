@@ -25,7 +25,7 @@ test("the page needs no web server: no modules and nothing from other sites", ()
 test("every picture, sound and tune exists", () => {
   assert.deepEqual(missing(Object.values(PICTURES)), []);
   assert.deepEqual(missing(Object.values(SOUNDS).map((sound) => sound.src)), []);
-  const tunes = [BOSS_MUSIC, ...Object.values(MUSIC), ...Object.values(REGIONS).flatMap(({ tunes: layers }) => layers.flat())];
+  const tunes = [...BOSS_MUSIC.flat(), ...Object.values(MUSIC), ...Object.values(REGIONS).flatMap(({ tunes: layers }) => layers.flat())];
   assert.deepEqual(missing(tunes.map((name) => `assets/music/${name}.js`)), []);
   for (const { hitSound } of LAYERS) {
     assert.ok(SOUNDS[hitSound], hitSound);

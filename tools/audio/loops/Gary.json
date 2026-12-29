@@ -1,0 +1,37 @@
+{
+ "madeWith": "ACE Music v1 Flash",
+ "structure": "[Intro - chiptune lead]\n\n[Main Theme - chiptune lead]\n\n[Variation - electric guitar]\n\n[Main Theme - chiptune lead and electric guitar]\n\n[Variation - electric guitar]\n\n[Main Theme - chiptune lead and electric guitar]\n\n[Variation - electric guitar]\n\n[Main Theme - chiptune lead and electric guitar]",
+ "key": "E minor",
+ "time": 4,
+ "seconds": 110,
+ "bpm": 150,
+ "title": "Gary",
+ "caption": "A thrilling, slightly cheeky boss battle instrumental in the style of a 16-bit action game. A fast chiptune lead plays a sharp, instantly memorable melody over a galloping synth bass and driving rock drums, and an electric guitar answers it with short, biting riffs. The mix is clear and punchy, like the best 16-bit game soundtracks, and the energy stays high from the first second to the last.",
+ "number": 1,
+ "seed": 27732,
+ "song": "3a631992f9f94f75a9a99d383c624ced",
+ "file": "take-1.mp3",
+ "length": 104.8,
+ "loudness": -14.0,
+ "rawLoudness": -16.0,
+ "eq": [
+  1.1,
+  0.8,
+  0.5,
+  0.7,
+  0.7,
+  -0.2,
+  -0.9,
+  -0.9,
+  -0.8,
+  -0.9
+ ],
+ "pressed": [
+  2.3,
+  1.0
+ ],
+ "raw": "take-1-raw.mp3",
+ "from": 20.717333333333332,
+ "to": 84.72658333333334,
+ "likeness": 0.98
+}
