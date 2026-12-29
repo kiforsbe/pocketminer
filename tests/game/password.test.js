@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { loadGame } from "../helpers/loadGame.js";
 import { endShiftWith, memoryStorage, step } from "../helpers/session.js";
 
-const { BOMBS, PASSWORD_LENGTH, PASSWORD_LETTERS, RELICS, SKILLS, UPGRADES, chooseInMenu, cleanPassword, createEconomy, createRandom, createSession, gradeScale, inGroups, menuItems, readPassword, writePassword } = loadGame();
+const { BOMBS, FUSIONS, PASSWORD_LENGTH, PASSWORD_LETTERS, RELICS, SKILLS, UPGRADES, chooseInMenu, cleanPassword, createEconomy, createRandom, createSession, gradeScale, inGroups, menuItems, readPassword, writePassword } = loadGame();
 
 // A game in the middle, with a bit of everything.
 function someGame() {
@@ -30,7 +30,7 @@ test("a password brings back levels, relics, skills, teeth, debt and about the m
   assert.deepEqual({ ...economy.relics }, before.relics);
   assert.deepEqual(Object.keys(economy.skills), Object.keys(before.skills));
   assert.deepEqual(Object.keys(economy.bombs), Object.keys(before.bombs));
-  assert.equal(economy.teeth, 3);
+  assert.equal(economy.teeth, 2, "rounded down");
   assert.equal(economy.mortgage, before.mortgage);
   assert.ok(economy.money <= before.money && economy.money > before.money / 4, `${economy.money}`);
 });
@@ -46,13 +46,41 @@ test("money and teeth are rounded down, so writing and reading never makes him r
 });
 
 test("a later mine keeps its number, region and twist, and the teeth his perks have cost", () => {
-  const economy = Object.assign(createEconomy(), { grade: 3, minesSold: 3, region: "desert", mortgage: 0, money: 3 * gradeScale(3) * 1000 });
+  const economy = Object.assign(createEconomy(), { grade: 3, minesSold: 3, region: "desert", mortgage: 0, money: 3 * gradeScale(3) * 1000, teeth: 200 });
+  economy.perkLevels.biceps = 5;
   const read = readPassword(writePassword(economy)).economy;
   assert.deepEqual([read.grade, read.minesSold, read.region, read.twist, read.mortgage], [3, 3, "desert", economy.twist, 0]);
-  assert.ok(read.teeth > 100, `${read.teeth} teeth`);
+  assert.ok(read.teeth > 100 && read.teeth < 330, `${read.teeth} teeth`);
+  economy.perkLevels.biceps = 0;
+  economy.teeth = 2;
+  economy.skills = { flop: 1 };
+  assert.ok(readPassword(writePassword(economy)).economy.teeth <= 2, "teeth spent on a skill do not come back");
 });
 
-test("whatever is accepted is a whole game with sensible numbers, and writes itself again", () => {
+test("melted relics stay melted, and do not change the level of the others", () => {
+  const [fusion, other] = Object.keys(FUSIONS);
+  const economy = createEconomy();
+  FUSIONS[fusion].parts.forEach((id) => { economy.relics[id] = 3; });
+  economy.fusions[fusion] = true;
+  const [first, second] = FUSIONS[other].parts;
+  economy.relics[second] = 1;
+  const read = readPassword(writePassword(economy)).economy;
+  assert.deepEqual([{ ...read.relics }, { ...read.fusions }], [economy.relics, economy.fusions]);
+  assert.equal(read.relics[first], undefined);
+});
+
+test("a bomb he owns is never lost, and nobody is thrown far back at the end of a mine", () => {
+  const economy = createEconomy();
+  economy.bombs.big = 3;
+  Object.assign(economy.levels, { boots: 20, ladders: 19, time: 20, speed: 38 });
+  economy.mortgage = 5000;
+  const read = readPassword(writePassword(economy)).economy;
+  assert.ok(read.bombs.big);
+  assert.ok(read.levels.boots === 20 && read.levels.ladders >= 18 && read.levels.time === 20 && read.levels.speed >= 36);
+  assert.ok(read.mortgage > 0 && read.mortgage <= 10000, `${read.mortgage}`);
+});
+
+test("whatever is accepted is a whole game with sensible numbers, and stays the same when written again", () => {
   const random = createRandom(7);
   let accepted = 0;
   while (accepted < 60) {
@@ -61,7 +89,7 @@ test("whatever is accepted is a whole game with sensible numbers, and writes its
     if (found) {
       accepted += 1;
       const { economy } = found;
-      assert.equal(writePassword(economy), letters);
+      assert.deepEqual(readPassword(writePassword(economy)).economy, economy);
       for (const [id, level] of Object.entries(economy.levels)) {
         assert.ok(level >= 0 && level <= (UPGRADES[id].maxLevel ?? Infinity), `${id} ${level}`);
       }
@@ -124,7 +152,7 @@ test("the same password digs the same mine for everybody", () => {
   assert.equal(mines[0], mines[1]);
 });
 
-test("a game that is there is only replaced after a question, and stays saved until the next save", () => {
+test("a game that is there is only replaced after a question, and then the new one is saved at once", () => {
   const storage = memoryStorage();
   const first = createSession({ storage, seed: 5 });
   chooseInMenu(first, "play");
@@ -140,14 +168,29 @@ test("a game that is there is only replaced after a question, and stays saved un
   chooseInMenu(session, "keepGame");
   assert.equal(session.economy.levels.power, 0);
   assert.equal(session.password.text.length, PASSWORD_LENGTH, "nothing has to be typed again");
+  assert.equal(storage.getItem("pocket-miner"), saved);
   chooseInMenu(session, "loadPassword");
   chooseInMenu(session, "usePassword");
   assert.equal(session.economy.levels.power, 8);
-  assert.equal(storage.getItem("pocket-miner"), saved);
-  chooseInMenu(session, "nextShift");
-  endShiftWith(session, { coal: 3 });
-  assert.notEqual(storage.getItem("pocket-miner"), saved);
   assert.equal(createSession({ storage }).economy.levels.power, 8);
+});
+
+test("a game the browser would not save is not replaced without asking either", () => {
+  const session = createSession({ storage: { getItem: () => null, setItem() { throw new Error("full"); } }, seed: 5 });
+  chooseInMenu(session, "play");
+  endShiftWith(session, { coal: 3 });
+  assert.equal(session.hasSave, false);
+  ["toPassword", "enterPassword"].forEach((id) => chooseInMenu(session, id));
+  step(session, { pasted: writePassword(someGame()) });
+  chooseInMenu(session, "loadPassword");
+  assert.equal(session.screen, "replaceGame");
+});
+
+test("Enter counts although the last letter is still held down", () => {
+  const session = atLetters();
+  step(session, { written: ["A"], writing: true });
+  step(session, { writing: true, menu: { confirm: true } });
+  assert.match(session.password.problem, /more to go/);
 });
 
 test("letters are only letters: no mute, no cheats, no steering", () => {

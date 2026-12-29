@@ -9,7 +9,7 @@ const { MOST_VOLUME, SLIDER, SOUNDS, USUAL_VOLUME, chooseInMenu, createFeedback,
 const atOptions = (storage = memoryStorage()) => { const session = createSession({ storage, seed: 5 }); chooseInMenu(session, "options"); step(session); return session; };
 
 function heardIn(session) {
-  const audio = { settings: {}, play() {}, playMusic() {}, duckMusic() {}, stop() {}, speak() {}, hush() {} };
+  const audio = { settings: {}, play() {}, playMusic() {}, duckMusic() {}, stop() {}, speak() {}, hush() {}, silence() {} };
   createFeedback(audio).update(session, null, 1 / 60);
   return audio.settings;
 }
@@ -50,6 +50,34 @@ test("a new game starts with sounds as loud as they were made, and quieter music
   assert.ok(music > 0.5 && music < 0.8, `${music}`);
   session.settings.sound = MOST_VOLUME;
   assert.ok(Object.values(SOUNDS).every(({ volume }) => volume * heardIn(session).sound <= 1), "even at the top no sound hits the ceiling");
+});
+
+test("only a click takes hold of a slider, and then no other one moves", () => {
+  const session = atOptions();
+  const { width, height } = session.picture;
+  const [music, sound] = ["volume:music", "volume:sound"].map((id) => menuItems(session, width, height).find((item) => item.id === id));
+  const x = music.x + music.width - SLIDER.right;
+  const mouse = (y, more) => ({ x, y, moved: true, down: true, clicked: false, ...more });
+  step(session, { mouse: mouse(music.y + 5) }); // held since before, for digging
+  assert.equal(session.settings.music, 6);
+  step(session, { mouse: mouse(music.y + 5, { clicked: true }) });
+  step(session, { mouse: { ...mouse(sound.y + 5), x: x - SLIDER.width / 2 } });
+  assert.deepEqual([session.settings.music, session.settings.sound], [MOST_VOLUME / 2, USUAL_VOLUME]);
+  step(session, { mouse: mouse(sound.y + 5, { down: false }) });
+  step(session, { mouse: mouse(music.y + 5) });
+  assert.equal(session.settings.music, MOST_VOLUME / 2, "let go");
+});
+
+test("muting also cuts off what has begun, once", () => {
+  let cuts = 0;
+  const audio = { settings: {}, silence() { cuts += 1; }, play() {}, playMusic() {}, duckMusic() {}, stop() {}, speak() {}, hush() {} };
+  const feedback = createFeedback(audio);
+  const session = atOptions();
+  feedback.update(session, null, 1 / 60);
+  session.muted = true;
+  feedback.update(session, null, 1 / 60);
+  feedback.update(session, null, 1 / 60);
+  assert.equal(cuts, 1);
 });
 
 test("the old on and off become the starting volume and silence", () => {

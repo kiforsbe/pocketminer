@@ -199,6 +199,11 @@
         deck.rate = rate;
         return;
       }
+      if (!deck.intro) { // only a loop that is about to begin: its start does not move
+        deck.loop.playbackRate.setValueAtTime(rate, now);
+        deck.rate = rate;
+        return;
+      }
       const left = (deck.loopFrom - Math.max(now, deck.from)) * deck.rate; // seconds of music
       deck.intro.playbackRate.setValueAtTime(rate, now);
       deck.rate = rate;

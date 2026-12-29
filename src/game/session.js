@@ -66,6 +66,7 @@
   //                        was entered so far, problem: why it did not work, found: see
   //                        readPassword }; else null
   //   muted                silence until the next press of the key, or until the page is closed
+  //   dragging             the id of the slider the mouse has taken hold of, or null
   //   holding              the upgrade being bought while the button is held
   //   idle, endingIn       seconds until the demo starts, or starts over
   //   time, shownAt        seconds since the page opened, now and when this screen appeared
@@ -87,7 +88,7 @@
       shift: null, demo: null, speech: null, result: null,
       offers: null, chosenOffer: null, sale: null, previewing: false, agentFrom: "shop",
       album: saved ? loadAlbum(storage) : [], newAlbum: !saved, minesPage: 0,
-      selected: null, holding: null,
+      selected: null, holding: null, dragging: null,
       idle: 0, time: 0, endingIn: 0, shownAt: 0,
       credits: null, notice: null, codes: createCodeListener(), unhurt: false, muted: false, password: null,
       relicsFrom: "skills", selectedAt: 0, poked: null,
@@ -209,6 +210,7 @@
     session.waitForRelease = screen === "shift";
     session.selected = null;
     session.holding = null;
+    session.dragging = null;
     session.idle = 0;
     session.shownAt = session.time;
   }
@@ -259,15 +261,15 @@
       session.sounds.push("refuse");
       return;
     }
-    if (session.hasSave) {
+    if (session.hasSave || session.mine) { // without a save too: the browser may refuse to store one
       show(session, "replaceGame");
     } else {
       usePassword(session);
     }
   }
 
-  // Goes on with the game of the password. Like a new game it is saved at the first chance, and
-  // until then the old one is still there for whoever closes the page.
+  // Goes on with the game of the password and saves it at once: he has been asked, and has
+  // nothing to lose that he could still win back.
   function usePassword(session) {
     const { economy, seed } = session.password.found;
     const { region, twist, grade, levels } = economy;
@@ -275,6 +277,7 @@
       economy, mine: new Mine({ seed, region, twist, grade, liftStop: Math.min(levels.lift, LIFT_STOPS.length - 1) }),
       album: [], newAlbum: true, offers: null, chosenOffer: null, shift: null, result: null, sale: null, password: null,
     });
+    save(session);
     session.sounds.push("cheat");
     toShop(session);
   }
@@ -296,7 +299,7 @@
     } else if (menu.back) {
       chooseInMenu(session, session.password.text ? "eraseLetter" : "leaveLetters");
     } else {
-      updateMenu(session, writing ? {} : menu, mouse);
+      updateMenu(session, writing ? { confirm: menu.confirm, confirmHeld: menu.confirmHeld } : menu, mouse); // Enter often comes before the last letter is let go
     }
   }
 
@@ -594,14 +597,13 @@
         session.sounds.push("move");
       }
     }
+    if (dragSlider(session, items, mouse)) {
+      return;
+    }
     const under = mouse && items.find((item) => mouse.x >= item.x && mouse.x < item.x + item.width && mouse.y >= item.y && mouse.y < item.y + item.height);
     if (under && (mouse.moved || mouse.clicked) && session.selected !== under.id) {
       session.selected = under.id;
       session.sounds.push("move");
-    }
-    if (under?.level !== undefined && mouse.down) {
-      setVolume(session, under.id, volumeAt(under, mouse.x));
-      return;
     }
     const pressed = menu.confirm || Boolean(under && mouse.clicked);
     const held = menu.confirmHeld || Boolean(under && mouse.down);
@@ -613,6 +615,24 @@
     } else if (!held) {
       session.holding = null;
     }
+  }
+
+  // A slider follows the mouse from the click on it until the button is let go, wherever the
+  // pointer goes. A button that was held before, for digging, moves nothing. Returns true
+  // while the mouse is busy with that.
+  function dragSlider(session, items, mouse) {
+    if (mouse?.clicked) {
+      const hit = items.find(({ level, x, y, width, height }) => level !== undefined && mouse.x >= x && mouse.x < x + width && mouse.y >= y && mouse.y < y + height);
+      session.dragging = hit?.id ?? null;
+    }
+    const slider = items.find(({ id }) => id === session.dragging);
+    if (!slider || !(mouse?.down || mouse?.clicked)) {
+      session.dragging = null;
+      return false;
+    }
+    session.selected = slider.id;
+    setVolume(session, slider.id, volumeAt(slider, mouse.x));
+    return true;
   }
 
   // `id` is "volume:music" or "volume:sound". The sound of moving tells how loud sounds are now.

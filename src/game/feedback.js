@@ -83,6 +83,7 @@
     let streakLeft = 0;
     let trackLayer = 0;
     let trackShift = null; // the shift that tune belongs to
+    let wasMuted = false;
     let fight = { boss: null, tune: null };
     const turns = new Map(); // layer -> which of the tunes of its boss is next
     let inNewLayer = 0;
@@ -382,6 +383,10 @@
         };
         const loudness = (level) => (session.muted ? 0 : (level / USUAL_VOLUME) ** 1.5); // ears notice small steps at the quiet end
         Object.assign(audio.settings, { sound: loudness(session.settings.sound), music: loudness(session.settings.music) });
+        if (session.muted && !wasMuted) {
+          audio.silence();
+        }
+        wasMuted = session.muted;
         streakLeft -= seconds;
         for (const event of session.events) {
           REACTIONS[event.type]?.(event, shake);

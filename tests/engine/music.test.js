@@ -162,3 +162,13 @@ test("a fight fades into the loop and out of it, without intro and outro, and th
   assert.ok(Math.abs(after.place - 6) < 0.01);
   assert.ok(fight.until > after.from && fight.until < clock.now + 3, "it does not finish its round first");
 });
+
+test("the siren may sound in the moment a fight begins, and while the browser still holds the clock", async () => {
+  const { started } = pretendBrowser(); // its clock stands still
+  const music = createMusic();
+  music.play("boss", { loopOnly: true });
+  await settle();
+  music.play("boss", { loopOnly: true, rate: 1.2 });
+  assert.equal(started.length, 1);
+  assert.equal(started[0].playbackRate.value, 1.2);
+});

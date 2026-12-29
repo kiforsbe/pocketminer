@@ -114,6 +114,11 @@ test("typed letters and pasted text arrive once, and N asks for silence", () => 
   const after = input.poll(1 / 60);
   assert.deepEqual([after.pasted, after.copy, after.written], [null, true, []]);
   assert.equal(input.poll(1 / 60).copy, false);
+  send("keyup", { code: "KeyV" });
+  send("keyup", { code: "KeyC" });
+  send("keydown", { code: "KeyV", key: "v", metaKey: true }); // a Mac, where no keyup follows
+  input.poll(1 / 60);
+  assert.equal(input.poll(1 / 60).writing, false);
   delete globalThis.window;
 });
 

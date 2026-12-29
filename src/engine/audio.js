@@ -22,6 +22,7 @@
   //   playMusic(name, { rate, calm }), duckMusic(level), lengthOf(name)   see music.js
   //   speak(plan)         mumbles a plan from src/game/speech.js, cutting off the last one
   //   hush()              stops talking
+  //   silence()           cuts off sounds and speech that have begun
   //   blocked             true while the browser refuses to play, so the game can say so
   function createAudio(sounds) {
     const pools = new Map();
@@ -53,6 +54,11 @@
       get blocked() { return (blocked && settings.sound > 0) || music.blocked; },
       speak: (plan) => settings.sound > 0 && speech.speak(plan, settings.sound),
       hush: speech.hush,
+      // Cuts off what is sounding now. The music follows its own volume.
+      silence() {
+        speech.hush();
+        pools.forEach(({ elements }) => elements.forEach((element) => element.pause()));
+      },
       preload: () => Object.keys(sounds).forEach(voicesFor),
       play(name, { rate = 1, volume = 1 } = {}) {
         if (!settings.sound || !sounds[name]) {

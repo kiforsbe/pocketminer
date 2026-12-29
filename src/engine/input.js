@@ -212,7 +212,7 @@
         written.push(writtenKey(event));
       }
       copy ||= event.code === "KeyC" && (event.ctrlKey || event.metaKey);
-      if (!event.repeat && !event.altKey) {
+      if (!event.repeat && !event.altKey && !event.metaKey) { // a Mac never tells when a key held with Cmd is let go
         keys.add(event.code);
         tapped.add(event.code);
         if (!event.ctrlKey && !event.metaKey && typedKey(event)) {

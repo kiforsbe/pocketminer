@@ -224,17 +224,19 @@ The browser plays no sound until you have clicked or pressed a key once. Gamepad
 
 ## Passwords
 
-*Options*, then *Password*, shows your game as sixteen letters, such as `EFFG-YU8T-27MX-6AUA`. Click them, press `Ctrl`+`C` or choose *Copy it*. Take them to another computer, write them down, or give them to a friend. The normal save goes on as before; a password is something extra.
+*Options*, then *Password*, shows your game as sixteen letters, such as `LSAG-B7FN-R6YE-MLYS`. Click them, press `Ctrl`+`C` or choose *Copy it*. Take them to another computer, write them down, or give them to a friend. The normal save goes on as before; a password is something extra.
 
 | It remembers | It does not remember |
 | --- | --- |
 | Which mine you are in, its region and its twist | The holes you have dug: you get a fresh mine |
-| Your upgrades, though high levels are rounded a little | The exact level of skills and bombs: that is guessed from your pick |
-| Your money and spare teeth, rounded down | Mines you have sold |
-| Which relics, skills and bombs you own | Which perks you bought: you get their teeth back to buy them again |
-| About how much you still owe | |
+| Your upgrades; high levels go to the nearest step | Mines you have sold |
+| Which skills and relics you own, and which relics have melted together | The level of each relic: they all get the usual one |
+| Your dearest bomb, and the cheaper ones come with it | The levels of skills and bombs: they are guessed from your pick |
+| Your money, rounded down | Your depth record: it is guessed from your lift |
+| Your teeth, rounded down | Which perks you bought: you get their teeth back to buy them again |
+| About how much you still owe | Missed bills. The Bailiff has lost the note |
 
-There is no `I`, `O`, `0` or `1` in a password, so nothing can be mixed up. Type it, paste it with `Ctrl`+`V`, or pick the letters with the gamepad. Loading one replaces your game and all your mines, so the game asks first. A mine you only visit has no password.
+There is no `I`, `O`, `0` or `1` in a password, so nothing can be mixed up. Type it, paste it with `Ctrl`+`V`, or pick the letters with the gamepad. Loading one replaces your game and all your mines, so the game asks first. The new game is saved at once. A mine you only visit has no password.
 
 ## The demo
 
