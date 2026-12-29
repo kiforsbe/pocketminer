@@ -102,7 +102,8 @@ Never rename the key of an upgrade: it is stored in saves.
 1. `src/game/relics.js`: add an entry at the end of `RELICS` with its words and its strength at level 1, 2 and 3.
 2. `src/game/systems/relics.js`: say what it does. If it answers something that happens, add that event to `ANSWERS`. For a rule elsewhere, ask `relicEffect(economy, "id")` there.
 3. Add its picture at the end of `relics.png` (64 × 64) and `relic-icons.png` (24 × 24).
-4. Add a test to `tests/game/relics.test.js` and a row to the table in `docs/game-design.md`.
+4. Relics come in pairs: add its partner too, and what they melt into in `FUSIONS`, with a picture in `fusions.png` (80 × 80) and `fusion-icons.png` (24 × 24).
+5. Add a test to `tests/game/relics.test.js` and a row to the table in `docs/game-design.md`.
 
 ### Add or change a tune
 

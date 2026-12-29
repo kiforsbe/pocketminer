@@ -150,3 +150,13 @@ Prompts that failed are kept too: they show what not to ask for. The reference p
 **Written but never sent.** Six edit prompts for the agent and the Bailiff at 160x144. The wanted size changed before they ran, and they were rewritten as the agent-big and bailiff-stamp-big edits above.
 
 **Never had a prompt**, because a script draws them: rock, wall, ore, nuggets, cracks, ladder, shaft, grass, horizons, clouds, panel, counters, small chests, the "for sale" sign, and the miner's punch, flop, shout, drill and trouserless sheets. So is the lift, and the headframe except for its wheel.
+
+## Doorknob, lunchbox and revolving door
+
+These stand on green instead of magenta, because they have violet magic in them. `on_green()` in `make-relics.py` cuts them out. The signpost and the turning door in the mine are drawn by `make-doors.py`.
+
+| Prompt | Result | What happened |
+| --- | --- | --- |
+| [relics-4](relics-4.txt) | assets/sprites/relics.png 13 and 14 (source/relics-4.png) | Used. Finer than the 62 blocks asked for, but it survived snapping; only the pupils were lost, shifty() draws them again. |
+| [fusions-3](fusions-3.txt) | assets/sprites/fusions.png 7 (source/fusions-3.png) | Used. Finer than asked for, yet clean after snapping. |
+| [relic-icons-3](relic-icons-3.txt) | assets/sprites/fusion-icons.png 7 (source/relic-icons-3.png) | Only the third figure is used. Doorknob and lunchbox lost their eyes and stars at 24x24, so they are written out in make-relics.py. |

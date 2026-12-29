@@ -23,9 +23,10 @@ EXPECTED = {
     "shopkeeper-big": (320, 576, 160, 144), "shopkeeper-huge": (480, 864, 240, 216), "agent-big": (480, 864, 240, 216),
     "bailiff-stamp-big": (720, 216, 240, 216), "boss": (864, 432, 144, 108), "counter-big": (128, 64), "lantern-big": (32, 64),
     "miner-punch": (256, 64, 64, 64), "miner-flop": (192, 64, 64, 64), "miner-shout": (192, 64, 64, 64),
-    "relics": (768, 64), "relic-icons": (288, 24), "chest-big": (640, 144, 160, 144), "kevin": (128, 32, 32, 32),
-    "kevin-pilot": (128, 32, 32, 32), "critters": (96, 96, 24, 16), "bat": (192, 48), "fusions": (480, 80),
-    "moss": (128, 36), "rails": (128, 8), "decor-floor": (128, 256), "decor-ceiling": (128, 160), "ruins": (576, 64), "fusion-icons": (144, 24),
+    "relics": (896, 64, 64, 64), "relic-icons": (336, 24), "chest-big": (640, 144, 160, 144), "kevin": (128, 32, 32, 32),
+    "kevin-pilot": (128, 32, 32, 32), "critters": (96, 96, 24, 16), "bat": (192, 48), "fusions": (560, 80),
+    "knob-sign": (32, 40), "revolving-door": (160, 44),
+    "moss": (128, 36), "rails": (128, 8), "decor-floor": (128, 256), "decor-ceiling": (128, 160), "ruins": (576, 64), "fusion-icons": (168, 24),
     "miner-drill-side": (128, 64, 64, 64), "miner-drill-up": (128, 64, 64, 64), "miner-drill-down": (128, 64, 64, 64),
 }
 SOLES = {"miner-dig-side": 51, "miner-dig-up": 51, "miner-dig-down": 51, "miner-walk": 39, "miner-climb": 39, "miner-jump": 39}

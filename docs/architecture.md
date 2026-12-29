@@ -121,6 +121,8 @@ The systems run in this order, once per step (`SYSTEMS` in `game/shift.js`):
 | `looseRockSystem` | `looseRock`, and the miner | Loosens rocks and drops them |
 | `sightSystem` | the miner | Puts what the lamp shows on the map |
 | `relicSystem` | the events of this step, `kevin` | Explosions, echoes, Kevin and all that relics do by themselves |
+| `knobSystem` | the miner, `mine.sign` | The Dodgy Doorknob, its sign and the Revolving Door |
+| `critterSystem` | `critter` | Bats, blobs and other small creatures |
 
 The contents of each component are described where it is made: `createMiner` in `shift.js`, `createGrub` in `grubs.js`, and so on.
 

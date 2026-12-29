@@ -43,6 +43,7 @@
       this.lairs = []; // see digLairs in generate.js
       this.galleries = []; // these two: see decor.js
       this.decor = [];
+      this.sign = null; // { column, row } where the Dodgy Doorknob leads, see systems/doorknob.js
       this.liftStop = liftStop;
       this.version = 0; // goes up when the rock changes, so drawings can be reused (ladders and damage do not count)
       generateMine(this);
@@ -215,13 +216,14 @@
       for (let index = 0; index < this.quarters.length; index += 1) {
         blocks += String.fromCharCode(SAVE_BASE + this.quarters[index] + this.ladders[index] * 16 + this.seen[index] * 32);
       }
-      return { seed: this.seed, columns: this.columns, rows: this.rows, liftStop: this.liftStop, blocks, opened: this.chests.flatMap((chest, index) => (chest.opened ? [index] : [])), beaten: this.lairs.flatMap((lair, index) => (lair.beaten ? [index] : [])), decorated: true };
+      return { seed: this.seed, columns: this.columns, rows: this.rows, liftStop: this.liftStop, blocks, opened: this.chests.flatMap((chest, index) => (chest.opened ? [index] : [])), beaten: this.lairs.flatMap((lair, index) => (lair.beaten ? [index] : [])), decorated: true, sign: this.sign };
     }
 
     // Rebuilds a mine from toSave(). Blocks of the wrong length are ignored, which
     // gives an undug mine instead of a crash.
-    static fromSave({ blocks, opened, beaten, decorated, ...options }) {
+    static fromSave({ blocks, opened, beaten, decorated, sign = null, ...options }) {
       const mine = new Mine(options);
+      mine.sign = sign;
       if (blocks?.length === mine.quarters.length) {
         for (let index = 0; index < blocks.length; index += 1) {
           const value = blocks.charCodeAt(index) - SAVE_BASE;

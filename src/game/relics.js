@@ -10,6 +10,13 @@
   const MOST_LEVELS = 3;
   const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
+  // The doorknob does something else at every level.
+  const KNOB_TELLS = Object.freeze([
+    "Throws you to some free spot nearby. Or into a wall",
+    "Throws you close to the lift, or close to your sign",
+    "Takes you to the lift and back to your sign",
+  ]);
+
   // `levels` holds the strength at level 1, 2 and 3; `tell` says what that means. The
   // order is the order of the pictures. Never rename a key: it is stored in saves.
   const RELICS = Object.freeze({
@@ -25,6 +32,8 @@
     espresso: { label: "Mine Espresso", joke: "Legal in most countries.", levels: [0.6, 1, 1.6], tell: (faster) => `Collecting ore makes you dig up to ${Math.round(faster * 100)}% faster` },
     kevin: { label: "Kevin", joke: "Gary's nephew. We do not talk about Gary.", levels: [2.4, 1.6, 0.9], tell: (seconds) => `A tame grub fetches ore every ${seconds} seconds` },
     clock: { label: "Broken Clock", joke: "Wrong twice a day. In your favour.", levels: [1, 2, 3], tell: (times) => `+${times * 2} s for a grub, +${times * 4} for a chest, +${times * 10} for a boss` },
+    doorknob: { label: "Dodgy Doorknob", joke: "Opens every door. Even where there is none.", levels: [1, 2, 3], tell: (level) => KNOB_TELLS[level - 1] },
+    lunchbox: { label: "Bottomless Lunchbox", joke: "The sandwich fell in years ago.", levels: [0.12, 0.22, 0.35], tell: (chance) => `${Math.round(chance * 100)}% of ore drops straight into the lift` },
   });
 
   // Two relics that melt into something far bigger. It takes one of them at level 3 and the
@@ -37,6 +46,7 @@
     squadron: { label: "Kevin's Squadron", joke: "Kevin made friends. They have goggles.", parts: ["kevin", "canary"], tell: "Three Kevins, in formation" },
     midas: { label: "Midas Flu", joke: "Highly contagious. Highly profitable.", parts: ["sneeze", "espresso"], tell: "While you are buzzing, 60% of ore turns into something better" },
     dayoff: { label: "The Bailiff's Day Off", joke: "He sends a postcard. With an invoice.", parts: ["moustache", "clock"], tell: "The Bailiff only waves, and the last 15 seconds last 25" },
+    revolving: { label: "Revolving Door", joke: "Please do not go round twice.", parts: ["doorknob", "lunchbox"], tell: "Your sign is a door to the lift. Ore goes through by itself" },
   });
 
   const hasFusion = (economy, id) => Boolean(economy.fusions[id]);

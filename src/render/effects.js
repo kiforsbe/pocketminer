@@ -15,6 +15,7 @@
     coal: "#8fa0b8", copper: "#ff9a4d", tin: "#b8d8d8", iron: "#e08a6a", silver: "#e8f2ff", gold: "#ffdf5a", ruby: "#ff5a6e", sapphire: "#5ab4ff",
   });
 
+  const KNOCKS = Object.freeze(["Knock knock!", "Wrong floor?", "Excuse me!", "Ta-daa!"]);
   const BLOBS = Object.freeze(["blob", "blop", "splorp", "blob!", "squelch"]);
   const BANGS = Object.freeze(["BOOM!", "KABLAM!", "Oops.", "Thanks, Grandma!"]);
   // What he yells, by skill.
@@ -140,6 +141,22 @@
       },
       unsquish: ({ x, y }) => write(x, y - 16, "...rude.", "#b8f58a"),
       batWakes: ({ x, y }) => dust(x, y, 3),
+      teleport({ x, y, fromX, fromY, home }) {
+        for (const [px, py] of [[fromX, fromY], [x, y]]) {
+          throwBits(px, py, { count: 18, colours: ["#c58bff", "#8a5ae0", "#ffe27a", "#ffffff"], speed: 130, size: 2, life: 0.5, up: 20 });
+        }
+        write(x, y - 34, home ? "Ding! Lift." : KNOCKS[Math.floor(Math.random() * KNOCKS.length)], "#dcb8ff");
+      },
+      signUp: ({ x, y }) => {
+        dust(x, y, 8);
+        write(x, y - 50, "Here!", "#dcb8ff");
+      },
+      noSign: ({ x, y }) => write(x, y - 40, "No sign to go to. Put one up!", "#dcb8ff"),
+      lunch: ({ x, y }) => throwBits(x, y, { count: 5, colours: ["#c58bff", "#ffffff"], speed: 60, size: 1, life: 0.35, up: 30 }),
+      walled({ x, y }) {
+        dust(x, y, 20);
+        write(x, y - 40, "Mmmpf!", "#ffb09a");
+      },
       stomp({ x, y }) {
         for (const side of [-1, 1]) {
           dust(x + side * 20, y, 12);

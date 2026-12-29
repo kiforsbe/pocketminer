@@ -1,0 +1,13 @@
+# Result: assets/sprites/fusions.png 7 (source/fusions-3.png)
+# Image 1: fusions Black Hole Cat and Midas Flu on green, enlarged 8 times
+# Model: gpt-6.3-astra
+# Afterwards: make-relics.py fusions
+# Outcome: Used. Finer than asked for, yet clean after snapping.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one square image with ONE super relic for a comic game, centred, with an empty margin around it.
+Image 1: STYLE REFERENCE, two super relics of the same game. Match their thin near-black outlines, block size, shading, richness and the tight aura of solid flat sparks. Do not draw these subjects.
+Primary request: THE REVOLVING DOOR: the grand revolving door of an old luxury hotel, a magic portal: a round brass drum with a richly decorated golden dome roof and a finial ball, brass posts, a round brass base step with a strip of red carpet, three glass door wings with brass frames and big round brass doorknobs standing around the middle post, seen from the front and slightly from above; inside behind the pale blue glass a swirling violet-purple portal spiral with a bright centre and small stars; a tight aura of violet and golden solid sparks and short flame-like tongues with hard edges close around it.
+Bold, comic, instantly readable silhouette. The object with its aura fills a square of 78 by 78 blocks on a perfectly even square pixel grid. Outlines one block thick. Four to six shades per material, clean clusters, light from the top left, no stray specks. About 36 flat colours in total.
+Constraints: no anti-aliasing, no blur, no soft glow, no letters or digits, no people, no shadow on the ground.
+Background: flat solid pure green #00FF00 everywhere, the only bright green in the picture; it does not shine through or tint the object.

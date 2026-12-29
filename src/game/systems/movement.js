@@ -1,11 +1,11 @@
 "use strict";
 
 // How the miner moves: walking, jumping, climbing, wall jumps and riding the
-// lift. He is slow and heavy on purpose; boots, knees and gloves from the shop
+// lift. He is slow and heavy on purpose; boots, legs and gloves from the shop
 // are what make him nimble. Distances are pixels, speeds pixels per second and
 // accelerations pixels per second squared.
 (() => {
-  const { BLOCK, STEP, approach, bagCount, bagSize, effectOf, inCage, inLift, inShaft, isBusy, isDrilling, levelLift, moveSideways, moveVertically, overlapsRock, pressesRock, pullInside, relicEffect, rideLift, stepOntoLift } = PocketMiner;
+  const { BLOCK, STEP, approach, bagCount, bagSize, effectOf, inCage, inLift, inShaft, isBusy, isDrilling, levelLift, loadSlowdown, moveSideways, moveVertically, overlapsRock, pressesRock, pullInside, relicEffect, rideLift, stepOntoLift } = PocketMiner;
 
   const GRAVITY = 1150;
   const MAX_FALL = 420; // 7 pixels a step, less than a quarter, see collision.js
@@ -19,8 +19,6 @@
   const WALL_JUMP_PUSH = 105; // away from the wall
   const WALL_JUMP_LOCK = 0.11; // seconds without steering, or he would go straight back
   const AIR_JUMP = 0.92; // of a normal one
-  const LADDER_SPEED = 92;
-  const FULL_BAG_SLOWDOWN = 0.12; // a full bag is felt, but is no punishment
   const DRILL_PULL = 1.5; // it drags him along
   const DRILL_LIFT = 105; // and pulls him up when he points it at the ceiling
   const STEP_LENGTH = 26; // pixels between footsteps
@@ -135,7 +133,7 @@
       return;
     }
     const fullness = bag ? Math.min(1, bagCount(bag) / bagSize(shift)) : 0;
-    const topSpeed = level(shift, "boots") * (drilling ? DRILL_PULL : 1) * (1 - fullness * FULL_BAG_SLOWDOWN);
+    const topSpeed = level(shift, "boots") * (drilling ? DRILL_PULL : 1) * (1 - fullness * loadSlowdown(shift.economy.levels.jump));
     const starting = moveX * velocity.x >= 0 && moveX !== 0;
     const acceleration = !contact.grounded && !walker.climbing ? STEER_IN_AIR : starting ? START_WALKING : STOP_WALKING;
     velocity.x = approach(velocity.x, moveX * topSpeed, acceleration * STEP);
@@ -148,7 +146,7 @@
       return;
     }
     if (walker.climbing) {
-      velocity.y = moveY * LADDER_SPEED;
+      velocity.y = moveY * level(shift, "boots");
       return;
     }
     velocity.y = Math.min(MAX_FALL, velocity.y + GRAVITY * STEP);

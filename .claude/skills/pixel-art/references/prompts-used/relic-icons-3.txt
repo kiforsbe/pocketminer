@@ -1,0 +1,12 @@
+# Result: assets/sprites/fusion-icons.png 7 (source/relic-icons-3.png)
+# Image 1: relic icons canary, cat, espresso and clock on green, enlarged 14 times
+# Model: gpt-6.3-astra
+# Afterwards: make-relics.py fusions
+# Outcome: Only the third figure is used. Doorknob and lunchbox lost their eyes and stars at 24x24, so they are written out in make-relics.py.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image with THREE separate tiny game icons in one row, all equally large, wide equal gaps between them.
+Image 1: PIXEL SIZE AND STYLE REFERENCE. Genuine very low-resolution pixel art enlarged: every icon is only 22 blocks wide, each block is ONE pixel. Draw with blocks of exactly this coarseness and this outline style. Do not draw these subjects.
+Primary request, left to right: 1 a brass door plate with a big round shiny brass doorknob as its nose, above it two narrow suspicious white eyes with black pupils looking sideways, a small black keyhole below, one curl of violet magic at its side; 2 an open red tin lunchbox with a handle, inside a dark blue starry sky with three stars, a golden nugget falling in from above; 3 a hotel revolving door: golden dome roof with a ball on top, brass frame, two pale blue glass wings and between them a violet portal swirl.
+Every icon is 22 by 22 large square blocks, no more: bold simple shapes. One-block near-black outline. About 16 flat colours. No half blocks, no anti-aliasing, no text, no shadow.
+Background: flat solid pure green #00FF00 everywhere, the only green in the picture.

@@ -4,7 +4,7 @@
 // small creatures from systems/critters.js. Fireflies, falling drops and eyes in the dark
 // exist only here; they follow from the time and the place, so nothing is remembered.
 (() => {
-  const { BLOCK, CEILING_KINDS, FLOOR_KINDS, QUARTER, RUIN_KINDS, decorHolds } = PocketMiner;
+  const { BLOCK, CEILING_KINDS, FLOOR_KINDS, QUARTER, RUIN_KINDS, decorHolds, hasFusion, signPlace } = PocketMiner;
 
   const CELL = 32;
   const MOSS = Object.freeze({ width: 32, height: 12, above: 4 }); // rows of the picture above the floor line
@@ -212,5 +212,27 @@
     }
   }
 
-  Object.assign(PocketMiner, { drawCritters, drawDecor, drawNatureLights, natureLights });
+  const DOOR = Object.freeze({ width: 40, height: 44, frames: 4, pace: 7 });
+
+  // His sign, or the Revolving Door that it turns into: one there and one in the lift.
+  function drawSign(context, art, { mine, lift, economy }, time) {
+    if (!mine.sign) {
+      return;
+    }
+    const { x, y } = signPlace(mine.sign);
+    if (!hasFusion(economy, "revolving")) {
+      if (art.ready("knobSign")) {
+        context.drawImage(art.images.knobSign, x - 16, y - 39);
+      }
+      return;
+    }
+    if (art.ready("revolvingDoor")) {
+      const frame = Math.floor(time * DOOR.pace) % DOOR.frames;
+      for (const [middle, floor] of [[x, y], [(mine.shaft.left + 1) * BLOCK, Math.round(lift.floor)]]) {
+        drawPicture(context, art.images.revolvingDoor, frame * DOOR.width, 0, DOOR.width, DOOR.height, middle - DOOR.width / 2, floor - DOOR.height + 1, false);
+      }
+    }
+  }
+
+  Object.assign(PocketMiner, { drawSign, drawCritters, drawDecor, drawNatureLights, natureLights });
 })();

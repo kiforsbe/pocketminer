@@ -1,4 +1,4 @@
-"""Makes the sounds of the small creatures: python tools/audio/make-critters.py
+"""Makes the sounds of the small creatures and of the doorknob: python tools/audio/make-critters.py
 
 Calculated from simple waves like the jingles in make-jingles.py, only wetter.
 """
@@ -62,7 +62,18 @@ def flutter():
     save("flutter.wav", air * beats * np.exp(-t / 0.35), 0.7)
 
 
+def door():
+    """The Dodgy Doorknob: a click, a creak that slides up, and a pop on the other side."""
+    length = 0.5
+    t = time(length)
+    click = rng.uniform(-1, 1, len(t)) * np.exp(-t / 0.006)
+    creak = np.sign(glide([90, 140, 420, 900], length)) * np.clip(np.sin(np.pi * t / 0.34), 0, 1) * (t < 0.34) * 0.35
+    pop = glide([200, 700, 1100], length) * np.exp(-((t - 0.38) / 0.03) ** 2)
+    save("door.wav", click * 0.8 + np.convolve(creak, np.ones(12) / 12, "same") + pop)
+
+
 if __name__ == "__main__":
     blob()
     squeak()
     flutter()
+    door()

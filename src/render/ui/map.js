@@ -21,7 +21,7 @@
     rock0: "#76492d", rock1: "#465583", rock2: "#4e4258", rock3: "#5e2450",
     coal: "#979dbb", copper: "#ff8b45", tin: "#a9e0d4", iron: "#e0614a",
     silver: "#eef3ff", gold: "#ffd92e", ruby: "#ff3560", sapphire: "#4fb0ff",
-    chest: "#ff4fd8", boss: "#a6f03c",
+    chest: "#ff4fd8", boss: "#a6f03c", sign: "#c58bff",
   });
 
   // He squeezes past half a block, so on the map such a block is already a tunnel.
@@ -123,6 +123,14 @@
         box(context, MAP_COLOURS.boss, spot.x - 3, spot.y - 2, 6, 5);
         box(context, COLOURS.ink, spot.x - 2, spot.y - 1, 1, 2);
         box(context, COLOURS.ink, spot.x + 1, spot.y - 1, 1, 2);
+      }
+    }
+    if (mine.sign) {
+      const spot = place(mine.sign.column * BLOCK + 16, mine.sign.row * BLOCK + 16);
+      if (inView(spot)) {
+        box(context, COLOURS.ink, spot.x - 3, spot.y - 4, 7, 8);
+        box(context, MAP_COLOURS.sign, spot.x - 2, spot.y - 3, 5, 6);
+        box(context, COLOURS.gold, spot.x + 1, spot.y, 1, 1); // a door with its knob
       }
     }
     const cage = place((mine.shaft.left + 1) * BLOCK, lift.floor - 1);

@@ -26,6 +26,7 @@
     chest: sfx("treasure-chest", 0.4),
     start: sfx("intro-start", 0.4),
     blob: sfx("blob", 0.5),
+    door: sfx("door", 0.6),
     squeak: sfx("squeak", 0.12),
     flutter: sfx("flutter", 0.35),
     fanfare: sfx("chest-fanfare", 0.55),
@@ -114,6 +115,14 @@
         audio.play("miningHit", { rate: 0.5, volume: 2 });
         shake(1, 0.3, 220);
       },
+      teleport(_, shake) {
+        audio.play("door", { rate: varied() });
+        shake(0.5, 0.5, 160);
+      },
+      signUp: () => audio.play("miningHitSoft", { rate: 0.8 }),
+      noSign: () => audio.play("miningHitSoft", { rate: 0.5, volume: 0.6 }),
+      lunch: () => audio.play("orePop", { rate: 2, volume: 0.5 }),
+      walled: () => audio.play("explode", { rate: 0.7 }),
       // Quick successions climb the same scale as ore does, just wetter.
       squish({ count }, shake) {
         audio.play("blob", { rate: 0.9 + (count % 10) * 0.05 });

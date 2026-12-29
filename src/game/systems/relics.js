@@ -11,7 +11,8 @@
 // `shift.relics` holds what must be remembered: { broken: pieces since the last bang,
 // waiting: [{ in: seconds, kind: "echo" or "bang", ... }], buzz: 0 to 1, calm: seconds
 // since the last ore, found: chests the canary has sung about, untilSong, untilHole: seconds
-// until the cat's next gulp, jumped: since the last crater }.
+// until the cat's next gulp, jumped: since the last crater;
+// knobHeld, knobRest and doorShut: see doorknob.js }.
 (() => {
   const { BLOCK, ORES, QUARTER, SIREN_SECONDS, STEP, addToBag, bagCount, bagSize, centreOf, dropNugget, effectOf, hasFusion, relicEffect, relicLevel } = PocketMiner;
 
@@ -39,7 +40,7 @@
   const KEVIN_BITES = 0.3; // seconds
   const ORE_ORDER = Object.keys(ORES); // from cheap to dear
 
-  const createRelicMemory = () => ({ untilHole: HOLE_EVERY, jumped: false, broken: 0, waiting: [], buzz: 0, calm: 0, found: new Set(), untilSong: 0 });
+  const createRelicMemory = () => ({ untilHole: HOLE_EVERY, jumped: false, broken: 0, waiting: [], buzz: 0, calm: 0, found: new Set(), untilSong: 0, knobHeld: 0, knobRest: 0, doorShut: true });
 
   // Call for every quarter the player's doing has broken, instead of dropNugget.
   function mineOre(shift, { qx, qy, ore, source }) {
@@ -189,6 +190,11 @@
       relics.buzz = Math.min(1, relics.buzz + BUZZ_PER_ORE);
       if (!extra && random.next() < relicEffect(economy, "cat") && addToBag(shift, miner.bag, ore)) {
         shift.emit("lucky", { x, y, ore });
+      }
+      if (miner.bag[ore] > 0 && random.next() < relicEffect(economy, "lunchbox")) {
+        miner.bag[ore] -= 1;
+        shift.delivered[ore] = (shift.delivered[ore] ?? 0) + 1;
+        shift.emit("lunch", { x, y, ore });
       }
     },
     grubPop: (shift) => turnBackClock(shift, 2),

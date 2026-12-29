@@ -14,6 +14,8 @@
     fullBag: ["My pockets are full of regret. And coal.", "Heavy. Lovely, but heavy.", "I can hear my spine."],
     grubPop: ["Sorry, little fella. Business.", "Pop goes the savings account!"],
     chestOpen: ["Someone else's treasure. Was.", "It was like that when I got here.", "Pirates? Down here? Lovely."],
+    teleport: ["I hate that part.", "Did I bring both legs?"],
+    walled: ["Mmmpf mmpf. Mmpf!"],
     squish: ["Sorry! Sorry. Sorry.", "It winked at me.", "New boots. Were."],
     batWakes: ["Bats! Pretend to be furniture.", "Good evening, ladies and gentlemen."],
     bossWake: ["That is NOT a normal grub.", "Nice grub. Big grub. Leaving now."],
@@ -56,7 +58,7 @@
 
   // Events the miner always comments on, and the group of LINES that fits.
   const REACTIONS = Object.freeze({
-    siren: "siren", caught: "caught", grubPop: "grubPop", chestOpen: "chestOpen", bossWake: "bossWake", squish: "squish", batWakes: "batWakes", creditLadder: "creditLadder",
+    siren: "siren", caught: "caught", grubPop: "grubPop", chestOpen: "chestOpen", bossWake: "bossWake", squish: "squish", teleport: "teleport", walled: "walled", batWakes: "batWakes", creditLadder: "creditLadder",
   });
 
   function reactionTo(event) {

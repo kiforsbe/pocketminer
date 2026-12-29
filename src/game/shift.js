@@ -46,9 +46,14 @@
 //   caught        { lost, x, y }        the Bailiff took lost nuggets
 //   crumble       { x, y }              dust, a rock will fall here soon
 //   rockfall      { x, y, hurts }       a rock landed, hurts if on the miner
-//   over          { reason }            "home" or "missed"
+//   teleport      { x, y, fromX, fromY, home }   the doorknob or the door moved him; home: into the lift
+//   signUp        { x, y }              he put up his sign
+//   noSign        { x, y }              the knob has nowhere to lead to
+//   lunch         { x, y, ore }         a piece went straight into the lift
+//   walled        { x, y }              the knob led into solid rock
+//   over          { reason }            "home", "missed" or "walled"
 (() => {
-  const { BLOCK, bailiffSystem, bossSystem, chestSystem, clockSystem, createEntities, createRandom, createRelicMemory, critterSystem, diggingSystem, effectOf, grubSystem, inLift, ladderSystem, loseHalfTheBag, looseRockSystem, movementSystem, nuggetSystem, relicSystem, sightSystem, spawnBosses, spawnChests, spawnCritters, spawnGrubs, stuntSystem, unloadSystem } = PocketMiner;
+  const { BLOCK, bailiffSystem, bossSystem, chestSystem, clockSystem, createEntities, createRandom, createRelicMemory, critterSystem, diggingSystem, effectOf, grubSystem, inLift, knobSystem, ladderSystem, loseHalfTheBag, looseRockSystem, movementSystem, nuggetSystem, relicSystem, sightSystem, spawnBosses, spawnChests, spawnCritters, spawnGrubs, stuntSystem, unloadSystem } = PocketMiner;
 
   // What bumps into rock: his body only. The picture is 31 pixels tall and about 20
   // wide; the top of the helmet, its brim, the arms and the pick stick out, so they
@@ -57,12 +62,12 @@
 
   const GRUBS_PER_SHIFT = 7;
   // Hands off. The shape is explained in engine/input.js.
-  const NO_CONTROLS = Object.freeze({ moveX: 0, moveY: 0, aimX: 0, aimY: 0, dig: false, jump: false, use: false, ladder: false, skill: false, switchSkill: false });
+  const NO_CONTROLS = Object.freeze({ moveX: 0, moveY: 0, aimX: 0, aimY: 0, dig: false, jump: false, use: false, ladder: false, skill: false, switchSkill: false, knob: false });
 
   // The order matters: the clock may wake the Bailiff, then everything moves,
   // and only then is ore handed over.
   // Ladders come before movement, so a new piece can be climbed in the same step.
-  const SYSTEMS = [clockSystem, ladderSystem, stuntSystem, movementSystem, diggingSystem, grubSystem, chestSystem, bossSystem, nuggetSystem, unloadSystem, bailiffSystem, looseRockSystem, sightSystem, relicSystem, critterSystem];
+  const SYSTEMS = [clockSystem, ladderSystem, stuntSystem, movementSystem, diggingSystem, grubSystem, chestSystem, bossSystem, nuggetSystem, unloadSystem, bailiffSystem, looseRockSystem, sightSystem, relicSystem, knobSystem, critterSystem];
 
   // The miner's components. Any entity with `controls`, `walker`, `contact`,
   // `velocity` and a body can walk; add `digger` to dig and `bag` to carry.
@@ -141,6 +146,9 @@
       system(shift);
     }
     shift.deepestRow = Math.max(shift.deepestRow, Math.floor((miner.position.y + miner.size.height) / BLOCK));
+    if (shift.over) {
+      return shift.events; // the doorknob led into a wall
+    }
     const home = inLift(shift, miner);
     if (shift.timeLeft <= 0 || (controls.use && home)) {
       finishShift(shift, home ? "home" : "missed");
@@ -149,8 +157,9 @@
   }
 
   // Whoever is not in the lift loses half of the bag. What was delivered is always safe.
+  // `reason` is "home", "missed" or "walled" (the doorknob put him into the rock).
   function finishShift(shift, reason) {
-    const lost = reason === "missed" ? loseHalfTheBag(shift.miner.bag) : 0;
+    const lost = reason !== "home" ? loseHalfTheBag(shift.miner.bag) : 0;
     const haul = {};
     for (const [ore, count] of [...Object.entries(shift.delivered), ...Object.entries(shift.miner.bag)]) {
       if (count > 0) {
@@ -162,5 +171,5 @@
     shift.emit("over", { reason });
   }
 
-  Object.assign(PocketMiner, { NO_CONTROLS, createShift, updateShift });
+  Object.assign(PocketMiner, { NO_CONTROLS, createShift, finishShift, updateShift });
 })();

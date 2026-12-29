@@ -2,7 +2,9 @@
 
 Run: python tools/art/make-relics.py [relics] [icons] [fusions] [chest] [kevin]     (nothing named: all)
 
-Everything comes from generated pictures on flat magenta in tools/art/source.
+Nearly everything comes from generated pictures on flat magenta in tools/art/source; the
+later ones, with violet magic in them, stand on flat green. Two icons are written out here.
+New relics and fusions go to the right end of their sheet, so that the old cells never move.
 """
 import sys
 from importlib import import_module
@@ -11,11 +13,12 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from pixels import blank, save
+from pixels import ascii_art, blank, dot, outline, rect, save
 
 shop = import_module("make-shop")
 people = import_module("make-people")
 SOURCE = Path(__file__).resolve().parent / "source"
+EYES, EYE_ROW = (21, 34), 19  # where the doorknob's eyes are in its cell
 MAGENTA = (255, 0, 255)
 
 
@@ -43,6 +46,39 @@ def together(sheets):
         result.paste(sheet, (at, 0))
         at += sheet.width
     return result
+
+
+def on_green(name, left, right):
+    """One figure from a picture with a green background: (pixels, solid) without its margin.
+
+    Violet cannot be told from magenta, so pictures with violet in them stand on green. Only
+    the seam next to the background loses its green tint; salad further in stays green.
+    """
+    pixels = np.array(Image.open(SOURCE / f"{name}.png").convert("RGB"))[:, left:right].astype(int)
+    red, green, blue = (pixels[..., i] for i in range(3))
+    solid = ~((green - np.maximum(red, blue) > 90) & (green > 150))
+    seam = np.pad(~solid, 4, mode="edge")
+    for _ in range(4):
+        seam = seam | np.roll(seam, 1, 0) | np.roll(seam, -1, 0) | np.roll(seam, 1, 1) | np.roll(seam, -1, 1)
+    seam = seam[4:-4, 4:-4]
+    pixels[..., 1] = np.where(seam, np.minimum(green, np.maximum(red, blue)), green)
+    # A little less red, or snapped() would take light violet for a magenta edge and bleach it.
+    violet = (blue >= red) & (red - pixels[..., 1] > 20)
+    pixels[..., 0] = np.where(violet, np.minimum(red, blue * 0.76), red)
+    rows, columns = np.nonzero(solid.any(1))[0], np.nonzero(solid.any(0))[0]
+    area = np.s_[rows[0]:rows[-1] + 1, columns[0]:columns[-1] + 1]
+    return pixels[area].astype(np.uint8), solid[area]
+
+
+def green_cell(name, left, right, cell, colours, size):
+    """One figure from a green picture in the middle of its own cell, `size` pixels large."""
+    pixels, solid = on_green(name, left, right)
+    scale = max(solid.shape) / size
+    width, height = round(solid.shape[1] / scale), round(solid.shape[0] / scale)
+    thing = people.no_specks(shop.snapped(pixels, solid, width, height, colours, purple=True))
+    sheet = blank(cell, cell)
+    sheet.alpha_composite(thing, ((cell - width) // 2, (cell - height) // 2))
+    return sheet
 
 
 # --- Relics -------------------------------------------------------------------
@@ -78,22 +114,150 @@ def no_violet(pixels):
     pixels[violet & ~bright] = (32, 14, 20)
 
 
+def shifty(knob):
+    """The pupils of the doorknob got lost when the picture became small. Without them he looks asleep."""
+    for x in EYES:
+        rect(knob, x, EYE_ROW, 6, 3, "fff4dc")
+        rect(knob, x, EYE_ROW - 1, 7, 1, "2a0c08")  # the heavy lid
+        rect(knob, x + 4, EYE_ROW, 2, 3, "140810")
+        dot(knob, x + 4, EYE_ROW, "ffffff")
+        rect(knob, x + 1, EYE_ROW + 3, 5, 1, "7a3a08")
+        dot(knob, x, EYE_ROW + 2, "7a3a08")
+    return knob
+
+
 def relics():
-    """Canary, matches, magnet, echo, springs, cat, moustache, slippers, sneeze, espresso, Kevin, clock."""
+    """Canary, matches, magnet, echo, springs, cat, moustache, slippers, sneeze, espresso, Kevin, clock, doorknob, lunchbox."""
     glass = lambda i, pixels, solid: clear_glass(pixels, solid) if i == 0 else None
     return together([
         row("relics-1", [(0, 520), (520, 1062), (1062, 1645), (1645, 2172)], 64, 30, 62, change=lambda i, pixels, solid: no_violet(pixels)),
         row("relics-2", [(0, 545), (545, 1075), (1075, 1615), (1615, 2172)], 64, 30, 62),
         row("relics-3", [(0, 518), (518, 1100), (1100, 1605), (1605, 2172)], 64, 30, 62, change=glass),
+        shifty(green_cell("relics-4", 0, 860, 64, 30, 62)),
+        green_cell("relics-4", 860, 1774, 64, 30, 62),
     ])
 
 
+BRASS_INK = {"#": "1c0c06", "d": "a8640a", "m": "e09a18", "l": "ffd040", "s": "fff6bc"}
+KNOB_PLATE = [
+    "......llll......",
+    ".....lsllmd.....",
+    ".llllllmmmmmmmm.",
+    "lsllmmmmmmmmmmmd",
+    "lldddddmmdddddmd",
+    ".l######m######.",
+    ".lWWW##mmWWW##d.",
+    ".lWWW##mmWWW##d.",
+    ".lmmmmmmmmmmmmd.",
+    ".lmmmmmmmmmmmmd.",
+    ".lmmmmmmmmmmmmd.",
+    ".lmmmmmmmmmmmmd.",
+    ".lmmmmmmmmmmmmd.",
+    ".lmmmmmmmmmmmmd.",
+    ".lmmmmmmmmmmmmd.",
+    ".lmmmmmmmmmmmmd.",
+    ".lmmmmm##mmmmmd.",
+    "llmmmm####mmmmmd",
+    "lsmmmmm##mmmmmmd",
+    "lmmmmm####mmmmdd",
+    ".mmmdddddddddd..",
+]
+KNOB = [
+    "...####...",
+    "..#llll#..",
+    ".#lsslmm#.",
+    "#lsslmmmd#",
+    "#lslmmmmd#",
+    "#llmmmmdd#",
+    ".#mmmmdd#.",
+    "..#dddd#..",
+    "...####...",
+]
+CURL = [
+    "..VVV.",
+    ".Vv.vv",
+    ".v..vv",
+    "...Vvp",
+    "VVVvp.",
+    "vvvp..",
+]
+LUNCHBOX = [
+    "......llllmmmm......",
+    "......m......d......",
+    ".PPPPPPPPPPPPPPPPRR.",
+    ".PrrrrrrrrrrrrrrrrR.",
+    ".PrrrrrrrrrrrrrrrrR.",
+    ".PrrrrrrrrrrrrrrrrR.",
+    ".PrrrrrrrrrrrrrrrrR.",
+    ".PrrrrrrrrrrrrrrrrR.",
+    ".RrrrrrrrrrrrrrrrrR.",
+    ".RRrrrrrrrrrrrrrrRR.",
+    ".P################R.",
+    ".PnnnnnnnnnvvnnnnnR.",
+    "PRnnynnnnvVVVvnynnRR",
+    "PnnyyynnvVvnnvnnnnnR",
+    "PnnnynnnnvVVvnnnWnnR",
+    "PnWnnnnnnnnnnnnnnnnR",
+    "PPPPPPPPPPPPPPPPPPPR",
+    "RRRlllRRRRRRRRlllRRr",
+    "RRRmmdRRRRRRRRmmdRRr",
+    "RRRRRRRRRRRRRRRRRRrr",
+    ".rrrrrrrrrrrrrrrrrr.",
+]
+SANDWICH = [
+    "...C....",
+    "..CCb...",
+    ".CCCbb..",
+    "CCCCbbb.",
+    "gyygRygg",
+    "bbbbbbbb",
+]
+FALLING_NUGGET = [
+    "..ll.",
+    ".lssm",
+    "llmmm",
+    "lmmdd",
+    ".ddd.",
+]
+MAGIC_INK = {"p": "5a1ea0", "v": "9434e0", "V": "cc7cff"}
+
+
+def knob_icon():
+    """The doorknob: plate, looking sideways, knob for a nose, and a curl of magic behind it."""
+    image = blank(24, 24)
+    curl = outline_of(CURL, MAGIC_INK)
+    plate = outline_of(KNOB_PLATE, BRASS_INK | {"W": "ffffff"})
+    image.alpha_composite(curl, (15, 9))
+    image.alpha_composite(plate, (0, 0))
+    image.alpha_composite(ascii_art(KNOB, BRASS_INK), (4, 8))
+    return image
+
+
+def lunchbox_icon():
+    """The lunchbox: stars where its bottom should be, a sandwich and a nugget on their way in."""
+    image = blank(24, 24)
+    tin = {"P": "ff6a54", "R": "dc2018", "r": "8c0c14", "n": "141450", "y": "ffd84c", "W": "ffffff"}
+    image.alpha_composite(outline_of(LUNCHBOX, BRASS_INK | MAGIC_INK | tin), (1, 0))
+    image.alpha_composite(outline_of(SANDWICH, {"C": "ffe4b0", "b": "d08c40", "g": "58a828", "y": "ffd040", "R": "e83020"}), (3, 5))
+    image.alpha_composite(outline_of(FALLING_NUGGET, BRASS_INK), (13, 5))
+    return image
+
+
+def outline_of(rows, ink):
+    """Written-out rows with an outline, one pixel larger on every side."""
+    drawn = ascii_art(rows, ink)
+    image = blank(drawn.width + 2, drawn.height + 2)
+    image.alpha_composite(drawn, (1, 1))
+    return outline(image, BRASS_INK["#"])
+
+
 def icons():
-    """The same twelve, drawn anew for 24x24."""
+    """The same fourteen, drawn anew for 24x24."""
     violet = lambda i, pixels, solid: no_violet(pixels)
     return together([
         row("relic-icons-1", [(0, 362), (362, 710), (710, 1093), (1093, 1466), (1466, 1780), (1780, 2172)], 24, 16, 24, 14.9, violet),
         row("relic-icons-2", [(0, 374), (374, 745), (745, 1065), (1065, 1446), (1446, 1808), (1808, 2172)], 24, 16, 24, 14.6),
+        knob_icon(), lunchbox_icon(),
     ])
 
 
@@ -123,17 +287,18 @@ def no_crumbs(image, least=6):
 
 
 def fusions():
-    """Grandma's Revenge, Black Hole Cat, Meteor Boots, Kevin's Squadron, Midas Flu, the Bailiff's Day Off."""
+    """Grandma's Revenge, Black Hole Cat, Meteor Boots, Kevin's Squadron, Midas Flu, the Bailiff's Day Off, Revolving Door."""
     return no_crumbs(together([
         row("fusions-1", [(0, 700), (700, 1405), (1405, 2172)], 80, 38, 79),
         row("fusions-2", [(0, 700), (700, 1435), (1435, 2172)], 80, 38, 79),
+        green_cell("fusions-3", 0, 1254, 80, 38, 79),
     ]))
 
 
 def fusion_icons():
-    """The same six, drawn anew for 24x24."""
+    """The same seven, drawn anew for 24x24."""
     parts = [(0, 350), (350, 720), (720, 1070), (1070, 1420), (1420, 1820), (1820, 2172)]
-    return no_crumbs(row("fusion-icons", parts, 24, 18, 24), 3)
+    return no_crumbs(together([row("fusion-icons", parts, 24, 18, 24), green_cell("relic-icons-3", 1420, 2172, 24, 16, 24)]), 3)
 
 
 # --- The big chest ------------------------------------------------------------

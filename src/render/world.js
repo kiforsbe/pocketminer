@@ -3,12 +3,13 @@
 // Puts the picture of the mine together: asks the camera where to look, then draws sky,
 // rock, creatures, darkness and effects from back to front.
 (() => {
-  const { BLOCK, SIREN_SECONDS, centreOf, createBetween, createCamera, createEffects, createLight, createSnap, createTerrain, drawBailiff, drawBosses, drawChestGlints, drawChests, drawCritters, drawDecor, drawDelivered, drawGrass, drawGrubs, drawHeadframe, drawKevin, drawLooseRocks, drawMiner, drawNatureLights, drawNuggets, drawShaft, drawSky, drawStuntBehind, drawStuntLight, drawYard, lampReach, natureLights } = PocketMiner;
+  const { BLOCK, SIREN_SECONDS, centreOf, createBetween, createCamera, createEffects, createLight, createSnap, createTerrain, drawBailiff, drawBosses, drawChestGlints, drawChests, drawCritters, drawDecor, drawDelivered, drawGrass, drawGrubs, drawHeadframe, drawKevin, drawLooseRocks, drawMiner, drawNatureLights, drawNuggets, drawShaft, drawSign, drawSky, drawStuntBehind, drawStuntLight, drawYard, lampReach, natureLights } = PocketMiner;
 
   const SKY_HEIGHT = 230; // how far above the grass the camera may look
   const LIFT_LIGHT = 104;
   const SHAFT_LAMP_EVERY = 6; // blocks between the lamps in the shaft
   const BAILIFF_LIGHT = 64;
+  const FAR_AWAY = 260; // pixels; after a longer jump the view starts anew
   const BEAM_SPEED = 4; // how quickly the lamp's beam swings to a new direction, per second
 
   function createWorldView(art) {
@@ -44,6 +45,9 @@
       }
       for (const { position } of entities.with("bailiff")) {
         lights.push({ x: position.x, y: position.y, radius: BAILIFF_LIGHT });
+      }
+      if (mine.sign) {
+        lights.push({ x: mine.sign.column * BLOCK + 16, y: mine.sign.row * BLOCK + 12, radius: 48 });
       }
       return lights;
     }
@@ -86,6 +90,10 @@
         if (session.screen === "shift" || session.screen === "demo" || session.screen === "chest") {
           effects.react(session.events, shift);
           effects.update(seconds);
+          // Gliding across the whole mine would take longer than the journey.
+          if (session.events.some(({ type, x, y, fromX, fromY }) => type === "teleport" && Math.hypot(x - fromX, y - fromY) > FAR_AWAY)) {
+            camera = createCamera(shift.miner);
+          }
           camera.follow(shift.miner, seconds);
           swingBeam(shift.miner, seconds);
         }
@@ -113,6 +121,7 @@
         drawDecor(context, art, shift.mine, view);
         drawHeadframe(context, art, shift.mine);
         drawShaft(context, art, shift, view);
+        drawSign(context, art, shift, time);
         drawDelivered(context, art, shift);
         drawChests(context, art, shift);
         drawCritters(context, art, shift, view);

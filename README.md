@@ -4,7 +4,7 @@
 
 You bought a mine. The bank would like its money back.
 
-Pocket Miner is a comic digging game. Take the lift down, dig out ore, haul it home before the siren, and spend the money on a better pick, bigger pockets and stronger knees. Then go deeper, where the rock is tougher and the ore is worth far more. All the while a mortgage of 15,000€ is waiting, and so is the Bailiff.
+Pocket Miner is a comic digging game. Take the lift down, dig out ore, haul it home before the siren, and spend the money on a better pick, bigger pockets and stronger legs. Then go deeper, where the rock is tougher and the ore is worth far more. All the while a mortgage of 15,000€ is waiting, and so is the Bailiff.
 
 > **Work in progress.** This branch (`prototype/escape`) is a complete rebuild of the game. Things will change, and a new version may not be able to read your old save. The older game is on the `main` branch.
 
@@ -27,8 +27,10 @@ The game is made for a gamepad, but everything also works with keyboard and mous
 | Dig in one go | Push the right stick any way | Hold the left mouse button where you want to dig |
 | Jump | `A` | `Space` |
 | Place a ladder | `Y` | `L`, `Q` or right mouse button |
-| Use the big skill | `RB` or left trigger | `K` or `F` |
+| Use the big skill | `RB` | `K` or `F` |
 | Next big skill | `LB` | `R` |
+| Turn the Dodgy Doorknob, once you have it | Left trigger | `T` or `C` |
+| Put up a sign for it | Hold the left trigger | Hold `T` or `C` |
 | Go home early (in the lift) | `B` | `E` or `Enter` |
 | Map | View | `M` or `Tab` |
 | Pause | Menu | `Esc` or `P` |
@@ -67,7 +69,7 @@ You are not alone down there. Mushrooms glow, water drips, bats sleep in rows an
 
 Something sparkles in the dark? Dig there. Wooden chests are full of ore, much of it from deeper down. Golden chests hide in closed rooms: they hold a gold tooth and let you pick one of three relics. With some luck you may keep all three.
 
-Relics cannot be bought anywhere. Grandma's Matches make the rock explode, the Echo Pick breaks a whole vein at once, Bouncy Boots jump off thin air, and Kevin is a small grub with a propeller hat who fetches ore for you. There are twelve. Finding one again makes it better, up to level 3, and you keep them as long as you keep the mine.
+Relics cannot be bought anywhere. Grandma's Matches make the rock explode, the Echo Pick breaks a whole vein at once, Bouncy Boots jump off thin air, and Kevin is a small grub with a propeller hat who fetches ore for you. The Dodgy Doorknob opens a door to somewhere else, and gets better at knowing where. There are fourteen. Finding one again makes it better, up to level 3, and you keep them as long as you keep the mine.
 
 Every relic also has a partner. Bring one of the two to level 3, own the other, and the next golden chest melts them into something ridiculous. The page *Relics* in the pause menu shows what belongs together.
 
@@ -101,9 +103,9 @@ You get a number of free ladder pieces every shift. When they are gone, the bank
 | Swing speed | More swings |
 | Bag size | Carry more ore |
 | Haggling | Better prices for ore |
-| Boots | Walk faster |
+| Boots | Walk and climb faster |
 | Ladders | More free pieces per shift |
-| Knees | Jump higher. At first you cannot even hop over one block |
+| Strong Legs | Jump higher, and hardly notice a full bag. At first you cannot even hop over one block |
 | Climbing gloves | Jump off walls, and hold on to them while you dig |
 | Shift length | More time |
 | Lift depth | The lift goes deeper |
