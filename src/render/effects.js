@@ -39,13 +39,14 @@
 
     const dust = (x, y, count) => throwBits(x, y, { count, colours: ["#b9a184", "#8f7a62"], speed: 34, up: 12, gravity: -20, life: 0.45, size: 3, spread: 7 });
 
-    function write(x, y, text, colour, key = null) {
+    // `loud` words are big: only for moments worth shouting about.
+    function write(x, y, text, colour, { key = null, loud = false } = {}) {
       const joined = key && texts.find((other) => other.key === key && other.age < JOIN_SECONDS);
       if (joined) {
         Object.assign(joined, { x, y, text: text(joined.count += 1), age: 0 });
         return;
       }
-      texts.push({ x, y, colour, key, count: 1, text: typeof text === "function" ? text(1) : text, age: 0 });
+      texts.push({ x, y, colour, key, loud, count: 1, text: typeof text === "function" ? text(1) : text, age: 0 });
     }
 
     // What each event looks like. Events without an entry show nothing. Only rare, big
@@ -64,13 +65,13 @@
       },
       collect({ x, y, ore }) {
         throwBits(x, y, { count: 4, colours: [ORE_COLOURS[ore], "#ffffff"], speed: 55, size: 2, life: 0.35, gravity: 0, up: 0 });
-        write(x, y - 26, (count) => `+${count} ${ORES[ore].label}`, ORE_COLOURS[ore], ore);
+        write(x, y - 26, (count) => `+${count} ${ORES[ore].label}`, ORE_COLOURS[ore], { key: ore });
       },
       deliver({ ore }, { miner, lift, economy }) {
         const x = centreOf(miner).x;
         particles.push({ x, y: miner.position.y + 12, vx: between(-40, 40), vy: -120, gravity: GRAVITY, age: 0, life: 0.42, lump: ore, look: Math.floor(Math.random() * 4) });
         const worth = ORES[ore].value * effectOf("value", economy.levels.value);
-        write(x, lift.floor - 62, (count) => `+${Math.round(count * worth)}€`, "#ffe27a", `sold ${ore}`);
+        write(x, lift.floor - 62, (count) => `+${Math.round(count * worth)}€`, "#ffe27a", { key: `sold ${ore}` });
       },
       ladder: ({ x, y }) => throwBits(x, y, { count: 4, colours: ["#d79a55", "#8a5a30"], speed: 50, size: 2, life: 0.3 }),
       creditLadder: ({ x, y, price }) => write(x, y - 20, `+${price}€ debt`, "#ff7a6a"),
@@ -82,7 +83,7 @@
       grubHit: ({ x, y }) => throwBits(x, y, { count: 6, colours: ["#ffe9b8", "#e0a96a"], speed: 90, size: 2 }),
       grubPop({ x, y }) {
         throwBits(x, y, { count: 24, colours: ["#ffe9b8", "#ffd84a", "#e84a4a", "#ffffff"], speed: 170, size: 4, life: 0.8 });
-        write(x, y - 18, "POP!", "#ffd84a");
+        write(x, y - 18, "POP!", "#ffd84a", { loud: true });
         shake = Math.max(shake, 3);
       },
       chestHit: ({ x, y }) => throwBits(x, y, { count: 7, colours: ["#d79a55", "#8a5a30", "#fff3c4"], speed: 90, size: 2, life: 0.4 }),
@@ -90,13 +91,13 @@
         const gold = kind === "gold";
         throwBits(x, y, { count: 14, colours: ["#d79a55", "#8a5a30", "#5b3a1e"], speed: 140, size: 4, life: 0.8 });
         throwBits(x, y, { count: gold ? 50 : 22, colours: ["#ffd84a", "#fff3c4", "#ffffff"], speed: gold ? 190 : 130, size: 3, life: 1.1, gravity: 180 });
-        write(x, y - 22, gold ? "+1 gold tooth!" : "Finders keepers!", "#ffd84a");
+        write(x, y - 22, gold ? "+1 gold tooth!" : "Finders keepers!", "#ffd84a", { loud: true });
         shake = Math.max(shake, gold ? 4 : 2);
       },
       stuntGo({ x, y, id }) {
         const fire = id === "shout" ? ["#ffffff", "#9fe8ff", "#4fb0ff"] : ["#ffffff", "#ffe27a", "#ff9a2e", "#e0451e"];
         throwBits(x, y, { count: 40, colours: fire, speed: 220, size: 4, life: 0.6, gravity: 0, up: 0 });
-        write(x, y - 30, SHOUTS[id], "#ffd84a");
+        write(x, y - 30, SHOUTS[id], "#ffd84a", { loud: true });
         shake = Math.max(shake, id === "drill" ? 2 : 5);
       },
       stuntEnd: ({ x, y, id }) => {
@@ -107,10 +108,10 @@
       },
       bonk({ x, y }) {
         throwBits(x, y, { count: 16, colours: ["#ffd84a", "#ffffff"], speed: 150, size: 3, life: 0.5 });
-        write(x, y - 24, "CLONK!", "#ffb36a");
+        write(x, y - 24, "CLONK!", "#ffb36a", { loud: true });
         shake = Math.max(shake, 4);
       },
-      bossWake: ({ x, y, name }) => write(x, y - 34, `${name} is awake!`, "#ff7a6a"),
+      bossWake: ({ x, y, name }) => write(x, y - 34, `${name} is awake!`, "#ff7a6a", { loud: true }),
       bossLand({ x, y }) {
         for (const side of [-1, 1]) {
           dust(x + side * 26, y - 3, 14);
@@ -120,7 +121,7 @@
       bossHit({ x, y, weak }) {
         throwBits(x, y, { count: weak ? 12 : 6, colours: ["#ffe9b8", "#e0a96a", "#ffffff"], speed: 130, size: 3, spread: 18 });
         if (weak) {
-          write(x, y - 40, (count) => `Double! ×${count}`, "#ffd84a", "double");
+          write(x, y - 40, (count) => `Double! ×${count}`, "#ffd84a", { key: "double" });
         }
       },
       bossBump({ x, y }) {
@@ -130,7 +131,7 @@
       },
       bossDown({ x, y, teeth }) {
         throwBits(x, y, { count: 90, colours: ["#ffe9b8", "#ffd84a", "#e84a4a", "#ffffff"], speed: 260, size: 5, life: 1.3, spread: 24 });
-        write(x, y - 44, `+${teeth} gold teeth!`, "#ffd84a");
+        write(x, y - 44, `+${teeth} gold teeth!`, "#ffd84a", { loud: true });
         shake = 9;
       },
       bailiffScared: ({ x, y }) => write(x, y - 34, "Well, I never!", "#7fe8dc"),
@@ -190,9 +191,9 @@
       },
       // Rises quickly, then hangs still long enough to read.
       drawTexts(context) {
-        for (const { x, y, text, colour, age } of texts) {
+        for (const { x, y, text, colour, loud, age } of texts) {
           const lift = Math.round(22 * (1 - (1 - Math.min(1, age / 0.5)) ** 2));
-          PocketMiner.drawText(context, text, Math.round(x), Math.round(y) - lift, { color: colour, align: "center" });
+          PocketMiner.drawText(context, text, Math.round(x), Math.round(y) - lift, { color: colour, align: "center", bold: loud, scale: loud ? 2 : 1 });
         }
       },
     };

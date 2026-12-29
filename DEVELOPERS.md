@@ -244,7 +244,7 @@ Say, a button on the result screen that goes back to the title.
    toTitle: backToTitle,
    ```
 
-It then works with gamepad, keyboard and mouse. Check that it fits all three picture shapes: 960 × 540, 960 × 600 and 960 × 720.
+It then works with gamepad, keyboard and mouse. Check that it fits all three picture shapes: 768 × 432, 768 × 480 and 768 × 576.
 
 For a new screen: add its buttons to `MENUS`, draw it in `src/render/ui/screens.js`, and go there with `show(session, "name")`. If it has a way back, add it to `BACK`.
 

@@ -145,7 +145,7 @@ It starts at 15,000€. A payment is due after every 5th shift: 40 × 3^(payment
 | 30 | 9,720 | 440 | | |
 | 35 | 440 | 0 | | |
 
-Without the lamp you see 4 blocks far instead of 8. Without trousers you are cold. Both come back as soon as you are no longer behind.
+Without the lamp you see 4 blocks far instead of 7. Without trousers you are cold. Both come back as soon as you are no longer behind.
 
 ## Movement
 

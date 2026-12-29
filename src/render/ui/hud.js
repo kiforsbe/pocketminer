@@ -5,13 +5,14 @@
 // which button to press. It only reads the session and never changes it.
 (() => {
   const {
-    BLOCK, COLOURS, LAYERS, ORES, TITLE_STYLE, bagCount, bagSize, centreOf, drawArrow, drawBar, drawHints, drawIcon, drawPlate, drawSkillDisplay, drawText,
+    BLOCK, COLOURS, HINT_LINE, LAYERS, ORES, TITLE_STYLE, bagCount, bagSize, centreOf, drawArrow, drawBar, drawHints, drawIcon, drawPlate, drawSkillDisplay, drawText,
     effectOf, formatMoney, hintLines, inLift, inShaft, layerIndexAtRow, nextPayment, sirenOn, textWidth, usableSkills,
   } = PocketMiner;
 
   const EDGE = 6; // space between the display and the edge of the picture
-  const PLATE_WIDTH = 132;
-  const WIDE = 900; // from this width there is room for a larger small map
+  const PLATE_WIDTH = 164;
+  const ROW = 27; // from one line of the display to the next
+  const MAP_ZOOM = 2; // of the small map
   const LEARNING_SHIFTS = 3; // a new player gets hints for this many shifts
 
   // m:ss, counting the second that has begun, so it never shows 0:00 too early.
@@ -55,7 +56,7 @@
     }
   }
 
-  const BOSS_BAR = 260;
+  const BOSS_BAR = 340;
 
   // Name and health of the boss that is awake, below the clock.
   function drawBossBar(context, { entities }, width, time) {
@@ -65,13 +66,13 @@
     }
     const { name, health, most, mood } = awake.boss;
     const x = Math.round((width - BOSS_BAR) / 2);
-    const y = EDGE + 58; // "LAST CALL!" fits above it
-    drawPlate(context, x - 6, y - 4, BOSS_BAR + 12, 34);
+    const y = EDGE + 70; // "LAST CALL!" fits above it
+    drawPlate(context, x - 8, y - 7, BOSS_BAR + 16, 42);
     drawText(context, name, x, y, { ...TITLE_STYLE });
     if (mood === "dizzy") {
       drawText(context, "Dizzy! Double damage!", x + BOSS_BAR, y, { align: "right", bold: true, color: time % 0.4 < 0.2 ? "#ffffff" : COLOURS.good });
     }
-    drawBar(context, x, y + 12, BOSS_BAR, 13, health / most, "#d23a4a", "#ff8a8a");
+    drawBar(context, x, y + 15, BOSS_BAR, 14, health / most, "#d23a4a", "#ff8a8a");
   }
 
   // The siren turns the clock red, makes it beat and adds words, so nobody has
@@ -80,13 +81,13 @@
     const last = sirenOn(shift);
     const beat = last && time % 0.5 < 0.25 ? 1 : 0;
     const text = formatClock(shift.timeLeft);
-    const plateWidth = textWidth("0:00", { scale: 3, bold: true }) + 24 + beat * 4 + (text.length - 4) * 18;
+    const plateWidth = textWidth(text, { scale: 4, bold: true }) + 26 + beat * 4;
     const x = Math.round((width - plateWidth) / 2);
-    drawPlate(context, x, EDGE - 2 - beat, plateWidth, 33 + beat * 2, last ? (beat ? "#e02a2a" : "#8e1420") : undefined);
-    drawText(context, text, width / 2, EDGE + 4, { scale: 3, bold: true, align: "center", color: last ? "#ffffff" : COLOURS.text });
+    drawPlate(context, x, EDGE - 2 - beat, plateWidth, 42 + beat * 2, last ? (beat ? "#e02a2a" : "#8e1420") : undefined);
+    drawText(context, text, width / 2, EDGE + 4, { scale: 4, bold: true, align: "center", color: last ? "#ffffff" : COLOURS.text });
     if (last) {
       const shake = beat ? 1 : -1;
-      drawText(context, "LAST CALL!", width / 2 + shake, EDGE + 38, { ...TITLE_STYLE, scale: 2, align: "center" });
+      drawText(context, "LAST CALL!", width / 2 + shake, EDGE + 44, { ...TITLE_STYLE, scale: 2, align: "center" });
     }
   }
 
@@ -98,19 +99,19 @@
     const x = EDGE;
     const bill = !isDemo && economy.mortgage > 0 && economy.shiftsUntilPayment <= 1 ? nextPayment(economy) : 0;
     let y = EDGE;
-    drawPlate(context, x - 2, y - 2, PLATE_WIDTH, (isDemo ? 46 : 70) + (bill > 0 ? 13 : 0));
+    drawPlate(context, x - 2, y - 2, PLATE_WIDTH, ROW * (isDemo ? 2 : 3) + 4 + (bill > 0 ? 16 : 0));
     if (!isDemo) {
-      drawIcon(context, art, "coin", x + 1, y);
-      drawText(context, formatMoney(economy.money), x + 28, y + 5, { ...TITLE_STYLE, scale: 2 });
-      drawText(context, `+${formatMoney(haulValue(shift))}`, x + PLATE_WIDTH - 9, y + 53, { bold: true, align: "right", color: COLOURS.good });
-      y += 25;
+      drawIcon(context, art, "coin", x + 2, y + 1);
+      drawText(context, formatMoney(economy.money), x + 31, y + 6, { ...TITLE_STYLE, scale: 2 });
+      drawText(context, `+${formatMoney(haulValue(shift))}`, x + PLATE_WIDTH - 11, y + ROW * 2 + 8, { bold: true, align: "right", color: COLOURS.good });
+      y += ROW;
     }
     drawBag(context, art, shift, x, y, time);
-    drawIcon(context, art, "ladders", x + 1, y + 19);
+    drawIcon(context, art, "ladders", x + 2, y + ROW + 1);
     const none = shift.ladders <= 0;
-    drawText(context, none ? "on credit" : `×${shift.ladders}`, x + 28, y + 28, { color: none ? COLOURS.bad : COLOURS.text });
+    drawText(context, none ? "on credit" : `×${shift.ladders}`, x + 31, y + ROW + 8, { color: none ? COLOURS.bad : COLOURS.text });
     if (bill > 0) {
-      drawText(context, `${formatMoney(bill)} due today`, x + 5, y + 45, { color: COLOURS.bad, bold: true });
+      drawText(context, `${formatMoney(bill)} due today`, x + 6, y + ROW * 2 + 3, { color: COLOURS.bad, bold: true });
     }
   }
 
@@ -119,26 +120,25 @@
     const size = bagSize(shift);
     const full = count >= size;
     const blink = full && time % 0.6 < 0.3;
-    drawIcon(context, art, "bag", x + 1, y - 3);
-    const barWidth = PLATE_WIDTH - 40;
-    drawBar(context, x + 28, y + 2, barWidth, 14, count / size, full ? (blink ? "#ff8a3a" : COLOURS.alarm) : "#e08a22", full ? "#ffb08a" : "#ffc65a");
-    drawText(context, full ? "BAG FULL" : `${count}/${size}`, x + 28 + barWidth / 2, y + 5, { align: "center", bold: true });
+    drawIcon(context, art, "bag", x + 2, y + 1);
+    const barWidth = PLATE_WIDTH - 42;
+    drawBar(context, x + 31, y + 5, barWidth, 17, count / size, full ? (blink ? "#ff8a3a" : COLOURS.alarm) : "#e08a22", full ? "#ffb08a" : "#ffc65a");
+    drawText(context, full ? "BAG FULL" : `${count}/${size}`, x + 31 + barWidth / 2, y + 8, { align: "center", bold: true });
   }
 
   // Top right: the small map, how deep he is and what that place is called.
   function drawPlace(context, shift, width, time) {
     const { drawMiniMap, miniMapSize } = PocketMiner; // read late: map.js is loaded after this file
-    const zoom = width >= WIDE ? 3 : 2;
-    const size = miniMapSize(zoom);
+    const size = miniMapSize(MAP_ZOOM);
     const x = width - EDGE - size.width + 2;
-    drawMiniMap(context, shift, x, EDGE - 2, zoom, time);
+    drawMiniMap(context, shift, x, EDGE - 2, MAP_ZOOM, time);
     const { miner } = shift;
     const depth = Math.max(0, Math.floor((miner.position.y + miner.size.height) / BLOCK));
     const top = EDGE + size.height;
-    drawPlate(context, x, top, size.width, 25);
+    drawPlate(context, x, top, size.width, 36);
     const middle = x + size.width / 2;
-    drawText(context, `${depth} m`, middle, top + 3, { align: "center", bold: true, color: COLOURS.gold });
-    drawText(context, depth === 0 ? "Fresh air" : LAYERS[layerIndexAtRow(depth)].name, middle, top + 14, { align: "center" });
+    drawText(context, `${depth} m`, middle, top + 5, { align: "center", bold: true, color: COLOURS.gold });
+    drawText(context, depth === 0 ? "Fresh air" : LAYERS[layerIndexAtRow(depth)].name, middle, top + 20, { align: "center" });
   }
 
   // --- The way back -----------------------------------------------------------
@@ -155,12 +155,12 @@
       return null;
     }
     const length = Math.hypot(dx, dy);
-    const [roomX, roomY] = [width / 2 - 34, height / 2 - (dy < 0 ? 76 : 62)];
+    const [roomX, roomY] = [width / 2 - 38, height / 2 - (dy < 0 ? 86 : 76)];
     const reach = Math.min(roomX / Math.max(1, Math.abs(dx)), roomY / Math.max(1, Math.abs(dy)));
     const x = Math.round(width / 2 + dx * reach);
-    const inCorner = x < PLATE_WIDTH + 40 || x > width - (width >= WIDE ? 190 : 140);
+    const inCorner = x < PLATE_WIDTH + 50 || x > width - 150;
     const y = Math.round(height / 2 + dy * reach);
-    return { x, y: inCorner ? Math.max(y, width >= WIDE ? 150 : 120) : y, dx: dx / length, dy: dy / length };
+    return { x, y: inCorner ? Math.max(y, 134) : y, dx: dx / length, dy: dy / length };
   }
 
   function drawWayToLift(context, { mine, miner, lift }, camera, width, height, time) {
@@ -176,8 +176,8 @@
     const push = time % 0.5 < 0.25 ? 0 : 2; // nudges towards the lift
     drawArrow(context, pointer.x + Math.round(pointer.dx * push), pointer.y + Math.round(pointer.dy * push), pointer.dx, pointer.dy, COLOURS.gold);
     // The writing goes on the side of the arrow where there is room for it.
-    const middle = Math.max(28, Math.min(width - 28, pointer.x));
-    drawText(context, `Lift ${metres} m`, middle, pointer.y + 14, { align: "center", bold: true });
+    const middle = Math.max(44, Math.min(width - 44, pointer.x));
+    drawText(context, `Lift ${metres} m`, middle, pointer.y + 19, { align: "center", bold: true });
   }
 
   // --- Hints ------------------------------------------------------------------
@@ -223,17 +223,17 @@
 
   function drawHintPlate(context, hints, device, width, height) {
     const lines = hintLines(hints, device, width - 40);
-    const plateWidth = Math.max(...lines.map((line) => line.width)) + 20;
-    const plateHeight = lines.length * 18 + 6;
+    const plateWidth = Math.max(...lines.map((line) => line.width)) + 24;
+    const plateHeight = lines.length * HINT_LINE + 6;
     const y = height - plateHeight - EDGE;
     drawPlate(context, Math.round((width - plateWidth) / 2), y, plateWidth, plateHeight);
-    drawHints(context, hints, device, width / 2, y + 5, width - 40);
+    drawHints(context, hints, device, width / 2, y + 6, width - 40);
   }
 
   function drawDemoSign(context, session, width, height, time) {
-    drawText(context, `Demonstration: ${session.demo.stage.name}`, width / 2, height - 22, { align: "center", bold: true });
+    drawText(context, `Demonstration: ${session.demo.stage.name}`, width / 2, height - 24, { align: "center", bold: true });
     if (time % 1.2 < 0.8) {
-      drawText(context, "Press any button", width / 2, height - 46, { ...TITLE_STYLE, scale: 2, align: "center" });
+      drawText(context, "Press any button", width / 2, height - 50, { ...TITLE_STYLE, scale: 2, align: "center" });
     }
   }
 

@@ -6,13 +6,14 @@
 // allowed to read pixels once an image has been drawn.
 (() => {
   // The normal screen shapes. The miner and the 32x32 tiles set the size of a pixel, and
-  // this decides how many of them fit on the screen: many more than on an old console, so
-  // there is room to look around, but few enough that every pixel can still be seen.
-  // 1080p and 4K are a whole number of times this size. Every menu must fit all three.
+  // this decides how many of them fit on the screen: more than on an old
+  // console, so there is room to look around, but few enough that everything is large
+  // enough to see from a sofa. A full HD screen shows them 2.5 times
+  // enlarged and 4K 5 times; see show() for the halves. Every menu must fit all three.
   const SHAPES = Object.freeze([
-    { width: 960, height: 540 }, // 16:9
-    { width: 960, height: 600 }, // 16:10
-    { width: 960, height: 720 }, // 4:3
+    { width: 768, height: 432 }, // 16:9
+    { width: 768, height: 480 }, // 16:10
+    { width: 768, height: 576 }, // 4:3
   ]);
   const BARS = "#06040c"; // around the picture when the window has another shape
 

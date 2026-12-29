@@ -8,7 +8,7 @@
 // done a few times a second. In between, the moving marks (the miner and the
 // lift) are drawn on top of the finished picture.
 (() => {
-  const { BLOCK, COLOURS, LAYERS, LIFT_STOPS, ORES, TITLE_STYLE, box, drawHints, drawPanel, drawText, textWidth } = PocketMiner;
+  const { BLOCK, COLOURS, HINT_LINE, LAYERS, LIFT_STOPS, ORES, TITLE_STYLE, box, drawHints, drawPanel, drawText, textWidth } = PocketMiner;
 
   const REFRESH_SECONDS = 0.25;
   const SKY = "#3f9bea";
@@ -167,9 +167,9 @@
   // --- The full map -----------------------------------------------------------
 
   const FULL_SKY_ROWS = 3;
-  const LEAST_SIDE = 104; // room beside the map for layer names and lift stops
-  const HEADER = 28; // the heading
-  const FOOTER = 48; // the legend and the button to leave
+  const LEAST_SIDE = 140; // room beside the map for layer names and lift stops
+  const HEADER = 38; // the heading
+  const FOOTER = 68; // the legend and the button to leave
   const FRAME = 10; // how far the wooden frame sticks out around the map
 
   const LEAST_ZOOM = 2; // smaller, a tunnel could not be seen from a sofa
@@ -201,47 +201,47 @@
 
     const rowY = (row) => map.y + (row - map.row) * map.zoom;
     const record = Math.max(economy.depthRecord, shift.deepestRow);
-    drawText(context, "Where the money is", width / 2, map.y - FRAME - 20, { ...TITLE_STYLE, scale: 2, align: "center" });
-    drawText(context, `You: ${depth} m`, 14, 12, { bold: true });
-    drawText(context, `Record: ${record} m`, width - 14, 12, { bold: true, align: "right", color: COLOURS.gold });
+    drawText(context, "Where the money is", width / 2, map.y - FRAME - 28, { ...TITLE_STYLE, scale: 3, align: "center" });
+    drawText(context, `You: ${depth} m`, 16, 14, { bold: true });
+    drawText(context, `Record: ${record} m`, width - 16, 14, { bold: true, align: "right", color: COLOURS.gold });
     drawLayerNames(context, map, rowY);
     drawLiftStops(context, map, rowY, economy.levels.lift);
     if (record > map.row && record < map.row + map.rows) {
       drawRecordLine(context, map, rowY(record));
     }
     drawLegend(context, width, map.y + map.height + FRAME + 6);
-    drawHints(context, [{ action: "map", text: "back to digging" }], device, width / 2, height - 18, width);
+    drawHints(context, [{ action: "map", text: "back to digging" }], device, width / 2, height - HINT_LINE + 2, width);
   }
 
   // Each layer's name stands beside the top of its part of the map, with a line
   // in its colour down the side. Layers out of view are left out.
   function drawLayerNames(context, map, rowY) {
-    const right = map.x - FRAME - 8;
+    const right = map.x - FRAME - 10;
     LAYERS.forEach(({ name, toRow }, index) => {
       const fromRow = index ? LAYERS[index - 1].toRow : 0;
       const top = Math.max(map.y, rowY(fromRow));
       const bottom = Math.min(map.y + map.height, rowY(toRow));
-      if (bottom - top < 24) {
+      if (bottom - top < 34) {
         return; // no room for its two lines of text
       }
-      box(context, MAP_COLOURS[`rock${index}`], right + 1, top + 1, 4, bottom - top - 2);
-      drawText(context, name, right - 5, top + 3, { align: "right", bold: true });
-      drawText(context, Number.isFinite(toRow) ? `${fromRow}-${toRow} m` : `below ${fromRow} m`, right - 5, top + 14, { align: "right", color: COLOURS.quiet });
+      box(context, MAP_COLOURS[`rock${index}`], right + 1, top + 1, 5, bottom - top - 2);
+      drawText(context, name, right - 6, top + 4, { align: "right", bold: true });
+      drawText(context, Number.isFinite(toRow) ? `${fromRow}-${toRow} m` : `below ${fromRow} m`, right - 6, top + 20, { align: "right", color: COLOURS.quiet });
     });
   }
 
   // Bought stops are gold and ticked off with a dot; the next ones are only a promise.
   function drawLiftStops(context, map, rowY, level) {
-    const left = map.x + map.width + FRAME + 4;
-    drawText(context, "Lift stops", left, map.y - 5, { bold: true });
+    const left = map.x + map.width + FRAME + 8;
+    drawText(context, "Lift stops", left, map.y - 8, { bold: true });
     LIFT_STOPS.forEach((row, index) => {
       const reached = index <= level;
       const y = rowY(row);
-      if (y < map.y + 10 || y > map.y + map.height) {
+      if (y < map.y + 12 || y > map.y + map.height) {
         return; // out of view, or under the heading
       }
-      box(context, reached ? COLOURS.gold : "#4b4866", left, y, reached ? 8 : 4, 1);
-      drawText(context, `${row} m${index === level ? " ← now" : ""}`, left + 11, y - 3, { color: reached ? COLOURS.gold : COLOURS.quiet });
+      box(context, reached ? COLOURS.gold : "#4b4866", left, y, reached ? 10 : 6, 2);
+      drawText(context, `${row} m${index === level ? " ← now" : ""}`, left + 15, y - 4, { color: reached ? COLOURS.gold : COLOURS.quiet });
     });
   }
 
@@ -251,21 +251,27 @@
     }
   }
 
+  const PLACES = 5; // entries of the legend that are not ore
+
   // Only ore he has seen is named; the rest is something to look forward to.
   function drawLegend(context, width, y) {
     const entries = [
       ["open", "tunnel"], ["ladder", "ladder"], ["shaft", "lift shaft"], ["chest", "chest"], ["boss", "big grub"],
       ...Object.entries(ORES).map(([ore, { label }]) => (painted.ores.has(ore) ? [ore, label.toLowerCase()] : ["unseen", "???"])),
     ];
-    const gap = 8;
-    const sizeOf = (label) => 12 + textWidth(label) + gap; // the coloured square, its name and a gap
-    let x = Math.round((width - entries.reduce((sum, [, label]) => sum + sizeOf(label), -gap)) / 2);
-    for (const [mark, label] of entries) {
-      box(context, COLOURS.text, x, y - 1, 9, 9);
-      box(context, MAP_COLOURS[mark], x + 1, y, 7, 7);
-      drawText(context, label, x + 12, y);
-      x += sizeOf(label);
-    }
+    const gap = 14;
+    const sizeOf = (label) => 16 + textWidth(label) + gap; // the coloured square, its name and a gap
+    // Places in the mine on the first line, ores on the second.
+    [entries.slice(0, PLACES), entries.slice(PLACES)].forEach((line, index) => {
+      let x = Math.round((width - line.reduce((sum, [, label]) => sum + sizeOf(label), -gap)) / 2);
+      const top = y + index * 17;
+      for (const [mark, label] of line) {
+        box(context, COLOURS.text, x, top - 1, 12, 12);
+        box(context, MAP_COLOURS[mark], x + 1, top, 10, 10);
+        drawText(context, label, x + 16, top);
+        x += sizeOf(label);
+      }
+    });
   }
 
   Object.assign(PocketMiner, { MAP_COLOURS, mapMark, miniMapView, miniMapSize, fullMapLayout, drawMiniMap, drawMapScreen });

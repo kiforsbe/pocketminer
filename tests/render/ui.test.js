@@ -5,13 +5,13 @@ import assert from "node:assert/strict";
 import { loadGame } from "../helpers/loadGame.js";
 
 const {
-  keeperPose,
+  BUTTON_MARKS, SKILLS, aboutUpgrade, billWords, buttonScale, createEconomy, keeperBubbleRoom, keeperPose, measureKeeperBubble,
   LAYERS, MAP_COLOURS, Mine, ORES, UPGRADES, chooseInMenu, countedMoney, createSession, formatClock, formatFullMoney, formatMoney, fullMapLayout, hasLetter, haulValue, hintLines, hudHints,
   keeperWords, liftPointer, mapMark, menuItems, miniMapView, nextMilestone, paymentLines, placeBubble, saidLines, shopLayout, smoothInk, textHeight, textWidth, upgradeFacts, wrapText,
 } = loadGame();
 
 // The three shapes from src/engine/screen.js.
-const PICTURES = [[960, 540], [960, 600], [960, 720]];
+const PICTURES = [[768, 432], [768, 480], [768, 576]];
 const newSession = () => createSession({ storage: { getItem: () => null, setItem() {} }, seed: 5 });
 
 test("the font has every letter the game may write", () => {
@@ -22,18 +22,18 @@ test("the font has every letter the game may write", () => {
 
 test("text is measured with its size and weight, without a gap at the end", () => {
   assert.equal(textWidth(""), 0);
-  assert.equal(textWidth("A"), 5);
-  assert.equal(textWidth("AB"), 11);
-  assert.equal(textWidth("AB", { scale: 3 }), 33);
+  assert.equal(textWidth("A"), 8);
+  assert.equal(textWidth("AB"), 17);
+  assert.equal(textWidth("AB", { scale: 3 }), 34, "the same letters, twice as large");
   assert.ok(textWidth("AB", { bold: true }) > textWidth("AB"));
-  assert.equal(textHeight(2), 14);
+  assert.deepEqual([1, 2, 3, 4].map(textHeight), [10, 14, 20, 30]);
 });
 
 test("wrapped lines fit and keep every word in order", () => {
   const text = "The Bailiff found nothing left to take, which hurt his feelings.";
-  const lines = wrapText(text, 100);
+  const lines = wrapText(text, 140);
   assert.ok(lines.length > 1);
-  assert.ok(lines.every((line) => textWidth(line) <= 100));
+  assert.ok(lines.every((line) => textWidth(line) <= 140));
   assert.equal(lines.join(" "), text);
   assert.deepEqual(wrapText("one\ntwo", 500), ["one", "two"]);
   assert.deepEqual(wrapText("unbelievable", 5), ["unbelievable"]);
@@ -56,10 +56,10 @@ test("the clock counts the second that has begun", () => {
 
 test("big letters have detail in single pixels and keep their size", () => {
   const plain = smoothInk("O/", { scale: 1, bold: false });
-  for (const scale of [2, 3]) {
+  for (const [scale, times] of [[3, 2], [4, 3]]) { // these two enlarge the body letters
     const big = smoothInk("O/", { scale, bold: false });
-    assert.deepEqual([big.length, big[0].length], [plain.length * scale, plain[0].length * scale]);
-    const blocky = plain.flatMap((row) => Array(scale).fill(row.flatMap((ink) => Array(scale).fill(ink))));
+    assert.deepEqual([big.length, big[0].length], [plain.length * times, plain[0].length * times]);
+    const blocky = plain.flatMap((row) => Array(times).fill(row.flatMap((ink) => Array(times).fill(ink))));
     assert.notDeepEqual(big, blocky, "only enlarged");
   }
 });
@@ -141,19 +141,68 @@ test("labels and upgrade texts fit on their buttons and cards", () => {
     const session = newSession();
     session.screen = "shop";
     for (const item of menuItems(session, width, height).filter((each) => each.label)) {
-      const scale = item.important && item.height >= 28 ? 2 : 1;
-      assert.ok(textWidth(item.label, { bold: true, scale }) <= item.width - 8, item.label);
+      assert.ok(textWidth(item.label, { bold: true, scale: buttonScale(item) }) <= item.width - 8, item.label);
     }
-    const { cardWidth, ledger, left } = shopLayout(width, height);
-    const bubbleRoom = ledger.x - left - 170; // beside the shopkeeper
+    const layout = shopLayout(width, height);
+    const { top, bottom } = keeperBubbleRoom(layout, height);
+    const bubbleWidth = layout.keeper.width - 16;
     for (const [id, { label, maxLevel = 60 }] of Object.entries(UPGRADES)) {
-      assert.ok(textWidth(label, { bold: true }) <= cardWidth - 6, label);
+      assert.ok(textWidth(label) <= layout.cardWidth, label);
+      assert.ok(textWidth(label, { bold: true, scale: 2 }) <= bubbleWidth - 8, label);
       for (let level = 0; level <= maxLevel; level += 1) {
-        const facts = upgradeFacts({ selected: `buy:${id}`, economy: { levels: { [id]: level } } });
+        const looking = { selected: `buy:${id}`, economy: { levels: { [id]: level }, money: 0 } };
+        const facts = upgradeFacts(looking);
         assert.equal(facts.length, level === UPGRADES[id].maxLevel ? 1 : 2);
-        assert.ok(facts.every((fact) => textWidth(fact, { bold: true }) <= bubbleRoom), `${facts} at ${width}`);
+        const about = aboutUpgrade(looking);
+        assert.ok(textWidth(about.level) <= bubbleWidth - 8, about.level);
+        const bubble = measureKeeperBubble({ words: keeperWords(looking), facts, about }, bubbleWidth);
+        assert.ok(top + bubble.height <= bottom, `the bubble about ${label} ${level} covers his hat at ${height}`);
       }
     }
+  }
+});
+
+test("the mortgage box has room for its words beside the buttons", () => {
+  const { ledgerText } = shopLayout(...PICTURES[0]);
+  for (let paymentsAsked = 0; paymentsAsked < 40; paymentsAsked += 1) {
+    for (const shiftsUntilPayment of [1, 5]) {
+      const words = billWords({ ...createEconomy(), paymentsAsked, shiftsUntilPayment });
+      assert.ok(textWidth(words) <= ledgerText, words);
+    }
+  }
+  assert.ok(textWidth("Seized: lamp, trousers") <= ledgerText);
+});
+
+test("everything on a skill card fits above its price", () => {
+  const session = newSession();
+  session.screen = "skills";
+  for (const card of menuItems(session, ...PICTURES[0]).filter((item) => item.skill)) {
+    const { label, joke, effect, maxLevel, show } = SKILLS[card.skill];
+    const rows = (text, options) => wrapText(text, card.width - 12, options).length;
+    assert.ok(textWidth(label, { bold: true }) <= card.width - 8, label);
+    for (let level = 1; level < maxLevel; level += 1) {
+      const lines = rows(joke) + rows(show(effect(level))) + rows(`→ ${show(effect(level + 1))}`, { bold: true });
+      assert.ok(138 + 7 + lines * 15 <= card.height - 34, `${label} at level ${level}`);
+    }
+  }
+});
+
+test("every character the game writes is in the font", () => {
+  const { UPGRADES: upgrades } = globalThis.PocketMiner;
+  const texts = [
+    ...Object.values(upgrades).flatMap(({ label, joke, show, effect }) => [label, joke, show(effect(3))]),
+    ...Object.values(SKILLS).flatMap(({ label, joke, show, effect }) => [label, joke, show(effect(3))]),
+    ...LAYERS.map(({ name }) => name), ...Object.values(ORES).map(({ label }) => label),
+    ...Object.values(BUTTON_MARKS).flatMap((marks) => Object.values(marks).flat()).map(({ key, round }) => key ?? round ?? ""),
+    formatFullMoney(14992), formatMoney(-1.5e6),
+  ];
+  assert.deepEqual([...new Set(texts.join(""))].filter((character) => !hasLetter(character)), []);
+});
+
+test("letters that look alike stay different", () => {
+  for (const pair of ["O0", "Il", "S5", "B8", "Z2", ",.", ";:"]) {
+    const [a, b] = [...pair].map((letter) => JSON.stringify(smoothInk(letter, { scale: 1, bold: false })));
+    assert.notEqual(a, b, pair);
   }
 });
 
@@ -231,20 +280,20 @@ test("hints teach digging, then ladders, then how to end the shift", () => {
 test("hints are divided over lines that fit", () => {
   const hints = ["move", "jump", "dig", "ladder", "use"].map((action) => ({ action, text: action }));
   for (const device of ["gamepad", "keyboard"]) {
-    const lines = hintLines(hints, device, 200);
-    assert.ok(lines.length > 1 && lines.every((line) => line.width <= 200));
+    const lines = hintLines(hints, device, 260);
+    assert.ok(lines.length > 1 && lines.every((line) => line.width <= 260));
     assert.equal(lines.flatMap((line) => line.hints).length, hints.length);
   }
 });
 
 test("the arrow to the lift shows only when the lift is out of sight, and points at it", () => {
-  const camera = { x: 1000, y: 1000 }; // the view is 640x360
-  assert.equal(liftPointer({ x: 1400, y: 1200 }, camera, 640, 360), null);
-  const pointer = liftPointer({ x: 100, y: 1180 }, camera, 640, 360);
+  const camera = { x: 1000, y: 1000 }; // the view is 768x432
+  assert.equal(liftPointer({ x: 1400, y: 1200 }, camera, 768, 432), null);
+  const pointer = liftPointer({ x: 100, y: 1216 }, camera, 768, 432);
   assert.ok(pointer.dx < -0.99 && pointer.x > 0 && pointer.x < 100);
-  for (const [x, y] of [[1320, 0], [9000, 9000], [0, 0], [1320, 9000]]) {
-    const spot = liftPointer({ x, y }, camera, 640, 360);
-    assert.ok(spot.x > 0 && spot.x < 640 && spot.y > 70 && spot.y < 330, `${x},${y}`);
+  for (const [x, y] of [[1384, 0], [9000, 9000], [0, 0], [1384, 9000]]) {
+    const spot = liftPointer({ x, y }, camera, 768, 432);
+    assert.ok(spot.x > 0 && spot.x < 768 && spot.y > 80 && spot.y < 395, `${x},${y}`);
   }
 });
 

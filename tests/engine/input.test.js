@@ -99,8 +99,8 @@ test("in the shop the stick goes where the eye expects", () => {
   session.screen = "shop";
   session.economy.money = 1000;
   const [left, right, up, down] = [[-1, 0], [1, 0], [0, -1], [0, 1]];
-  for (const height of [540, 600, 720]) {
-    const items = menuItems(session, 960, height);
+  for (const height of [432, 480, 576]) {
+    const items = menuItems(session, 768, height);
     const go = (from, [dx, dy]) => moveSelection(items, from, dx, dy);
     const expect = (from, direction, to) => assert.equal(go(from, direction), to, `from ${from} by ${direction} at height ${height}`);
     expect("nextShift", left, "toTitle");
@@ -109,7 +109,14 @@ test("in the shop the stick goes where the eye expects", () => {
     expect("payNext", right, "payAll");
     expect("payAll", left, "payNext");
     expect("payAll", down, "nextShift");
-    expect("payNext", down, "toTitle");
+    expect("payNext", down, "nextShift"); // both payments lie above it
+    expect("toTitle", left, "toSkills");
+    expect("toSkills", right, "toTitle");
+    expect("toSkills", up, "buy:ladders"); // straight up, past the words about the mortgage
+    expect("buy:ladders", down, "toSkills");
+    expect("buy:lift", down, "payAll");
+    expect("payAll", up, "buy:lift");
+    expect("nextShift", up, "payAll");
     expect("nextShift", right, "nextShift");
     expect("buy:boots", right, "buy:boots"); // the end of the shelf, not a jump to the counter
     expect("buy:power", right, "buy:speed");

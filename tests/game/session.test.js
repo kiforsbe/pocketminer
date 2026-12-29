@@ -21,7 +21,7 @@ const wait = (session, seconds, input) => {
     step(session, input);
   }
 };
-const ids = (session) => menuItems(session, 960, 540).map((item) => item.id);
+const ids = (session) => menuItems(session, 768, 432).map((item) => item.id);
 
 test("a new game goes from the title through a shift to the shop and back down", () => {
   const session = createSession({ storage: memoryStorage(), seed: 5 });
