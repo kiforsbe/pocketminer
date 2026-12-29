@@ -36,23 +36,28 @@
 
   // --- Title and options ------------------------------------------------------
 
-  const TITLE_SHIFT = 11; // rows of plain sky above the game's name that may be cut off
-  const BELOW_PICTURE = "#1b1420"; // under the title picture when the window is very tall
+  const WALL_TILE = 128; // the dark rock texture repeats after this many pixels
+  const BEAM = 8; // upper rows of the shop counter, used as a beam
 
-  // The title picture, enlarged by the smallest whole step that covers the width.
-  // What does not fit is cut at the bottom, apart from a little sky at the top.
+  // The title picture fills a 16:9 screen exactly. On taller shapes it stands at the top
+  // and the ground goes on below it, behind a beam, with room for the buttons.
   function drawBackdrop(context, art, width, height) {
     if (!art.ready("title")) {
       drawPlainBackdrop(context, width, height);
       return;
     }
     const picture = art.images.title;
-    const zoom = Math.ceil(width / picture.naturalWidth);
-    const shownWidth = picture.naturalWidth * zoom;
-    const shownHeight = picture.naturalHeight * zoom;
-    const up = Math.max(0, Math.min(TITLE_SHIFT * zoom, shownHeight - height));
-    box(context, BELOW_PICTURE, 0, 0, width, height);
-    context.drawImage(picture, Math.round((width - shownWidth) / 2), -up, shownWidth, shownHeight);
+    context.drawImage(picture, 0, 0);
+    const below = picture.naturalHeight;
+    if (height > below) {
+      box(context, COLOURS.ink, 0, below, width, height - below);
+      for (let x = 0; art.ready("wall") && x < width; x += WALL_TILE) {
+        context.drawImage(art.images.wall, 0, 0, WALL_TILE, Math.min(WALL_TILE, height - below), x, below, WALL_TILE, Math.min(WALL_TILE, height - below));
+      }
+      for (let x = 0; art.ready("counter") && x < width; x += art.images.counter.naturalWidth) {
+        context.drawImage(art.images.counter, 0, 0, art.images.counter.naturalWidth, BEAM, x, below - 2, art.images.counter.naturalWidth, BEAM);
+      }
+    }
   }
 
   function drawPlainBackdrop(context, width, height) {

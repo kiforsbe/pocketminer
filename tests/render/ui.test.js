@@ -10,8 +10,8 @@ const {
   keeperWords, liftPointer, mapMark, menuItems, miniMapView, nextMilestone, paymentLines, placeBubble, saidLines, shopLayout, textHeight, textWidth, upgradeFacts, wrapText,
 } = loadGame();
 
-// Full screen on most screens, the smallest picture, a laptop, ultrawide, tall and large.
-const PICTURES = [[640, 360], [600, 300], [683, 384], [853, 360], [600, 700], [1100, 650]];
+// The three shapes from src/engine/screen.js.
+const PICTURES = [[640, 360], [640, 400], [640, 480]];
 const newSession = () => createSession({ storage: { getItem: () => null, setItem() {} }, seed: 5 });
 
 test("the font has every letter the game may write", () => {

@@ -18,7 +18,7 @@ EXPECTED = {
     "bailiff": (40, 56), "grub": (192, 32), "shopkeeper": (160, 288, 80, 72), "nuggets": (96, 48), "icons": (264, 24),
     "rock": (128, 512), "wall": (128, 512), "ore": (128, 128), "cracks": (48, 16), "ladder": (32, 32),
     "shaft": (64, 64), "lift": (64, 64), "headframe": (128, 112), "grass": (64, 16), "mountains": (256, 80),
-    "cloud": (80, 32), "title-pixel": (512, 341), "panel": (48, 48), "counter": (64, 32), "lantern": (16, 32),
+    "cloud": (80, 32), "title-pixel": (640, 360), "panel": (48, 48), "counter": (64, 32), "lantern": (16, 32),
 }
 SOLES = {"miner-dig-side": 51, "miner-dig-up": 51, "miner-dig-down": 51, "miner-walk": 39, "miner-climb": 39, "miner-jump": 39}
 

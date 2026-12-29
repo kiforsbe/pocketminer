@@ -6,7 +6,7 @@ How the pictures in Pocket Miner are made, and how to add one. The list of pictu
 
 - One art pixel is one image pixel. The game does the enlarging.
 - A pixel is either solid or fully transparent. No soft edges, glows or blur.
-- Use few colours: 8 to 24 for one figure. The title picture has 96.
+- Use few colours: 8 to 24 for one figure. The title picture has 128.
 - Light comes from the top left. Highlights sit there, shadows at the bottom right.
 - Characters, props and ore have a dark outline. Rock, clouds and mountains do not.
 - Rock must stay calm, so that the miner and the ore stand out.
@@ -39,7 +39,7 @@ Sizes are in pixels. Cells are read left to right, then top to bottom.
 | `tiles/tree`, `pine`, `bush`, `hut` | 52x60, 35x62, 35x18, 83x63 | No empty margin, they stand on their last row |
 | `tiles/mountains` | 256x80 | Repeats sideways |
 | `tiles/cloud` | 80x32 | |
-| `title-pixel` | 512x341 | Made from `tools/art/source/title.png` |
+| `title-pixel` | 640x360, fills a 16:9 picture exactly | Made from `tools/art/source/title.png` |
 | `ui/panel` | 48x48 | Nine pieces of 16x16; the middle pieces repeat |
 | `ui/counter` | 64x32 | Repeats sideways |
 | `ui/lantern` | 16x32 | Hangs from row 0 |

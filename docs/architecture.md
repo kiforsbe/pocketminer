@@ -46,7 +46,7 @@ flowchart TD
 
 **Fixed time step.** The game always moves in steps of 1/60 second (`STEP`). `main.js` runs as many steps as real time asks for, then draws once. So the game plays the same on a 60 Hz and a 144 Hz display, and the tests give the same result every time. After a hiccup at most five steps are caught up; the rest of the time is dropped.
 
-**One small picture.** Everything is drawn into one small canvas that is enlarged by a whole number (`engine/screen.js`). Every art pixel therefore has the same size. At 1920 × 1080 the picture is 640 × 360, enlarged three times.
+**One small picture.** Everything is drawn into one small canvas that is then enlarged (`engine/screen.js`), so every art pixel has the same size. It has one of three normal shapes: 640 × 360 (16:9), 640 × 400 (16:10) or 640 × 480 (4:3). The one that fills most of the window is used, with dark bars around it if the window has another shape. 720p, 1080p, 1440p and 4K are whole multiples and exactly sharp; at other sizes the edges of the pixels are slightly softened.
 
 ## Screens
 

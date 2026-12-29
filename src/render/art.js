@@ -43,7 +43,7 @@
     mountains: "assets/tiles/mountains.png", // 256x80, repeats sideways
     cloud: "assets/tiles/cloud.png",
     // Screens.
-    title: "assets/title-pixel.png", // the title picture in real pixels
+    title: "assets/title-pixel.png", // 640x360
     panel: "assets/ui/panel.png", // 48x48 wooden frame, cut into nine pieces of 16x16
     counter: "assets/ui/counter.png", // 64x32 shop counter, repeats sideways
     lantern: "assets/ui/lantern.png", // 16x32 hanging lantern

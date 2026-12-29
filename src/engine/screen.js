@@ -1,33 +1,45 @@
 "use strict";
 
-// One small picture, enlarged a whole number of times onto the page's canvas.
-// That keeps every art pixel square and equally big. Nothing may draw straight
-// onto the page's canvas, and the picture is never read back: a page opened as a
-// file is not allowed to read pixels once an image has been drawn.
+// One small picture, enlarged onto the page's canvas. Every art pixel is equally big,
+// and everybody sees the same amount of the mine. Nothing may draw straight onto the
+// page's canvas, and the picture is never read back: a page opened as a file is not
+// allowed to read pixels once an image has been drawn.
 (() => {
-  // At least this much is visible, close to what a 16-bit console showed, so the miner
-  // is big enough to enjoy from a sofa. The common screens (720p, 1080p, 1440p and 4K)
-  // all become exactly 640x360. Menus must fit in this size too. Windows too small for
-  // it get scale 1 and see less.
-  const LEAST_WIDTH = 600;
-  const LEAST_HEIGHT = 300; // leaves room for browser toolbars on a 1080p screen
+  // The normal screen shapes. The common sizes (720p, 1080p, 1440p, 4K) are a whole
+  // number of times 640x360, close to what a 16-bit console showed, so the miner is big
+  // enough to enjoy from a sofa. Every menu must fit all three.
+  const SHAPES = Object.freeze([
+    { width: 640, height: 360 }, // 16:9
+    { width: 640, height: 400 }, // 16:10
+    { width: 640, height: 480 }, // 4:3
+  ]);
+  const BARS = "#06040c"; // around the picture when the window has another shape
 
-  // The largest whole-number enlargement that still shows enough of the mine.
-  // Takes real screen pixels, returns { scale, width, height } of the small picture.
-  // It covers the window completely; the last pixel may be cut.
+  // Picks the shape that fills most of the window and centres it. Takes real screen
+  // pixels, returns { width, height } of the small picture, the `scale` it is enlarged
+  // by, and the `left` and `top` edge of the enlarged picture.
   function fitPicture(windowWidth, windowHeight) {
-    const scale = Math.max(1, Math.floor(Math.min(windowWidth / LEAST_WIDTH, windowHeight / LEAST_HEIGHT)));
-    return { scale, width: Math.ceil(windowWidth / scale), height: Math.ceil(windowHeight / scale) };
+    const fits = SHAPES.map((shape) => ({ ...shape, scale: Math.min(windowWidth / shape.width, windowHeight / shape.height) }));
+    const area = ({ width, height, scale }) => width * height * scale * scale;
+    const best = fits.reduce((most, fit) => (area(fit) > area(most) + 1 ? fit : most));
+    return {
+      ...best,
+      left: Math.floor((windowWidth - best.width * best.scale) / 2),
+      top: Math.floor((windowHeight - best.height * best.scale) / 2),
+    };
   }
 
-  // Returns { context, width, height, scale, resize, show, toPicture }. Draw into
-  // `context`, then call show() once a frame. resize() is cheap when nothing changed,
-  // so it may be called every frame.
+  // Returns { context, width, height, scale, left, top, resize, show, toPicture }. Draw
+  // into `context`, then call show() once a frame. resize() is cheap when nothing
+  // changed, so it may be called every frame.
   function createScreen(canvas) {
     const picture = document.createElement("canvas");
     const context = picture.getContext("2d");
     const output = canvas.getContext("2d", { alpha: false });
-    const screen = { context, width: 0, height: 0, scale: 1, resize, show };
+    // For in-between sizes: the picture enlarged a whole number of times, a bit too big.
+    const enlarged = document.createElement("canvas");
+    const enlargedContext = enlarged.getContext("2d");
+    const screen = { context, width: 0, height: 0, scale: 1, left: 0, top: 0, resize, show };
 
     function resize() {
       const ratio = window.devicePixelRatio || 1; // work in real pixels, or Windows display scaling blurs the art
@@ -41,18 +53,34 @@
       Object.assign(screen, fitPicture(width, height));
       picture.width = screen.width;
       picture.height = screen.height;
-      context.imageSmoothingEnabled = false; // resizing a canvas switches smoothing back on
+      context.imageSmoothingEnabled = false;
+      enlarged.width = screen.width * Math.ceil(screen.scale);
+      enlarged.height = screen.height * Math.ceil(screen.scale);
     }
 
+    // A whole scale is copied exactly. Any other would make some pixels wider than
+    // others, so then the picture is first enlarged too far and shrunk smoothly: all
+    // pixels stay equal and only their edges get a touch softer.
     function show() {
-      output.imageSmoothingEnabled = false;
-      output.drawImage(picture, 0, 0, screen.width * screen.scale, screen.height * screen.scale);
+      const { width, height, scale, left, top } = screen;
+      output.fillStyle = BARS;
+      output.fillRect(0, 0, canvas.width, canvas.height);
+      if (Number.isInteger(scale)) {
+        output.imageSmoothingEnabled = false;
+        output.drawImage(picture, left, top, width * scale, height * scale);
+        return;
+      }
+      enlargedContext.imageSmoothingEnabled = false;
+      enlargedContext.drawImage(picture, 0, 0, enlarged.width, enlarged.height);
+      output.imageSmoothingEnabled = true;
+      output.imageSmoothingQuality = "high";
+      output.drawImage(enlarged, left, top, Math.round(width * scale), Math.round(height * scale));
     }
 
     // Where a mouse position in the window lands in the small picture.
     screen.toPicture = (x, y) => {
-      const ratio = (window.devicePixelRatio || 1) / screen.scale;
-      return { x: x * ratio, y: y * ratio };
+      const ratio = window.devicePixelRatio || 1;
+      return { x: (x * ratio - screen.left) / screen.scale, y: (y * ratio - screen.top) / screen.scale };
     };
     resize();
     return screen;

@@ -255,20 +255,27 @@ def cloud():
 
 # --- Title --------------------------------------------------------------------
 
-def title():
-    """The title picture in real pixels: 512x341, each the commonest colour of 3x3.
+def painting(name):
+    """A generated picture in real pixels: 640x360, 128 colours.
 
-    The original has no even grid (its steps are 3 to 6 pixels), so an average
-    would blur it. Counting colours keeps every outline hard.
+    The originals have no even grid (their steps are 3 to 5 pixels). An average would
+    blur them, so every pixel becomes the colour of the patch under it that is closest
+    to all the others: nearly always the commonest one, and never a stray speck.
     """
-    picture = Image.open(SOURCE / "title.png").convert("RGB").crop((0, 0, 1536, 1023))
-    flat = picture.quantize(96, Image.Quantize.MAXCOVERAGE, kmeans=4, dither=Image.Dither.NONE)
-    numbers = np.array(flat).reshape(341, 3, 512, 3).transpose(0, 2, 1, 3).reshape(-1, 9)
-    votes = (numbers[:, :, None] == numbers[:, None, :]).sum(2) * 10
-    votes[:, 4] += 5  # on a tie the middle pixel wins
-    chosen = numbers[np.arange(len(numbers)), votes.argmax(1)].reshape(341, 512)
-    palette = np.array(flat.getpalette()).reshape(-1, 3).astype(np.uint8)
-    return Image.fromarray(palette[chosen]).convert("RGBA")
+    width, height = 640, 360
+    picture = Image.open(SOURCE / f"{name}.png").convert("RGB")
+    flat = picture.quantize(128, Image.Quantize.MEDIANCUT, kmeans=2, dither=Image.Dither.NONE)
+    palette = np.array(flat.getpalette()).reshape(-1, 3)
+    numbers, colours = np.array(flat), palette.astype(float)
+    across = np.linspace(0, picture.width, width + 1).round().astype(int)
+    down = np.linspace(0, picture.height, height + 1).round().astype(int)
+    chosen = np.zeros((height, width), int)
+    for y in range(height):
+        for x in range(width):
+            patch = numbers[down[y]:down[y + 1], across[x]:across[x + 1]].ravel()
+            distances = ((colours[patch][:, None] - colours[patch][None]) ** 2).sum(2).sum(1)
+            chosen[y, x] = patch[distances.argmin()]
+    return Image.fromarray(palette[chosen].astype(np.uint8)).convert("RGBA")
 
 
 if __name__ == "__main__":
@@ -282,4 +289,6 @@ if __name__ == "__main__":
         save(source(name), f"tiles/{name}.png")
     save(mountains(), "tiles/mountains.png")
     save(cloud(), "tiles/cloud.png")
-    save(title(), "title-pixel.png")
+    save(painting("title"), "title-pixel.png")
+    main_art = painting("main-art")  # for the README, twice as big so browsers do not blur it
+    main_art.resize((1280, 720), Image.Resampling.NEAREST).save(ASSETS.parent / "docs" / "main-art.png")

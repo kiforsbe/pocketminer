@@ -1,6 +1,6 @@
 # Pocket Miner
 
-![Pocket Miner](assets/title-pixel.png)
+![The miner at work, watched by the mole, the grub and the Bailiff](docs/main-art.png)
 
 You bought a mine. The bank would like its money back.
 
