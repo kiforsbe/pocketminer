@@ -37,6 +37,7 @@ import { createPlatformPlacementSystem } from "./src/systems/platformPlacement.j
 import { createPickupSystem } from "./src/systems/pickups.js";
 import { SHEEP_BOMB_KIND } from "./src/systems/sheepBombEcs.js";
 import { Renderer } from "./src/render/renderer.js";
+import { showStartupError } from "./src/screens/startupError.js";
 import { createStoreController } from "./src/screens/storeSystem.js";
 import { TILE_SIZE, TILE_TYPES } from "./src/core/tile.js";
 import {
@@ -1498,12 +1499,5 @@ function getCountdownTickInterval(secondsLeft) {
 
 bootstrap().catch((error) => {
   console.error(error);
-  const blockNameEl = document.getElementById("block-name");
-  const blockTypeEl = document.getElementById("block-type");
-  if (blockNameEl) {
-    blockNameEl.textContent = "Error";
-  }
-  if (blockTypeEl) {
-    blockTypeEl.textContent = `Startup failed: ${error.message}`;
-  }
+  showStartupError(error);
 });

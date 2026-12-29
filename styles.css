@@ -192,6 +192,29 @@
       display: none !important;
     }
 
+    .startup-error {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      gap: 12px;
+      padding: 24px;
+      background: #0b121c;
+      color: #f2f6ff;
+      text-align: center;
+      overflow-wrap: anywhere;
+      z-index: 100;
+    }
+
+    .startup-error[hidden] {
+      display: none;
+    }
+
+    .startup-error h1,
+    .startup-error p {
+      margin: 0;
+    }
+
     .pause-overlay {
       z-index: 21;
     }

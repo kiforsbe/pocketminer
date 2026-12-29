@@ -45,6 +45,11 @@ export class AudioManager {
 
   async preload(manifest) {
     const AudioContextCtor = window.AudioContext ?? window.webkitAudioContext;
+    if (!AudioContextCtor) {
+      console.warn("Web Audio is not available; running without sound.");
+      return this;
+    }
+
     this.context = new AudioContextCtor({ latencyHint: "interactive" });
     this.masterGain = this.context.createGain();
     this.musicGain = this.context.createGain();
@@ -53,16 +58,19 @@ export class AudioManager {
     this.musicGain.connect(this.masterGain);
     this.masterGain.connect(this.context.destination);
 
-    const entries = await Promise.all(manifest.map(async ({ id, src }) => {
-      const response = await fetch(src);
-      const arrayBuffer = await response.arrayBuffer();
-      const buffer = await this.context.decodeAudioData(arrayBuffer.slice(0));
-      return [id, buffer];
+    // A sound that fails to load stays silent; it must not stop the game from starting.
+    await Promise.all(manifest.map(async ({ id, src }) => {
+      try {
+        const response = await fetch(src);
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        const arrayBuffer = await response.arrayBuffer();
+        this.buffers.set(id, await this.context.decodeAudioData(arrayBuffer));
+      } catch (error) {
+        console.warn(`Skipping sound ${src}: ${error.message}`);
+      }
     }));
-
-    for (const [id, buffer] of entries) {
-      this.buffers.set(id, buffer);
-    }
 
     this.ready = true;
     return this;
