@@ -118,6 +118,21 @@
         write(x, y - 20, BANGS[Math.floor(Math.random() * BANGS.length)], "#ff9a2e");
         shake = Math.max(shake, 4);
       },
+      pop: ({ x, y }) => throwBits(x, y, { count: 12, colours: ["#ffffff", "#ffe27a", "#ff9a2e", "#e0451e"], speed: 170, size: 4, life: 0.4, gravity: 60 }),
+      crater({ x, y }) {
+        throwBits(x, y, { count: 90, colours: ["#ffffff", "#ffe27a", "#ff9a2e", "#e0451e", "#5d4c40"], speed: 330, size: 5, life: 0.9, up: 160, spread: 40 });
+        write(x, y - 40, "METEOR!", "#ff9a2e");
+        shake = Math.max(shake, 8);
+      },
+      suck({ x, y }) {
+        // Bits fly inwards: they start on a ring and head for the middle.
+        for (let bit = 0; bit < 50 && particles.length < MOST_PARTICLES; bit += 1) {
+          const angle = Math.random() * Math.PI * 2;
+          const far = between(60, 130);
+          particles.push({ x: x + Math.cos(angle) * far, y: y + Math.sin(angle) * far, vx: -Math.cos(angle) * far * 2.2, vy: -Math.sin(angle) * far * 2.2, gravity: 0, size: 3, age: 0, life: 0.45, colour: ["#7a3fc0", "#c9a8ff", "#2a1450"][bit % 3] });
+        }
+        write(x, y - 40, "SLURP!", "#c9a8ff");
+      },
       stomp({ x, y }) {
         for (const side of [-1, 1]) {
           dust(x + side * 20, y, 12);

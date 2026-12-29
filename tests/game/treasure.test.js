@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { loadGame } from "../helpers/loadGame.js";
 
-const { CHEST_SHOW, LAYERS, LAYER_ORES, LIFT_STOPS, Mine, NO_CONTROLS, RELICS, STEP, autopilotControls, bagCount, chooseInMenu, createAutopilot, createEconomy, createSession, createShift, menuItems, takeChestPrize, updateSession, updateShift } = loadGame();
+const { CHEST_SHOW, FUSIONS, LAYERS, LAYER_ORES, LIFT_STOPS, Mine, NO_CONTROLS, RELICS, STEP, autopilotControls, bagCount, chooseInMenu, createAutopilot, createEconomy, createSession, createShift, menuItems, takeChestPrize, updateSession, updateShift } = loadGame();
 
 const memory = () => {
   const values = new Map();
@@ -139,6 +139,7 @@ test("a golden chest offers three different relics and a gold tooth", () => {
 test("whoever owns every relic gets free upgrades instead", () => {
   const { shift, run } = besideChest("gold");
   Object.keys(RELICS).forEach((id) => { shift.economy.relics[id] = 3; });
+  Object.keys(FUSIONS).forEach((id) => { shift.economy.fusions[id] = true; });
   run(2, { dig: true, aimX: 1 });
   const { options } = shift.choice;
   assert.equal(new Set(options.map((option) => option.id)).size, 3);

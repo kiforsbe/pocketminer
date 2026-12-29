@@ -6,7 +6,7 @@
 // the page, so the tests can play whole games without a browser.
 //
 // Screens: title, options, shift, pause, map, chest, result, shop, skills,
-// demo. The diagram in
+// relics, demo. The diagram in
 // docs/architecture.md shows how they lead to each other.
 //
 // What is saved, as JSON under SAVE_KEY:
@@ -63,6 +63,7 @@
       shift: null, demo: null, speech: null, result: null,
       selected: null, holding: null,
       idle: 0, time: 0, endingIn: 0, shownAt: 0,
+      relicsFrom: "skills",
       confirmingNewGame: false,
       waitForRelease: false, // see show
       events: [], sounds: [], picture: { width: 768, height: 432 },
@@ -192,6 +193,11 @@
       show(session, "shift");
     },
     toTitle: backToTitle, // the game was saved after the shift and after every purchase
+    toRelics(session) {
+      session.relicsFrom = session.screen; // "pause" or "skills"; "shop" after leafing there
+      show(session, "relics");
+    },
+    leaveRelics: (session) => show(session, session.relicsFrom),
     toSkills: (session) => show(session, "skills"),
     toShop: (session) => show(session, "shop"),
     nextShift: startShift,
@@ -215,6 +221,9 @@
         save(session);
       }
       return bought;
+    }
+    if (id.startsWith("relic:") || id.startsWith("fusion:")) {
+      return true; // only there to be looked at
     }
     if (id.startsWith("skill:")) {
       const bought = buySkill(session.economy, id.slice(6));
@@ -292,7 +301,24 @@
   }
 
   // Where the back button leads, for screens that have a way back.
-  const BACK = { options: "closeOptions", pause: "resume", skills: "toShop" };
+  const BACK = { options: "closeOptions", pause: "resume", shop: "nextShift", skills: "toShop", relics: "leaveRelics" };
+
+  // The pages the triggers leaf through, round and round. Looking at the relics during a
+  // break is not part of it.
+  const PAGES = Object.freeze(["shop", "skills", "relics"]);
+
+  // The pages before and after this screen, [before, after], or null where there are none.
+  function pagesAround({ screen, relicsFrom }) {
+    const at = PAGES.indexOf(screen);
+    return at < 0 || (screen === "relics" && relicsFrom === "pause") ? null : [PAGES.at(at - 1), PAGES[(at + 1) % PAGES.length]];
+  }
+
+  function turnPage(session, step) {
+    const next = pagesAround(session)[step < 0 ? 0 : 1];
+    session.relicsFrom = "shop"; // that is where "back" leads after leafing
+    show(session, next);
+    session.sounds.push("move");
+  }
 
   // Moves the game on by one STEP. The input is what createInput().poll returns, with
   // the mouse already in picture pixels.
@@ -329,6 +355,8 @@
       default:
         if (BACK[session.screen] && (pause || menu.back)) {
           chooseInMenu(session, BACK[session.screen]);
+        } else if (menu.page && pagesAround(session)) {
+          turnPage(session, menu.page);
         } else {
           updateMenu(session, menu, mouse);
           waitForDemo(session, anyPressed || menu.x || menu.y || mouse?.moved);
@@ -401,5 +429,5 @@
   // The LAYERS entry for a block row, for its name and music.
   const layerAt = (row) => LAYERS.find((layer) => row < layer.toRow);
 
-  Object.assign(PocketMiner, { CHEST_SHOW, DEMO_AFTER_SECONDS, createSession, updateSession, chooseInMenu, layerAt });
+  Object.assign(PocketMiner, { CHEST_SHOW, pagesAround, DEMO_AFTER_SECONDS, createSession, updateSession, chooseInMenu, layerAt });
 })();

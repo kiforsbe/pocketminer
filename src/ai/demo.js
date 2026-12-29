@@ -29,7 +29,7 @@
   const STAGES = Object.freeze([
     { name: "First week", levels: { power: 2, speed: 1, bag: 2 }, liftStop: 0 },
     { name: "Getting good", levels: { power: 14, speed: 10, bag: 11, boots: 6, ladders: 6, jump: 5 }, skills: { flop: 3, punch: 3 }, relics: { kevin: 1, matches: 1 }, liftStop: 2 },
-    { name: "Unstoppable", levels: { power: 30, speed: 24, bag: 25, boots: 14, ladders: 14, jump: 10, gloves: 1 }, skills: { flop: 6, punch: 8, shout: 6, drill: 6, pick: 5 }, relics: { kevin: 3, echo: 2, matches: 2, magnet: 2, cat: 1, slippers: 1 }, liftStop: 4 },
+    { name: "Unstoppable", levels: { power: 30, speed: 24, bag: 25, boots: 14, ladders: 14, jump: 10, gloves: 1 }, skills: { flop: 6, punch: 8, shout: 6, drill: 6, pick: 5 }, relics: { kevin: 3, canary: 3, echo: 3, matches: 3, magnet: 2, cat: 1 }, fusions: { squadron: true, revenge: true }, liftStop: 4 },
   ]);
 
   // Seconds: the shortest pause between ordinary lines, the longest silence, and how long
@@ -47,6 +47,7 @@
     Object.assign(economy.levels, stage.levels, { lift: stage.liftStop });
     economy.skills = { ...stage.skills };
     economy.relics = { ...stage.relics };
+    economy.fusions = { ...stage.fusions };
     const mine = new Mine({ seed: random.whole(1, 1e9), liftStop: stage.liftStop });
     return { random, stage, economy, mine, shift: createShift({ mine, economy, seed }), pilot: createAutopilot(), sinceLine: 0, said: null, spoken: new Set() };
   }

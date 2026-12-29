@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { loadGame } from "../helpers/loadGame.js";
 
-const { Mine, NO_CONTROLS, ORES, RELICS, STEP, bagCount, createEconomy, createShift, giveRelic, ownedRelics, relicLevel, strikeBoss, takeChestPrize, updateShift } = loadGame();
+const { FUSIONS, Mine, NO_CONTROLS, ORES, RELICS, STEP, bagCount, canFuse, createEconomy, createShift, giveRelic, ownedRelics, relicLevel, strikeBoss, takeChestPrize, updateShift } = loadGame();
 
 // A miner in a small hole in the middle of whole topsoil, with these relics.
 function withRelics(relics, { ore = null, levels = {} } = {}) {
@@ -191,4 +191,99 @@ test("all three prizes at once on a lucky day", () => {
   shift.choice = { options: [{ relic: "cat" }, { relic: "kevin" }, { id: "boots", levels: 2 }], all: true };
   takeChestPrize(shift, "all");
   assert.deepEqual([economy.relics, economy.levels.boots, shift.choice], [{ cat: 1, kevin: 1 }, 2, null]);
+});
+
+test("two relics can melt together once one is at full strength, and the chest offers it first", () => {
+  const { shift, economy } = withRelics({ matches: 2, echo: 2 });
+  assert.equal(canFuse(economy, "revenge"), false);
+  giveRelic(economy, "echo");
+  assert.equal(canFuse(economy, "revenge"), true);
+  assert.equal(canFuse(economy, "blackhole"), false);
+  shift.entities.add({
+    position: { ...shift.miner.position }, size: { width: 26, height: 18 }, velocity: { x: 0, y: 0 }, contact: { grounded: true },
+    treasure: { chest: { column: 40, row: 30, kind: "gold", opened: false }, hitsLeft: 1, flash: 0 },
+  });
+  updateShift(shift, { ...NO_CONTROLS, dig: true });
+  assert.deepEqual(shift.choice.options[0], { fusion: "revenge" });
+  assert.equal(shift.choice.options.length, 3);
+  takeChestPrize(shift, 0);
+  assert.deepEqual([economy.fusions, economy.relics], [{ revenge: true }, { matches: 3, echo: 3 }]);
+  assert.equal(canFuse(economy, "revenge"), false);
+});
+
+test("every relic belongs to exactly one fusion", () => {
+  const parts = Object.values(FUSIONS).flatMap((fusion) => fusion.parts);
+  assert.deepEqual([...parts].sort(), Object.keys(RELICS).sort());
+});
+
+// The same game with the two parts at full strength, and with the fusion on top.
+function partsAndFusion(id, options) {
+  const relics = Object.fromEntries(FUSIONS[id].parts.map((part) => [part, 3]));
+  const parts = withRelics({ ...relics }, options);
+  const fused = withRelics({ ...relics }, options);
+  fused.economy.fusions = { [id]: true };
+  return { parts, fused };
+}
+
+test("Grandma's Revenge blows up what an echo breaks, and comes to an end", () => {
+  const { parts, fused } = partsAndFusion("revenge", { ore: "copper" });
+  for (const game of [parts, fused]) {
+    game.run(0.5, { aimX: 1, dig: true });
+    game.run(6);
+  }
+  assert.ok(fused.count("pop") > 10);
+  assert.ok(fused.count("break") > parts.count("break"));
+  assert.equal(fused.shift.relics.waiting.length, 0);
+});
+
+test("the Black Hole Cat takes ore out of the rock by itself", () => {
+  const { parts, fused } = partsAndFusion("blackhole", { ore: "copper" });
+  parts.run(8);
+  fused.run(8);
+  assert.equal(bagCount(parts.shift.miner.bag), 0);
+  assert.ok(bagCount(fused.shift.miner.bag) >= 14, `${bagCount(fused.shift.miner.bag)}`);
+});
+
+test("Meteor Boots dig one crater for each jump", () => {
+  const { fused } = partsAndFusion("meteor", { levels: { power: 10, jump: 6 } });
+  const { mine, run, count, column, row } = fused;
+  for (let y = row - 4; y <= row; y += 1) {
+    mine.quarters[mine.indexOf(column, y)] = 0;
+  }
+  run(0.35, { jump: true });
+  run(4);
+  assert.equal(count("crater"), 1);
+  assert.equal(mine.quarters[mine.indexOf(column + 2, row + 1)], 0);
+});
+
+test("Kevin's Squadron has three members who never want the same piece", () => {
+  const { fused } = partsAndFusion("squadron", { ore: "copper" });
+  let clash = false;
+  for (let step = 0; step < 240; step += 1) {
+    fused.run(STEP / 2);
+    const targets = fused.shift.entities.with("kevin").map(({ kevin }) => kevin.target).filter(Boolean).map(({ qx, qy }) => `${qx},${qy}`);
+    clash ||= new Set(targets).size < targets.length;
+  }
+  assert.equal(fused.shift.entities.with("kevin").length, 3);
+  assert.equal(clash, false);
+  assert.ok(bagCount(fused.shift.miner.bag) >= 6);
+});
+
+test("Midas Flu makes far more good ore while he is buzzing", () => {
+  const { parts, fused } = partsAndFusion("midas", { ore: "copper", levels: { bag: 12 } });
+  for (const game of [parts, fused]) {
+    game.run(12, { aimX: 1, moveX: 1, dig: true });
+  }
+  assert.ok(fused.count("sneeze") > parts.count("sneeze") * 1.3, `${parts.count("sneeze")} and ${fused.count("sneeze")}`);
+});
+
+test("on the Bailiff's day off nobody is caught, and the end takes longer", () => {
+  const { fused } = partsAndFusion("dayoff");
+  fused.shift.timeLeft = 15.01;
+  fused.shift.miner.bag = { coal: 8 };
+  fused.run(20);
+  assert.equal(fused.count("caught"), 0);
+  assert.equal(fused.shift.over, false);
+  fused.run(6);
+  assert.equal(fused.shift.over, true);
 });

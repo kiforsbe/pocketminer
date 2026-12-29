@@ -6,7 +6,7 @@
 // sounds from session.js, and the cards' places from src/game/menus.js. This file only
 // paints.
 (() => {
-  const { CHEST_SHOW, COLOURS, GOODS_SIZE, RELICS, TITLE_STYLE, UPGRADES, box, drawBrackets, drawButton, drawGoods, drawHints, drawPlate, drawText, effectOf, prizeCards, relicLevel, textWidth, wrapText } = PocketMiner;
+  const { CHEST_SHOW, COLOURS, FUSIONS, GOODS_SIZE, RELICS, TITLE_STYLE, UPGRADES, box, drawBrackets, drawButton, drawGoods, drawHints, drawPlate, drawText, effectOf, prizeCards, relicLevel, textWidth, wrapText } = PocketMiner;
 
   const CARD_RISE = 0.35; // seconds a card takes to jump out of the chest
   const CARD_DELAY = 0.09;
@@ -28,6 +28,20 @@
     drawPlate(context, x + 6, y + 6, 52, 52, COLOURS.ink);
     drawPlate(context, x + 7, y + 7, 50, 50, "#7a3fc0");
     drawText(context, RELICS[id].label[0], x + 32, y + 17, { ...TITLE_STYLE, scale: 4, align: "center" });
+  }
+
+  const FUSION_IDS = Object.keys(FUSIONS);
+  const FUSION_SIZE = 80;
+
+  // A fusion's picture, 80 x 80. Until it exists: both parts, one behind the other.
+  function drawFusion(context, art, id, x, y) {
+    if (art.ready("fusions")) {
+      context.drawImage(art.images.fusions, FUSION_IDS.indexOf(id) * FUSION_SIZE, 0, FUSION_SIZE, FUSION_SIZE, x, y, FUSION_SIZE, FUSION_SIZE);
+      return;
+    }
+    const [first, second] = FUSIONS[id].parts;
+    drawRelic(context, art, first, x, y);
+    drawRelic(context, art, second, x + 16, y + 16);
   }
 
   function drawChestChoice(context, view) {
@@ -162,15 +176,20 @@
   }
 
   function drawPrizePicture(context, art, option, x, y) {
-    if (option.relic) {
+    if (option.fusion) {
+      drawFusion(context, art, option.fusion, Math.round(x - FUSION_SIZE / 2), Math.round(y - FUSION_SIZE / 2));
+    } else if (option.relic) {
       drawRelic(context, art, option.relic, Math.round(x - RELIC_SIZE / 2), Math.round(y - RELIC_SIZE / 2));
     } else {
       drawGoods(context, art, option.id, Math.round(x - GOODS_SIZE / 2), Math.round(y - GOODS_SIZE / 2));
     }
   }
 
+  const RAINBOW = Object.freeze(["#ff5a6e", "#ff9a2e", "#ffe27a", "#8df25a", "#5ac8ff", "#c9a8ff"]);
+
   function drawPrizes(context, { art, device, items, session, time, width, height }, after, floor) {
     const { options, all } = session.shift.choice;
+    const melts = options.some((option) => option.fusion);
     const middle = width / 2;
     drawFountain(context, middle, floor - 40, after + 2);
     const cards = prizeCards(options, width, height).map((card, index) => ({ ...card, rise: riseOf(after - index * CARD_DELAY) }));
@@ -179,9 +198,9 @@
       const loud = time % 0.3 < 0.15;
       drawText(context, "ALL THREE!", middle, top - 58, { ...TITLE_STYLE, scale: 4, align: "center", color: loud ? "#ffffff" : COLOURS.gold });
     } else {
-      drawText(context, "Finders keepers!", middle, top - 58, { ...TITLE_STYLE, scale: 4, align: "center" });
+      drawText(context, melts ? "FUSION!" : "Finders keepers!", middle, top - 58, { ...TITLE_STYLE, scale: 4, align: "center", ...(melts ? { color: RAINBOW[Math.floor(time * 10) % RAINBOW.length], shade: null } : {}) });
     }
-    drawText(context, all ? "The chest was in a good mood. Do not ask questions." : "Take one. The lid will not wait for the others.", middle, top - 21, { align: "center" });
+    drawText(context, all ? "The chest was in a good mood. Do not ask questions." : melts ? "Two of your things have fallen in love." : "Take one. The lid will not wait for the others.", middle, top - 21, { align: "center" });
     const chosen = (card) => all || card.id === session.selected;
     cards.sort((a, b) => Number(chosen(a)) - Number(chosen(b))); // the chosen card last, so its gold corners lie on top
     for (const card of cards) {
@@ -199,8 +218,9 @@
 
   function drawPrize(context, art, economy, { prize, x, y, width, height }, { selected, brackets, time }) {
     const middle = x + Math.round(width / 2);
-    const rare = Boolean(prize.relic);
-    drawPlate(context, x, y, width, height, rare ? COLOURS.gold : COLOURS.ink);
+    const rare = Boolean(prize.relic || prize.fusion);
+    const edge = prize.fusion ? RAINBOW[Math.floor(time * 10) % RAINBOW.length] : rare ? COLOURS.gold : COLOURS.ink;
+    drawPlate(context, x, y, width, height, edge);
     drawPlate(context, x + 2, y + 2, width - 4, height - 4, selected ? (rare ? "#5a35a8" : "#2b3f8f") : rare ? "#2c1b58" : "#182052");
     const write = (text, from, options = {}) => {
       const lines = wrapText(text, width - 22, options);
@@ -213,15 +233,24 @@
       const fits = textWidth(name, { ...style, scale: 2 }) <= width - 16;
       write(name, fits ? 11 : 14, { ...style, scale: fits ? 2 : 1 });
     };
-    if (rare) {
+    if (prize.fusion) {
+      const { label, joke, parts, tell } = FUSIONS[prize.fusion];
+      writeName(label);
+      drawNiche(context, middle, y + 72, time);
+      drawFusion(context, art, prize.fusion, middle - FUSION_SIZE / 2, y + 30);
+      const below = write(parts.map((part) => RELICS[part].label).join(" + "), 116, { color: COLOURS.gold });
+      const end = write(tell, below + 3, { bold: true, color: COLOURS.good });
+      write(joke, end + 3, { color: COLOURS.text });
+    } else if (rare) {
       const { label, joke, levels, tell } = RELICS[prize.relic];
       const level = relicLevel(economy, prize.relic);
       writeName(label);
       drawNiche(context, middle, y + 68, time);
       drawRelic(context, art, prize.relic, middle - RELIC_SIZE / 2, y + 36);
       write(level ? `Level ${level} → ${level + 1}` : "NEW!", 110, { bold: true, color: level ? COLOURS.good : time % 0.6 < 0.3 ? "#ffffff" : COLOURS.gold });
-      const below = write(tell(levels[level]), 130, { bold: true, color: COLOURS.good });
-      write(joke, below + 5, { color: COLOURS.text });
+      const below = write(tell(levels[level]), 128, { bold: true, color: COLOURS.good });
+      const hint = PocketMiner.meltHint(economy, prize.relic); // more useful than a joke
+      write(hint ?? joke, below + 4, { color: hint ? COLOURS.gold : COLOURS.text });
     } else {
       const { label, show } = UPGRADES[prize.id];
       const now = economy.levels[prize.id];
@@ -246,5 +275,5 @@
     }
   }
 
-  Object.assign(PocketMiner, { drawChestChoice, drawRelic });
+  Object.assign(PocketMiner, { drawChestChoice, drawFusion, drawRelic });
 })();

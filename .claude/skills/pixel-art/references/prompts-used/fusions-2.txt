@@ -1,0 +1,13 @@
+# Result: assets/sprites/fusions.png 4 to 6 (source/fusions-2.png)
+# Image 1: crops of the pictures of relics-1.txt to relics-3.txt: kevin, canary, sneeze, espresso, moustache, clock; and of bailiff-stamp-big.txt
+# Model: gpt-6.3-astra
+# Afterwards: make-relics.py fusions
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image with THREE separate SUPER relics for a comic game in one row, all equally large, wide equal gaps between them, nothing touching.
+Image 1: INGREDIENTS AND STYLE REFERENCE, the ordinary relics of the same game. Each super relic below is two of them melted into one. Match their thin near-black outlines, block size, shading and light, but make the super relics clearly RICHER and MORE POWERFUL: more detail, stronger colours, gold and energy, and a tight aura of solid flat sparks and flame-like tongues with hard edges close around the object.
+Primary request, left to right: 1 KEVIN'S SQUADRON: Kevin the cream-coloured grub, large in front, brave grin, brass pilot goggles over his eyes, red-and-blue propeller hat with yellow propeller, short red scarf flying; behind him to the upper left and lower left two much smaller grubs with the same propeller hats and goggles in tight V formation, all facing right; 2 MIDAS FLU: a shining golden espresso cup on a golden saucer, with a sick face, watery eyes, red nose and a tiny blue scarf, sneezing violently to the right: a cloud of gold dust, coins, a green gem and a blue gem bursts out; 3 THE BAILIFF'S DAY OFF: an empty wooden deckchair with yellow-and-turquoise striped cloth, a dark purple-blue bowler hat hanging on its corner, a brown leather briefcase leaning against it, and a tall orange cocktail with a lemon slice and a small paper umbrella on top of the briefcase, a warm golden sun-ray aura behind.
+Bold, comic, instantly readable silhouettes. Each object with its aura fills a square of 78 by 78 blocks on a perfectly even square pixel grid (one block is about 8 image pixels). Outlines one block thick. Four to six shades per material, clean clusters, light from the top left, no stray specks. About 36 flat colours in total.
+Constraints: no anti-aliasing, no blur, no soft glow, no letters or digits, no shadow on the ground.
+Background: flat solid magenta #FF00FF everywhere, so no pink, magenta or reddish purple in the objects.

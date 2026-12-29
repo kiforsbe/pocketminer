@@ -4,7 +4,7 @@
 // digging. Skills, prices and strengths come from src/game/skills.js and the cards' places
 // from src/game/menus.js; nothing here changes the game.
 (() => {
-  const { COLOURS, SKILLS, TITLE_STYLE, box, drawBar, drawBrackets, drawButton, drawIcon, drawPlate, drawText, textHeight, formatMoney, hasSkill, skillLevel, skillPrice, textWidth, usableSkills, wrapText } = PocketMiner;
+  const { COLOURS, SKILLS, TITLE_STYLE, box, drawBar, drawBrackets, drawButton, drawIcon, drawPageTurns, drawPlate, drawText, textHeight, formatMoney, hasSkill, skillLevel, skillPrice, textWidth, usableSkills, wrapText } = PocketMiner;
 
   const IDS = Object.keys(SKILLS);
   const BIG = 64;
@@ -74,6 +74,7 @@
     drawText(context, "Showing off", width / 2, first.y - 54, { ...TITLE_STYLE, scale: 3, align: "center" });
     drawText(context, poor ? "Gold teeth grow in golden chests, and in the mouths of very large grubs." : "Teeth buy the trick. Money makes it bigger.", width / 2, first.y - 22, { align: "center", color: poor ? COLOURS.gold : COLOURS.text });
     drawPurse(context, art, economy, first.x, last.x + last.width, first.y - 56);
+    drawPageTurns(context, session, view.device, first.x, last.x + last.width, 38);
     cards.sort((a, b) => Number(a.id === session.selected) - Number(b.id === session.selected)); // the chosen one on top
     for (const card of cards) {
       drawSkillCard(context, art, economy, card, { selected: card.id === session.selected, time, since: session.time - (bought.at[card.skill] ?? -Infinity) });

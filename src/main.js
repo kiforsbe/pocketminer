@@ -8,6 +8,8 @@
   const MOST_STEPS = 5; // after a hiccup, skip time rather than race to catch up
   const DRAWN_OVER_WORLD = Object.freeze(["shift", "demo", "pause", "result", "map", "chest"]);
 
+  const SOUND_HINT_ON = Object.freeze(["title", "shift", "demo"]); // elsewhere it would lie on the buttons
+
   const canvas = document.getElementById("game");
   const screen = createScreen(canvas);
   const input = createInput(canvas);
@@ -75,7 +77,7 @@
     } else {
       drawScreen(context, details);
     }
-    if (audio.blocked) {
+    if (audio.blocked && SOUND_HINT_ON.includes(session.screen)) {
       const { width, height } = session.picture;
       drawText(context, "No sound yet: click once or press a key", Math.round(width / 2), height - 46, { align: "center", color: "#ffe27a" });
     }

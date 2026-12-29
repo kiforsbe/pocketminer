@@ -256,11 +256,11 @@
   const BUTTON_MARKS = Object.freeze({
     gamepad: {
       jump: [round("A")], dig: [round("X"), key("RT")], ladder: [round("Y")], use: [round("B")], skill: [key("RB")], switchSkill: [key("LB")], map: [key("View")], pause: [key("Menu")],
-      ride: [key("↑"), key("↓")], move: [key("Stick")], confirm: [round("A")], back: [round("B")],
+      ride: [key("↑"), key("↓")], move: [key("Stick")], confirm: [round("A")], back: [round("B")], pageBack: [key("LT")], pageOn: [key("RT")],
     },
     keyboard: {
       jump: [key("Space")], dig: [key("J"), mouse("left")], ladder: [key("Q"), mouse("right")], use: [key("E")], skill: [key("K")], switchSkill: [key("R")], map: [key("M")], pause: [key("Esc")],
-      ride: [key("↑"), key("↓")], move: [key("WASD")], confirm: [key("Enter")], back: [key("Esc")],
+      ride: [key("↑"), key("↓")], move: [key("WASD")], confirm: [key("Enter")], back: [key("Esc")], pageBack: [key("Q")], pageOn: [key("R")],
     },
   });
   // The colours printed on the usual controller.
@@ -302,6 +302,18 @@
       left += markWidth(mark) + MARK_GAP;
     }
     drawText(context, hint.text, left + 3, y + 4);
+  }
+
+  const PAGE_NAMES = Object.freeze({ shop: "Shop", skills: "Skills", relics: "Relics" });
+
+  // Which button turns to the page before and after, at the left and right edge given.
+  function drawPageTurns(context, session, device, left, right, y) {
+    const pages = PocketMiner.pagesAround(session);
+    if (pages) {
+      const [before, after] = [{ action: "pageBack", text: PAGE_NAMES[pages[0]] }, { action: "pageOn", text: PAGE_NAMES[pages[1]] }];
+      drawHint(context, before, device, left, y);
+      drawHint(context, after, device, right - hintWidth(after, device), y);
+    }
   }
 
   // Several hints in the middle of a line. They go on more lines if they must.
@@ -396,6 +408,6 @@
 
   Object.assign(PocketMiner, {
     COLOURS, TITLE_STYLE, BUTTON_MARKS, BUBBLE_LINE, BUBBLE_TOP, GOODS_SIZE, HINT_LINE, box, speckle, drawBeam, drawBolt, drawPanel, drawPlate, drawBrackets, drawBar, drawIcon, drawGoods, buttonScale, drawButton,
-    drawHint, drawHints, hintWidth, hintLines, drawArrow, bubbleHeight, placeBubble, drawBubbleBody, drawSpeechBubble,
+    drawHint, drawHints, drawPageTurns, hintWidth, hintLines, drawArrow, bubbleHeight, placeBubble, drawBubbleBody, drawSpeechBubble,
   });
 })();

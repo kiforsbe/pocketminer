@@ -59,6 +59,7 @@
       skills: {}, // { id: level } of the big skills he has unlocked
       chosenSkill: null, // the one on the skill button
       relics: {}, // { id: level } from golden chests, see relics.js
+      fusions: {}, // { id: true } for relics that have melted together
       skillUsed: false, // he has found the skill button; until then it is explained
     };
   }

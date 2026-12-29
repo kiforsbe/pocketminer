@@ -9,8 +9,8 @@
 // the game's own data stays free of them.
 (() => {
   const {
-    BUBBLE_LINE, BUBBLE_TOP, COLOURS, GOODS_SIZE, MAP_COLOURS, ORES, STARTING_MORTGAGE, TITLE_STYLE, UPGRADES, box, bubbleHeight, drawBar, drawBeam, drawBolt, drawBrackets, drawBubbleBody, drawButton, drawChestChoice, drawGoods, drawHints, drawIcon,
-    drawPanel, drawPlate, drawSkills, drawText, drawTooth, effectOf, formatFullMoney, formatMoney, isMaxed, lettersSaid, menuItems, mouthOpen, nextPayment, priceOf, shopLayout, speckle, textWidth, wrapText,
+    BUBBLE_LINE, BUBBLE_TOP, COLOURS, GOODS_SIZE, MAP_COLOURS, ORES, STARTING_MORTGAGE, TITLE_STYLE, UPGRADES, box, bubbleHeight, drawBar, drawBeam, drawBolt, drawBrackets, drawBubbleBody, drawButton, drawChestChoice, drawGoods, drawHint, drawHints, drawPageTurns, drawIcon,
+    drawPanel, drawPlate, drawRelicPage, drawSkills, drawText, drawTooth, effectOf, formatFullMoney, formatMoney, isMaxed, lettersSaid, menuItems, mouthOpen, nextPayment, priceOf, shopLayout, speckle, textWidth, wrapText,
   } = PocketMiner;
 
   function drawScreen(context, view) {
@@ -23,7 +23,7 @@
     SCREENS[session.screen]?.(context, { ...view, width, height, items });
   }
 
-  const SCREENS = { title: drawTitle, options: drawOptions, pause: drawPause, result: drawResult, shop: drawShop, chest: drawChestChoice, skills: drawSkills };
+  const SCREENS = { title: drawTitle, options: drawOptions, pause: drawPause, result: drawResult, shop: drawShop, chest: drawChestChoice, skills: drawSkills, relics: drawRelicPage };
 
   function drawButtons(context, { items, session, time }) {
     const buttons = items.filter((item) => !item.upgrade); // the shop draws its own cards
@@ -374,6 +374,9 @@
     drawKeeper(context, view, layout, memory);
     drawLedger(context, art, session.economy, layout);
     drawButtons(context, view);
+    drawPageTurns(context, session, view.device, layout.left + 10, layout.left + layout.inside - 196, 8);
+    const go = items.find((item) => item.id === "nextShift");
+    drawHint(context, { action: "back", text: "" }, view.device, go.x + 12, go.y + Math.round((go.height - 20) / 2) - (session.selected === go.id ? 1 : 0));
   }
 
   // The room itself never moves, so it is painted once per picture size, and

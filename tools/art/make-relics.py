@@ -1,6 +1,6 @@
-"""The strange relics from golden chests, the big chest that opens, and Kevin the flying grub.
+"""The strange relics from golden chests, what they fuse into, the big chest that opens, and Kevin the flying grub.
 
-Run: python tools/art/make-relics.py [relics] [icons] [chest] [kevin]     (nothing named: all)
+Run: python tools/art/make-relics.py [relics] [icons] [fusions] [chest] [kevin]     (nothing named: all)
 
 Everything comes from generated pictures on flat magenta in tools/art/source.
 """
@@ -97,6 +97,45 @@ def icons():
     ])
 
 
+# --- Fusions ------------------------------------------------------------------
+
+def no_crumbs(image, least=6):
+    """Sparks need at least `least` pixels to look like sparks; smaller bits are taken away."""
+    pixels = np.array(image)
+    left = pixels[..., 3] > 0
+    for start in np.argwhere(left):
+        if not left[tuple(start)]:
+            continue
+        piece, queue = [], [tuple(start)]
+        left[tuple(start)] = False
+        while queue:
+            y, x = queue.pop()
+            piece.append((y, x))
+            for ny in range(max(0, y - 1), min(left.shape[0], y + 2)):
+                for nx in range(max(0, x - 1), min(left.shape[1], x + 2)):
+                    if left[ny, nx]:
+                        left[ny, nx] = False
+                        queue.append((ny, nx))
+        if len(piece) < least:
+            for spot in piece:
+                pixels[spot] = 0
+    return Image.fromarray(pixels)
+
+
+def fusions():
+    """Grandma's Revenge, Black Hole Cat, Meteor Boots, Kevin's Squadron, Midas Flu, the Bailiff's Day Off."""
+    return no_crumbs(together([
+        row("fusions-1", [(0, 700), (700, 1405), (1405, 2172)], 80, 38, 79),
+        row("fusions-2", [(0, 700), (700, 1435), (1435, 2172)], 80, 38, 79),
+    ]))
+
+
+def fusion_icons():
+    """The same six, drawn anew for 24x24."""
+    parts = [(0, 350), (350, 720), (720, 1070), (1070, 1420), (1420, 1820), (1820, 2172)]
+    return no_crumbs(row("fusion-icons", parts, 24, 18, 24), 3)
+
+
 # --- The big chest ------------------------------------------------------------
 
 def bluer_gem(name, picture):
@@ -129,24 +168,28 @@ def big_chest():
 
 # --- Kevin --------------------------------------------------------------------
 
-def kevin():
-    """Fly 1, fly 2, biting, happy; 32x32 each, facing right, always at the same height."""
+def kevin(name="kevin"):
+    """Also his twin "kevin-pilot" with goggles and scarf. Fly 1, fly 2, biting, happy; 32x32 each, facing right, always at the same height."""
     sheet, block, bottom = blank(128, 32), 12.6, 563
     for i, left in enumerate((89, 630, 1175, 1716)):
         area = (left - round(block), bottom - round(30 * block), left - round(block) + round(32 * block), bottom + round(2 * block))
-        part = np.array(Image.open(SOURCE / "kevin.png").convert("RGBA").crop(area))
+        part = np.array(Image.open(SOURCE / f"{name}.png").convert("RGBA").crop(area))
         solid = ~shop.background_mask(part, MAGENTA)
-        sheet.paste(shop.snapped(part[..., :3], solid, 32, 32, 16), (i * 32, 0))
+        sheet.paste(shop.snapped(part[..., :3], solid, 32, 32, 16 if name == "kevin" else 20), (i * 32, 0))
     return sheet
 
 
 if __name__ == "__main__":
-    wanted = sys.argv[1:] or ["relics", "icons", "chest", "kevin"]
+    wanted = sys.argv[1:] or ["relics", "icons", "fusions", "chest", "kevin"]
     if "relics" in wanted:
         save(relics(), "sprites/relics.png")
     if "icons" in wanted:
         save(icons(), "sprites/relic-icons.png")
+    if "fusions" in wanted:
+        save(fusions(), "sprites/fusions.png")
+        save(fusion_icons(), "sprites/fusion-icons.png")
     if "chest" in wanted:
         save(big_chest(), "sprites/chest-big.png")
     if "kevin" in wanted:
         save(kevin(), "sprites/kevin.png")
+        save(kevin("kevin-pilot"), "sprites/kevin-pilot.png")

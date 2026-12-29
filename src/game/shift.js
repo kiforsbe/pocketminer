@@ -32,6 +32,8 @@
 //   sneeze, lucky { x, y, ore }         a relic made ore better, or doubled it
 //   fuse, bang    { x, y }              matches: about to explode, exploded
 //   stomp, boing  { x, y }              lead slippers, a jump in mid-air
+//   pop, crater   { x, y }              Grandma's Revenge, Meteor Boots
+//   suck          { x, y }              the Black Hole Cat takes a gulp
 //   moreTime      { x, y, seconds }     the broken clock
 //   song          { x, y }              the canary found something
 //   bailiffFooled { x, y }
@@ -93,8 +95,8 @@
   //   ladders              own pieces left
   //   delivered            { ore: count } safely in the lift
   //   deepestRow           block row the feet have reached
-  //   choice               what a golden chest offers, or null: { options: three of { relic }
-  //                        or { id, levels } for an upgrade, all: true if he may have them all }
+  //   choice               what a golden chest offers, or null: { options: three of { relic },
+  //                        { fusion } or { id, levels } for an upgrade, all: true if he may have them all }
   //   relics               what the relics remember, see systems/relics.js
   //   recharge             { id: seconds } until each big skill can be used again
   //   over, result         result is { reason, lost, haul } once it is over

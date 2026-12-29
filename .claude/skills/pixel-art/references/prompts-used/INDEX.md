@@ -113,6 +113,15 @@ Prompts that failed are kept too: they show what not to ask for. The reference p
 | [chest-big-wide-open](chest-big-wide-open.txt) | assets/sprites/chest-big.png frame 4 (source/big-chest-3.png) | Used. |
 | [kevin](kevin.txt) | assets/sprites/kevin.png (source/kevin.png) | Used. |
 
+## Fusions
+
+| Prompt | Result | What happened |
+| --- | --- | --- |
+| [fusions-1](fusions-1.txt) | assets/sprites/fusions.png 1 to 3 (source/fusions-1.png) | Used. |
+| [fusions-2](fusions-2.txt) | assets/sprites/fusions.png 4 to 6 (source/fusions-2.png) | Used. |
+| [fusion-icons](fusion-icons.txt) | assets/sprites/fusion-icons.png (source/fusion-icons.png) | Used. |
+| [kevin-pilot](kevin-pilot.txt) | assets/sprites/kevin-pilot.png (source/kevin-pilot.png) | Used. An edit of the finished sheet, so all four frames fit the old cut. |
+
 ## Missing or not used
 
 **Prompts that could not be found.** They are older than this way of working and nobody saved them:

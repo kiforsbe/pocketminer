@@ -229,3 +229,26 @@ test("the AI miner shows off his skills and still gets home", () => {
   assert.ok(used.size >= 3, [...used].join(", "));
   assert.ok(home >= 3, `${home} of 4 home`);
 });
+
+test("the triggers leaf through shop, skills and relics, and back in the shop goes digging", () => {
+  const { createSession, updateSession, chooseInMenu } = globalThis.PocketMiner;
+  const session = createSession({ storage: { getItem: () => null, setItem() {} }, seed: 5 });
+  chooseInMenu(session, "play");
+  chooseInMenu(session, "toShop");
+  const step = (menu) => updateSession(session, { controls: NO_CONTROLS, menu: { x: 0, y: 0, page: 0, ...menu } });
+  const pages = [1, 1, 1, -1, -1].map((page) => { step({ page }); return session.screen; });
+  assert.deepEqual(pages, ["skills", "relics", "shop", "relics", "skills"]);
+  step({ page: 1 });
+  step({ back: true });
+  assert.equal(session.screen, "shop");
+  step({ back: true });
+  assert.equal(session.screen, "shift");
+  // During a break the relics are only a look aside.
+  chooseInMenu(session, "resume");
+  session.screen = "pause";
+  chooseInMenu(session, "toRelics");
+  step({ page: 1 });
+  assert.equal(session.screen, "relics");
+  step({ back: true });
+  assert.equal(session.screen, "pause");
+});

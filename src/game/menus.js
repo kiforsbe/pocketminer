@@ -6,7 +6,7 @@
 // drawing more: `on` for a switch, `disabled` for something that cannot be
 // bought now, `important` for the button that moves the game on.
 (() => {
-  const { SKILLS, UPGRADES, canBuySkill, isMaxed, nextPayment, priceOf } = PocketMiner;
+  const { FUSIONS, SKILLS, UPGRADES, canBuySkill, isMaxed, nextPayment, priceOf } = PocketMiner;
 
   // Buttons below each other in the middle of the picture. `lower` moves them
   // down to make room for the heading and text the screen puts above them.
@@ -110,12 +110,13 @@
     options: (session, width, height) => column([...settingItems(session), { id: "closeOptions", label: "Back" }], width, height, { lower: 10 }),
     // Giving up costs the same as missing the lift, so the button says so.
     pause: (session, width, height) => column([
-      { id: "resume", label: "Back to work", important: true }, ...settingItems(session), { id: "giveUp", label: "Give up, lose half the bag" },
+      { id: "resume", label: "Back to work", important: true }, { id: "toRelics", label: "Relics" }, ...settingItems(session), { id: "giveUp", label: "Give up, lose half the bag" },
     ], width, height, { lower: 10 }),
     result: (session, width, height) => [{ id: "toShop", label: "To the shop", important: true, x: Math.round(width / 2) - 125, y: height - 50, width: 250, height: 40 }],
     shop: shopItems,
     chest: chestItems,
     skills: skillItems,
+    relics: relicItems,
   };
 
   const SKILL_CARD = Object.freeze({ width: 146, height: 312, gap: 5 });
@@ -133,7 +134,30 @@
         x: left + index * (SKILL_CARD.width + SKILL_CARD.gap), y: top, width: SKILL_CARD.width, height: SKILL_CARD.height,
       })),
       { id: "toShop", label: "Back to the shop", x: left, width: 220, ...bottom },
+      { id: "toRelics", label: "Relics", x: Math.round(width / 2) - 110, width: 220, ...bottom },
       { id: "nextShift", label: "Go dig!", important: true, x: left + total - 220, width: 220, ...bottom },
+    ];
+  }
+
+  const RELIC_CELL = Object.freeze({ width: 104, height: 76, fusion: 90, gap: 8, joint: 12 });
+
+  // Six columns: a pair of relics above each other and their fusion below. The relics do
+  // nothing when pressed; looking at them is enough.
+  function relicItems(session, width, height) {
+    const { width: wide, height: tall, fusion: big, gap, joint } = RELIC_CELL;
+    const ids = Object.keys(FUSIONS);
+    const left = Math.round((width - ids.length * (wide + gap) + gap) / 2);
+    const top = 46 + Math.round((height - 432) / 6);
+    const at = (index) => left + index * (wide + gap);
+    const relics = [0, 1].flatMap((row) => ids.map((id, index) => {
+      const relic = FUSIONS[id].parts[row];
+      return { id: `relic:${relic}`, relic, x: at(index), y: top + row * (tall + gap), width: wide, height: tall };
+    }));
+    const below = top + 2 * tall + gap + joint;
+    return [
+      ...relics,
+      ...ids.map((id, index) => ({ id: `fusion:${id}`, fusion: id, x: at(index), y: below, width: wide, height: big })),
+      { id: "leaveRelics", label: "Back", x: Math.round(width / 2) - 90, y: height - 36, width: 180, height: 30 },
     ];
   }
 

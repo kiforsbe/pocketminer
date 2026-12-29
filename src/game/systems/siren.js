@@ -3,9 +3,10 @@
 // The end of a shift: the clock, the siren, the Bailiff and falling rocks. It is
 // there to make the way home exciting. It may cost ore, but never the game.
 (() => {
-  const { BLOCK, GRAVITY, MAX_FALL, QUARTER, STEP, centreOf, inLift, inShaft, loseHalfTheBag, relicEffect } = PocketMiner;
+  const { BLOCK, GRAVITY, MAX_FALL, QUARTER, STEP, centreOf, hasFusion, inLift, inShaft, loseHalfTheBag, relicEffect } = PocketMiner;
 
   const SIREN_SECONDS = 15; // before the end, however long the shift is
+  const DAY_OFF_PACE = 0.6; // of the clock after the siren, when nobody is in a hurry
   const COUNTDOWN_SECONDS = 5; // ticking
 
   // The Bailiff, in pixels, seconds and pixels per second. He starts slower than the
@@ -26,7 +27,8 @@
   // Counts down. Emits siren once and tick every second at the end.
   function clockSystem(shift) {
     const before = shift.timeLeft;
-    shift.timeLeft -= STEP;
+    const lazy = before <= SIREN_SECONDS && hasFusion(shift.economy, "dayoff");
+    shift.timeLeft -= STEP * (lazy ? DAY_OFF_PACE : 1);
     if (before > SIREN_SECONDS && sirenOn(shift)) {
       wakeBailiff(shift);
       shift.emit("siren");
@@ -42,7 +44,7 @@
     const side = miner.position.x < (mine.shaft.left + 1) * BLOCK ? -1 : 1;
     entities.add({
       position: { x: miner.position.x + side * BAILIFF_START_DISTANCE, y: miner.position.y - 40 },
-      bailiff: { awake: 0, gloating: 0, facing: -side, waiting: false, fooled: relicEffect(economy, "moustache") },
+      bailiff: { awake: 0, gloating: 0, facing: -side, waiting: false, fooled: hasFusion(economy, "dayoff") ? Infinity : relicEffect(economy, "moustache") },
     });
   }
 

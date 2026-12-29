@@ -94,6 +94,21 @@ The shares are of all blocks in the layer (six mines). A few veins of the layer 
 
 They work together on purpose: an explosion can start an echo, and the magnet, the cat and the espresso love what comes out of it. Three rules keep that from running forever: only his own swings and skills count for the matches, an echo never echoes, and the slippers break one block deep.
 
+#### Fusions
+
+`FUSIONS` in `src/game/relics.js`. Every relic has one partner. When one of the two is at level 3 and the other at any level, the next golden chest offers their fusion first. Both parts then count as level 3, and this comes on top:
+
+| Fusion | Parts | On top of both |
+| --- | --- | --- |
+| Grandma's Revenge | Matches + Echo Pick | Every piece an echo breaks explodes too, 1.1 blocks around |
+| Black Hole Cat | Magnet + Lucky Cat | Every 5 seconds up to 14 pieces of ore within 6 blocks leave the rock; loose ore comes from 9 times as far |
+| Meteor Boots | Bouncy Boots + Lead Slippers | One crater of 3.2 blocks around per jump |
+| Kevin's Squadron | Kevin + Canary | Three Kevins |
+| Midas Flu | Sneeze + Espresso | 60% of ore turns better while he is buzzing (after about 8 pieces of ore in a row) |
+| The Bailiff's Day Off | Moustache + Clock | The Bailiff never catches him, and after the siren the clock runs at 60% |
+
+Relics he already owns come up twice as often as new ones, so that a fusion is within reach. The page *Relics* (in the pause menu and on the skills page) shows the pairs, and what is missing.
+
 **The opening** takes 2.7 seconds (`CHEST_SHOW` in `session.js`) while the clock stands still: the lid rattles, three reels stop one by one, then the prizes appear. A press skips it. The jingle in `tools/audio/make-jingles.py` keeps the same time.
 
 ## Upgrades

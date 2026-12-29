@@ -34,6 +34,9 @@
     tooth: "assets/sprites/tooth.png", // 24x24, the rare currency
     relics: "assets/sprites/relics.png", // 12x1 cells of 64x64 in the order of RELICS
     relicIcons: "assets/sprites/relic-icons.png", // the same, 24x24
+    fusions: "assets/sprites/fusions.png", // 6x1 cells of 80x80 in the order of FUSIONS
+    fusionIcons: "assets/sprites/fusion-icons.png", // the same, 24x24
+    kevinPilot: "assets/sprites/kevin-pilot.png", // like kevin, with goggles, for the squadron
     chestBig: "assets/sprites/chest-big.png", // 4x1 cells of 160x144: closed, bulging, half open, open
     kevin: "assets/sprites/kevin.png", // 4x1 cells of 32x32: flying, flying, biting, happy
     boss: "assets/sprites/boss.png", // 6x4 cells of 144x108: walk, walk, crouch, leap, dizzy, asleep; one row per layer

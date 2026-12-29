@@ -27,6 +27,33 @@
     clock: { label: "Broken Clock", joke: "Wrong twice a day. In your favour.", levels: [1, 2, 3], tell: (times) => `+${times * 2} s for a grub, +${times * 4} for a chest, +${times * 10} for a boss` },
   });
 
+  // Two relics that melt into something far bigger. It takes one of them at level 3 and the
+  // other at any level; then the next golden chest offers the fusion. Both parts count as
+  // level 3 from then on. `tell` says what comes on top of them.
+  const FUSIONS = Object.freeze({
+    revenge: { label: "Grandma's Revenge", joke: "She said NOT to touch the matches.", parts: ["matches", "echo"], tell: "Every piece an echo breaks explodes as well" },
+    blackhole: { label: "Black Hole Cat", joke: "It waves goodbye to physics.", parts: ["magnet", "cat"], tell: "Every 5 seconds it sucks the ore around you out of the rock" },
+    meteor: { label: "Meteor Boots", joke: "The dinosaurs would like a word.", parts: ["springs", "slippers"], tell: "Jump, fall, crater: 3 blocks all around" },
+    squadron: { label: "Kevin's Squadron", joke: "Kevin made friends. They have goggles.", parts: ["kevin", "canary"], tell: "Three Kevins, in formation" },
+    midas: { label: "Midas Flu", joke: "Highly contagious. Highly profitable.", parts: ["sneeze", "espresso"], tell: "While you are buzzing, 60% of ore turns into something better" },
+    dayoff: { label: "The Bailiff's Day Off", joke: "He sends a postcard. With an invoice.", parts: ["moustache", "clock"], tell: "The Bailiff only waves, and the last 15 seconds last 25" },
+  });
+
+  const hasFusion = (economy, id) => Boolean(economy.fusions[id]);
+  const fusionOf = (relic) => Object.keys(FUSIONS).find((id) => FUSIONS[id].parts.includes(relic));
+  const partnerOf = (relic) => FUSIONS[fusionOf(relic)].parts.find((part) => part !== relic);
+
+  // Whether the parts are ready to melt together and have not done so yet.
+  function canFuse(economy, id) {
+    const levels = FUSIONS[id].parts.map((part) => relicLevel(economy, part));
+    return !hasFusion(economy, id) && Math.max(...levels) >= MOST_LEVELS && Math.min(...levels) > 0;
+  }
+
+  function giveFusion(economy, id) {
+    economy.fusions[id] = true;
+    FUSIONS[id].parts.forEach((part) => { economy.relics[part] = MOST_LEVELS; });
+  }
+
   const relicLevel = (economy, id) => economy.relics[id] ?? 0;
   // The strength he has now, or `without` when he does not own the relic.
   const relicEffect = (economy, id, without = 0) => (relicLevel(economy, id) ? RELICS[id].levels[relicLevel(economy, id) - 1] : without);
@@ -38,5 +65,5 @@
     economy.relics[id] = Math.min(MOST_LEVELS, relicLevel(economy, id) + 1);
   }
 
-  Object.assign(PocketMiner, { RELICS, giveRelic, isRelicMaxed, ownedRelics, relicEffect, relicLevel });
+  Object.assign(PocketMiner, { FUSIONS, RELICS, canFuse, fusionOf, giveFusion, giveRelic, hasFusion, isRelicMaxed, ownedRelics, partnerOf, relicEffect, relicLevel });
 })();

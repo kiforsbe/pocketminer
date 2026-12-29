@@ -235,13 +235,15 @@
   }
 
   function drawKevin(context, art, { entities }, time) {
-    for (const { position, kevin } of entities.with("kevin")) {
+    const all = entities.with("kevin");
+    for (const { position, kevin } of all) {
       const x = Math.round(position.x) - 16;
-      const y = Math.round(position.y - 16 + Math.sin(time * 5) * 2);
+      const y = Math.round(position.y - 16 + Math.sin(time * 5 + kevin.place) * 2);
       const flutter = Math.floor(time * 16) % 2;
       const frame = kevin.biting > 0 ? 2 : kevin.wait > 0 && !kevin.target && Math.floor(time / 3) % 3 === 0 ? 3 : flutter;
-      if (art.ready("kevin")) {
-        drawCell(context, art.images.kevin, 32, 32, frame, x, y, kevin.facing < 0);
+      const sheet = all.length > 1 && art.ready("kevinPilot") ? "kevinPilot" : "kevin";
+      if (art.ready(sheet)) {
+        drawCell(context, art.images[sheet], 32, 32, frame, x, y, kevin.facing < 0);
       } else {
         context.fillStyle = "#160d14";
         context.fillRect(x + 7, y + 11, 18, 12);

@@ -7,7 +7,7 @@
 // three relics: it only puts the offer in `shift.choice`, and session.js stops the clock
 // and asks the player. Every beaten boss leaves such a chest too, which opens by itself.
 (() => {
-  const { BLOCK, GRAVITY, LAYER_ORES, RELICS, STEP, UPGRADES, dropNugget, effectOf, giveRelic, isMaxed, isRelicMaxed, moveVertically } = PocketMiner;
+  const { BLOCK, FUSIONS, GRAVITY, LAYER_ORES, RELICS, STEP, UPGRADES, canFuse, dropNugget, effectOf, giveFusion, giveRelic, isMaxed, isRelicMaxed, relicLevel, moveVertically } = PocketMiner;
 
   const SIZE = Object.freeze({ width: 26, height: 18 });
   const HITS_TO_OPEN = 3; // enough to build up a little excitement
@@ -125,10 +125,14 @@
   // free upgrades fill the gaps.
   function prizes(shift, layer) {
     const { economy, random } = shift;
-    const left = Object.keys(RELICS).filter((id) => !isRelicMaxed(economy, id));
-    const options = [];
+    // Relics he already has come up twice as often, so that he can finish what he began.
+    const left = Object.keys(RELICS).filter((id) => !isRelicMaxed(economy, id)).flatMap((id) => (relicLevel(economy, id) ? [id, id] : [id]));
+    // A fusion that is ready always lies on top.
+    const options = Object.keys(FUSIONS).filter((id) => canFuse(economy, id)).slice(0, 1).map((fusion) => ({ fusion }));
     while (options.length < 3 && left.length > 0) {
-      options.push({ relic: left.splice(random.whole(0, left.length - 1), 1)[0] });
+      const relic = random.pick(left);
+      options.push({ relic });
+      left.splice(0, left.length, ...left.filter((id) => id !== relic));
     }
     return [...options, ...freeUpgrades(shift, layer)].slice(0, 3);
   }
@@ -149,7 +153,9 @@
   function takeChestPrize(shift, index) {
     const { options } = shift.choice;
     (index === "all" ? options : [options[index]]).forEach((option) => {
-      if (option.relic) {
+      if (option.fusion) {
+        giveFusion(shift.economy, option.fusion);
+      } else if (option.relic) {
         giveRelic(shift.economy, option.relic);
       } else {
         giveUpgrade(shift, option);

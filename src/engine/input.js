@@ -24,6 +24,7 @@
     left: ["KeyA", "ArrowLeft"], right: ["KeyD", "ArrowRight"], up: ["KeyW", "ArrowUp"], down: ["KeyS", "ArrowDown"],
     jump: ["Space"], dig: ["KeyJ", "KeyX"], ladder: ["KeyL", "KeyQ"], use: ["KeyE", "Enter"],
     skill: ["KeyK", "KeyF"], switchSkill: ["KeyR"],
+    pageBack: ["KeyQ", "PageUp"], pageOn: ["KeyR", "PageDown"],
     map: ["KeyM", "Tab"], pause: ["Escape", "KeyP"], confirm: ["Enter", "Space", "KeyE"], back: ["Escape", "Backspace"],
   });
 
@@ -58,6 +59,8 @@
       ladder: down(BUTTON.y),
       skill: down(BUTTON.rightShoulder) || down(BUTTON.leftTrigger),
       switchSkill: down(BUTTON.leftShoulder),
+      pageBack: down(BUTTON.leftTrigger),
+      pageOn: down(BUTTON.rightTrigger),
       map: down(BUTTON.view),
       pause: down(BUTTON.menu),
       confirm: down(BUTTON.a),
@@ -138,7 +141,8 @@
   // Starts listening and returns { device, poll(seconds) }. Call poll once per
   // simulation step, or a press could count twice. It returns:
   //   controls     see the top of this file
-  //   menu         { x, y: -1, 0 or 1 with repeat, confirm, confirmHeld, back }
+  //   menu         { x, y: -1, 0 or 1 with repeat, confirm, confirmHeld, back,
+  //                page: -1 or 1 to turn to the page before or after }
   //   map, pause, anyPressed   true in the poll where it was pressed
   //   mouse        { x, y in window pixels, down, clicked, moved }
   //   usesMouse    false while the gamepad is the last device touched
@@ -205,6 +209,8 @@
         ladder: down("ladder") || mouse.right,
         skill: down("skill"),
         switchSkill: down("switchSkill"),
+        pageBack: down("pageBack"),
+        pageOn: down("pageOn"),
         map: down("map"),
         pause: down("pause"),
         confirm: down("confirm"),
@@ -236,6 +242,7 @@
             confirm: pressed("confirm"),
             confirmHeld: now.confirm,
             back: pressed("back"),
+            page: Number(pressed("pageOn")) - Number(pressed("pageBack")),
           },
           map: pressed("map"),
           pause: pressed("pause"),

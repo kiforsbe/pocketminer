@@ -107,7 +107,7 @@ test("the full map fits every picture, twice as large or more", () => {
 
 // Each menu in the states that change its buttons.
 const MENU_STATES = {
-  title() {}, options() {}, pause() {}, result() {}, shop() {},
+  title() {}, options() {}, pause() {}, result() {}, shop() {}, skills() {}, relics() {},
   "title with a save": (session) => { session.screen = "title"; session.hasSave = true; },
   "new game question": (session) => { session.screen = "title"; session.confirmingNewGame = true; },
   "shop without a mortgage": (session) => { session.screen = "shop"; session.economy.mortgage = 0; },
@@ -317,4 +317,18 @@ test("the shopkeeper breathes, looks up, twitches and cheers after a sale", () =
   assert.deepEqual([...rows].sort(), [0, 1, 2]);
   assert.equal(breaths.size, 2);
   assert.equal(keeperPose(3, 0.1).row, 3);
+});
+
+test("the relic page can say everything about a relic in one line each", () => {
+  const { FUSIONS: fusions, RELICS: relics, createEconomy, relicPageTexts } = globalThis.PocketMiner;
+  const things = [...Object.keys(relics).map((relic) => ({ relic })), ...Object.keys(fusions).map((fusion) => ({ fusion }))];
+  for (const level of [0, 1, 3]) {
+    const economy = createEconomy();
+    Object.keys(relics).forEach((id) => { economy.relics[id] = level; });
+    for (const thing of things) {
+      for (const { text, width } of relicPageTexts(economy, thing)) {
+        assert.ok(width <= 768 - 40, `${text}: ${width}`);
+      }
+    }
+  }
 });

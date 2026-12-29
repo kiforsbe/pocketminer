@@ -34,6 +34,8 @@ The game is made for a gamepad, but everything also works with keyboard and mous
 | Pause | Menu | `Esc` or `P` |
 | Choose in a menu | `A` | `Enter`, `Space`, `E` or click |
 | Back in a menu | `B` | `Esc` or `Backspace` |
+| Go dig, from the shop | `B` | `Esc` or `Backspace` |
+| Shop, skills, relics: next and previous page | `RT` and `LT` | `R` and `Q` |
 | Full screen | In the options | `F11`, `Alt`+`Enter`, or in the options |
 
 Good to know:
@@ -61,7 +63,9 @@ Grubs are harmless, slow and greedy. They eat ore. Three hits pop one, and you g
 
 Something sparkles in the dark? Dig there. Wooden chests are full of ore, much of it from deeper down. Golden chests hide in closed rooms: they hold a gold tooth and let you pick one of three relics. With some luck you may keep all three.
 
-Relics cannot be bought anywhere. Grandma's Matches make the rock explode, the Echo Pick breaks a whole vein at once, Bouncy Boots jump off thin air, and Kevin is a small grub with a propeller hat who fetches ore for you. There are twelve, and each gets better when you find it again. Try them together.
+Relics cannot be bought anywhere. Grandma's Matches make the rock explode, the Echo Pick breaks a whole vein at once, Bouncy Boots jump off thin air, and Kevin is a small grub with a propeller hat who fetches ore for you. There are twelve. Finding one again makes it better, up to level 3, and you keep them as long as you keep the mine.
+
+Every relic also has a partner. Bring one of the two to level 3, own the other, and the next golden chest melts them into something ridiculous. The page *Relics* in the pause menu shows what belongs together.
 
 ### Gary
 

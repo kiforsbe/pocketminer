@@ -75,6 +75,10 @@ stateDiagram-v2
   skills --> shop: Back
   skills --> shift: Go dig!
   shift --> chest: a golden chest opens
+  pause --> relics: Relics
+  skills --> relics: Relics
+  relics --> pause: Back
+  relics --> skills: Back
   chest --> shift: one of three picked
 ```
 
@@ -190,7 +194,7 @@ The price is that order matters: a script can only use what was loaded before it
 | `world.js` | Puts all of the above together |
 | `ui/font.js`, `ui/panels.js` | Letters, panels, buttons |
 | `ui/hud.js`, `ui/map.js` | The display during a shift, the map |
-| `ui/chest.js`, `ui/skills.js`, `ui/screens.js` | The choice of a golden chest, the page with the big skills, all other screens |
+| `ui/chest.js`, `ui/relics.js`, `ui/skills.js`, `ui/screens.js` | The opening of a golden chest, the page with the relics, the page with the big skills, all other screens |
 
 Pictures load while the game already runs, so drawing code asks `art.ready(name)` first.
 

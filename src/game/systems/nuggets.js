@@ -3,7 +3,7 @@
 // Ore on its way from the wall to the bag. A nugget is worth one unit of ore.
 // While it floats it passes through rock, so nothing can be lost in a corner.
 (() => {
-  const { GRAVITY, MAX_FALL, QUARTER, STEP, addToBag, bagCount, bagSize, centreOf, relicEffect } = PocketMiner;
+  const { GRAVITY, MAX_FALL, QUARTER, STEP, addToBag, bagCount, bagSize, centreOf } = PocketMiner;
 
   const NOTICE_DISTANCE = 92; // pixels; almost three blocks
   const TUMBLE_SECONDS = 0.42; // ore pops out and tumbles before it comes to you
@@ -29,10 +29,11 @@
   // waits on the ground until there is room again.
   function nuggetSystem(shift) {
     const collectors = shift.entities.with("bag").filter(({ bag }) => bagCount(bag) < bagSize(shift));
+    const calls = PocketMiner.magnetFactor(shift); // read late: relics.js is loaded after this file
     for (const entity of shift.entities.with("nugget")) {
       const { nugget } = entity;
       nugget.age += STEP;
-      const collector = nugget.age > TUMBLE_SECONDS ? collectors.find((candidate) => distanceTo(entity, candidate) < NOTICE_DISTANCE * relicEffect(shift.economy, "magnet", 1)) : null;
+      const collector = nugget.age > TUMBLE_SECONDS ? collectors.find((candidate) => distanceTo(entity, candidate) < NOTICE_DISTANCE * calls) : null;
       if (!collector) {
         nugget.floating = 0;
         bounce(shift.mine, entity);

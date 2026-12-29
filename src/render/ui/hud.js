@@ -5,8 +5,8 @@
 // which button to press. It only reads the session and never changes it.
 (() => {
   const {
-    BLOCK, COLOURS, HINT_LINE, LAYERS, ORES, RELICS, TITLE_STYLE, bagCount, bagSize, centreOf, drawArrow, drawBar, drawHints, drawIcon, drawPlate, drawSkillDisplay, drawText,
-    effectOf, formatMoney, hintLines, inLift, inShaft, layerIndexAtRow, nextPayment, ownedRelics, sirenOn, textWidth, usableSkills,
+    BLOCK, COLOURS, HINT_LINE, FUSIONS, LAYERS, ORES, RELICS, TITLE_STYLE, bagCount, bagSize, centreOf, drawArrow, drawBar, drawHints, drawIcon, drawPlate, drawSkillDisplay, drawText,
+    effectOf, formatMoney, fusionOf, hasFusion, hintLines, inLift, inShaft, layerIndexAtRow, nextPayment, ownedRelics, sirenOn, textWidth, usableSkills,
   } = PocketMiner;
 
   const EDGE = 6; // space between the display and the edge of the picture
@@ -62,16 +62,19 @@
 
   // The relics he owns, small, below the bag. Dots below each show its level.
   function drawRelics(context, art, economy, isDemo) {
-    const ids = Object.keys(RELICS);
+    // What has melted together is one thing, so it shows as one.
+    const fused = Object.keys(FUSIONS).filter((id) => hasFusion(economy, id));
+    const single = ownedRelics(economy).filter(({ id }) => !fused.includes(fusionOf(id)));
     const top = EDGE + ROW * (isDemo ? 2 : 3) + 24;
-    ownedRelics(economy).forEach(({ id, level }, index) => {
+    [...fused.map((id) => ({ id, level: 0 })), ...single].forEach(({ id, level }, index) => {
       const x = EDGE + (index % RELICS_A_ROW) * (RELIC_ICON + 4);
       const y = top + Math.floor(index / RELICS_A_ROW) * (RELIC_ICON + 9);
-      if (art.ready("relicIcons")) {
-        context.drawImage(art.images.relicIcons, ids.indexOf(id) * RELIC_ICON, 0, RELIC_ICON, RELIC_ICON, x, y, RELIC_ICON, RELIC_ICON);
+      const [sheet, table] = FUSIONS[id] ? ["fusionIcons", FUSIONS] : ["relicIcons", RELICS];
+      if (art.ready(sheet)) {
+        context.drawImage(art.images[sheet], Object.keys(table).indexOf(id) * RELIC_ICON, 0, RELIC_ICON, RELIC_ICON, x, y, RELIC_ICON, RELIC_ICON);
       } else {
         drawPlate(context, x, y, RELIC_ICON, RELIC_ICON, "#7a3fc0");
-        drawText(context, RELICS[id].label[0], x + 12, y + 7, { align: "center", bold: true });
+        drawText(context, table[id].label[0], x + 12, y + 7, { align: "center", bold: true });
       }
       for (let dot = 0; dot < level; dot += 1) {
         context.fillStyle = COLOURS.ink;

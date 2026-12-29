@@ -1,0 +1,14 @@
+# Result: assets/sprites/fusion-icons.png (source/fusion-icons.png)
+# Image 1: assets/sprites/icons.png on magenta, enlarged 10 times
+# Image 2: the pictures of fusions-1.txt and fusions-2.txt side by side
+# Model: gpt-6.3-astra
+# Afterwards: make-relics.py fusions
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image with SIX separate tiny game icons in one row, all equally large, wide equal gaps between them.
+Image 1: PIXEL SIZE AND STYLE REFERENCE. Genuine very low-resolution pixel art enlarged: every icon is only 22 blocks wide, each block is ONE pixel. Draw with blocks of exactly this coarseness and this outline style. Do not draw these subjects.
+Image 2: SUBJECTS, in this order; simplify them strongly so they read when tiny.
+Primary request, left to right: 1 a red-checked oven glove fist holding a bundle of burning matches with a flame on top; 2 the golden lucky cat with one paw raised and a big blue-and-black whirlpool as its belly; 3 one heavy dark boot with orange glowing cracks on a steel spring, with flames behind; 4 the face of a cream grub in brass pilot goggles with pale-blue glass, red-and-blue hat, yellow propeller and red scarf; 5 a golden cup with squeezed-shut eyes and a red nose sneezing gold sparks and a green gem to the right; 6 a deckchair with turquoise-and-yellow stripes and a dark blue-violet bowler hat on its corner.
+Every icon is 22 by 22 large square blocks, no more: bold simple shapes. One-block near-black outline. About 16 flat colours. No half blocks, no anti-aliasing, no text, no shadow.
+Background: flat solid magenta #FF00FF everywhere, so no pink or magenta in the icons.

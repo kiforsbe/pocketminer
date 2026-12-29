@@ -1,0 +1,10 @@
+# Result: assets/sprites/kevin-pilot.png (source/kevin-pilot.png)
+# Image 1: the picture of kevin.txt
+# Model: gpt-6.3-astra
+# Afterwards: make-relics.py kevin
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once, as an EDIT of Image 1. Do not run shell commands or edit files.
+Image 1: a finished pixel-art sprite sheet with four frames of Kevin, a small flying grub. Return exactly the same picture, same size, same four frames at the same positions, same large pixel blocks, same outlines, same flat magenta #FF00FF background, with TWO additions in every frame: brass-rimmed pilot goggles with pale-blue glass worn over his eye with a dark-brown strap running back around his head below the hat (in frame 3 he still bites, in frame 4 the happy closed eye shows as an arc inside the glass); and a small bright red scarf tied around his neck, between head and second body segment, with one short end fluttering to the left over his back.
+Hat, propeller, body, mouth, feet and cheek stay as they are. Nothing may stick out further to the left, right, top or bottom than the figure does now.
+Every block is one pixel, as large as in Image 1: no half blocks, no finer details, no anti-aliasing, no text.

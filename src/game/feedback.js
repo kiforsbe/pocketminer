@@ -32,7 +32,7 @@
 
   const MUSIC = Object.freeze({ title: "Pocket Miner Theme", options: "Pocket Miner Theme", demo: "Pocket Miner Theme 2", result: "Pickaxe_Waltz", skills: "Underground_Hearth", shop: "Underground_Hearth" });
   const BOSS_MUSIC = "Grand_Payout";
-  const QUIET_SCREENS = Object.freeze(["pause", "map"]); // the tune goes on, softer
+  const QUIET_SCREENS = Object.freeze(["pause", "map", "relics"]); // the tune goes on, softer
   const SIREN_MUSIC_RATE = 1.22; // the same tune, but now he is in a hurry
   const TRACK_CHANGE_SECONDS = 3; // in a new layer, before its music starts
 
@@ -111,6 +111,12 @@
         audio.play("miningHit", { rate: 0.5, volume: 2 });
         shake(1, 0.3, 220);
       },
+      pop: () => audio.play("explode", { rate: 1.6 + Math.random() * 0.5, volume: 0.45 }),
+      crater(_, shake) {
+        audio.play("explode", { rate: 0.55, volume: 1.6 });
+        shake(1, 0.8, 420);
+      },
+      suck: () => audio.play("jump", { rate: 0.35, volume: 2 }),
       bang(_, shake) {
         audio.play("explode", { rate: 1.3 });
         shake(0.6, 0.6, 160);
@@ -211,9 +217,10 @@
     function chooseMusic(session, seconds) {
       const { screen, shift } = session;
       audio.duckMusic(QUIET_SCREENS.includes(screen) ? 0.45 : screen === "chest" ? 0.3 : 1);
-      if (MUSIC[screen]) {
+      const tune = MUSIC[screen === "relics" && session.relicsFrom !== "pause" ? "skills" : screen];
+      if (tune) {
         trackShift = null;
-        audio.playMusic(MUSIC[screen]);
+        audio.playMusic(tune);
         return;
       }
       const layer = LAYERS.indexOf(layerAt(Math.max(0, Math.floor(shift.miner.position.y / 32))));

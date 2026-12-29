@@ -24,6 +24,7 @@ EXPECTED = {
     "bailiff-stamp-big": (720, 216, 240, 216), "boss": (864, 432, 144, 108), "counter-big": (128, 64), "lantern-big": (32, 64),
     "miner-punch": (256, 64, 64, 64), "miner-flop": (192, 64, 64, 64), "miner-shout": (192, 64, 64, 64),
     "relics": (768, 64), "relic-icons": (288, 24), "chest-big": (640, 144, 160, 144), "kevin": (128, 32, 32, 32),
+    "kevin-pilot": (128, 32, 32, 32), "fusions": (480, 80), "fusion-icons": (144, 24),
     "miner-drill-side": (128, 64, 64, 64), "miner-drill-up": (128, 64, 64, 64), "miner-drill-down": (128, 64, 64, 64),
 }
 SOLES = {"miner-dig-side": 51, "miner-dig-up": 51, "miner-dig-down": 51, "miner-walk": 39, "miner-climb": 39, "miner-jump": 39}
