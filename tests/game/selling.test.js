@@ -133,7 +133,7 @@ test("signing builds the new mine, saves it and opens the perks", () => {
   assert.ok(session.sale.price > 0);
   assert.notEqual(session.mine, old);
   assert.deepEqual([session.mine.seed, session.mine.region, session.mine.twist, session.mine.grade], [offer.seed, offer.region, offer.twist, 1]);
-  assert.deepEqual(ids(session), [...Object.keys(PERKS).map((id) => `perk:${id}`), "toShop", "nextShift"]);
+  assert.deepEqual(ids(session), [...Object.keys(PERKS).map((id) => `perk:${id}`), "toTitle", "nextShift", "toShop", "toSkills", "toBombs", "toRelics"]);
 
   const reopened = createSession({ storage, seed: 1 });
   assert.deepEqual(reopened.economy, session.economy);

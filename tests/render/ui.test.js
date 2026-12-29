@@ -516,3 +516,31 @@ test("skill, bomb and doorknob show their buttons, and everything fits in their 
     }
   }
 });
+
+test("every page of the shop has the same buttons below, and its tabs lead to all the others", () => {
+  for (const minesSold of [0, 1]) {
+    const session = newSession();
+    session.economy.minesSold = minesSold;
+    const pages = globalThis.PocketMiner.pagesOf(session);
+    for (const page of pages) {
+      session.screen = page;
+      const items = menuItems(session, ...PICTURES[0]);
+      const foot = items.filter(({ y }) => y === shopLayout(...PICTURES[0]).exits);
+      assert.deepEqual(foot.map(({ id }) => id), ["toTitle", "nextShift"], page);
+      const tabs = items.filter(({ tab }) => tab);
+      assert.deepEqual(tabs.map(({ tab }) => tab), pages.filter((each) => each !== page));
+      for (const { id, tab } of tabs) {
+        session.screen = page;
+        globalThis.PocketMiner.chooseInMenu(session, id);
+        assert.equal(session.screen, tab, `${id} on ${page}`);
+      }
+    }
+  }
+});
+
+test("relics looked at during a break have no tabs, only the way back", () => {
+  const session = newSession();
+  session.screen = "relics";
+  session.relicsFrom = "pause";
+  assert.deepEqual(menuItems(session, ...PICTURES[0]).filter(({ tab, label }) => tab || label).map(({ id }) => id), ["leaveRelics"]);
+});

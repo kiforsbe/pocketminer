@@ -105,19 +105,18 @@ test("in the shop the stick goes where the eye expects", () => {
     const expect = (from, direction, to) => assert.equal(go(from, direction), to, `from ${from} by ${direction} at height ${height}`);
     expect("nextShift", left, "toTitle");
     expect("toTitle", right, "nextShift");
-    expect("toTitle", up, "payNext");
+    expect("toTitle", up, "buy:ladders"); // straight up, past the words about the mortgage
     expect("payNext", right, "payAll");
     expect("payAll", left, "payNext");
     expect("payAll", down, "nextShift");
     expect("payNext", down, "nextShift"); // both payments lie above it
-    expect("toTitle", left, "toBombs");
+    expect("buy:ladders", down, "toTitle");
+    expect("toSkills", right, "toBombs"); // the tabs at the top
     expect("toBombs", left, "toSkills");
-    expect("toSkills", right, "toBombs");
-    expect("toSkills", up, "buy:ladders"); // straight up, past the words about the mortgage
-    expect("buy:ladders", down, "toSkills");
+    expect("buy:speed", up, "toSkills");
     expect("buy:lift", down, "payAll");
     expect("payAll", up, "buy:lift");
-    expect("nextShift", up, "payAll");
+    expect("nextShift", up, "payNext"); // the nearer of the two
     expect("nextShift", right, "nextShift");
     expect("buy:boots", right, "buy:boots"); // the end of the shelf, not a jump to the counter
     expect("buy:power", right, "buy:speed");

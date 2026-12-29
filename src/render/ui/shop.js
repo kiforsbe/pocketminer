@@ -67,7 +67,7 @@
     for (const item of items.filter(({ label }) => label).sort((a, b) => Number(a.id === session.selected) - Number(b.id === session.selected))) {
       drawButton(context, item, { selected: item.id === session.selected, time });
     }
-    drawPageTurns(context, session, view.device);
+    drawPageTurns(context, view);
     drawBackHint(context, view);
   }
 
@@ -434,7 +434,7 @@
     context.drawImage(shopRoom(art, layout, width, height, false), 0, 0);
     drawLanterns(context, art, layout, time, false);
     drawText(context, title, layout.left + layout.inside / 2, layout.header + 6, { ...TITLE_STYLE, scale: 2, align: "center" });
-    const cards = items.filter((item) => !item.label);
+    const cards = items.filter((item) => !item.label && !item.tab);
     cards.sort((a, b) => Number(a.id === session.selected) - Number(b.id === session.selected)); // the chosen one on top
     drawGoods(cards, memory);
     drawShopHeader(context, art, session.economy, layout);
@@ -442,7 +442,7 @@
     for (const item of items.filter(({ label }) => label)) {
       drawButton(context, item, { selected: item.id === session.selected, time });
     }
-    drawPageTurns(context, session, view.device);
+    drawPageTurns(context, view);
   }
 
   // A page of cards with an emblem. describe(id) gives { label, level, price }, and

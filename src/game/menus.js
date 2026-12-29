@@ -50,7 +50,7 @@
   const CARD = Object.freeze({ width: 104, height: 137, gap: 2 }); // a name, a picture of 96 and a price tag
   const LEDGER = Object.freeze({ height: 64, side: 14 }); // side: its frame and some air
   const PAY = Object.freeze({ next: 108, all: 136, height: 28, gap: 8 });
-  const EXIT = Object.freeze({ skills: 74, bombs: 74, perks: 66, leave: 108, height: 38, gap: 6 }); // the way on gets the rest
+  const EXIT = Object.freeze({ leave: 150, height: 38, gap: 6 }); // the way on gets the rest
   const SHOP_FOOT = 12; // the counter's edge below the lowest buttons
 
   // The shopkeeper stands on the left. On the right are two shelves of five goods, with
@@ -80,7 +80,28 @@
     }));
   }
 
-  function shopItems({ economy }, width, height) {
+  // The tabs at the top lead to the other pages. The page that is open needs no button. They
+  // have no label here, because drawPageTurns draws them and not drawButton.
+  const TAB_ACTIONS = Object.freeze({ shop: "toShop", skills: "toSkills", bombs: "toBombs", relics: "toRelics", perks: "toPerks" });
+
+  // Read late, because the tabs are as wide as their words, and the font is loaded after this file.
+  const tabItems = (session) => PocketMiner.pageTabs(session)
+    .filter(({ page }) => page !== session.screen)
+    .map(({ page, x, y, width, height }) => ({ id: TAB_ACTIONS[page], tab: page, x, y, width, height }));
+
+  // Below every page of the shop: the way to bed and the way into the mine.
+  function waysOut(width, height) {
+    const { left, inside, exits } = shopLayout(width, height);
+    const digX = left + EXIT.leave + EXIT.gap;
+    const place = { y: exits, height: EXIT.height };
+    return [
+      { id: "toTitle", label: "Call it a day", x: left, width: EXIT.leave, ...place },
+      { id: "nextShift", label: "Go dig!", important: true, x: digX, width: left + inside - digX, ...place },
+    ];
+  }
+
+  function shopItems(session, width, height) {
+    const { economy } = session;
     // Read late, because the font file is loaded after this one.
     const { formatMoney } = PocketMiner;
     const layout = shopLayout(width, height);
@@ -88,22 +109,12 @@
     const bill = nextPayment(economy); // 0 when he has already paid ahead
     const pay = { y: ledger.y + (LEDGER.height - PAY.height) / 2, height: PAY.height, disabled: economy.money < 1 };
     const payAllX = left + inside - LEDGER.side - PAY.all;
-    const exit = { y: layout.exits, height: EXIT.height };
-    const bombsX = left + EXIT.skills + EXIT.gap;
-    const perksX = bombsX + EXIT.bombs + EXIT.gap;
-    const hasPerks = economy.minesSold > 0;
-    const leaveX = perksX + (hasPerks ? EXIT.perks + EXIT.gap : 0);
-    const digX = leaveX + EXIT.leave + EXIT.gap;
     return [
       ...shopCards(economy, layout),
       economy.mortgage > 0 && bill > 0 && { id: "payNext", label: `Pay ${formatMoney(Math.min(bill, economy.money || bill))}`, x: payAllX - PAY.gap - PAY.next, width: PAY.next, ...pay },
       economy.mortgage > 0 && { id: "payAll", label: "Pay all I have", x: payAllX, width: PAY.all, ...pay },
       canSell(economy) && { id: "toAgent", label: "Sell the mine", important: true, x: payAllX, width: PAY.all, ...pay, disabled: false },
-      { id: "toSkills", label: "Skills", important: economy.teeth > 0, x: left, width: EXIT.skills, ...exit },
-      { id: "toBombs", label: "Bombs", x: bombsX, width: EXIT.bombs, ...exit },
-      hasPerks && { id: "toPerks", label: "Perks", x: perksX, width: EXIT.perks, ...exit },
-      { id: "toTitle", label: "Call it a day", x: leaveX, width: EXIT.leave, ...exit },
-      { id: "nextShift", label: "Go dig!", important: true, x: digX, width: left + inside - digX, ...exit },
+      ...waysOut(width, height), ...tabItems(session),
     ].filter(Boolean);
   }
 
@@ -176,32 +187,16 @@
     });
   }
 
-  // The ways out below a page: [{ id, label, width }]; the way into the mine gets the rest.
-  function waysOut(ways, width, height) {
-    const { left, inside, exits } = shelfPlace(width, height);
-    const place = { y: exits, height: EXIT.height };
-    let x = left;
-    const buttons = ways.map((way) => {
-      const button = { ...way, x, ...place };
-      x += way.width + EXIT.gap;
-      return button;
-    });
-    return [...buttons, { id: "nextShift", label: "Go dig!", important: true, x, width: left + inside - x, ...place }];
-  }
-
-  const TO_SHOP = Object.freeze({ id: "toShop", label: "Back to the shop", width: 150 });
-  const TO_RELICS = Object.freeze({ id: "toRelics", label: "Relics", width: 90 });
-
-  const skillItems = ({ economy }, width, height) => [
-    ...emblemCards("skill", Object.keys(SKILLS), (id) => canBuySkill(economy, id), width, height), ...waysOut([TO_SHOP, TO_RELICS], width, height),
+  const skillItems = (session, width, height) => [
+    ...emblemCards("skill", Object.keys(SKILLS), (id) => canBuySkill(session.economy, id), width, height), ...waysOut(width, height), ...tabItems(session),
   ];
 
-  const bombItems = ({ economy }, width, height) => [
-    ...emblemCards("bomb", Object.keys(BOMBS), (id) => canBuyBomb(economy, id), width, height), ...waysOut([TO_SHOP, TO_RELICS], width, height),
+  const bombItems = (session, width, height) => [
+    ...emblemCards("bomb", Object.keys(BOMBS), (id) => canBuyBomb(session.economy, id), width, height), ...waysOut(width, height), ...tabItems(session),
   ];
 
-  const perkItems = ({ economy }, width, height) => [
-    ...emblemCards("perk", Object.keys(PERKS), (id) => !isPerkMaxed(economy, id) && economy.teeth >= perkPriceOf(id, economy.perkLevels[id]), width, height), ...waysOut([TO_SHOP], width, height),
+  const perkItems = (session, width, height) => [
+    ...emblemCards("perk", Object.keys(PERKS), (id) => !isPerkMaxed(session.economy, id) && session.economy.teeth >= perkPriceOf(id, session.economy.perkLevels[id]), width, height), ...waysOut(width, height), ...tabItems(session),
   ];
 
   const RECIPE = Object.freeze({ relic: 70, sign: 16, fusion: 88, columns: 2, rows: 4, gap: 4 });
@@ -209,9 +204,9 @@
   // Every line is a recipe: two relics and what they melt into; two of them beside each
   // other. The relics do nothing when pressed; looking at them is enough. During a break in
   // the mine the only way out is back.
-  function relicItems({ relicsFrom }, width, height) {
+  function relicItems(session, width, height) {
     const { relic: small, sign, fusion: big, columns, rows, gap } = RECIPE;
-    const { left, inside, top, tall } = shelfPlace(width, height);
+    const { left, inside, top, tall, exits } = shelfPlace(width, height);
     const pitch = Math.floor(tall / rows);
     const cell = { height: pitch - gap };
     const things = Object.keys(FUSIONS).flatMap((id, index) => {
@@ -224,8 +219,9 @@
         { id: `fusion:${id}`, fusion: id, x: x + (small + sign) * 2, y, width: big, ...cell },
       ];
     });
-    const ways = waysOut([{ id: "leaveRelics", label: "Back", width: 150 }], width, height);
-    return [...things, ...(relicsFrom === "pause" ? ways.slice(0, 1) : ways)];
+    return session.relicsFrom === "pause"
+      ? [...things, { id: "leaveRelics", label: "Back", x: left, y: exits, width: EXIT.leave, height: EXIT.height }]
+      : [...things, ...waysOut(width, height), ...tabItems(session)];
   }
 
   const PRIZE_CARD = Object.freeze({ width: 214, height: 230, gap: 14 });

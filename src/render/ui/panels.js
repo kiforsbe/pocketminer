@@ -323,27 +323,48 @@
 
   const TABS = Object.freeze({ middle: 396, y: 6, height: 20, air: 9 }); // right of the shopkeeper's sign, left of the purse
 
-  // The pages of the shop as a row of tabs, with the buttons that turn them at both ends. It
-  // is at the same place on every page, so nothing moves while leafing.
-  function drawPageTurns(context, session, device) {
+  // Where the tabs of the shop's pages are: [{ page, name, x, y, width, height }], or nothing on
+  // a screen without them. The same on every page and for every device, so nothing moves while
+  // leafing. The menu uses it as well, so what is drawn is what can be pressed.
+  function pageTabs(session) {
     if (!PocketMiner.pagesAround(session)) {
+      return [];
+    }
+    const tabs = PocketMiner.pagesOf(session).map((page) => ({ page, name: PAGE_NAMES[page], width: Math.ceil(textWidth(PAGE_NAMES[page], { bold: true })) + TABS.air * 2 }));
+    let x = TABS.middle - Math.round(tabs.reduce((sum, { width }) => sum + width, 0) / 2);
+    return tabs.map((tab) => {
+      const placed = { ...tab, x, y: TABS.y, height: TABS.height };
+      x += tab.width;
+      return placed;
+    });
+  }
+
+  // The tabs, with the buttons that turn the pages at both ends. `items` is the menu; the chosen
+  // tab gets the gold corners. A green dot says that there are teeth to spend on a skill.
+  function drawPageTurns(context, { session, items, device, time }) {
+    const tabs = pageTabs(session);
+    if (!tabs.length) {
       return;
     }
-    const pages = PocketMiner.pagesOf(session);
     const [back, on] = ["pageBack", "pageOn"].map((action) => BUTTON_MARKS[device][action][0]);
-    const tabs = pages.map((page) => ({ page, name: PAGE_NAMES[page], width: textWidth(PAGE_NAMES[page], { bold: true }) + TABS.air * 2 }));
-    const total = tabs.reduce((sum, { width }) => sum + width, markWidth(back) + markWidth(on) + 12);
-    let x = TABS.middle - Math.round(total / 2);
-    drawMark(context, back, x, TABS.y + 1);
-    x += markWidth(back) + 6;
-    for (const { page, name, width } of tabs) {
+    const last = tabs.at(-1);
+    drawMark(context, back, tabs[0].x - 6 - markWidth(back), TABS.y + 1);
+    drawMark(context, on, last.x + last.width + 6, TABS.y + 1);
+    const chosen = items.find((item) => item.tab && item.id === session.selected);
+    for (const { page, name, x, y, width, height } of tabs) {
       const here = page === session.screen;
-      drawPlate(context, x, TABS.y, width, TABS.height, COLOURS.ink);
-      drawPlate(context, x + 1, TABS.y + 1, width - 2, TABS.height - 2, here ? COLOURS.gold : "#33265a");
-      drawText(context, name, x + width / 2, TABS.y + 5, { align: "center", bold: true, ...(here ? { outline: null, color: COLOURS.ink } : { color: COLOURS.quiet }) });
-      x += width;
+      const lit = page === chosen?.tab;
+      drawPlate(context, x, y, width, height, COLOURS.ink);
+      drawPlate(context, x + 1, y + 1, width - 2, height - 2, here ? COLOURS.gold : lit ? "#54418c" : "#33265a");
+      drawText(context, name, x + width / 2, y + 5, { align: "center", bold: true, ...(here ? { outline: null, color: COLOURS.ink } : { color: lit ? COLOURS.text : COLOURS.quiet }) });
+      if (page === "skills" && !here && session.economy.teeth > 0) {
+        drawPlate(context, x + width - 8, y + 2, 6, 6, COLOURS.ink);
+        box(context, COLOURS.good, x + width - 7, y + 3, 4, 4);
+      }
     }
-    drawMark(context, on, x + 6, TABS.y + 1);
+    if (chosen) {
+      drawBrackets(context, chosen.x, chosen.y, chosen.width, chosen.height, time);
+    }
   }
 
   // Several hints in the middle of a line. They go on more lines if they must.
@@ -438,6 +459,6 @@
 
   Object.assign(PocketMiner, {
     COLOURS, TITLE_STYLE, BUTTON_MARKS, BUBBLE_LINE, BUBBLE_TOP, GOODS_SIZE, HINT_LINE, box, speckle, drawBeam, drawBolt, drawPaper, drawPanel, drawPlate, drawBrackets, drawBar, drawIcon, drawGoods, buttonScale, drawButton,
-    drawHint, drawHints, drawMark, markWidth, drawPageTurns, hintWidth, hintLines, drawArrow, bubbleHeight, placeBubble, drawBubbleBody, drawSpeechBubble,
+    drawHint, drawHints, drawMark, markWidth, drawPageTurns, pageTabs, hintWidth, hintLines, drawArrow, bubbleHeight, placeBubble, drawBubbleBody, drawSpeechBubble,
   });
 })();

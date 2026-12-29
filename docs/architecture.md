@@ -96,7 +96,7 @@ stateDiagram-v2
 
 "Cleared" appears once in every mine (`showUnlessCleared`), also when the game was closed before it could. The agent asks for a signature on the same screen: `session.chosenOffer` is the offer he is asked about, or null. The shoulder buttons leaf through shop, skills, bombs, relics and, after the first sale, perks (`PAGES`).
 
-**One shop.** Its five pages share a room: the shopkeeper on the left, tabs and purse at the top, the ways out below. Only the goods on the right change, so nothing jumps when leafing. What a thing does is said by him and not printed on the card. `wareOf` in `keeper.js` knows the words for every kind of thing. `speechTopic` changes whenever anybody begins to say something new; both his voice (`feedback.js`) and the letters in the bubble start again when it does.
+**One shop.** Its five pages share a room: the shopkeeper on the left, tabs and purse at the top, "Call it a day" and "Go dig!" below. Only the goods on the right change, so nothing jumps when leafing. The tabs are the only way between the pages: `pageTabs` in `panels.js` places them, `menus.js` makes menu items of them (`tab`, no `label`), and Q/E or LB/RB leaf as well. What a thing does is said by him and not printed on the card. `wareOf` in `keeper.js` knows the words for every kind of thing. `speechTopic` changes whenever anybody begins to say something new; both his voice (`feedback.js`) and the letters in the bubble start again when it does.
 
 **Poking.** `game/tickle.js` lets the player poke whoever stands behind a counter. It has no effect on the game.
 
