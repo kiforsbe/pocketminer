@@ -221,20 +221,33 @@ GOODS = [
 ]
 
 
-def goods(cell=48):
-    """Ten things that stand on the last row of their square cell. Bigger cells show more of
-    the detail in the generated pictures; nothing is enlarged."""
-    sheet = blank(cell * len(GOODS), cell)
-    for i, (name, box, size) in enumerate(GOODS):
-        pixels, solid = cut_out(name, box)
-        if cell == 48:
-            width, height = size
-        else:
-            scale = (cell - 2) / max(solid.shape)
-            width, height = round(solid.shape[1] * scale), round(solid.shape[0] * scale)
-        thing = snapped(pixels, solid, width, height, 24)
-        sheet.alpha_composite(thing, (i * cell + (cell - width) // 2, cell - height))
+def goods():
+    """Ten things that stand on the last row of their 48x48 cell."""
+    sheet = blank(48 * len(GOODS), 48)
+    for i, (name, box, (width, height)) in enumerate(GOODS):
+        thing = snapped(*cut_out(name, box), width, height, 24)
+        sheet.alpha_composite(thing, (i * 48 + (48 - width) // 2, 48 - height))
     return few_colours(sheet, 80)  # each thing has at most 24 of them
+
+
+# The same ten from finer pictures: source and the part of it.
+GOODS_BIG = [
+    ("shop-goods-big-1", (0, 0, 730, 734)), ("shop-goods-big-1", (730, 0, 1385, 734)), ("shop-goods-big-1", (1385, 0, 2143, 734)),
+    ("shop-goods-big-2", (0, 0, 750, 948)), ("shop-goods-big-2", (750, 0, 1659, 948)),
+    ("shop-goods-big-3", (0, 0, 590, 824)), ("shop-goods-big-3", (590, 0, 1246, 824)), ("shop-goods-big-3", (1246, 0, 1909, 824)),
+    ("shop-goods-big-4", (0, 0, 775, 1024)), ("shop-goods-big-4", (775, 0, 1536, 1024)),
+]
+
+
+def goods_big():
+    """Ten things that stand on the last row of their 96x96 cell and nearly fill it."""
+    sheet = blank(96 * len(GOODS_BIG), 96)
+    for i, (name, box) in enumerate(GOODS_BIG):
+        pixels, solid = cut_out(name, box)
+        scale = 94 / max(solid.shape)
+        width, height = round(solid.shape[1] * scale), round(solid.shape[0] * scale)
+        sheet.alpha_composite(snapped(pixels, solid, width, height, 32), (i * 96 + (96 - width) // 2, 96 - height))
+    return sheet
 
 
 def few_colours(image, colours):
@@ -446,7 +459,7 @@ if __name__ == "__main__":
         save(chests(), "sprites/chest.png")
     if "goods" in wanted:
         save(goods(), "sprites/goods.png")
-        save(goods(80), "sprites/goods-big.png")
+        save(goods_big(), "sprites/goods-big.png")
     if "keeper" in wanted:
         save(shopkeeper(), "sprites/shopkeeper-big.png")
     if "lantern" in wanted:
