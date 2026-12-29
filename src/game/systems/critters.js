@@ -79,7 +79,7 @@
   // Lava costs a heart, and nobody stands still in it.
   function warmFeet(shift) {
     const { mine, miner } = shift;
-    if (!miner.contact.grounded) {
+    if (!miner.contact.grounded || PocketMiner.isFainting(shift)) {
       return;
     }
     const at = centreOf(miner);

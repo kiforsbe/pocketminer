@@ -122,7 +122,7 @@
   // Buys one level. Returns false, and changes nothing, if it is sold out or too dear.
   function buyUpgrade(economy, id) {
     const price = upgradePrice(economy, id);
-    if (isMaxed(economy, id) || economy.money < price) {
+    if (isMaxed(economy, id) || !(economy.money >= price)) { // written so that a price that is no number buys nothing
       return false;
     }
     economy.money -= price;

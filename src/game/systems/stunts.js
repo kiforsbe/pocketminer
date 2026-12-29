@@ -54,6 +54,7 @@
     const left = id === "drill" ? strength : strength * BLOCK;
     miner.stunt = { id, winding: WIND_UP[id], time: 0, ...direction, left, whole: left, radius: 0 };
     miner.walker.climbing = false;
+    shift.held = 0; // no bear trap can hold on to that
     recharge[id] = SKILLS[id].recharge;
     economy.skillUsed = true;
     shift.emit("stunt", { id, ...centreOf(miner) });

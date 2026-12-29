@@ -21,7 +21,7 @@
   const FREE_LEVELS = 2;
   const ALL_THREE = 0.12; // chance that he may keep all three
   const WILD_DOLLY = 0.08; // chance that a sheep with a fuse was asleep in a wooden chest
-  const ONE_AT_A_TIME = Object.freeze(["lift", "gloves", "jump"]); // each level of these is a big step
+  const ONE_AT_A_TIME = Object.freeze(["lift", "gloves", "jump", "hearts"]); // each level of these is a big step
 
   const layerOf = (mine, { column, row }) => mine.rocks[mine.indexOf(column, row)];
 
@@ -170,7 +170,7 @@
     shift.choice = null;
   }
 
-  // More ladders or a longer shift help at once, not only the next time.
+  // More ladders, more hearts or a longer shift help at once, not only the next time.
   function giveUpgrade(shift, { id, levels }) {
     const { economy } = shift;
     const before = effectOf(id, economy.levels[id]);
@@ -181,6 +181,9 @@
     } else if (id === "time") {
       shift.timeLeft += gained;
       shift.duration += gained;
+    } else if (id === "hearts") {
+      shift.hearts.most += gained;
+      shift.hearts.left += gained;
     }
   }
 

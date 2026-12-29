@@ -75,6 +75,8 @@
   function openPlaces(mine) {
     const [floors, ceilings] = [LAYERS.map(() => []), LAYERS.map(() => [])];
     const chests = new Set(mine.chests.map(({ column, row }) => mine.indexOf(column, row)));
+    // Nobody stands in front of a trap: it has to be seen.
+    const traps = new Set(mine.traps.flatMap(({ column, row }) => [-1, 0, 1].map((x) => mine.indexOf(column + x, row))));
     const lairs = new Set(mine.lairs.flatMap(({ room }) => room));
     const { left, width } = mine.shaft;
     for (let row = 5; row < mine.rows - 2; row += 1) {
@@ -84,7 +86,7 @@
           continue;
         }
         const layer = mine.rocks[index];
-        if (mine.quarters[index + mine.columns] === 15) {
+        if (mine.quarters[index + mine.columns] === 15 && !traps.has(index)) {
           floors[layer].push({ column, row });
         }
         if (mine.quarters[index - mine.columns] === 15) {
@@ -143,6 +145,16 @@
     return [2, 2 + QUARTER].some((below) => mine.isSolid(Math.floor(front / QUARTER), Math.floor((feet + below) / QUARTER)));
   }
 
+  // Walks on and turns round at walls and edges. In the air it only falls.
+  function patrol(shift, entity, speed) {
+    const { contact, monster } = entity;
+    const edge = contact.grounded && !groundAhead(shift, entity);
+    const gotOn = fallAndWalk(shift, entity, edge ? 0 : monster.facing * speed);
+    if (speed > 0 && (edge || !gotOn)) {
+      monster.facing *= -1;
+    }
+  }
+
   const touching = ({ position, size }, other) => other.position.x < position.x + size.width && other.position.x + other.size.width > position.x
     && other.position.y < position.y + size.height && other.position.y + other.size.height > position.y;
 
@@ -195,9 +207,7 @@
       const { monster } = entity;
       const { miner } = shift;
       if (monster.mood === "fleeing") {
-        if (!groundAhead(shift, entity) || !fallAndWalk(shift, entity, monster.facing * RAT.flees)) {
-          monster.facing *= -1; // cornered: it turns round and tries to slip past
-        }
+        patrol(shift, entity, RAT.flees); // cornered, it turns round and tries to slip past
         if (monster.moodLeft <= 0) { // it has dug itself in, with everything
           shift.entities.remove(entity);
           shift.emit("ratGone", { ...centreOf(entity), count: monster.loot.length });
@@ -222,11 +232,7 @@
       if (monster.moodLeft <= 0) {
         feel(monster, monster.mood === "calm" ? "sniffing" : "calm", shift.monsterRandom.between(1, 3));
       }
-      if (monster.mood === "calm" && (!groundAhead(shift, entity) || !fallAndWalk(shift, entity, monster.facing * RAT.strolls))) {
-        monster.facing *= -1;
-      } else if (monster.mood !== "calm") {
-        fallAndWalk(shift, entity, 0);
-      }
+      patrol(shift, entity, monster.mood === "calm" ? RAT.strolls : 0);
     },
     rudeFlower(shift, entity, dx, dy) {
       const { monster, position, size } = entity;

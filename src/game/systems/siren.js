@@ -24,8 +24,11 @@
 
   const sirenOn = (shift) => shift.timeLeft <= SIREN_SECONDS;
 
-  // Counts down. Emits siren once and tick every second at the end.
+  // Counts down, until he passes out. Emits siren once and tick every second at the end.
   function clockSystem(shift) {
+    if (isFainting(shift)) {
+      return;
+    }
     const before = shift.timeLeft;
     const lazy = before <= SIREN_SECONDS && hasFusion(shift.economy, "dayoff");
     shift.timeLeft -= STEP * (lazy ? DAY_OFF_PACE : 1);
@@ -89,7 +92,7 @@
   // During the siren rocks come loose near the miner, and so they do when he steps on the wrong
   // stone. One on the head costs a heart. Emits crumble and rockfall. Component: { warning: seconds of dust left }.
   function looseRockSystem(shift) {
-    if (sirenOn(shift)) {
+    if (sirenOn(shift) && !isFainting(shift)) {
       shift.untilRock -= STEP;
       if (shift.untilRock <= 0) {
         shift.untilRock = ROCK_EVERY * shift.random.between(0.7, 1.4);

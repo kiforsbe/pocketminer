@@ -27,6 +27,7 @@
     siren: ["Lift! LIFT! Where's the lift?", "Oh no. Paperwork.", "Is that a bowler hat?"],
     caught: ["That was my lunch money!", "I want a receipt!", "He took the good half."],
     missed: ["I'll just walk home. Upwards.", "The lift left. Without me. Again.", "Overtime! Unpaid, but overtime."],
+    fainted: ["Five more minutes, mum."],
     home: ["Home, and only slightly crushed.", "Same time tomorrow?", "Put it on my tab. All of it."],
   });
   const BAILIFF_LINES = ["Good evening. You owe us.", "Sign here. And here. And here.", "Running is a billable activity.", "The siren will be on your invoice."];
@@ -36,8 +37,8 @@
   // are left out are at level 0.
   const STAGES = Object.freeze([
     { name: "First week", levels: { power: 2, speed: 1, bag: 2 }, liftStop: 0 },
-    { name: "Getting good", levels: { power: 14, speed: 10, bag: 11, boots: 6, ladders: 6, jump: 5 }, skills: { flop: 3, punch: 3 }, relics: { kevin: 1, matches: 1 }, bombs: { dynamite: 2, dolly: 3 }, liftStop: 2 },
-    { name: "Unstoppable", levels: { power: 30, speed: 24, bag: 25, boots: 14, ladders: 14, jump: 10, gloves: 2 }, skills: { flop: 6, punch: 8, shout: 6, drill: 6, pick: 5 }, relics: { kevin: 3, canary: 3, echo: 3, matches: 3, magnet: 2, cat: 1 }, fusions: { squadron: true, revenge: true }, bombs: { dolly: 6, melon: 4, big: 3 }, liftStop: 4 },
+    { name: "Getting good", shiftsWorked: 12, levels: { power: 14, speed: 10, bag: 11, boots: 6, ladders: 6, jump: 5 }, skills: { flop: 3, punch: 3 }, relics: { kevin: 1, matches: 1 }, bombs: { dynamite: 2, dolly: 3 }, liftStop: 2 },
+    { name: "Unstoppable", shiftsWorked: 40, levels: { power: 30, speed: 24, bag: 25, boots: 14, ladders: 14, jump: 10, gloves: 2, hearts: 3 }, skills: { flop: 6, punch: 8, shout: 6, drill: 6, pick: 5 }, relics: { kevin: 3, canary: 3, echo: 3, matches: 3, magnet: 2, cat: 1 }, fusions: { squadron: true, revenge: true }, bombs: { dolly: 6, melon: 4, big: 3 }, liftStop: 4 },
   ]);
 
   const ELSEWHERE = 0.5; // how often the demo is not in the grasslands
@@ -61,6 +62,7 @@
     economy.bombs = { ...stage.bombs };
     economy.chosenBomb = Object.keys(economy.bombs)[0] ?? null;
     const seedOfMine = random.whole(1, 1e9);
+    economy.shiftsWorked = stage.shiftsWorked ?? 0; // from the second shift on there are monsters
     economy.region = random.next() < ELSEWHERE ? random.pick(Object.keys(REGIONS)) : "grassland";
     const mine = new Mine({ seed: seedOfMine, region: economy.region, liftStop: stage.liftStop });
     return { random, stage, economy, mine, shift: createShift({ mine, economy, seed }), pilot: createAutopilot(), sinceLine: 0, said: null, spoken: new Set() };
@@ -79,7 +81,7 @@
       return event.kind === "dolly" ? "throwDolly" : null;
     }
     if (event.type === "over") {
-      return event.reason === "home" ? "home" : "missed";
+      return event.reason === "home" || event.reason === "fainted" ? event.reason : "missed";
     }
     return REACTIONS[event.type] ?? null;
   }

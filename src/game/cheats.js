@@ -71,13 +71,18 @@
 
   const endsWith = (keys, code) => code.length <= keys.length && code.every((key, index) => keys[keys.length - code.length + index] === key);
 
+  // Whether the last keys are clearly the beginning of a word. The E of ROSEBUD would take
+  // him home from the lift, or throw a bomb.
+  const MEANT = 3; // letters
+  const beginsWord = (typed) => CHEATS.some(({ keys }) => keys[0].length === 1 && keys.some((_, index) => index + 1 >= MEANT && endsWith(typed, keys.slice(0, index + 1))));
+
   // What was typed lately: { keys, at }, `at` being the time of the last key.
   const createCodeListener = () => ({ keys: [], at: 0 });
 
   // Adds the keys typed in this step (see `typed` in input.js) and looks for a code. `time` is
   // in seconds. Returns { cheat, swallow }: the finished entry of CHEATS or null, and whether
-  // this press was meant for a code and must do nothing else. That goes for the last key
-  // of every code, and for A and B after the dance: at the title A would press a button.
+  // this press was meant for a code and must do nothing else. That goes for the words from
+  // their third letter on, for the last key of every code, and for A and B after the dance: at the title A would press a button.
   function hearKeys(listener, typed, time) {
     let cheat = null;
     let swallow = false;
@@ -88,7 +93,7 @@
       listener.keys = [...listener.keys, key].slice(-LONGEST);
       listener.at = time;
       const finished = CHEATS.find(({ keys }) => endsWith(listener.keys, keys));
-      swallow ||= Boolean(finished) || endsWith(listener.keys, [...DANCE, "A"]) || endsWith(listener.keys, [...DANCE, "B"]);
+      swallow ||= Boolean(finished) || beginsWord(listener.keys) || endsWith(listener.keys, [...DANCE, "A"]) || endsWith(listener.keys, [...DANCE, "B"]);
       if (finished) {
         cheat = finished;
         listener.keys = [];

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { loadGame } from "../helpers/loadGame.js";
 import { memoryStorage, step } from "../helpers/session.js";
 
-const { BOMBS, CHEATS, Mine, SKILLS, UPGRADES, chooseInMenu, createEconomy, createInput, createSession, createShift, hasLetter } = loadGame();
+const { BOMBS, CHEATS, Mine, NO_CONTROLS, SKILLS, UPGRADES, chooseInMenu, createEconomy, createInput, createSession, createShift, hasLetter } = loadGame();
 
 const DANCE = ["UP", "UP", "DOWN", "DOWN", "LEFT", "RIGHT", "LEFT", "RIGHT"];
 const newSession = (storage = memoryStorage()) => createSession({ storage, seed: 5 });
@@ -168,4 +168,14 @@ test("poll tells what was typed since the last one, from keys and from the gamep
     delete globalThis.window;
     Object.defineProperty(globalThis, "navigator", realNavigator);
   }
+});
+
+test("the E of ROSEBUD does not take him home from the lift", () => {
+  const session = newSession();
+  chooseInMenu(session, "play");
+  for (const key of "ROSEBUD") {
+    step(session, { typed: [key], controls: { ...NO_CONTROLS, use: key === "E" } });
+  }
+  assert.equal(session.screen, "shift");
+  assert.equal(session.economy.money, 10000);
 });

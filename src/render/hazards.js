@@ -4,7 +4,7 @@
 // his helmet and the spores around his head. Whatever it shows is decided in src/game/hazards.js
 // and src/game/systems/{monsters,traps,health}.js; nothing here changes the game.
 (() => {
-  const { BLOCK, FINDS, centreOf, decorHolds, findOf, isFainting } = PocketMiner;
+  const { BLOCK, FINDS, centreOf, decorHolds, findOf, isFainting, trapHolds } = PocketMiner;
 
   const FIND_CELL = 24;
   const TRAP_CELL = 32;
@@ -78,6 +78,9 @@
       const below = mine.quarters[mine.indexOf(column, row + 1)];
       if ((kind === "boards" ? below !== 0 : (below & 0b0011) !== 0b0011) || mine.ladders[mine.indexOf(column, row)]) {
         continue;
+      }
+      if (kind === "boards" && mood !== "sprung" && !trapHolds(mine, trap)) {
+        continue; // nothing holds them up any more
       }
       cellAt(context, art.images.traps, TRAP_CELL, TRAP_CELL, TRAP_LOOK[kind](trap), x + (mood === "creaking" ? (Math.floor(trap.left * 30) % 2) : 0), y + (kind === "boards" ? 0 : 1));
     }

@@ -147,6 +147,7 @@
     velocity.x = 0;
     velocity.y = 0;
     walker.climbing = false;
+    shift.held = 0; // the bear trap stays behind
     contact.stepOffset = 0;
     relics.doorShut = true;
     shift.emit("teleport", { ...centreOf(miner), fromX: from.x, fromY: from.y, home: !goal });

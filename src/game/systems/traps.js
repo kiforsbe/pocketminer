@@ -46,9 +46,10 @@
   }
 
   // The top of whole boards under this body, in pixels, or null.
-  function boardsUnder({ traps }, { position, size }) {
+  // Boards that nothing holds any more, or with a ladder through them, carry nobody.
+  function boardsUnder({ mine, traps }, { position, size }) {
     const feet = position.y + size.height;
-    const under = traps.find(({ kind, mood, column, row }) => kind === "boards" && mood !== "sprung"
+    const under = traps.find(({ kind, mood, column, row }) => kind === "boards" && mood !== "sprung" && trapHolds(mine, { kind, column, row })
       && position.x + size.width > column * BLOCK && position.x < (column + 1) * BLOCK && Math.abs(feet - (row + 1) * BLOCK) < QUARTER / 2);
     return under ? (under.row + 1) * BLOCK : null;
   }

@@ -71,7 +71,7 @@ Every file is a plain script. It takes what it needs from the global `PocketMine
 
 Say, a magnet that pulls in ore from further away.
 
-1. Add it at the end of `UPGRADES` in `src/game/economy.js`. The shop shows it by itself, and old saves start it at level 0.
+1. Add it at the end of `UPGRADES` in `src/game/economy.js`. Old saves start it at level 0.
 
    ```js
    magnet: { label: "Magnet", joke: "Attracts ore and bad decisions.", basePrice: 40, maxLevel: 10, effect: (level) => 92 + level * 12, show: (value) => `pulls from ${(value / 32).toFixed(1)} blocks` },
@@ -84,8 +84,9 @@ Say, a magnet that pulls in ore from further away.
    ```
 
    `effectOf` must be in the list the file takes from `PocketMiner`.
-3. Draw a 24 × 24 icon in `assets/sprites/shop/icons.png`. Icons are in shop order, and the coin comes last, so the new icon goes just before the coin.
-4. Test that it does something, and add it to the tables in `docs/game-design.md`.
+3. Put it on the shelf: `SHELF` in `src/game/menus.js`. Two shelves of five are full, so something has to move to the page *Skills*, as the gloves did, or the shop needs a third shelf.
+4. Draw a 24 × 24 icon in `assets/sprites/shop/icons.png`. Icons are in shop order, and the coin comes last, so the new icon goes just before the coin. The goods on the shelf are `goods.png` (48 × 48) and `goods-big.png` (96 × 96), in the same order.
+5. Test that it does something, and add it to the tables in `docs/game-design.md`.
 
 Never rename the key of an upgrade: it is stored in saves.
 

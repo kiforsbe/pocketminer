@@ -88,7 +88,7 @@
     nextShift: "Mind the step. It is rather a long one.",
     toAgent: "Selling? To the weasel? Count your fingers afterwards.",
     toPerks: "Family things. I do not sell those. I would if I could.",
-    toSkills: "Ah, the special shelf. Teeth only. Do not ask whose.",
+    toSkills: "Ah, the special shelf. Teeth, mostly. The gloves cost money.",
     toBombs: "The loud shelf. Please do not smoke. Or sneeze.",
     toRelics: "Things nobody sells. It breaks my heart.",
     toShop: "Back to the sensible things? Pity.",

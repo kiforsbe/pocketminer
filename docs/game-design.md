@@ -135,10 +135,10 @@ Relics he already owns come up twice as often as new ones, so that a fusion is w
 | Boots | 15 × 1.4^L | 92 × (1 + 0.04 L) pixels per second, walking and climbing | 20 |
 | Ladders | 20 × 1.4^L | 12 + 3 L free pieces per shift | 30 |
 | Strong Legs | 30 × 1.5^L | 22 + 3.6 L pixels of jump. A full bag costs 12% of the walking speed, 1.5 points less per level, nothing from level 8 | 10 |
-| Climbing gloves | 600 × 2.5^L | 1: climb rock walls at 70% of the ladder speed, hang on and dig from there. 2: jump off walls too | 2 |
+| Climbing gloves | 600 × 2.5^L | 1: climb rock walls at 70% of the ladder speed, hang on and dig from there. 2: jump off walls too. Sold on the page *Skills*, for money | 2 |
 | Shift length | 20 × 1.4^L | 60 + 3 L seconds | 20 |
 | Lift depth | 250 × 6.5^L | the next stop | 8 |
-| Hearts | 90 × 4^L | 3 + L hearts at the start of every shift | 5 |
+| Extra heart | 90 × 4^L | 3 + L hearts at the start of every shift | 5 |
 
 **D** doubles at levels 10, 25 and 50: it is 1, then 2, 4 and 8.
 
@@ -311,7 +311,7 @@ Top walking speed: 92 pixels (2.9 blocks) per second at boots 0, 129 (4.0) at le
 
 ## Creatures and danger
 
-**Hearts** (`systems/health.js`). Three at the start of every shift, one more for each level of *Hearts*. A hit takes one, stuns him for 0.35 seconds and pushes him away; after that nothing can hurt him for 1.6 seconds. In the lift and in the middle of a big skill he is safe. Without hearts he passes out: a sad tune, 2.6 seconds on the ground, and the shift is over. Like missing the lift it costs half of what is in the bag, and never money or anything he owns. Blasts of his own bombs do not hurt him.
+**Hearts** (`systems/health.js`). Three at the start of every shift, one more for each level of *Extra heart*. A hit takes one, stuns him for 0.35 seconds and pushes him away; after that nothing can hurt him for 1.6 seconds. In the lift and in the middle of a big skill he is safe. Without hearts he passes out: a sad tune, 2.6 seconds on the ground, and the shift is over. Like missing the lift it costs half of what is in the bag, and never money or anything he owns. Blasts of his own bombs do not hurt him.
 
 **Grubs** (`systems/grubs.js`). Seven per shift, 5 to 44 blocks from the shaft. They crawl at 20 pixels per second, eat a quarter of ore in 1.6 seconds and hold up to 12. Three hits pop one, whatever the pick. It drops 1.5 times what it ate, rounded up, plus one.
 

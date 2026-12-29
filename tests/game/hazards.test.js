@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { loadGame } from "../helpers/loadGame.js";
 
 const {
-  FINDS, MONSTERS, Mine, NO_CONTROLS, REGIONS, STEP, addMonster, bagCount, createEconomy, createShift, effectOf, findOf, heal, hurt, strikeMonster, tuneFor, updateShift,
+  FINDS, MONSTERS, Mine, NO_CONTROLS, REGIONS, STEP, addMonster, bagCount, buyUpgrade, createDemo, createEconomy, createShift, effectOf, findOf, heal, hurt, leaveBehind, moveInto, strikeMonster, takeChestPrize, tuneFor, updateShift,
 } = loadGame();
 
 const BLOCK = 32;
@@ -318,4 +318,84 @@ test("the tunes of a layer take turns", () => {
       assert.equal(new Set(played).size, choice.length, `${region} ${layer}`);
     });
   }
+});
+
+test("a mine left before there were hearts can be entered and hearts bought there", () => {
+  const economy = createEconomy();
+  economy.money = 1000;
+  const old = leaveBehind(economy);
+  delete old.levels.hearts;
+  moveInto(economy, old);
+  assert.equal(economy.levels.hearts, 0);
+  assert.equal(buyUpgrade(economy, "hearts"), true);
+  assert.ok(Number.isFinite(economy.money) && economy.money < 1000);
+  delete economy.levels.hearts;
+  assert.equal(buyUpgrade(economy, "hearts"), false);
+});
+
+test("a rat falls when the ground is gone", () => {
+  const { mine, miner, run, meet } = inTunnel();
+  miner.bag = { coal: 20 };
+  const rat = meet("pickpocket", COLUMN + 6);
+  Object.assign(rat.monster, { mood: "fleeing", moodLeft: 5, loot: ["coal"] });
+  for (let x = COLUMN + 2; x <= COLUMN + 10; x += 1) {
+    mine.quarters[mine.indexOf(x, ROW + 1)] = 0;
+  }
+  const { y } = rat.position;
+  run(1);
+  assert.ok(rat.position.y >= y + BLOCK - 1);
+});
+
+test("boards that nothing holds, or with a ladder below, carry nobody", () => {
+  for (const spoil of [(mine) => { mine.quarters[mine.indexOf(COLUMN + 1, ROW + 1)] = 0; }, (mine) => { mine.ladders[mine.indexOf(COLUMN, ROW + 1)] = 1; }]) {
+    const { mine, miner, run, set } = inTunnel();
+    for (let y = ROW + 1; y <= ROW + 4; y += 1) {
+      mine.quarters[mine.indexOf(COLUMN, y)] = 0;
+    }
+    set("boards", COLUMN, { depth: 4 });
+    spoil(mine);
+    const { y } = miner.position;
+    run(1.5, { moveY: 1 });
+    assert.ok(miner.position.y > y + BLOCK / 2);
+  }
+});
+
+test("a heart from a golden chest counts at once, one at a time", () => {
+  const { shift } = inTunnel();
+  shift.hearts.left = 1;
+  shift.choice = { options: [{ id: "hearts", levels: 1 }] };
+  takeChestPrize(shift, 0);
+  assert.deepEqual([shift.hearts.left, shift.hearts.most], [2, 4]);
+});
+
+test("the clock stands still and no siren sounds while he is out cold", () => {
+  const { shift, run, count } = inTunnel({ seconds: 15.5 });
+  shift.hearts.left = 1;
+  hurt(shift, { x: 0, by: "rock" });
+  run(2);
+  assert.equal(count("siren"), 0);
+  assert.ok(shift.timeLeft > 15);
+});
+
+test("nobody who stands on the floor hides a trap", () => {
+  const economy = createEconomy();
+  economy.shiftsWorked = 5;
+  for (const seed of [1, 2, 3, 4]) {
+    const mine = new Mine({ seed });
+    const trapped = new Set(mine.traps.map(({ column, row }) => mine.indexOf(column, row)));
+    for (const { position, size, monster } of createShift({ mine, economy, seed }).entities.with("monster")) {
+      const place = mine.indexOf(Math.floor((position.x + size.width / 2) / BLOCK), Math.floor((position.y + size.height - 1) / BLOCK));
+      assert.ok(monster.kind === "hatSlug" || !trapped.has(place), `${monster.kind} in mine ${seed}`);
+    }
+  }
+});
+
+test("the demo has monsters, except in his first week", () => {
+  const seen = new Map();
+  for (let seed = 1; seen.size < 3 && seed < 40; seed += 1) {
+    const { stage, shift } = createDemo(seed);
+    seen.set(stage.name, shift.entities.with("monster").length);
+  }
+  assert.equal(seen.get("First week"), 0);
+  assert.ok(seen.get("Getting good") > 20 && seen.get("Unstoppable") > 20);
 });

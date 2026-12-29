@@ -149,10 +149,10 @@ Teeth also unlock big skills, and those you keep too.
 | Boots | Walk and climb faster |
 | Ladders | More free pieces per shift |
 | Strong Legs | Jump higher, and hardly notice a full bag. At first you cannot even hop over one block |
-| Climbing gloves | Climb bare rock: push against a wall and hold up. You can hang there and dig. The second pair also jumps off walls |
+| Climbing gloves | Climb bare rock: push against a wall and hold up. You can hang there and dig. The second pair also jumps off walls. On the page *Skills*, but for money |
 | Shift length | More time |
 | Lift depth | The lift goes deeper |
-| Hearts | Take one more hit before you pass out |
+| Extra heart | Take one more hit before you pass out |
 
 Levels 10, 25 and 50 double the effect of pick power, bag size and haggling. Hold the button to buy many levels quickly.
 

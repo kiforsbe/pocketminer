@@ -210,6 +210,9 @@
 
   const countedMoney = (lines, seconds) => lines.reduce((sum, line, index) => sum + Math.round(line.money * countedPart(index, seconds)), 0);
 
+  // Who has the half of the bag that is missing.
+  const LOST_TO = Object.freeze({ fainted: "Lost when you fell", walled: "Still in the wall" });
+
   // The counting is only for show: the button works from the first moment.
   function drawResult(context, view) {
     const { art, session, time, width, height } = view;
@@ -221,7 +224,7 @@
     if (result.newDepth) {
       notes.push({ text: `New record: ${result.newDepth} metres down!`, tone: "good" });
     }
-    const oreRows = slipRows(result.lines) + (result.lost > 0 ? 1 : 0);
+    const oreRows = slipRows(result.lines) + (result.found > 0 ? 1 : 0) + (result.lost > 0 ? 1 : 0);
     const slip = { width: SLIP_WIDTH, height: SLIP_HEAD + oreRows * SLIP_LINE + SLIP_TOTAL + notes.length * NOTE_LINE + 8 };
     slip.x = Math.round((width - slip.width) / 2);
     slip.y = Math.round(52 + (height - 52 - 62 - slip.height) / 2); // between the heading and the button
@@ -243,7 +246,7 @@
 
     let y = slip.y + SLIP_HEAD;
     if (result.lines.length === 0) {
-      write("Nothing. Not even a pebble.", left, y);
+      write(result.found > 0 ? "No ore. Not even a pebble." : "Nothing. Not even a pebble.", left, y);
     }
     const rows = slipRows(result.lines);
     const between = 24; // the gap between two columns
@@ -255,14 +258,19 @@
       }
     });
     y += rows * SLIP_LINE;
+    if (result.found > 0) { // it is in his purse already
+      write("Lost and found", left, y);
+      write(formatMoney(result.found), right, y, { align: "right", bold: true });
+      y += SLIP_LINE;
+    }
     if (result.lost > 0) {
-      write(`The Bailiff's half: ${result.lost} nugget${result.lost === 1 ? "" : "s"}`, left, y, { color: INK_TONES.bad, bold: true });
+      write(`${LOST_TO[result.reason] ?? "The Bailiff's half"}: ${result.lost} nugget${result.lost === 1 ? "" : "s"}`, left, y, { color: INK_TONES.bad, bold: true });
       y += SLIP_LINE;
     }
     box(context, COLOURS.ink, left, y, right - left, 1);
     box(context, COLOURS.ink, left, y + 3, right - left, 1);
     write("Total", left, y + 14, { scale: 3, bold: true });
-    write(formatMoney(countedMoney(result.lines, seconds)), right, y + 14, { scale: 3, bold: true, align: "right", color: INK_TONES.good });
+    write(formatMoney(countedMoney(result.lines, seconds) + (result.found ?? 0)), right, y + 14, { scale: 3, bold: true, align: "right", color: INK_TONES.good });
     y += SLIP_TOTAL;
     for (const { text, tone } of notes) {
       write(text, left, y, { color: INK_TONES[tone], bold: tone !== "quiet" });

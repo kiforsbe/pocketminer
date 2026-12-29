@@ -189,7 +189,10 @@
   function moveInto(economy, { skillLevels, ...here }) {
     const own = Object.fromEntries(HIS_OWN.map((field) => [field, economy[field]]));
     const skills = Object.fromEntries(Object.keys(economy.skills).map((id) => [id, skillLevels?.[id] ?? 1]));
-    Object.assign(economy, createEconomy(), structuredClone(here), own, { skills });
+    const fresh = createEconomy();
+    const left = structuredClone(here);
+    // He may have left it before some upgrade existed, so its level starts at 0.
+    Object.assign(economy, fresh, left, own, { skills, levels: { ...fresh.levels, ...left.levels } });
   }
 
   // Sells this mine and buys the offered one, in one step. Returns { price, teeth }, or

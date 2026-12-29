@@ -5,7 +5,7 @@
 // The rules of the game only leave events behind; this file decides how they
 // sound and feel. Pictures are the business of src/render/effects.js.
 (() => {
-  const { LAYERS, SIREN_SECONDS, centreOf, layerAt, rumble, speechPlan, tuneFor } = PocketMiner;
+  const { LAYERS, SIREN_SECONDS, centreOf, isFainting, layerAt, rumble, speechPlan, tuneFor } = PocketMiner;
 
   const sfx = (file, volume) => Object.freeze({ src: `assets/sfx/${file}.wav`, volume });
   const SOUNDS = Object.freeze({
@@ -315,7 +315,8 @@
     // awake boss has a tune of its own.
     function chooseMusic(session, seconds) {
       const { screen, shift } = session;
-      audio.duckMusic(QUIET_SCREENS.includes(screen) ? 0.45 : screen === "chest" ? 0.3 : 1);
+      const outCold = screen === "shift" && isFainting(shift); // the sad tune plays alone
+      audio.duckMusic(outCold ? 0 : QUIET_SCREENS.includes(screen) ? 0.45 : screen === "chest" ? 0.3 : 1);
       const tune = MUSIC[screen === "relics" && session.relicsFrom !== "pause" ? "skills" : screen];
       if (tune) {
         trackShift = null;
