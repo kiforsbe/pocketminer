@@ -1,18 +1,23 @@
 "use strict";
 
+// Grubs: where they start, how they crawl and eat, and what happens when the pick
+// hits them. They live for one shift; the ore they ate stays eaten.
 (() => {
   const { BLOCK, GRAVITY, QUARTER, STEP, dropNugget, moveVertically, overlapsRock } = PocketMiner;
 
-  const GRUB_BONUS = 1.5;
+  const GRUB_BONUS = 1.5; // nuggets back per nugget eaten
   const SIZE = { width: 34, height: 20 };
-  const CRAWL_SPEED = 20;
-  const HITS_TO_POP = 3;
-  const BITE_SECONDS = 1.6;
-  const MAX_BELLY = 12;
-  const PICK_REACH = 26;
+  const CRAWL_SPEED = 20; // pixels per second
+  const HITS_TO_POP = 3; // swings, however strong the pick is
+  const BITE_SECONDS = 1.6; // per quarter of ore
+  const MAX_BELLY = 12; // quarters; then it only crawls
+  const PICK_REACH = 26; // pixels
 
   // A harmless, greedy creature: it crawls through caves and eats bare ore.
   // Popping it returns the ore with a bonus, so letting it eat first is a gamble.
+  // x and y are the top left corner in pixels. Components of its own:
+  //   health   { left: hits, flash: 1 when just hit, down to 0, for drawing }
+  //   grub     { facing, belly: [ore, ...], biting: seconds, crawled: pixels }
   function createGrub({ x, y, facing = 1 }) {
     return {
       position: { x, y },
@@ -24,7 +29,8 @@
     };
   }
 
-  // Puts grubs on cave floors within reach of the lift.
+  // Puts up to `count` grubs on cave floors within reach of the lift. It gives up
+  // after enough tries, so a mine without room simply has fewer.
   function spawnGrubs({ mine, random, entities }, count) {
     const lowest = Math.min(mine.rows - 3, mine.shaftBottomRow() + 14);
     let left = count;
@@ -41,6 +47,7 @@
     }
   }
 
+  // Falls, eats what is in front of it, or crawls on.
   function grubSystem(shift) {
     for (const entity of shift.entities.with("grub")) {
       const { grub, health, velocity, contact } = entity;
@@ -60,6 +67,7 @@
     }
   }
 
+  // Breaks one quarter without dropping it; the ore goes into the belly.
   function eat(shift, grub, { qx, qy }) {
     grub.biting += STEP;
     if (grub.biting >= BITE_SECONDS) {
@@ -69,6 +77,7 @@
     }
   }
 
+  // Turns around at walls and at the edge of a floor.
   function crawl(mine, { position, size, grub }) {
     const x = position.x + grub.facing * CRAWL_SPEED * STEP;
     const front = grub.facing > 0 ? x + size.width - 1 : x;
@@ -81,6 +90,7 @@
     }
   }
 
+  // The ore quarter at its mouth, at foot height or one higher, else null.
   function findFood(mine, { position, size, grub }) {
     const qx = Math.floor((grub.facing > 0 ? position.x + size.width + 4 : position.x - 4) / QUARTER);
     const feet = Math.floor((position.y + size.height - 1) / QUARTER);
@@ -92,12 +102,15 @@
     return null;
   }
 
-  // The ore a grub gives back, with something for the trouble.
+  // The list of ores a grub gives back, with something for the trouble. An empty
+  // belly gives one coal: belly[NaN] is undefined.
   function popGrub({ grub: { belly } }) {
     const count = Math.ceil(belly.length * GRUB_BONUS) + 1;
     return Array.from({ length: count }, (_, index) => belly[index % belly.length] ?? "coal");
   }
 
+  // Strikes the first grub in front of the pick. Returns whether there was one, so
+  // the same swing does not also hit the rock behind it.
   function hitGrub(shift, { position, size, digger }) {
     const x = position.x + digger.aim.x * PICK_REACH;
     const y = position.y + digger.aim.y * PICK_REACH;

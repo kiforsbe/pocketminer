@@ -1,9 +1,12 @@
+// The path of a nugget from the wall into the bag.
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { loadGame } from "../helpers/loadGame.js";
 
 const { Mine, NO_CONTROLS, STEP, bagCount, createEconomy, createShift, dropNugget, updateShift } = loadGame();
 
+// The miner stands in a flat tunnel; x and y is a spot two blocks to his right.
 function tunnelWithOre() {
   const mine = new Mine({ seed: 4 });
   const { left } = mine.shaft;

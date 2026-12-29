@@ -1,14 +1,19 @@
 "use strict";
 
+// The lift, and the bag that is emptied into it. The shaft is the open column in
+// the middle of the mine; the lift is the floor that travels in it. Being in the
+// lift at the end of the shift is what counts as "home".
 (() => {
   const { BLOCK, STEP, effectOf, overlapsRock } = PocketMiner;
 
-  const LIFT_SPEED = 170;
-  const UNLOAD_PER_SECOND = 26;
+  const LIFT_SPEED = 170; // pixels per second
+  const UNLOAD_PER_SECOND = 26; // nuggets, at the least
 
+  // How many nuggets fit, and how many are in there.
   const bagSize = (shift) => effectOf("bag", shift.economy.levels.bag);
   const bagCount = (bag) => Object.values(bag).reduce((sum, count) => sum + count, 0);
 
+  // Puts in as many as fit and returns how many that was.
   function addToBag(shift, bag, ore, count = 1) {
     const taken = Math.min(count, bagSize(shift) - bagCount(bag));
     if (taken > 0) {
@@ -17,6 +22,7 @@
     return taken;
   }
 
+  // Takes half, rounded up, and returns how many. The ore picked up first goes first.
   function loseHalfTheBag(bag) {
     const lost = Math.ceil(bagCount(bag) / 2);
     let toLose = lost;
@@ -28,6 +34,7 @@
     return lost;
   }
 
+  // In the open shaft, whether on the lift or not.
   function inShaft({ mine }, { position, size }) {
     const centre = position.x + size.width / 2;
     const left = mine.shaft.left * BLOCK;
@@ -35,11 +42,14 @@
     return centre > left && centre < left + mine.shaft.width * BLOCK && feet <= mine.shaftBottomRow() * BLOCK + 1;
   }
 
+  // Standing on the lift's floor.
   function inLift(shift, entity) {
     const feet = entity.position.y + entity.size.height;
     return inShaft(shift, entity) && entity.contact.grounded && Math.abs(feet - shift.lift.floor) < 2;
   }
 
+  // Moves the lift with its passenger, direction -1 is up. It stays between the
+  // surface and the bottom of the shaft.
   function rideLift({ mine, lift }, { position, size }, direction) {
     const floor = Math.max(0, Math.min(mine.shaftBottomRow() * BLOCK, lift.floor + direction * LIFT_SPEED * STEP));
     if (!overlapsRock(mine, { x: position.x, y: floor - size.height }, size)) {
@@ -48,6 +58,7 @@
     }
   }
 
+  // Empties the bag into `delivered` one nugget at a time, so it can be heard.
   function unloadSystem(shift) {
     for (const entity of shift.entities.with("bag", "contact")) {
       if (!inLift(shift, entity) || bagCount(entity.bag) === 0) {

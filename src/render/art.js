@@ -29,7 +29,7 @@
     // The mine.
     rock: "assets/tiles/rock.png", // four seamless 128x128 textures, one layer below the other
     wall: "assets/tiles/wall.png", // the dark rock behind them, same layout
-    ore: "assets/tiles/ore.png", // 4 looks across, 8 ores down, cells of 16x16 laid over rock
+    ore: "assets/tiles/ore.png", // 8 ores down, cells of 16x16 laid over rock: 4 full looks, then the vein's top left, top right, bottom left and bottom right corner
     cracks: "assets/tiles/cracks.png", // 3x1 cells of 16x16, from hairline to nearly broken
     ladder: "assets/tiles/ladder.png", // 32x32, repeats downwards
     shaft: "assets/tiles/shaft.png", // 64x64, repeats downwards

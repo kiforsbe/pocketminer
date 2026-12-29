@@ -1,3 +1,5 @@
+// Finding entities by component, and removing them safely while looping.
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { loadGame } from "../helpers/loadGame.js";

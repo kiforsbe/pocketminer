@@ -1,17 +1,26 @@
 "use strict";
 
+// One small picture, enlarged a whole number of times onto the page's canvas.
+// That keeps every art pixel square and equally big. Nothing may draw straight
+// onto the page's canvas, and the picture is never read back: a page opened as a
+// file is not allowed to read pixels once an image has been drawn.
 (() => {
+  // At least this much of the mine is visible: 24 by 15 blocks. Windows too small
+  // for that get scale 1 and see less.
   const LEAST_WIDTH = 24 * 32;
   const LEAST_HEIGHT = 15 * 32;
 
   // The largest whole-number enlargement that still shows enough of the mine.
-  // The small picture covers the window completely; the last pixel may be cut.
+  // Takes real screen pixels, returns { scale, width, height } of the small picture.
+  // It covers the window completely; the last pixel may be cut.
   function fitPicture(windowWidth, windowHeight) {
     const scale = Math.max(1, Math.floor(Math.min(windowWidth / LEAST_WIDTH, windowHeight / LEAST_HEIGHT)));
     return { scale, width: Math.ceil(windowWidth / scale), height: Math.ceil(windowHeight / scale) };
   }
 
-  // Everything is drawn into one small picture, so every pixel is the same size.
+  // Returns { context, width, height, scale, resize, show, toPicture }. Draw into
+  // `context`, then call show() once a frame. resize() is cheap when nothing changed,
+  // so it may be called every frame.
   function createScreen(canvas) {
     const picture = document.createElement("canvas");
     const context = picture.getContext("2d");
@@ -19,7 +28,7 @@
     const screen = { context, width: 0, height: 0, scale: 1, resize, show };
 
     function resize() {
-      const ratio = window.devicePixelRatio || 1;
+      const ratio = window.devicePixelRatio || 1; // work in real pixels, or Windows display scaling blurs the art
       const width = Math.max(1, Math.round(window.innerWidth * ratio));
       const height = Math.max(1, Math.round(window.innerHeight * ratio));
       if (canvas.width === width && canvas.height === height && screen.width) {
@@ -30,7 +39,7 @@
       Object.assign(screen, fitPicture(width, height));
       picture.width = screen.width;
       picture.height = screen.height;
-      context.imageSmoothingEnabled = false;
+      context.imageSmoothingEnabled = false; // resizing a canvas switches smoothing back on
     }
 
     function show() {

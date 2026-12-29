@@ -1,1 +1,169 @@
 "use strict";
+
+// Turns what happens in the game into sound, music and controller rumble.
+//
+// The rules of the game only leave events behind; this file decides how they
+// sound and feel. Pictures are the business of src/render/effects.js.
+(() => {
+  const { LAYERS, SIREN_SECONDS, centreOf, layerAt, rumble } = PocketMiner;
+
+  const sfx = (file, volume) => Object.freeze({ src: `assets/sfx/${file}.wav`, volume });
+  const SOUNDS = Object.freeze({
+    miningHitDirt: sfx("mining-hit-dirt", 0.3),
+    miningHitSoft: sfx("mining-hit-soft", 0.3),
+    miningHit: sfx("mining-hit", 0.3),
+    blockBreak: sfx("block-break", 0.32),
+    orePop: sfx("ore-pop", 0.3),
+    coin: sfx("coin", 0.22),
+    cashRegister: sfx("cash-register", 0.4),
+    footstep: sfx("footstep", 0.12),
+    jump: sfx("jump", 0.18),
+    siren: sfx("halfway-siren", 0.45),
+    countdown: sfx("shift-countdown", 0.4),
+    tick: sfx("tick", 0.25),
+    caught: sfx("player-death", 0.4),
+    explode: sfx("bomb-explode", 0.3),
+    chest: sfx("treasure-chest", 0.4),
+    start: sfx("intro-start", 0.4),
+  });
+
+  const MUSIC = Object.freeze({ title: "Pocket Miner Theme", options: "Pocket Miner Theme", demo: "Pocket Miner Theme 2", result: "Pickaxe_Waltz", shop: "Underground_Hearth" });
+  const SIREN_MUSIC_RATE = 1.22; // the same tune, but now he is in a hurry
+  const TRACK_CHANGE_SECONDS = 3; // in a new layer, before its music starts
+
+  // Ore picked up in quick succession climbs a scale (semitones above the first).
+  const SCALE = Object.freeze([0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]);
+  const STREAK_SECONDS = 1.1;
+  const semitones = (steps) => 2 ** (steps / 12);
+  const NEAR_BAILIFF = 260; // his heartbeat is felt from this far
+
+  function createFeedback(audio) {
+    let streak = 0;
+    let streakLeft = 0;
+    let trackLayer = 0;
+    let inNewLayer = 0;
+    let untilHeartbeat = 0;
+
+    // Small changes in pitch keep the hundredth hit from sounding like the first.
+    const varied = (spread = 0.12) => 1 - spread + Math.random() * spread * 2;
+
+    // Each entry gets the event and `shake(strong, weak, milliseconds)` for the controller.
+    const REACTIONS = {
+      hit(event, shake) {
+        audio.play(LAYERS[event.rock].hitSound, { rate: varied(), volume: event.order ? 0.5 : 1 });
+        shake(0.12 + event.rock * 0.1, 0.25, 45); // harder rock kicks harder
+      },
+      break(event, shake) {
+        audio.play("blockBreak", { rate: varied() - event.rock * 0.08, volume: 1 - (event.order ?? 0) * 0.2 });
+        shake(0.3 + event.rock * 0.12, 0.4, 80);
+        if (event.ore) {
+          audio.play("orePop", { rate: varied(0.08) });
+        }
+      },
+      collect(event, shake) {
+        streak = streakLeft > 0 ? Math.min(SCALE.length - 1, streak + 1) : 0;
+        streakLeft = STREAK_SECONDS;
+        audio.play("coin", { rate: semitones(SCALE[streak]) * 0.8 });
+        shake(0, 0.3, 30);
+        if (event.full) {
+          audio.play("countdown", { rate: 0.8 });
+          shake(0.5, 0.5, 160);
+        }
+      },
+      deliver: () => audio.play("orePop", { rate: varied(0.2) + 0.3, volume: 0.6 }),
+      ladder: () => audio.play("miningHitSoft", { rate: 1.6 + Math.random() * 0.2, volume: 0.7 }),
+      creditLadder: () => audio.play("cashRegister", { rate: 0.8, volume: 0.5 }),
+      step: () => audio.play("footstep", { rate: varied() }),
+      jump: () => audio.play("jump", { rate: varied(0.05) * 0.85 }),
+      land(_, shake) {
+        audio.play("footstep", { rate: 0.7, volume: 2 });
+        shake(0.25, 0, 60);
+      },
+      grubBite: () => audio.play("tick", { rate: 0.6 }),
+      grubHit: () => audio.play("miningHitSoft", { rate: 1.3 }),
+      grubPop(_, shake) {
+        audio.play("chest", { rate: 1.2 });
+        shake(0.6, 0.8, 200);
+      },
+      siren(_, shake) {
+        audio.play("siren");
+        shake(0.8, 0.8, 500);
+      },
+      tick: () => audio.play("tick", { volume: 1.6 }),
+      crumble: () => audio.play("miningHitDirt", { rate: 0.6, volume: 0.5 }),
+      rockfall({ hurts }, shake) {
+        audio.play("blockBreak", { rate: 0.7 });
+        if (hurts) {
+          shake(0.9, 0.5, 220);
+        }
+      },
+      caught(_, shake) {
+        audio.play("caught");
+        shake(1, 1, 450);
+      },
+      over: ({ reason }) => audio.play(reason === "home" ? "cashRegister" : "caught"),
+    };
+
+    const MENU_SOUNDS = {
+      move: () => audio.play("tick", { rate: 1.5, volume: 0.6 }),
+      choose: () => audio.play("tick"),
+      buy: () => audio.play("cashRegister", { rate: varied(0.06) }),
+      pay: () => audio.play("coin", { rate: 0.8 }),
+      refuse: () => audio.play("miningHitSoft", { rate: 0.6 }),
+    };
+
+    // Two beats that come faster as he gets closer. Felt before he is seen.
+    function heartbeat({ miner, entities }, shake, seconds) {
+      const bailiff = entities.first("bailiff");
+      untilHeartbeat -= seconds;
+      if (!bailiff || untilHeartbeat > 0) {
+        return;
+      }
+      const { x, y } = centreOf(miner);
+      const distance = Math.hypot(x - bailiff.position.x, y - bailiff.position.y);
+      if (distance < NEAR_BAILIFF) {
+        untilHeartbeat = 0.35 + (distance / NEAR_BAILIFF) * 0.8;
+        shake(0.5 * (1 - distance / NEAR_BAILIFF) + 0.1, 0, 90);
+      }
+    }
+
+    function chooseMusic(session, seconds) {
+      const { screen, shift } = session;
+      if (MUSIC[screen]) {
+        audio.playMusic(MUSIC[screen]);
+        return;
+      }
+      const layer = LAYERS.indexOf(layerAt(Math.max(0, Math.floor(shift.miner.position.y / 32))));
+      inNewLayer = layer === trackLayer ? 0 : inNewLayer + seconds;
+      if (inNewLayer > TRACK_CHANGE_SECONDS || shift.timeLeft === shift.duration) {
+        trackLayer = layer;
+      }
+      audio.playMusic(LAYERS[trackLayer].track, { rate: shift.timeLeft < SIREN_SECONDS && screen === "shift" ? SIREN_MUSIC_RATE : 1 });
+    }
+
+    return {
+      // Call once per simulation step, after updateSession.
+      update(session, gamepad, seconds) {
+        const shake = (strong, weak, milliseconds) => {
+          if (session.settings.vibration && session.screen !== "demo") {
+            rumble(gamepad, { strong, weak, milliseconds });
+          }
+        };
+        Object.assign(audio.settings, { sound: session.settings.sound, music: session.settings.music });
+        streakLeft -= seconds;
+        for (const event of session.events) {
+          REACTIONS[event.type]?.(event, shake);
+        }
+        for (const sound of session.sounds) {
+          MENU_SOUNDS[sound]?.();
+        }
+        if (session.screen === "shift") {
+          heartbeat(session.shift, shake, seconds);
+        }
+        chooseMusic(session, seconds);
+      },
+    };
+  }
+
+  Object.assign(PocketMiner, { MUSIC, SOUNDS, createFeedback });
+})();

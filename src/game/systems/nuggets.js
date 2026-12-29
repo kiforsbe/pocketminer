@@ -1,16 +1,20 @@
 "use strict";
 
+// Ore on its way from the wall to the bag. A nugget is worth one unit of ore.
+// While it floats it passes through rock, so nothing can be lost in a corner.
 (() => {
   const { GRAVITY, MAX_FALL, QUARTER, STEP, addToBag, bagCount, bagSize, centreOf } = PocketMiner;
 
-  const NOTICE_DISTANCE = 92;
+  const NOTICE_DISTANCE = 92; // pixels; almost three blocks
   const TUMBLE_SECONDS = 0.42; // ore pops out and tumbles before it comes to you
-  const FLOAT_SPEED = 40;
+  const FLOAT_SPEED = 40; // pixels per second at first
   const FLOAT_ACCELERATION = 420;
-  const TURNING = 9;
-  const PICKUP_DISTANCE = 11;
+  const TURNING = 9; // how quickly it bends towards the miner
+  const PICKUP_DISTANCE = 11; // pixels from the middle of the miner
 
-  // Clumps burst softly out of the wall, towards the miner and slightly up.
+  // Adds one nugget at x, y (pixels). It bursts softly out of the wall, towards the
+  // miner and slightly up. Its component is { ore, age and floating in seconds, look:
+  // which of the four pictures }.
   function dropNugget(shift, ore, x, y) {
     const { random, miner } = shift;
     const towards = Math.sign(centreOf(miner).x - x) || random.pick([-1, 1]);
@@ -21,6 +25,8 @@
     });
   }
 
+  // Moves every nugget and emits collect. A full bag attracts nothing, so the ore
+  // waits on the ground until there is room again.
   function nuggetSystem(shift) {
     const collectors = shift.entities.with("bag").filter(({ bag }) => bagCount(bag) < bagSize(shift));
     for (const entity of shift.entities.with("nugget")) {
@@ -60,6 +66,7 @@
     return Math.hypot(x - position.x, y - position.y);
   }
 
+  // Loose ore falls a little slower than the miner and settles after a bounce or two.
   function bounce(mine, { position, velocity }) {
     velocity.y = Math.min(MAX_FALL, velocity.y + GRAVITY * 0.7 * STEP);
     const x = position.x + velocity.x * STEP;

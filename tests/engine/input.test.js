@@ -1,9 +1,14 @@
+// Gamepad reading and menu steering. Uses hand-made gamepad objects, because Node
+// has no real ones.
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { loadGame } from "../helpers/loadGame.js";
 
-const { readGamepad, createMenuRepeat, moveSelection } = loadGame();
+const { createInput, readGamepad, createMenuRepeat, moveSelection } = loadGame();
 
+// Buttons by number, 0 to 1: 0 A, 1 B, 2 X, 3 Y, 7 right trigger, 8 View, 9 Menu,
+// 12 to 15 the D-pad.
 const pad = ({ axes = [0, 0, 0, 0], buttons = {} } = {}) => ({
   axes,
   buttons: Array.from({ length: 17 }, (_, index) => ({ pressed: Boolean(buttons[index]), value: buttons[index] ?? 0 })),
@@ -56,4 +61,17 @@ test("menu selection goes to the nearest item in that direction", () => {
   assert.equal(moveSelection(items, "b", 0, 1), "d");
   assert.equal(moveSelection(items, "a", -1, 0), "a", "stays at the edge");
   assert.equal(moveSelection(items, "missing", 0, 1), "a", "starts at the first item");
+});
+
+test("a key tapped between two looks at the keyboard still counts once", () => {
+  const listeners = {};
+  const target = { addEventListener: (type, listener) => { (listeners[type] ??= []).push(listener); } };
+  globalThis.window = target;
+  const input = createInput(target);
+  const send = (type, code) => listeners[type].forEach((listener) => listener({ code, preventDefault() {} }));
+  send("keydown", "Space");
+  send("keyup", "Space");
+  assert.equal(input.poll(1 / 60).controls.jump, true);
+  assert.equal(input.poll(1 / 60).controls.jump, false);
+  delete globalThis.window;
 });

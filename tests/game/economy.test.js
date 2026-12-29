@@ -1,8 +1,10 @@
+// Prices, milestones, selling, and the mortgage.
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { loadGame } from "../helpers/loadGame.js";
 
-const { UPGRADES, createEconomy, effectOf, priceOf, buyUpgrade, bankHaul, payMortgage, settlePayment, PAYMENT_EVERY, STARTING_MORTGAGE } = loadGame();
+const { UPGRADES, createEconomy, effectOf, priceOf, buyUpgrade, bankHaul, nextPayment, payMortgage, settlePayment, PAYMENT_EVERY, STARTING_MORTGAGE } = loadGame();
 
 test("each level costs 15 percent more than the last", () => {
   const { basePrice } = UPGRADES.power;
@@ -82,4 +84,17 @@ test("you never pay more than you have or owe", () => {
   assert.equal(economy.mortgage, 0);
   assert.equal(economy.money, 1e6 - (STARTING_MORTGAGE - 100));
   assert.equal(settlePayment(economy).due, false);
+});
+
+test("money paid ahead counts towards the bills to come", () => {
+  const economy = createEconomy();
+  economy.money = 100;
+  const bill = nextPayment(economy);
+  payMortgage(economy, bill + 10);
+  assert.equal(nextPayment(economy), 0);
+  for (let shift = 0; shift < PAYMENT_EVERY; shift += 1) {
+    settlePayment(economy);
+  }
+  assert.equal(economy.money, 100 - bill - 10, "nothing more is taken for a bill that was paid");
+  assert.equal(nextPayment(economy), bill * 3 - 10);
 });

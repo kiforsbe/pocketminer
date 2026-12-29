@@ -1,19 +1,49 @@
 "use strict";
 
+// The game around the shifts: which screen is showing, the mine and money that
+// last between shifts, and saving. main.js calls updateSession once per step and
+// the drawing code reads the session. Nothing here draws, plays sound or touches
+// the page, so the tests can play whole games without a browser.
+//
+// Screens: title, options, shift, pause, map, result, shop, demo. The diagram in
+// docs/architecture.md shows how they lead to each other.
+//
+// What is saved, as JSON under SAVE_KEY:
+//   { version, economy (see createEconomy), settings, mine (see Mine.toSave) }
+// It is written after every shift, purchase, payment and changed setting, once
+// there is a mine to save.
 (() => {
   const { LAYERS, LIFT_STOPS, Mine, STEP, autopilotControls, bankHaul, buyUpgrade, createDemo, createEconomy, createShift, demoSpeech, menuItems, moveSelection, nextPayment, payMortgage, settlePayment, updateShift } = PocketMiner;
 
   const SAVE_KEY = "pocket-miner";
+  const SETTINGS_KEY = "pocket-miner-settings"; // apart from the game, see saveSettings
+  // Raise this when old saves can no longer be read: they are then ignored and the
+  // player starts over. New economy or settings fields do not need it.
   const SAVE_VERSION = 1;
   const DEMO_AFTER_SECONDS = 30;
-  const DEMO_ENDING_SECONDS = 2.5;
+  const DEMO_ENDING_SECONDS = 2.5; // the last picture of a demo shift stays this long
+  // Seconds between purchases while the button is held, at first and at the fastest.
   const FIRST_REPEAT = 0.32;
   const FASTEST_REPEAT = 0.035;
 
   const DEFAULT_SETTINGS = Object.freeze({ music: true, sound: true, vibration: true, shake: true });
 
-  // The game around the shifts: which screen is showing, the mine and money that
-  // last between shifts, and saving. `sounds` collects what the menus want heard.
+  // `storage` is localStorage or anything with getItem and setItem. The session:
+  //   screen, selected     the screen showing and the id of the chosen button
+  //   hasSave              whether the title offers "Continue"
+  //   economy, mine        the lasting game; mine is null until the first shift
+  //   shift                the shift being played or shown, also in the demo
+  //   demo, speech         the running demo and its line { who, text }, or null
+  //   result               what the result screen shows, see endShift
+  //   holding              the upgrade being bought while the button is held
+  //   idle, endingIn       seconds until the demo starts, or starts over
+  //   time                 seconds since the page opened
+  //   events               the shift events of this step, see shift.js
+  //   sounds               what the menus want heard this step: move, choose, buy,
+  //                        refuse, pay. "fullScreen" is a request, not a sound: only
+  //                        the page can do that, and only right after a key press
+  //   picture              size of the picture in pixels; main.js keeps it up to date
+  //                        so the menus know where their buttons are
   function createSession({ storage, seed = Date.now() }) {
     const saved = load(storage);
     return {
@@ -22,15 +52,36 @@
       hasSave: Boolean(saved),
       economy: saved?.economy ?? createEconomy(),
       mine: saved ? Mine.fromSave(saved.mine) : null,
-      settings: { ...DEFAULT_SETTINGS, ...saved?.settings },
+      settings: loadSettings(storage),
       shift: null, demo: null, speech: null, result: null,
       selected: null, holding: null,
       idle: 0, time: 0, endingIn: 0,
       confirmingNewGame: false,
+      waitForRelease: false, // see show
       events: [], sounds: [], picture: { width: 960, height: 540 },
     };
   }
 
+  function loadSettings(storage) {
+    try {
+      return { ...DEFAULT_SETTINGS, ...JSON.parse(storage.getItem(SETTINGS_KEY)) };
+    } catch {
+      return { ...DEFAULT_SETTINGS };
+    }
+  }
+
+  // Settings are saved on their own. They can change while paused, and saving the mine
+  // at that moment would keep the holes but lose the ore that came out of them.
+  function saveSettings({ storage, settings }) {
+    try {
+      storage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    } catch {
+      // Same as in save: without storage they last until the page closes.
+    }
+  }
+
+  // Returns the saved game, or null if there is none or it cannot be trusted. Fields
+  // and upgrades added since it was saved get their starting values.
   function load(storage) {
     try {
       const saved = JSON.parse(storage.getItem(SAVE_KEY));
@@ -52,21 +103,26 @@
       return;
     }
     try {
-      const { economy, mine, settings } = session;
-      session.storage.setItem(SAVE_KEY, JSON.stringify({ version: SAVE_VERSION, economy, settings, mine: mine.toSave() }));
+      const { economy, mine } = session;
+      session.storage.setItem(SAVE_KEY, JSON.stringify({ version: SAVE_VERSION, economy, mine: mine.toSave() }));
       session.hasSave = true;
     } catch {
       // Private windows may refuse to store anything; the game goes on without saving.
     }
   }
 
+  // Changes screen and forgets everything that belonged to the old one. The button that
+  // closed a menu is still held down, so a shift ignores it until it has been let go;
+  // otherwise "Back to work" would also be a jump.
   function show(session, screen) {
     session.screen = screen;
+    session.waitForRelease = screen === "shift";
     session.selected = null;
     session.holding = null;
     session.idle = 0;
   }
 
+  // Starts the next shift in the same mine, or in a new mine in a new game.
   function startShift(session) {
     session.mine ??= new Mine({ seed: session.seed });
     if (session.mine.liftStop !== session.economy.levels.lift) {
@@ -78,6 +134,9 @@
     show(session, "shift");
   }
 
+  // Sells the haul, settles the mortgage payment, saves, and shows the result:
+  // { reason, lost, haul } from the shift, { lines, total } from bankHaul, payment
+  // from settlePayment, and newDepth in block rows, 0 if it is no record.
   function endShift(session) {
     const { economy, shift } = session;
     const depthBefore = economy.depthRecord;
@@ -89,6 +148,7 @@
     show(session, "result");
   }
 
+  // The demo has its own mine and money, so it can never touch the player's save.
   function startDemo(session) {
     session.demo = createDemo(session.seed + Math.floor(session.time * 1000));
     session.shift = session.demo.shift;
@@ -103,6 +163,7 @@
     show(session, "title");
   }
 
+  // What each menu button does. The keys are the button ids in menus.js.
   const ACTIONS = {
     play: startShift,
     options: (session) => show(session, "options"),
@@ -113,14 +174,16 @@
       session.confirmingNewGame = false;
       session.economy = createEconomy();
       session.mine = null;
-      session.seed += 7919;
+      session.seed += 7919; // a different mine; any number would do
       startShift(session);
     },
     resume: (session) => show(session, "shift"),
     giveUp(session) {
+      // The shift ends itself in the next step, with the usual price for being late.
       session.shift.timeLeft = 0;
       show(session, "shift");
     },
+    toTitle: backToTitle, // the game was saved after the shift and after every purchase
     toShop: (session) => show(session, "shop"),
     nextShift: startShift,
     payNext: (session) => pay(session, nextPayment(session.economy)),
@@ -133,6 +196,8 @@
     save(session);
   }
 
+  // Does what a button does. Besides ACTIONS there are "buy:<upgrade>" and
+  // "toggle:<setting>". Returns false only when a purchase was refused.
   function chooseInMenu(session, id) {
     if (id.startsWith("buy:")) {
       const bought = buyUpgrade(session.economy, id.slice(4));
@@ -145,18 +210,23 @@
     if (id.startsWith("toggle:")) {
       const setting = id.slice(7);
       session.settings[setting] = !session.settings[setting];
-      save(session);
+      saveSettings(session);
     } else {
       ACTIONS[id]?.(session);
     }
-    session.sounds.push("choose");
+    if (session.sounds.length === 0) { // paying has already made its own sound
+      session.sounds.push("choose");
+    }
     return true;
   }
 
+  // Moves the selection and presses buttons. `mouse` is in picture pixels here. It
+  // only takes the selection when it moves or clicks, so a mouse lying still does not
+  // fight the gamepad.
   function updateMenu(session, menu, mouse) {
     const items = menuItems(session, session.picture.width, session.picture.height);
     if (!items.some((item) => item.id === session.selected)) {
-      session.selected = items.find((item) => item.id === "nextShift")?.id ?? items[0]?.id ?? null;
+      session.selected = items.find((item) => item.id === "nextShift")?.id ?? items[0]?.id ?? null; // in the shop, "go on" is the safe first choice
     }
     if (menu.x || menu.y) {
       const next = moveSelection(items, session.selected, Math.sign(menu.x), menu.x ? 0 : Math.sign(menu.y));
@@ -182,7 +252,7 @@
     }
   }
 
-  // Holding the button buys faster and faster.
+  // Holding the button buys faster and faster, and stops when the money runs out.
   function keepBuying(session) {
     const { holding } = session;
     holding.wait -= STEP;
@@ -198,8 +268,11 @@
     holding.wait = holding.every;
   }
 
+  // Where the back button leads, for screens that have a way back.
   const BACK = { options: "closeOptions", pause: "resume" };
 
+  // Moves the game on by one STEP. The input is what createInput().poll returns, with
+  // the mouse already in picture pixels.
   function updateSession(session, { controls, menu, pause, map, anyPressed, mouse = null }) {
     session.time += STEP;
     session.events = [];
@@ -211,7 +284,7 @@
         } else if (map) {
           show(session, "map");
         } else {
-          session.events = updateShift(session.shift, controls);
+          session.events = updateShift(session.shift, freshPresses(session, controls));
           if (session.shift.over) {
             endShift(session);
           }
@@ -233,6 +306,16 @@
           waitForDemo(session, anyPressed || menu.x || menu.y || mouse?.moved);
         }
     }
+  }
+
+  // Only the title screen waits; every other screen may be left alone safely.
+  // Hides the action buttons from the shift until all of them have been let go.
+  function freshPresses(session, controls) {
+    if (session.waitForRelease && (controls.jump || controls.dig || controls.ladder || controls.use)) {
+      return { ...controls, jump: false, dig: false, ladder: false, use: false };
+    }
+    session.waitForRelease = false;
+    return controls;
   }
 
   function waitForDemo(session, active) {
@@ -259,6 +342,7 @@
     session.speech = demoSpeech(demo, session.events, STEP);
   }
 
+  // The LAYERS entry for a block row, for its name and music.
   const layerAt = (row) => LAYERS.find((layer) => row < layer.toRow);
 
   Object.assign(PocketMiner, { DEMO_AFTER_SECONDS, createSession, updateSession, chooseInMenu, layerAt });

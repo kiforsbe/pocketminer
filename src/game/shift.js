@@ -1,19 +1,58 @@
 "use strict";
 
+// One shift: the lift goes down, the clock runs, and the systems do their work
+// until time is up or the miner goes home. session.js decides what happens
+// before and after.
+//
+// Events. Whatever is worth seeing or hearing is emitted and picked up by
+// feedback.js (sound, rumble), render/effects.js (what it looks like) and the
+// demo's speech. The rules never read them. x and y are pixels in the mine.
+//   hit, break    { x, y, rock, ore, order }  a quarter was struck or broke; order
+//                 counts the quarters of one swing from 0
+//   collect       { ore, x, y, full }   a nugget went into the bag
+//   deliver       { ore, left }         one nugget unloaded in the lift, left in bag
+//   ladder        { x, y }              own ladder piece placed
+//   creditLadder  { x, y, price }       ladder piece put on the mortgage
+//   jump, step    {}                    step: one footstep of walking
+//   land          { x, y }              came down hard
+//   grubHit, grubBite  { x, y }         a grub was hit, or ate a quarter of ore
+//   grubPop       { x, y, count }       a grub burst into count nuggets
+//   siren, tick   {}                    tick: once a second at the very end
+//   caught        { lost, x, y }        the Bailiff took lost nuggets
+//   crumble       { x, y }              dust, a rock will fall here soon
+//   rockfall      { x, y, hurts }       a rock landed, hurts if on the miner
+//   over          { reason }            "home" or "missed"
 (() => {
   const { BLOCK, bailiffSystem, clockSystem, createEntities, createRandom, diggingSystem, effectOf, grubSystem, inLift, ladderSystem, loseHalfTheBag, looseRockSystem, movementSystem, nuggetSystem, sightSystem, spawnGrubs, unloadSystem } = PocketMiner;
 
+  // What bumps into rock: his body only. The picture is 31 pixels tall and about 20
+  // wide; the top of the helmet, its brim, the arms and the pick stick out, so they
+  // never catch on anything. Its bottom is at his soles.
+  const BODY = Object.freeze({ width: 12, height: 26 });
+
   const GRUBS_PER_SHIFT = 7;
+  // Hands off. The shape is explained in engine/input.js.
   const NO_CONTROLS = Object.freeze({ moveX: 0, moveY: 0, aimX: 0, aimY: 0, dig: false, jump: false, use: false, ladder: false });
 
   // The order matters: the clock may wake the Bailiff, then everything moves,
   // and only then is ore handed over.
+  // Ladders come before movement, so a new piece can be climbed in the same step.
   const SYSTEMS = [clockSystem, ladderSystem, movementSystem, diggingSystem, grubSystem, nuggetSystem, unloadSystem, bailiffSystem, looseRockSystem, sightSystem];
 
-  function createMiner(x, feet) {
+  // The miner's components. Any entity with `controls`, `walker`, `contact`,
+  // `velocity` and a body can walk; add `digger` to dig and `bag` to carry.
+  //   contact   grounded, climbsLedges (steps over one quarter), stepOffset (pixels
+  //             the picture lags behind after a step up), sinceGround (seconds)
+  //   walker    facing (-1 or 1), walked (pixels, for the walk frames), sinceStep
+  //             (pixels since a footstep), stun (seconds left), climbing (on a
+  //             ladder), the jump and wall timers in seconds, wallSide (-1 or 1)
+  //   digger    aim (one of 8 directions), target ({ qx, qy } or null), active,
+  //             cooldown (seconds), swing (1 at the blow, down to 0, for drawing)
+  //   bag       { ore: count }
+  function createMiner(middle, feet) {
     return {
-      position: { x, y: feet - 28 },
-      size: { width: 16, height: 28 },
+      position: { x: middle - BODY.width / 2, y: feet - BODY.height },
+      size: { ...BODY },
       velocity: { x: 0, y: 0 },
       contact: { grounded: true, climbsLedges: true, stepOffset: 0, sinceGround: 0 },
       controls: NO_CONTROLS,
@@ -26,8 +65,18 @@
     };
   }
 
-  // One shift in the mine. It holds data only; the systems do the work, and
-  // anything worth seeing or hearing is left in `events` for the game to play.
+  // Returns the shift, which every system gets. It holds data only:
+  //   mine, economy        shared with the session and changed in place
+  //   entities, miner      everything that moves; miner is one of the entities
+  //   random               for this shift only, so a seed repeats it exactly
+  //   lift                 { floor (pixels), unloading (part of a nugget) }
+  //   duration, timeLeft   seconds
+  //   untilRock, untilLadder   seconds until the next one may come
+  //   ladders              own pieces left
+  //   delivered            { ore: count } safely in the lift
+  //   deepestRow           block row the feet have reached
+  //   over, result         result is { reason, lost, haul } once it is over
+  //   emit(type, details)  adds an event
   function createShift({ mine, economy, seed = Date.now() }) {
     const floor = mine.shaftBottomRow() * BLOCK;
     const duration = effectOf("time", economy.levels.time);
@@ -36,7 +85,7 @@
     const shift = {
       mine, economy, entities, events,
       random: createRandom(seed),
-      miner: entities.add(createMiner((mine.shaft.left + 1) * BLOCK - 8, floor)),
+      miner: entities.add(createMiner((mine.shaft.left + 1) * BLOCK, floor)),
       lift: { floor, unloading: 0 },
       duration, timeLeft: duration, untilRock: 1, untilLadder: 0,
       ladders: effectOf("ladders", economy.levels.ladders),
@@ -47,6 +96,8 @@
     return shift;
   }
 
+  // Moves the shift on by one STEP and returns its events. It is the same array every
+  // time and is emptied by the next call, so use them at once.
   function updateShift(shift, controls) {
     shift.events.length = 0;
     if (shift.over) {
@@ -65,6 +116,7 @@
     return shift.events;
   }
 
+  // Whoever is not in the lift loses half of the bag. What was delivered is always safe.
   function finishShift(shift, reason) {
     const lost = reason === "missed" ? loseHalfTheBag(shift.miner.bag) : 0;
     const haul = {};

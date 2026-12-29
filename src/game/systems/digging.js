@@ -1,26 +1,34 @@
 "use strict";
 
+// Aiming and swinging the pick. The aim follows the right stick, else the
+// walking direction, else the way the miner faces.
 (() => {
-  const { QUARTER, STEP, centreOf, dropNugget, effectOf, hitGrub } = PocketMiner;
+  const { BLOCK, QUARTER, STEP, approach, centreOf, dropNugget, effectOf, hitGrub, overlapsRock } = PocketMiner;
 
-  const REACH = 24;
-  const EIGHTH = Math.PI / 4;
-  const MIN_ALIGNMENT = 0.6;
-  const MAX_QUARTERS_PER_SWING = 4;
+  const REACH = 24; // pixels from his body
+  const EIGHTH = Math.PI / 4; // of a full turn, in radians
+  const MIN_ALIGNMENT = 0.6; // for diagonal aim: 1 is dead ahead, 0 is sideways
+  const MAX_QUARTERS_PER_SWING = 4; // keeps a very strong pick from drilling far ahead
+
+  const LINE_UP_SPEED = 50; // gentle enough to feel like his own step
 
   // Turns a loose aim into one of eight directions.
+  // Returns { x, y } with each -1, 0 or 1.
   function snapAim(x, y) {
     const angle = Math.round(Math.atan2(y, x) / EIGHTH) * EIGHTH;
     return { x: Math.round(Math.cos(angle)), y: Math.round(Math.sin(angle)) };
   }
 
-  // The quarter the next swing hits. Straight aim stays in the lane the miner
-  // needs to pass through, nearest first, so tunnels always end up wide enough.
+  // The quarter the next swing hits, { qx, qy } or null. Straight aim stays in one
+  // lane, nearest first. Sideways that is what his body needs to pass. Up and down it
+  // is the whole block he stands in: he would fit through half of one, but a ladder
+  // would not.
   function findDigTarget(mine, entity, aim) {
     const { position, size } = entity;
     const right = position.x + size.width;
     const bottom = position.y + size.height;
     const centre = centreOf(entity);
+    const block = Math.floor(centre.x / BLOCK);
     const straight = aim.x === 0 || aim.y === 0;
     let best = null;
     for (let qy = Math.floor((position.y - REACH) / QUARTER); qy <= Math.floor((bottom + REACH) / QUARTER); qy += 1) {
@@ -32,8 +40,8 @@
         const y = qy * QUARTER;
         const gapX = Math.max(x - right, position.x - (x + QUARTER), 0);
         const gapY = Math.max(y - bottom, position.y - (y + QUARTER), 0);
-        const offLane = (aim.x === 0 && gapX > 0) || (aim.y === 0 && gapY > 0)
-          || (aim.x === 0 && (x === right || x + QUARTER === position.x))
+        // Outside the lane, or only touching the body's edge, which does not block him.
+        const offLane = (aim.x === 0 && qx >> 1 !== block) || (aim.y === 0 && gapY > 0)
           || (aim.y === 0 && (y === bottom || y + QUARTER === position.y));
         if (offLane || Math.hypot(gapX, gapY) > REACH) {
           continue;
@@ -46,6 +54,8 @@
         if (straight ? along <= 0 : alignment < MIN_ALIGNMENT) {
           continue;
         }
+        // Straight: the nearest rank first, then the middle of it. Diagonal: near and well
+        // in line. Lowest wins.
         const score = straight
           ? (aim.x ? gapX : gapY) * 10 + Math.abs(aim.x ? toY : toX) * 0.1
           : distance - alignment * QUARTER;
@@ -57,6 +67,7 @@
     return best;
   }
 
+  // Aims every step, so the target can be drawn, and swings while dig is held.
   function diggingSystem(shift) {
     for (const entity of shift.entities.with("controls", "digger")) {
       const { controls, digger, walker } = entity;
@@ -67,16 +78,31 @@
       } else {
         digger.aim = { x: walker.facing, y: 0 };
       }
+      if (controls.dig && digger.aim.x === 0) {
+        lineUp(shift.mine, entity);
+      }
       digger.target = findDigTarget(shift.mine, entity, digger.aim);
       digger.active = controls.dig && walker.stun === 0;
       digger.cooldown = Math.max(0, digger.cooldown - STEP);
-      digger.swing = Math.max(0, digger.swing - STEP * 5);
+      digger.swing = Math.max(0, digger.swing - STEP * 5); // a swing is shown for a fifth of a second
       if (digger.active && digger.cooldown === 0) {
         swing(shift, entity);
       }
     }
   }
 
+  // Slides him off the neighbouring block while he digs up or down, or he would stay
+  // standing on its edge over the hole he has just made.
+  function lineUp(mine, { position, size }) {
+    const left = Math.floor((position.x + size.width / 2) / BLOCK) * BLOCK;
+    const target = Math.max(left, Math.min(left + BLOCK - size.width, position.x));
+    const x = approach(position.x, target, LINE_UP_SPEED * STEP);
+    if (!overlapsRock(mine, { x, y: position.y }, size)) {
+      position.x = x;
+    }
+  }
+
+  // One blow: a grub in the way takes it, otherwise the rock does.
   function swing(shift, entity) {
     const { digger, walker } = entity;
     const { levels } = shift.economy;

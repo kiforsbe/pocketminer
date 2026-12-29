@@ -1,0 +1,63 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { loadGame } from "../helpers/loadGame.js";
+
+const { LAYERS, STEP, createFeedback, createSession, updateSession } = loadGame();
+const NOTHING = { controls: { moveX: 0, moveY: 0, aimX: 0, aimY: 0 }, menu: { x: 0, y: 0 } };
+
+// Writes down what would have been heard.
+function fakeAudio() {
+  const heard = [];
+  const audio = { settings: {}, heard, music: null, play: (name, options = {}) => heard.push({ name, ...options }), playMusic: (name, options = {}) => { audio.music = { name, rate: 1, ...options }; } };
+  return audio;
+}
+
+function shiftSession() {
+  const session = createSession({ storage: { getItem: () => null, setItem() {} }, seed: 5 });
+  session.screen = "title";
+  updateSession(session, { ...NOTHING, menu: { x: 0, y: 0, confirm: true } });
+  assert.equal(session.screen, "shift");
+  session.sounds = [];
+  return session;
+}
+
+test("ore picked up in a row climbs in pitch, and starts over after a pause", () => {
+  const audio = fakeAudio();
+  const feedback = createFeedback(audio);
+  const session = shiftSession();
+  const pickUp = () => {
+    session.events = [{ type: "collect", ore: "coal", x: 0, y: 0, full: false }];
+    feedback.update(session, null, STEP);
+    return audio.heard.at(-1).rate;
+  };
+  const [first, second, third] = [pickUp(), pickUp(), pickUp()];
+  assert.ok(first < second && second < third);
+  session.events = [];
+  feedback.update(session, null, 5);
+  assert.equal(pickUp(), first);
+});
+
+test("the music of the layer plays, faster once the siren is on", () => {
+  const audio = fakeAudio();
+  const feedback = createFeedback(audio);
+  const session = shiftSession();
+  feedback.update(session, null, STEP);
+  assert.deepEqual(audio.music, { name: LAYERS[0].track, rate: 1 });
+  session.shift.timeLeft = 5;
+  feedback.update(session, null, STEP);
+  assert.ok(audio.music.rate > 1);
+});
+
+test("the controller stays still when vibration is off", () => {
+  let shakes = 0;
+  const gamepad = { vibrationActuator: { playEffect: async () => { shakes += 1; } } };
+  const feedback = createFeedback(fakeAudio());
+  const session = shiftSession();
+  session.events = [{ type: "siren" }];
+  session.settings.vibration = false;
+  feedback.update(session, gamepad, STEP);
+  assert.equal(shakes, 0);
+  session.settings.vibration = true;
+  feedback.update(session, gamepad, STEP);
+  assert.equal(shakes, 1);
+});

@@ -1,469 +1,114 @@
 # Pocket Miner
 
-![Pocket Miner logo](assets/title.png)
+![Pocket Miner](assets/title.png)
 
-Pocket Miner is a browser-based mining game built as a static HTML/CSS/JavaScript project. It does not require a build step, backend, or package install to run.
+You bought a mine. The bank would like its money back.
 
-## How To Play
+Pocket Miner is a comic digging game. Take the lift down, dig out ore, haul it home before the siren, and spend the money on a better pick, bigger pockets and stronger knees. Then go deeper, where the rock is tougher and the ore is worth far more. All the while a mortgage of 15,000€ is waiting, and so is the Bailiff.
 
-Each shift drops you into a fresh mine with a time limit. Mine valuable ore, collect what drops, survive until the timer ends, then bank your earnings and spend them on upgrades before the next shift.
+> **Work in progress.** This branch (`prototype/escape`) is a complete rebuild of the game. Things will change, and a new version may not be able to read your old save. The older game is on the `main` branch.
 
-Your long-term goal is to dig deeper, carry more loot, and improve your permanent stat bonuses so each shift becomes more productive than the last.
+## Start the game
 
-## Player Controls
+Double-click `index.html`. That is all: nothing to install, nothing to compile.
 
-### Movement And Mining
+You can also put the whole folder on any web site and open it there. The game saves by itself in the browser.
 
-- `A` or `Left Arrow`: move left
-- `D` or `Right Arrow`: move right
-- `W` or `Up Arrow`: jump
-- `S` or `Down Arrow`: drop down through a platform
-- `Space` or `Left Mouse Button`: mine the block under your cursor
-- `Q` or `Right Mouse Button`: use the current primary tool at the cursor
-- `E`: use the current secondary tool at the cursor
-- `Tab`: swap which tool is primary and secondary
+## Controls
 
-Gamepad:
+The game is made for a gamepad, but everything also works with keyboard and mouse. Switch whenever you like. Button names are those of an Xbox controller.
 
-- `Left Stick` or `D-pad Left/Right`: move
-- `A`: jump, confirm prompts, start or continue screens
-- `X`: mine
-- Hold `X` and press a direction on the `Left Stick` or `D-pad`: directional mining without the mouse
-- `D-pad Down` or `Left Stick Down`: drop through platforms
-- `Right Stick`: aim the left or right tool around the player in a radial range based on stick direction and distance
-- Hold `Left Bumper` or `Right Bumper`: preview tool aim around the player, then release the bumper to place that side's tool
-- `Y`: swap which tool is primary and secondary
-- `Menu/Start`: pause, resume, or advance overlay screens
-- `View/Back`: toggle the performance readout
+| What | Gamepad | Keyboard and mouse |
+| --- | --- | --- |
+| Walk | Left stick or D-pad | `A` `D` or `←` `→` |
+| Climb, ride the lift | Left stick or D-pad, up and down | `W` `S` or `↑` `↓` |
+| Dig | `X` or right trigger | `J`, `X` or left mouse button |
+| Choose where to dig | The way you push the left stick | The direction keys, or point with the mouse |
+| Dig in one go | Push the right stick any way | Hold the left mouse button where you want to dig |
+| Jump | `A` | `Space` |
+| Place a ladder | `Y` | `L`, `Q` or right mouse button |
+| Go home early (in the lift) | `B` | `E` or `Enter` |
+| Map | View | `M` or `Tab` |
+| Pause | Menu | `Esc` or `P` |
+| Choose in a menu | `A` | `Enter`, `Space`, `E` or click |
+| Back in a menu | `B` | `Esc` or `Backspace` |
+| Full screen | In the options | `F11`, `Alt`+`Enter`, or in the options |
 
-At the start of a run, Platform is the primary tool and Bombs are secondary once unlocked. After swapping with `Tab`, `Q` and `Right Mouse Button` follow the tool shown in the left hotbar dial, while `E` follows the tool shown in the right hotbar dial.
+Good to know:
 
-### Reward Screen
+- You can dig in eight directions, diagonals too.
+- With the right stick you can dig one way while you walk another.
+- Hold jump for a high jump, tap it for a small one.
+- Hold the ladder button and up to build a ladder and climb it at the same time.
 
-- `A`/`Left Arrow`/`W`/`Up Arrow`: move reward selection left or up
-- `D`/`Right Arrow`/`S`/`Down Arrow`: move reward selection right or down
-- `1`, `2`, `3`: choose a reward directly
-- `Enter`, `Space`, or `E`: confirm the selected reward
+## A day at work
 
-### Other
+1. **Go down.** You start in the lift. Your first shifts last 60 seconds.
+2. **Dig.** Ore pops out of the wall and floats into your bag. When the bag is full, ore stays on the ground.
+3. **Haul.** Stand in the lift and your bag empties by itself. What is in the lift is safe. Go back for more if there is time.
+4. **Get home.** The siren sounds 15 seconds before the end. Be in the lift when time runs out, or lose half of what is still in your bag.
+5. **Shop.** Sell the haul, buy something nice, and go down again.
 
-- `R`: toggle the performance readout
-- `T` on the title screen: start the attract mode demo immediately (any other input returns to the title)
-- Intro and pause screens show a 12-character password you can enter later to restore your progress profile
+Your tunnels and ladders stay where they are, so every shift starts with the work you have already done.
 
-## Shift Flow
+### Grubs
 
-1. Start a shift after the `3-2-1-GO!` countdown.
-2. Mine blocks within cursor range and collect the ore drops before the shift ends.
-3. Open treasure caches when they appear and choose one permanent bonus.
-4. Reach the end-of-shift summary and bank your earnings.
-5. Visit the store to buy upgrades, then start the next shift.
+Grubs are harmless, slow and greedy. They eat ore. Three hits pop one, and you get back all it has eaten and half as much again. Letting one eat first is a perfectly good business plan.
 
-## Important Gameplay Notes
+### The Bailiff
 
-- Mining is cursor-targeted. You must point at a mineable block within range of the player.
-- When mining with a gamepad and no mouse button held, the game also supports directional mining from the movement input.
-- Ore is not banked just by breaking blocks. You need to actually collect the dropped items.
-- Temporary platforms can only be placed within range, in line of sight, and not inside the player.
-- Touching magma ends the shift immediately.
-- Every new shift generates a fresh world.
-- The countdown before each shift means movement does not begin instantly when you leave the intro or summary screens.
+When the siren sounds, the Bailiff comes to collect. He walks straight through rock and gets faster all the time. If he catches you, he takes half of your bag. He cannot touch you in the lift.
 
-## Upgrades And Progression
+Loose rocks also start to fall. Dust comes first as a warning. A rock only stuns you for a moment.
 
-Store upgrades are split into a few main branches:
+## The mortgage
 
-- `Tools`: stronger pickaxes for faster mining and one-swing breakpoints
-- `Bombs`: dynamite sticks, dynamite bundles, and heavier mining bombs with stronger payloads
-- `Storage`: more inventory slots and larger stack sizes
-- `Misc`: longer shift duration
+You owe 15,000€. Every fifth shift the bank asks for a payment: 40€ first, then three times more each time. If you have the money, it is taken automatically.
 
-Treasure caches grant permanent stat bonuses such as:
+If you do not, the game is not over. The Bailiff takes something of yours instead: first your good lamp, then your trousers. The rest is added to the next bill. Pay what you are behind and you get your things back.
 
-- move speed
-- jump power
-- swing rate
-- platform cooldown reduction
-- luck
-- mastery
-- tool damage
+You can pay extra in the shop whenever you like.
 
-## Passwords
+### Ladders on credit
 
-The intro screen and pause screen both display a 12-character password in an NES-style grouped format.
+You get a number of free ladder pieces every shift. When they are gone, the bank is happy to give you more and puts them on the mortgage. A piece costs 2€ at first and more as your lift goes deeper. So you are never stuck in a hole, only a little deeper in debt.
 
-Entering a valid password restores your progression profile:
+## Upgrades
 
-- unlocked upgrade tiers are restored exactly
-- round, bank, and permanent bonus values are restored from the password's compressed form
+| Upgrade | What it does |
+| --- | --- |
+| Pick power | More rock per swing |
+| Swing speed | More swings |
+| Bag size | Carry more ore |
+| Haggling | Better prices for ore |
+| Boots | Walk faster |
+| Ladders | More free pieces per shift |
+| Knees | Jump higher. At first you cannot even hop over one block |
+| Climbing gloves | Jump off walls, and hold on to them while you dig |
+| Shift length | More time |
+| Lift depth | The lift goes deeper |
 
-Because the code is limited to 12 human-entered characters, bank and permanent bonuses are rounded to password tiers when restored.
+Levels 10, 25 and 50 double the effect of pick power, bag size and haggling. Hold the button to buy many levels quickly.
 
 ## Tips
 
-- Early on, focus on ore you can collect consistently rather than reaching too deep too fast.
-- Storage upgrades matter quickly because uncollected or uncarried value is lost potential income.
-- Platform placement is useful for recovering awkward drops and climbing back through mined shafts.
-- Permanent cache bonuses compound over time, so treasure rewards are a major part of progression.
+- Empty your bag more than once per shift. Only ore in your bag can be lost.
+- Coal lies close to the lift. Start there.
+- If the rock takes forever, buy pick power before you go deeper.
+- You climb much more slowly than you fall. Think of the way back.
+- Out of ladders? Dig diagonally upwards and walk up the steps, or use a ladder on credit.
+- The map shows everything your lamp has shone on.
 
-## Screenshots
+## Saving
 
-A few in-game screenshots showing gameplay, reward caches and the store.
+The game saves in your browser after every shift, every purchase and every payment. It does not save the shift you are in, so finish it before you close the page. Private windows may forget everything, and clearing the browser's data also deletes your save.
 
-![Intro screen](screenshots/screenshot-intro.png)
-![First stratum](screenshots/screenshot-first-stratum.png)
-![Store screen](screenshots/screenshot-chest.png)
-![Reward cache](screenshots/screenshot-powerups.png)
+*Continue* on the title screen takes you straight into the next shift. *New game* is on the title screen too, and deletes your mine, money and upgrades once the first new shift is over. To get to the title screen from a running game, reload the page.
 
-## Optional Cheats
+## The demo
 
-Cheat codes are enabled in the current project build.
+Leave the title screen alone for 30 seconds and the miner goes to work without you. He talks to himself. Press anything to take over. The demo never touches your save.
 
-- `ROSEBUD`: grants `10000€`
-- `MOTHERLODE`: grants `50000€`
-- `IDFA`: grants `+50%` to all player bonus stats
-- `IDKFA`: grants the `IDFA` stat boost plus a stronger loadout upgrade package
+## Making changes
 
-## Attract Mode AI Debugging
-
-The attract mode player is driven by a planning AI (`src/ai/attractAiController.js`).
-
-- Press the AI debug key (see `toggleAiDebug` in `src/input/inputMethod.js`) during attract
-  mode to show the live overlay: the planned route color-coded by edge kind,
-  candidate goals with €/s rates, the danger field, and executor status.
-- While the overlay is visible, a "Save AI trace" button appears (also
-  `window.__aiTrace.download()` in the console). The JSON trace records the
-  initial terrain, every planning decision with alternatives, replan reasons,
-  and 10 Hz movement samples.
-- Open `tools/ai-trace-viewer.html` in any browser and drop a trace on it to
-  scrub through the shift on a reconstructed minimap.
-- `node tools/ai-sim.js --shifts 5` runs full headless shifts and fails on
-  invariant violations (magma touch, stuck episodes, excessive hard resets).
-  Add `--trace out.json` to inspect a run in the viewer.
-- `window.__probePickups()` in the console lists every live drop with its
-  current cell, spawn cell, and whether either is solid — for diagnosing
-  stray-drop issues in any game mode.
-
-## Play Online
-
-This repository is now set up to deploy directly to GitHub Pages.
-
-### GitHub Pages
-
-1. Push this repository to GitHub.
-2. In the repository settings, open `Pages`.
-3. Set the source to `GitHub Actions`.
-4. Push to `main` and the workflow in `.github/workflows/deploy-pages.yml` will publish the game.
-
-Because the project uses only relative asset paths like `./assets/...`, it also works on other static hosts such as:
-
-- GitHub Pages
-- Netlify
-- Cloudflare Pages
-- Vercel static hosting
-- any simple web server
-
-## Local Run
-
-Open the repository from a local web server rather than double-clicking `index.html`, because modern browsers restrict module loading and audio/file fetches from the `file` protocol.
-
-Examples:
-
-```powershell
-python -m http.server 8000
-```
-
-Then open:
-
-```text
-http://localhost:8000/
-```
-
-## Hosting Notes
-
-- Keep asset filenames and letter casing exactly as they are in the repository. Linux-based hosts are case-sensitive.
-- The intro title art is expected at `./assets/title.png` if you want a custom title image. If that file is missing, the game falls back to the text title automatically.
-- The project is a static site, so no bundler or transpiler is required for deployment.
-
-## Asset Generation
-
-The terrain atlas used by the renderer is `assets/tiles/terrain-atlas.png`. It is edited by hand, so treat that image as the source of truth.
-
-The tile generator draws a fresh procedural atlas next to it as a starting point for new artwork. It never writes to the files the game loads:
-
-```powershell
-.\tools\generate_tile_assets.ps1
-```
-
-It writes:
-
-- `assets/tiles/terrain-atlas-generated.png`
-- `assets/tiles/terrain-atlas-generated-lookup.png`
-- `assets/tiles/terrain-atlas-generated-manifest.json`
-- `assets/tiles/terrain-atlas-generated-manifest.js`
-
-The bomb spritesheet and bomb sounds are generated, and running the script overwrites them:
-
-```powershell
-.\tools\generate_bomb_assets.ps1
-```
-
-It writes:
-
-- `assets/sprites/bomb-spritesheet.png`
-- `assets/sfx/bomb-fuse.wav`
-- `assets/sfx/bomb-explode.wav`
-
-## Password Bit Layout
-
-The password system is implemented in `src/systems/passwordSystem.js` as a compact fixed-width binary payload that is then encoded into a human-friendly alphabet.
-
-### Character Format
-
-- Total password length: `12` characters
-- Data characters: `11`
-- Checksum characters: `1`
-- Display grouping: `XXXX-XXXX-XXXX`
-- Alphabet: `ABCDEFGHJKLMNPQRSTUVWXYZ23456789`
-
-That alphabet is a custom Base32-style set. It intentionally removes ambiguous characters such as `I`, `O`, `0`, and `1` so the code is easier to read aloud and type from memory.
-
-Because each data character stores `5` bits, the first `11` characters carry exactly `55` bits of payload:
-
-$$
-11 \times 5 = 55
-$$
-
-The twelfth character is not payload. It is a checksum derived from the first `11` characters.
-
-### Payload Layout
-
-The encoder builds a single integer by packing fields from left to right, then emits that integer as `11` Base32 characters. The payload currently uses all `55` available bits.
-
-Field layout, in encode order:
-
-1. Version: `2` bits
-2. Pickaxe tier: `4` bits
-3. Bag tier: `2` bits
-4. Capacity tier: `3` bits
-5. Time tier: `2` bits
-6. Platform tier: `2` bits
-7. Bomb unlocked flag: `1` bit
-8. Bomb capacity tier: `2` bits
-9. Bomb type tier: `2` bits
-10. Round: `5` bits
-11. Bank bucket: `7` bits
-12. Ten permanent bonus tiers: `20` bits total, `2` bits per bonus
-
-Total:
-
-$$
-2 + 4 + 2 + 3 + 2 + 2 + 1 + 2 + 2 + 5 + 7 + (10 \times 2) = 55
-$$
-
-### What Each Field Means
-
-#### Version: 2 bits
-
-This allows up to `4` password format versions. The current implementation uses version `1`.
-
-#### Pickaxe tier: 4 bits
-
-This field can represent values from `0` to `15`. The current game only uses the first nine values:
-
-- `0`: bare-hands
-- `1`: wood-pick
-- `2`: copper-pick
-- `3`: tin-pick
-- `4`: iron-pick
-- `5`: silver-pick
-- `6`: gold-pick
-- `7`: ruby-pick
-- `8`: sapphire-pick
-
-#### Bag tier: 2 bits
-
-This field can represent values from `0` to `3`. The game currently uses:
-
-- `0`: trouser-pockets
-- `1`: bag-1
-- `2`: bag-2
-
-#### Capacity tier: 3 bits
-
-This field can represent values from `0` to `7`. The game currently uses:
-
-- `0`: small-size
-- `1`: capacity-1
-- `2`: capacity-2
-- `3`: capacity-3
-- `4`: capacity-4
-
-#### Time tier: 2 bits
-
-This field stores the active shift-duration upgrade:
-
-- `0`: time-root
-- `1`: time-1
-- `2`: time-2
-- `3`: time-3
-
-#### Platform tier: 2 bits
-
-This field stores the platform rig upgrade:
-
-- `0`: platform-rig
-- `1`: platform-1
-- `2`: platform-2
-
-#### Bomb unlocked flag: 1 bit
-
-- `0`: bombs are locked
-- `1`: bombs are unlocked
-
-If bombs are locked, the bomb capacity and bomb type fields are still present in the payload, but they are ignored during restore.
-
-#### Bomb capacity tier: 2 bits
-
-This field maps to the compact bomb rack tier list:
-
-- `0`: bomb-capacity-root
-- `1`: bomb-capacity-2
-- `2`: bomb-capacity-3
-- `3`: bomb-capacity-5
-
-#### Bomb type tier: 2 bits
-
-This field maps to the compact bomb type list:
-
-- `0`: bomb-type-root
-- `1`: bomb-type-2
-- `2`: bomb-type-3
-- `3`: bomb-type-4
-
-#### Round: 5 bits
-
-Five bits allow values from `0` to `31`, which are stored as rounds `1` through `32`.
-
-The encoder stores:
-
-$$
-  ext{storedRound} = \text{clamp}(\text{round}, 1, 32) - 1
-$$
-
-The decoder restores:
-
-$$
-  ext{round} = \text{storedRound} + 1
-$$
-
-That means the password system cannot represent rounds above `32`. Higher rounds are clamped to `32` when encoded.
-
-#### Bank bucket: 7 bits
-
-Seven bits allow values from `0` to `127`.
-
-The live bank is not stored exactly. It is quantized in `500€` steps:
-
-$$
-  ext{bankBucket} = \text{clamp}(\text{round}(\text{bank} / 500), 0, 127)
-$$
-
-On restore, the bank becomes:
-
-$$
-  ext{restoredBank} = \text{bankBucket} \times 500
-$$
-
-So the maximum encoded bank is:
-
-$$
-127 \times 500 = 63500€
-$$
-
-Anything above that is clamped when the password is generated.
-
-#### Bonus tiers: 20 bits total
-
-There are `10` permanent bonus stats:
-
-- moveSpeed
-- jumpPower
-- swingRate
-- platformCooldown
-- bombDamage
-- bombRestock
-- pickupMagnetism
-- luck
-- mastery
-- toolDamage
-
-Each stat gets `2` bits, so each one stores a value from `0` to `3`.
-
-The encoder does not store raw floating-point bonus values. It quantizes them using these thresholds:
-
-- tier `0`: value `< 0.05`
-- tier `1`: `0.05 <= value < 0.175`
-- tier `2`: `0.175 <= value < 0.375`
-- tier `3`: value `>= 0.375`
-
-When a password is restored, each tier becomes one of these exact values:
-
-- tier `0` -> `0`
-- tier `1` -> `0.1`
-- tier `2` -> `0.25`
-- tier `3` -> `0.5`
-
-This is why passwords preserve the general strength of a build, but not the exact original chest-reward floating-point values.
-
-### Checksum
-
-The last character is a checksum over the first `11` characters, not over the raw bitfields directly.
-
-For each data character, the encoder looks up its alphabet index and computes:
-
-$$
-  ext{checksum} = \left(\sum_{i=0}^{10} \text{value}_i \times (i + 3)\right) \bmod 32
-$$
-
-The resulting number selects the final character from the same Base32 alphabet.
-
-This is not a cryptographic checksum. It is only there to catch mistyped passwords and reject obviously invalid codes.
-
-### Encoding Flow
-
-At a high level, password generation works like this:
-
-1. Extract a compact progression snapshot from the live game state.
-2. Convert upgrade ids to compact tier indices.
-3. Clamp and quantize round, bank, and permanent bonuses.
-4. Pack all fields into one `55`-bit integer.
-5. Encode that integer into `11` Base32 characters.
-6. Compute the checksum character.
-7. Format the result as `XXXX-XXXX-XXXX` for display.
-
-### Decoding Flow
-
-Password restore does the reverse:
-
-1. Normalize input to uppercase and strip separators.
-2. Reject unsupported characters.
-3. Require exactly `12` characters.
-4. Verify the checksum.
-5. Decode the first `11` characters back into the `55`-bit payload.
-6. Unpack fields from right to left.
-7. Rebuild tier ids and normalized bonus values.
-8. Restore the game into a fresh round with a new world seed.
-
-### Why The System Is Lossy
-
-The game intentionally uses a lossy password system because the design target was a short, human-entered password instead of a long exact save code.
-
-With only `55` payload bits available, the password cannot store all of the following exactly at once:
-
-- every upgrade and unlock state
-- arbitrary round values
-- arbitrary bank values
-- ten floating-point permanent bonus values
-
-So the implementation keeps upgrade and unlock tiers exact, while round is capped and bank and bonus values are quantized. That tradeoff is what makes a short memorisable password possible.
+See [DEVELOPERS.md](DEVELOPERS.md).

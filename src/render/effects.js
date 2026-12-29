@@ -1,1 +1,151 @@
 "use strict";
+
+// Short-lived things that make actions feel good: flying chips, dust, sparks,
+// floating words and screen shake. They are started by the events of a shift
+// and have no influence on the game itself.
+(() => {
+  const { ORES, ROCK_COLOURS, centreOf, drawLump, effectOf } = PocketMiner;
+
+  const MOST_PARTICLES = 420; // enough for a wild moment, cheap enough for old laptops
+  const GRAVITY = 620;
+  const SHAKE_FADE = 14; // pixels of shake lost per second
+  const TEXT_SECONDS = 1.1;
+  const JOIN_SECONDS = 0.55; // pickups within this time share one floating number
+  const ORE_COLOURS = Object.freeze({
+    coal: "#8fa0b8", copper: "#ff9a4d", tin: "#b8d8d8", iron: "#e08a6a", silver: "#e8f2ff", gold: "#ffdf5a", ruby: "#ff5a6e", sapphire: "#5ab4ff",
+  });
+
+  function createEffects() {
+    let particles = [];
+    let texts = [];
+    let shake = 0;
+    const between = (low, high) => low + Math.random() * (high - low);
+
+    function throwBits(x, y, { count, colours, speed = 90, size = 3, life = 0.6, up = 40, gravity = GRAVITY, spread = 6 }) {
+      for (let index = 0; index < count && particles.length < MOST_PARTICLES; index += 1) {
+        const angle = Math.random() * Math.PI * 2;
+        const force = speed * between(0.3, 1);
+        particles.push({
+          x: x + between(-spread, spread), y: y + between(-spread, spread),
+          vx: Math.cos(angle) * force, vy: Math.sin(angle) * force - up,
+          gravity, size: Math.max(1, Math.round(size * between(0.6, 1.3))),
+          age: 0, life: life * between(0.6, 1.2), colour: colours[index % colours.length],
+        });
+      }
+    }
+
+    const dust = (x, y, count) => throwBits(x, y, { count, colours: ["#b9a184", "#8f7a62"], speed: 34, up: 12, gravity: -20, life: 0.45, size: 3, spread: 7 });
+
+    function write(x, y, text, colour, key = null) {
+      const joined = key && texts.find((other) => other.key === key && other.age < JOIN_SECONDS);
+      if (joined) {
+        Object.assign(joined, { x, y, text: text(joined.count += 1), age: 0 });
+        return;
+      }
+      texts.push({ x, y, colour, key, count: 1, text: typeof text === "function" ? text(1) : text, age: 0 });
+    }
+
+    // What each event looks like. Events without an entry show nothing.
+    const REACTIONS = {
+      hit({ x, y, rock }) {
+        throwBits(x, y, { count: 3, colours: ["#fff3c4", ROCK_COLOURS[rock][2]], speed: 110, size: 2, life: 0.25 });
+        shake = Math.max(shake, 0.6);
+      },
+      break({ x, y, rock, ore }) {
+        throwBits(x, y, { count: 9, colours: ROCK_COLOURS[rock], speed: 100, size: 4, life: 0.7 });
+        dust(x, y, 3);
+        if (ore) {
+          throwBits(x, y, { count: 5, colours: [ORE_COLOURS[ore], "#ffffff"], speed: 120, size: 2, life: 0.5 });
+        }
+        shake = Math.max(shake, 1.6);
+      },
+      collect({ x, y, ore }) {
+        throwBits(x, y, { count: 4, colours: [ORE_COLOURS[ore], "#ffffff"], speed: 55, size: 2, life: 0.35, gravity: 0, up: 0 });
+        write(x, y - 26, (count) => `+${count} ${ORES[ore].label}`, ORE_COLOURS[ore], ore);
+      },
+      deliver({ ore }, { miner, lift, economy }) {
+        const x = centreOf(miner).x;
+        particles.push({ x, y: miner.position.y + 12, vx: between(-40, 40), vy: -120, gravity: GRAVITY, age: 0, life: 0.42, lump: ore, look: Math.floor(Math.random() * 4) });
+        const worth = ORES[ore].value * effectOf("value", economy.levels.value);
+        write(x, lift.floor - 62, (count) => `+${Math.round(count * worth)}€`, "#ffe27a", `sold ${ore}`);
+      },
+      ladder: ({ x, y }) => throwBits(x, y, { count: 4, colours: ["#d79a55", "#8a5a30"], speed: 50, size: 2, life: 0.3 }),
+      creditLadder: ({ x, y, price }) => write(x, y - 20, `+${price}€ debt`, "#ff7a6a"),
+      jump: (_, { miner }) => dust(centreOf(miner).x, miner.position.y + miner.size.height, 3),
+      land({ x, y }) {
+        dust(x, y - 2, 7);
+        shake = Math.max(shake, 1);
+      },
+      grubBite: ({ x, y }) => throwBits(x, y, { count: 5, colours: ["#c9a06a", "#ffdf5a"], speed: 50, size: 2 }),
+      grubHit: ({ x, y }) => throwBits(x, y, { count: 6, colours: ["#ffe9b8", "#e0a96a"], speed: 90, size: 2 }),
+      grubPop({ x, y }) {
+        throwBits(x, y, { count: 24, colours: ["#ffe9b8", "#ffd84a", "#e84a4a", "#ffffff"], speed: 170, size: 4, life: 0.8 });
+        write(x, y - 18, "POP!", "#ffd84a");
+        shake = Math.max(shake, 3);
+      },
+      caught({ x, y, lost }) {
+        // Paper everywhere: he brought forms.
+        throwBits(x, y, { count: 20, colours: ["#fff8e0", "#d8d0b8", "#7fe8dc"], speed: 130, size: 4, life: 1.1, gravity: 160 });
+        write(x, y - 34, lost > 0 ? `-${lost} seized` : "Nothing to seize?!", "#7fe8dc");
+        shake = Math.max(shake, 5);
+      },
+      crumble: ({ x, y }) => throwBits(x, y, { count: 6, colours: ["#b9a184", "#8f7a62"], speed: 16, up: 0, size: 2, life: 0.9, gravity: 220 }),
+      rockfall({ x, y, hurts }) {
+        throwBits(x, y, { count: 10, colours: ["#8f7a62", "#5d4c40", "#b9a184"], speed: 110, size: 3 });
+        if (hurts) {
+          write(x, y - 26, "Bonk!", "#ffb36a");
+        }
+        shake = Math.max(shake, hurts ? 4 : 1.5);
+      },
+    };
+
+    return {
+      clear() {
+        particles = [];
+        texts = [];
+        shake = 0;
+      },
+      react(events, shift) {
+        for (const event of events) {
+          REACTIONS[event.type]?.(event, shift);
+        }
+      },
+      update(seconds) {
+        shake = Math.max(0, shake - SHAKE_FADE * seconds);
+        for (const particle of particles) {
+          particle.age += seconds;
+          particle.vy += particle.gravity * seconds;
+          particle.x += particle.vx * seconds;
+          particle.y += particle.vy * seconds;
+        }
+        for (const text of texts) {
+          text.age += seconds;
+        }
+        particles = particles.filter((particle) => particle.age < particle.life);
+        texts = texts.filter((text) => text.age < TEXT_SECONDS);
+      },
+      // How far the picture is off this frame, in whole pixels.
+      shakeOffset: () => ({ x: Math.round(between(-shake, shake)), y: Math.round(between(-shake, shake)) }),
+      drawParticles(context, art) {
+        for (const { x, y, size, age, life, colour, lump, look } of particles) {
+          if (lump) {
+            drawLump(context, art, lump, look, x, y);
+            continue;
+          }
+          const now = age > life * 0.65 ? Math.max(1, size - 2) : size; // shrinks instead of turning see-through
+          context.fillStyle = colour;
+          context.fillRect(Math.round(x - now / 2), Math.round(y - now / 2), now, now);
+        }
+      },
+      // Rises quickly, then hangs still long enough to read.
+      drawTexts(context) {
+        for (const { x, y, text, colour, age } of texts) {
+          const lift = Math.round(22 * (1 - (1 - Math.min(1, age / 0.5)) ** 2));
+          PocketMiner.drawText(context, text, Math.round(x), Math.round(y) - lift, { color: colour, align: "center" });
+        }
+      },
+    };
+  }
+
+  Object.assign(PocketMiner, { ORE_COLOURS, createEffects });
+})();

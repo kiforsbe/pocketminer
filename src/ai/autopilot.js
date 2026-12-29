@@ -1,17 +1,23 @@
 "use strict";
 
+// The AI miner. It plays through the same controls as a person and gets no
+// special powers. It runs the demo behind the title screen, and it is the
+// simulated player in the tests, so changes to the rules are tested by playing.
+//
+// How it thinks: explore every block nearby (pathfinding.js), pick the ore that
+// earns most per second, follow the path there, and go home in time.
 (() => {
   const { BLOCK, NO_CONTROLS, ORES, QUARTER, SIREN_SECONDS, STEP, bagCount, bagSize, cellKey, centreOf, exploreFrom, inLift, inShaft, pathTo } = PocketMiner;
 
-  const THINK_EVERY = 0.3;
+  const THINK_EVERY = 0.3; // seconds; exploring is too slow for every step
   const KEEP_PLAN = 2.5; // changing plans too often looks nervous and gets nowhere
-  const HOME_MARGIN = 5;
-  const HOME_SAFETY = 1.35;
-  const STUCK_SECONDS = 0.9;
-  const WRIGGLE_SECONDS = 0.45;
+  const HOME_MARGIN = 5; // seconds to spare on the way home
+  const HOME_SAFETY = 1.35; // the way home always takes longer than planned
+  const STUCK_SECONDS = 0.9; // without moving or digging
+  const WRIGGLE_SECONDS = 0.45; // of random struggling to get loose
 
-  // Plays through the same controls as a person. It runs the demo behind the
-  // title screen, and it is the simulated player in the tests.
+  // What the AI remembers between steps. path is a list of { column, row }; goal is
+  // its last one; planAge, thinkIn, stillFor and wriggle are seconds.
   function createAutopilot() {
     return {
       mood: "looking", // "looking", "digging" or "home"; the demo's speech bubbles read it
@@ -20,8 +26,11 @@
     };
   }
 
+  // Controls with only these buttons pressed.
   const press = (controls) => ({ ...NO_CONTROLS, ...controls });
 
+  // The AI's controls for this step, ready for updateShift. Changes `pilot`. At home
+  // it waits until the bag is empty, and ends the shift itself once the siren sounds.
   function autopilotControls(pilot, shift) {
     pilot.thinkIn -= STEP;
     pilot.planAge += STEP;
@@ -36,6 +45,7 @@
     return follow(pilot, shift);
   }
 
+  // The block his feet are in.
   function cellOf({ position, size }) {
     return {
       column: Math.floor((position.x + size.width / 2) / BLOCK),
@@ -43,8 +53,10 @@
     };
   }
 
+  // A rough walking time for places the search did not reach.
   const guessSeconds = (from, to) => Math.abs(from.column - to.column) * 0.8 + Math.abs(from.row - to.row) * 0.5;
 
+  // Decides between digging and going home, and plans the way.
   function think(pilot, shift) {
     const { mine, miner, timeLeft } = shift;
     const here = cellOf(miner);
@@ -59,6 +71,7 @@
     const search = exploreFrom(shift, here);
     const homeSeconds = search.cost.get(cellKey(mine, lift)) ?? guessSeconds(here, lift);
     const goHome = pilot.mood === "home" || count >= bagSize(shift) || timeLeft < homeSeconds * HOME_SAFETY + HOME_MARGIN;
+    // A good enough plan is finished first, unless it is suddenly time to go home.
     const keepsPlan = pilot.path.length > 0 && pilot.planAge < KEEP_PLAN && goHome === (pilot.mood === "home");
     if (keepsPlan) {
       return;
@@ -79,7 +92,7 @@
       }
       const cell = { column: key % mine.columns, row: Math.floor(key / mine.columns) };
       const back = guessSeconds(cell, liftCell);
-      const tooDeep = cell.row - liftCell.row > ladders + 3;
+      const tooDeep = cell.row - liftCell.row > ladders + 3; // no way back up without going into debt
       if (tooDeep || seconds + back * HOME_SAFETY + HOME_MARGIN > timeLeft) {
         continue;
       }
@@ -96,6 +109,7 @@
     return best;
   }
 
+  // Wriggles left and right in turn when nothing has happened for a while.
   function noticeBeingStuck(pilot, { position, digger }) {
     const moved = Math.hypot(position.x - pilot.lastPosition.x, position.y - pilot.lastPosition.y) > 3;
     const working = digger.active && digger.target;
@@ -112,6 +126,7 @@
     pilot.wriggle = Math.max(0, pilot.wriggle - STEP);
   }
 
+  // The buttons that lead to the next block of the path.
   function follow(pilot, shift) {
     const { mine, miner } = shift;
     const here = cellOf(miner);
@@ -136,7 +151,7 @@
     }
     const blocked = mine.quarters[cellKey(mine, next)] !== 0;
     if (dx !== 0) {
-      const tooLow = miner.position.y + miner.size.height > (next.row + 1) * BLOCK + 2;
+      const tooLow = miner.position.y + miner.size.height > (next.row + 1) * BLOCK + 2; // he still has to get up to this row
       return tooLow && dy <= 0 ? climb(shift, here, false) : press({ moveX: dx, aimX: dx, dig: blocked });
     }
     if (dy > 0) {
@@ -145,17 +160,19 @@
     return climb(shift, here, blocked);
   }
 
+  // Thinks again almost at once.
   function replan(pilot) {
     pilot.planAge = Infinity;
     pilot.thinkIn = Math.min(pilot.thinkIn, 0.05);
   }
 
+  // Steps to the middle of the block, so he fits through a hole or onto a ladder.
   function toMiddle({ position, size }, { column }) {
     const offset = column * BLOCK + BLOCK / 2 - (position.x + size.width / 2);
     return Math.abs(offset) > 5 ? Math.sign(offset) * 0.5 : 0;
   }
 
-  // Up is a ladder, one piece at a time.
+  // Up is a ladder, one piece at a time; rock above is dug away first.
   function climb({ miner }, here, blocked) {
     const moveX = toMiddle(miner, here);
     return blocked

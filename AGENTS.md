@@ -1,0 +1,51 @@
+# For coding assistants
+
+Pocket Miner is a comic incremental digging game in plain JavaScript on one canvas. It runs by double-clicking `index.html`. The rebuilt game is on branch `prototype/escape`; the old one is on `main`.
+
+## Read first
+
+- [DEVELOPERS.md](DEVELOPERS.md): how to run, test and extend it, with recipes
+- [docs/architecture.md](docs/architecture.md): how the parts fit together
+- [docs/game-design.md](docs/game-design.md): the rules, all numbers, and how to tune them
+- [docs/art-guide.md](docs/art-guide.md): sizes, frames and rules for pictures
+- [docs/plan.md](docs/plan.md): where the game is going
+
+## Commands
+
+```powershell
+node --test                            # everything
+node --test tests/game/shift.test.js   # one file; do this while working
+```
+
+Nothing needs to be installed or built. Open `index.html` to play.
+
+## Firm rules
+
+**Code**
+
+- Document the code well. Every file starts with a comment on what it is for and what it must not do. Exported functions say what they do, take and return. Other comments say *why*, never repeat the code.
+- No build step, no modules, no `fetch`, no `getImageData`. The game must run from `file://`. Every script shares the global `PocketMiner`.
+- A script may not touch `document`, `window` or `Image` while it loads, only inside functions. `src/main.js` is the one exception. The tests load the rest in Node.
+- Add new scripts to `index.html`, after everything they use.
+- Entities are plain objects made of components, and systems are functions. No inheritance.
+- The rules in `src/game/` never draw or play sound. They emit events.
+- In the rules use `shift.random`, never `Math.random`.
+
+**Game**
+
+- Everything is drawn on the canvas. No HTML user interface.
+- Gamepad first, but everything must also work with keyboard and mouse.
+- Keep it funny, and never end the game as a punishment.
+
+**Art**
+
+- Strict pixel grid: one art pixel is one picture pixel, solid or fully transparent. Never scale or rotate by uneven amounts.
+- Never edit or regenerate `assets/tiles/terrain-atlas.png` or `terrain-atlas.af`. They are the owner's hand-made art.
+
+**Work**
+
+- Rules of the game get tests. While working, run only the tests that cover what you changed.
+- Skip the tests when only documents or comments changed.
+- Keep the documents in step with the code, above all the numbers in `docs/game-design.md`.
+- Raise `SAVE_VERSION` in `src/game/session.js` when a change moves rock or ore in saved mines. It deletes players' saves, so say so.
+- Commit at logical points with green tests. Never push unless asked.

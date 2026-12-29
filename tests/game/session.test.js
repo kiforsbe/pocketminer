@@ -1,14 +1,19 @@
+// Screens, menus, saving and the demo, played without a browser.
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { loadGame } from "../helpers/loadGame.js";
 
 const { NO_CONTROLS, STEP, createSession, updateSession, chooseInMenu, menuItems, DEMO_AFTER_SECONDS } = loadGame();
 
+// Stands in for localStorage.
 function memoryStorage() {
   const values = new Map();
   return { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => values.set(key, String(value)), removeItem: (key) => values.delete(key) };
 }
 
+// step runs one update with only the given input, wait repeats it for some seconds,
+// ids lists the buttons on the screen now.
 const NO_MENU = { x: 0, y: 0, confirm: false, confirmHeld: false, back: false };
 const step = (session, { controls = {}, menu = {}, ...rest } = {}) => updateSession(session, { controls: { ...NO_CONTROLS, ...controls }, menu: { ...NO_MENU, ...menu }, pause: false, map: false, anyPressed: false, ...rest });
 const wait = (session, seconds, input) => {
@@ -122,4 +127,42 @@ test("the demo goes on to another shift by itself and the AI miner talks", () =>
   assert.notEqual(session.shift, first);
   assert.equal(session.screen, "demo");
   assert.ok(said.size >= 4, `said ${said.size} different things`);
+});
+
+test("changing a setting never saves a half-finished shift, and works before the first game", () => {
+  const storage = memoryStorage();
+  const session = createSession({ storage, seed: 5 });
+  chooseInMenu(session, "toggle:music");
+  assert.equal(createSession({ storage }).settings.music, false);
+  chooseInMenu(session, "play");
+  step(session, { pause: true });
+  chooseInMenu(session, "toggle:sound");
+  const reopened = createSession({ storage });
+  assert.equal(reopened.settings.sound, false);
+  assert.equal(reopened.hasSave, false, "the dug mine is only saved together with its ore");
+});
+
+test("the button that closes a menu does not make the miner jump", () => {
+  const session = createSession({ storage: memoryStorage(), seed: 5 });
+  chooseInMenu(session, "play");
+  wait(session, 0.3);
+  step(session, { pause: true });
+  chooseInMenu(session, "resume");
+  step(session, { controls: { jump: true } });
+  assert.equal(session.events.some((event) => event.type === "jump"), false);
+  step(session);
+  step(session, { controls: { jump: true } });
+  assert.equal(session.events.some((event) => event.type === "jump"), true);
+});
+
+test("paying makes one sound, and the way back to the title keeps the game", () => {
+  const session = createSession({ storage: memoryStorage(), seed: 5 });
+  chooseInMenu(session, "play");
+  session.economy.money = 50;
+  session.sounds = [];
+  chooseInMenu(session, "payAll");
+  assert.deepEqual(session.sounds, ["pay"]);
+  chooseInMenu(session, "toTitle");
+  assert.equal(session.screen, "title");
+  assert.ok(session.mine);
 });

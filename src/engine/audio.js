@@ -1,10 +1,22 @@
 "use strict";
 
+// Plays sound effects and one piece of music at a time.
+//
+// Uses plain <audio> elements and never fetch or Web Audio buffers: browsers
+// block those when the page is opened as a file. A sound that cannot play is
+// skipped silently, because sound must never stop the game.
 (() => {
+  // Copies of each sound, so quick repeats overlap instead of cutting each other off.
   const VOICES = 4;
   const MUSIC_VOLUME = 0.22;
 
-  // Plain audio elements, because they also work when the page is opened as a file.
+  // `sounds` maps a name to { src, volume }. Returns:
+  //   settings            { sound, music } switches; whoever owns the options sets them
+  //   preload()           makes every element now, so the first play is not late
+  //   play(name, { rate, volume })   unknown names are ignored; rate also shifts the pitch
+  //   playMusic(name, { rate })      `name` is the start of a file in assets/loops, null for silence
+  // playMusic is meant to be called every frame: it only acts when something changed,
+  // and that is also how the music starts once the browser allows it.
   function createAudio(sounds) {
     const pools = new Map();
     const music = { name: null, element: null };

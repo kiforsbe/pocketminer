@@ -1,9 +1,13 @@
+// Lets the AI play whole shifts. This is the main guard for balance: if a new
+// player can no longer earn enough, or upgrades stop paying off, it fails here.
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { loadGame } from "../helpers/loadGame.js";
 
 const { Mine, autopilotControls, bankHaul, createAutopilot, createEconomy, createShift, updateShift } = loadGame();
 
+// Plays one shift to the end. travelled is in pixels, income in euros.
 function playShift(mine, economy, seed) {
   const shift = createShift({ mine, economy, seed });
   const pilot = createAutopilot();
@@ -18,7 +22,7 @@ function playShift(mine, economy, seed) {
 
 test("the AI miner digs up ore and usually makes it home", () => {
   const results = [];
-  for (let seed = 1; seed <= 12; seed += 1) {
+  for (let seed = 1; seed <= 12; seed += 1) { // several mines, so one lucky or unlucky one decides nothing
     results.push(playShift(new Mine({ seed }), createEconomy(), seed));
   }
   const home = results.filter((result) => result.reason === "home").length;

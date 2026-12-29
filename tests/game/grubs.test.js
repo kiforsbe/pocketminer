@@ -1,9 +1,12 @@
+// Grubs: crawling, eating and popping.
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { loadGame } from "../helpers/loadGame.js";
 
 const { Mine, GRUB_BONUS, NO_CONTROLS, STEP, createEconomy, createGrub, createShift, grubSystem, popGrub, updateShift } = loadGame();
 
+// A closed cave ten blocks wide in solid topsoil: columns 22 to 31, row 20.
 function cave() {
   const mine = new Mine({ seed: 4 });
   for (let row = 18; row < 24; row += 1) {

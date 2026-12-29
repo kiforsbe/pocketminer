@@ -1,0 +1,186 @@
+# Architecture
+
+How Pocket Miner is put together. For step-by-step recipes see [DEVELOPERS.md](../DEVELOPERS.md), for the rules and numbers [game-design.md](game-design.md).
+
+## Overview
+
+```mermaid
+flowchart LR
+  engine["engine<br>input, screen, sound,<br>random numbers, entities"]
+  game["game<br>rules, mine, money,<br>shifts, menus, saving"]
+  ai["ai<br>the miner who<br>plays the demo"]
+  render["render<br>everything you see"]
+  main["main.js<br>the loop"]
+  engine --> game --> ai --> render --> main
+```
+
+Each part may use what is to its left. There is one exception: `game/session.js` runs the demo, so it uses `ai` and is loaded after it.
+
+| Folder | Job | Must not |
+| --- | --- | --- |
+| `src/engine/` | Things any game needs | Know anything about mining |
+| `src/game/` | What happens and what it costs | Draw or touch the page |
+| `src/game/systems/` | One rule each: walking, digging, the siren... | Keep data of their own |
+| `src/ai/` | Plays through the same controls as a person | Cheat |
+| `src/render/` | Draws the current state | Change the rules' data |
+| `src/main.js` | Connects it all to the browser | Contain rules |
+
+`game/feedback.js` is the link to the ears and hands: it turns events into sound, music and rumble.
+
+## The loop
+
+```mermaid
+flowchart TD
+  input["input.poll<br>gamepad, keyboard, mouse"] --> session["updateSession<br>which screen is it?"]
+  session -->|on a menu| menu["choose, buy, pay"]
+  session -->|in a shift| shift["updateShift<br>ten systems in order"]
+  shift --> events["events<br>hit, collect, siren..."]
+  menu --> sounds["menu sounds"]
+  events --> feedback["feedback<br>sound, music, rumble"]
+  sounds --> feedback
+  events --> effects["effects<br>particles, words, shake"]
+  feedback --> draw["draw the world<br>and the screen on top"]
+  effects --> draw
+  draw --> show["screen.show<br>enlarge to the window"]
+```
+
+**Fixed time step.** The game always moves in steps of 1/60 second (`STEP`). `main.js` runs as many steps as real time asks for, then draws once. So the game plays the same on a 60 Hz and a 144 Hz display, and the tests give the same result every time. After a hiccup at most five steps are caught up; the rest of the time is dropped.
+
+**One small picture.** Everything is drawn into one small canvas that is enlarged by a whole number (`engine/screen.js`). Every art pixel therefore has the same size. At 1920 × 1080 the picture is 960 × 540, doubled.
+
+## Screens
+
+`session.screen` says what is showing. All changes happen in `game/session.js`.
+
+```mermaid
+stateDiagram-v2
+  [*] --> title
+  title --> shift: Play, Continue, New game
+  title --> options: Options
+  options --> title: Back
+  title --> demo: 30 s without input
+  demo --> demo: shift over, next one
+  demo --> title: any button
+  shift --> pause: Pause
+  pause --> shift: Back to work
+  pause --> shift: Leave the shift
+  shift --> map: Map
+  map --> shift: Map, Pause or Back
+  shift --> result: shift over
+  result --> shop: To the shop
+  shop --> shift: Down we go!
+```
+
+"Leave the shift" sets the clock to zero. The shift then ends itself in the next step. `main.js` also pauses a shift when the window loses focus.
+
+Menus are lists of buttons with a place on the picture (`game/menus.js`). The drawing code and all input devices use the same list, so what you see is what you can press.
+
+## Entities, components, systems
+
+Everything that moves in a shift is an *entity*: a plain object. Its properties are its *components*. A *system* is a function that handles every entity with the components it needs. A thing is what it is made of; there are no classes for creatures and no inheritance.
+
+| Component | Miner | Grub | Nugget | Bailiff | Loose rock |
+| --- | :-: | :-: | :-: | :-: | :-: |
+| `position` | ● | ● | ● | ● | ● |
+| `velocity` | ● | ● | ● | | ● |
+| `size`, `contact` | ● | ● | | | |
+| `controls`, `walker`, `digger`, `bag` | ● | | | | |
+| `health`, `grub` | | ● | | | |
+| `nugget` | | | ● | | |
+| `bailiff` | | | | ● | |
+| `looseRock` | | | | | ● |
+
+The systems run in this order, once per step (`SYSTEMS` in `game/shift.js`):
+
+| System | Works on | Does |
+| --- | --- | --- |
+| `clockSystem` | the shift | Counts down, sounds the siren, wakes the Bailiff |
+| `ladderSystem` | the miner | Places ladders |
+| `movementSystem` | `controls` + `walker` | Walking, jumping, climbing, the lift |
+| `diggingSystem` | `controls` + `digger` | Aims and swings the pick |
+| `grubSystem` | `grub` | Crawls and eats |
+| `nuggetSystem` | `nugget`, and those with a `bag` | Bounces, floats, gets collected |
+| `unloadSystem` | `bag` + `contact` | Empties the bag in the lift |
+| `bailiffSystem` | `bailiff`, and the miner | Chases and catches |
+| `looseRockSystem` | `looseRock`, and the miner | Loosens rocks and drops them |
+| `sightSystem` | the miner | Puts what the lamp shows on the map |
+
+The contents of each component are described where it is made: `createMiner` in `shift.js`, `createGrub` in `grubs.js`, and so on.
+
+The mine itself is not an entity. It is one object with arrays (`game/mine.js`), because it has 34,560 blocks and lives longer than a shift.
+
+## Coordinates and units
+
+- **Pixels**: positions and sizes, in art pixels. x grows to the right, y grows *downwards*. `position` is the top left corner of a body. Nuggets, the Bailiff and loose rocks have no `size`; their position is the point itself.
+- **Blocks** `(column, row)`: 32 pixels. Carry rock, ore and ladders. Row 0 is right under the grass.
+- **Quarters** `(qx, qy)`: 16 pixels, four per block. This is what gets dug.
+- **Time** is in seconds, speed in pixels per second.
+- **Money** is in euros.
+
+The mine is 192 blocks wide and 180 deep. The lift shaft is two blocks wide, in the middle.
+
+## Events
+
+The rules never play a sound or throw a particle. They leave a note, such as
+
+```js
+shift.emit("grubPop", { ...at, count: ores.length });
+```
+
+`feedback.js` decides how that sounds and feels, `render/effects.js` how it looks, and `ai/demo.js` whether the miner has something to say. All events and their fields are listed at the top of `game/shift.js`. The list is emptied at the start of every step.
+
+## Saving
+
+The save is one JSON text in the browser's `localStorage` under `pocket-miner`:
+
+```js
+{ version, economy, settings, mine: { seed, columns, rows, liftStop, blocks } }
+```
+
+The rock is not stored. It is built again from the seed. `blocks` has one letter per block for what has changed: which quarters are left, whether there is a ladder, whether it is on the map. That makes about 35 KB.
+
+It is written after every shift, purchase, payment and changed setting. A save that cannot be read counts as no save. What to do when the format changes is in [DEVELOPERS.md](../DEVELOPERS.md#saves).
+
+## Why plain scripts?
+
+The game must start with a double-click on `index.html`, without a server. A page opened like that (`file://`) is restricted by the browser:
+
+- **No modules and no `fetch`.** Both are blocked. So every file is an ordinary script, wrapped in a function, that adds its public functions to one global object, `PocketMiner`. Sounds are plain `<audio>` elements.
+- **No `getImageData`.** Once a picture file has been drawn on a canvas, the browser refuses to read that canvas back. Everything must be done by drawing.
+
+`tests/game/files.test.js` checks this.
+
+The price is that order matters: a script can only use what was loaded before it. The order in `index.html` is:
+
+1. `engine/`
+2. `game/`: blocks, generate, mine, economy
+3. `game/systems/`: collision first, as it holds `STEP` and the helpers for bodies
+4. `game/shift.js`
+5. `ai/`
+6. `game/menus.js`, `game/session.js`, `game/feedback.js`
+7. `render/`: art, then `ui/`, then the parts of the world, then `world.js`
+8. `main.js`
+
+## Drawing
+
+| File in `src/render/` | Draws |
+| --- | --- |
+| `art.js` | Nothing; loads the pictures and lists them |
+| `terrain.js` | Rock, ore, ladders and cracks, kept in painted chunks |
+| `light.js` | Darkness and lamps |
+| `surface.js` | Sky, trees, grass, the tower over the shaft |
+| `characters.js` | Miner, Bailiff, grubs, nuggets, lift |
+| `effects.js` | Particles, floating words, screen shake |
+| `world.js` | Moves the camera and puts all of the above together |
+| `ui/font.js`, `ui/panels.js` | Letters, panels, buttons |
+| `ui/hud.js`, `ui/map.js`, `ui/screens.js` | The display during a shift, the map, all other screens |
+
+Pictures load while the game already runs, so drawing code asks `art.ready(name)` first.
+
+## Testing
+
+Tests use Node's own test runner and need no packages.
+
+`tests/helpers/loadGame.js` reads the list of scripts from `index.html` and runs them in that order, without `main.js`. A forgotten or misplaced script therefore fails every test at once. It also means no script may use the page while it is being loaded.
+
+The tests play the game: they build a small mine, hold some buttons for some seconds, and look at what happened. The AI miner plays whole shifts to check the balance. [game-design.md](game-design.md#what-the-tests-guard) lists which test guards what.

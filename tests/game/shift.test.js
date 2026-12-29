@@ -1,9 +1,13 @@
+// The rules of a shift: moving, digging, ladders, the lift, the siren and the
+// end. Most tests build a small hole in solid ground and hold some buttons.
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { loadGame } from "../helpers/loadGame.js";
 
 const { Mine, QUARTER, NO_CONTROLS, SIREN_SECONDS, STEP, createEconomy, createShift, updateShift, addToBag, bagCount, bagSize, inLift } = loadGame();
 
+// `open` lists [column, row] blocks to empty.
 function newShift({ levels = {}, open = [] } = {}) {
   const mine = new Mine({ seed: 4 });
   // Plain solid topsoil everywhere except the shaft, so every test starts the same.
@@ -22,6 +26,8 @@ function newShift({ levels = {}, open = [] } = {}) {
   return createShift({ mine, economy, seed: 1 });
 }
 
+// Holds `controls` for some seconds and returns all events. A function gets
+// (shift, step) and may change its mind every step.
 function run(shift, seconds, controls = {}) {
   const events = [];
   for (let step = 0; step < seconds / STEP; step += 1) {
@@ -30,8 +36,9 @@ function run(shift, seconds, controls = {}) {
   return events;
 }
 
+// Stands the miner on the floor of a block. 32 is a block, 28 the miner's height.
 const place = (shift, column, row) => {
-  shift.miner.position = { x: column * 32 + 8, y: row * 32 + 32 - shift.miner.size.height };
+  shift.miner.position = { x: column * 32 + 10, y: row * 32 + 32 - shift.miner.size.height };
   shift.miner.velocity = { x: 0, y: 0 };
 };
 
@@ -76,6 +83,7 @@ test("a single leftover quarter is stepped over without jumping", () => {
   assert.ok(shift.miner.position.x > (left + 10) * 32, "walked past it");
 });
 
+// Pixels a jump reaches at a level of the jump upgrade, holding the button this long.
 function jumpHeight(level, hold = 0.6) {
   const { left } = newShift().mine.shaft;
   const open = [];
@@ -117,6 +125,7 @@ test("without gloves he cannot jump off walls", () => {
   assert.ok(shift.miner.position.y > 11 * 32, "still at the bottom");
 });
 
+// A one-block-wide hole of this depth with a short tunnel at its top.
 function pit(depth) {
   const { left } = newShift().mine.shaft;
   const open = [];
@@ -133,7 +142,7 @@ test("holding the ladder button and up builds a ladder and climbs it", () => {
   place(shift, column, 12);
   const before = shift.ladders;
   run(shift, 4, { ladder: true, moveY: -1 });
-  assert.ok(shift.miner.position.y + 28 <= (top + 1) * 32, "climbed to the top");
+  assert.ok(shift.miner.position.y + shift.miner.size.height <= (top + 1) * 32, "climbed to the top");
   assert.ok(shift.ladders < before && shift.ladders >= before - 6, `used ${before - shift.ladders}`);
   assert.equal(shift.mine.hasLadder(column, 12), true);
 });
@@ -146,9 +155,9 @@ test("a ladder can be climbed down, stood on, and used again next shift", () => 
   }
   place(shift, column, 8);
   run(shift, 0.6);
-  assert.equal(shift.miner.position.y + 28, 9 * 32, "stands on the top of the ladder");
+  assert.equal(shift.miner.position.y + shift.miner.size.height, 9 * 32, "stands on the top of the ladder");
   run(shift, 2, { moveY: 1 });
-  assert.equal(shift.miner.position.y + 28, 13 * 32, "climbed down");
+  assert.equal(shift.miner.position.y + shift.miner.size.height, 13 * 32, "climbed down");
   const saved = Mine.fromSave(JSON.parse(JSON.stringify(shift.mine.toSave())));
   assert.equal(saved.hasLadder(column, 10), true);
 });
@@ -161,7 +170,7 @@ test("when his ladders run out the bank supplies more, on the mortgage", () => {
   const owed = shift.economy.mortgage;
   const events = run(shift, 5, { ladder: true, moveY: -1 });
   assert.equal(shift.ladders, 0);
-  assert.ok(shift.miner.position.y + 28 <= (top + 1) * 32, "he is never stuck in a hole");
+  assert.ok(shift.miner.position.y + shift.miner.size.height <= (top + 1) * 32, "he is never stuck in a hole");
   const onCredit = events.filter((event) => event.type === "creditLadder");
   assert.ok(onCredit.length >= 3);
   assert.equal(shift.economy.mortgage, owed + onCredit.reduce((sum, event) => sum + event.price, 0));
@@ -241,6 +250,8 @@ test("the lift carries the miner up and down the shaft", () => {
   assert.equal(inLift(shift, shift.miner), true);
 });
 
+// Random buttons for whole shifts. The strange numbers only shuffle them, in a way
+// that can be repeated.
 test("nothing ever ends up inside solid rock", () => {
   for (let seed = 1; seed <= 6; seed += 1) {
     const mine = new Mine({ seed });
@@ -281,6 +292,7 @@ test("gloves let him cling to the wall while digging into it, so side tunnels ca
   }
   const shift = newShift({ open, levels: { gloves: 1 } });
   place(shift, left + 8, 6);
+  shift.miner.position.x = (left + 9) * 32 - shift.miner.size.width; // already against the wall
   const start = shift.miner.position.y;
   run(shift, 1.2, { moveX: 1, dig: true });
   assert.ok(shift.miner.position.y - start < 32, `slid ${shift.miner.position.y - start}px`);
@@ -303,5 +315,29 @@ test("the shaft's ladder ends at the bottom of the shaft", () => {
   shift.ladders = 0;
   place(shift, left, bottom + 4);
   run(shift, 2, { moveY: -1 });
-  assert.equal(shift.miner.position.y + 28, (bottom + 5) * 32, "nothing to climb down there");
+  assert.equal(shift.miner.position.y + shift.miner.size.height, (bottom + 5) * 32, "nothing to climb down there");
+});
+
+test("only his body collides: he fits through a gap of half a block", () => {
+  const shift = newShift();
+  const column = shift.mine.shaft.left + 8;
+  shift.mine.quarters[shift.mine.indexOf(column, 5)] = 0;
+  shift.mine.quarters[shift.mine.indexOf(column, 6)] = 0b1010; // the right half is still rock
+  shift.mine.quarters[shift.mine.indexOf(column, 7)] = 0b1010;
+  shift.miner.position = { x: column * 32 + 2, y: 6 * 32 - shift.miner.size.height };
+  run(shift, 1);
+  assert.ok(shift.miner.position.y > 7 * 32, `stuck at ${shift.miner.position.y / 32}`);
+});
+
+test("digging down clears whole blocks, so a ladder always fits", () => {
+  const { left } = newShift().mine.shaft;
+  const column = left + 8;
+  const shift = newShift({ levels: { power: 10 }, open: [[column, 5]] });
+  // He starts far to one side, hanging over the block next door.
+  shift.mine.quarters[shift.mine.indexOf(column + 1, 5)] = 0;
+  shift.miner.position = { x: column * 32 + 24 - 6, y: 6 * 32 - shift.miner.size.height };
+  run(shift, 5, { moveY: 1, dig: true });
+  assert.ok(shift.miner.position.y > 7 * 32);
+  assert.equal(shift.mine.quarters[shift.mine.indexOf(column, 6)], 0);
+  assert.equal(shift.mine.quarters[shift.mine.indexOf(column + 1, 6)], 15, "the block next door is untouched");
 });

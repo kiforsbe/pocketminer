@@ -1,18 +1,32 @@
 "use strict";
 
+// Money, upgrades and the mortgage: plain functions on one plain object, which
+// is saved as it is. Nothing here knows about screens or shifts. The numbers and
+// how to tune them are explained in docs/game-design.md.
 (() => {
   const { ORES } = PocketMiner;
 
-  const STARTING_MORTGAGE = 15000;
-  const PAYMENT_EVERY = 5;
-  const FIRST_PAYMENT = 40;
-  const PAYMENT_GROWTH = 3;
-  const PRICE_GROWTH = 1.15;
-  const MILESTONES = [10, 25, 50];
-  const BELONGINGS = ["lamp", "trousers"];
+  const STARTING_MORTGAGE = 15000; // euros
+  const PAYMENT_EVERY = 5; // shifts
+  const FIRST_PAYMENT = 40; // euros; about one careful first shift
+  const PAYMENT_GROWTH = 3; // each payment asks three times the last
+  const PRICE_GROWTH = 1.15; // the usual growth of incremental games; upgrades may set their own
+  const MILESTONES = [10, 25, 50]; // levels that double an effect, so there is always a next goal
+  const BELONGINGS = ["lamp", "trousers"]; // what the Bailiff takes, in this order
 
   const doublings = (level) => 2 ** MILESTONES.filter((milestone) => level >= milestone).length;
 
+  // What the shop sells, in shop order (the icons picture uses the same order).
+  //   label, joke   shown on the card
+  //   basePrice     euros for the first level
+  //   growth        price factor per level, PRICE_GROWTH if left out
+  //   maxLevel      last level, endless if left out
+  //   effect(level) the value the rules use; level 0 is the start of the game
+  //   show(value)   that value in words for the card
+  // The keys are stored in saves: never rename one.
+  // Units of effect: power = digging power per swing, speed = swings per second,
+  // bag = nuggets, value = price factor, boots = pixels per second, jump = pixels,
+  // time = seconds, lift = index into LIFT_STOPS.
   const UPGRADES = Object.freeze({
     power: { label: "Pick power", joke: "Hit it. But more.", basePrice: 8, effect: (level) => 10 * (1 + level * 0.25) * doublings(level), show: (value) => `${Math.round(value)} per swing` },
     speed: { label: "Swing speed", joke: "Coffee, mostly.", basePrice: 14, maxLevel: 40, effect: (level) => 3 * (1 + level * 0.06), show: (value) => `${value.toFixed(1)} swings a second` },
@@ -26,25 +40,31 @@
     lift: { label: "Lift depth", joke: "Going down?", basePrice: 60, growth: 3.4, maxLevel: 8, effect: (level) => level, show: (value) => `stop ${value + 1}` },
   });
 
+  // A new game. New fields need a value here: saves from before they existed get it
+  // from this function when they are loaded.
   function createEconomy() {
     return {
       money: 0,
-      totalEarned: 0,
+      totalEarned: 0, // euros ever banked, never goes down
       levels: Object.fromEntries(Object.keys(UPGRADES).map((id) => [id, 0])),
-      mortgage: STARTING_MORTGAGE,
-      arrears: 0,
-      paymentsAsked: 0,
+      mortgage: STARTING_MORTGAGE, // euros still owed
+      arrears: 0, // euros of missed payments
+      paidAhead: 0, // euros already paid towards bills that are not due yet
+      paymentsAsked: 0, // decides how big the next payment is
       shiftsUntilPayment: PAYMENT_EVERY,
-      repossessed: [],
+      repossessed: [], // belongings the Bailiff holds now
       shiftsWorked: 0,
-      depthRecord: 0,
+      depthRecord: 0, // block rows
     };
   }
 
+  // The value of an upgrade at a level, in the units listed above.
   const effectOf = (id, level) => UPGRADES[id].effect(level);
+  // Euros to go from `level` to the next.
   const priceOf = (id, level) => Math.ceil(UPGRADES[id].basePrice * (UPGRADES[id].growth ?? PRICE_GROWTH) ** level);
   const isMaxed = (economy, id) => economy.levels[id] >= (UPGRADES[id].maxLevel ?? Infinity);
 
+  // Buys one level. Returns false, and changes nothing, if it is sold out or too dear.
   function buyUpgrade(economy, id) {
     const price = priceOf(id, economy.levels[id]);
     if (isMaxed(economy, id) || economy.money < price) {
@@ -55,6 +75,8 @@
     return true;
   }
 
+  // Sells a haul of { ore: count } and adds the money. Returns { lines: [{ ore,
+  // count, money }], total } for the result screen.
   function bankHaul(economy, haul) {
     const haggling = effectOf("value", economy.levels.value);
     const lines = Object.entries(haul)
@@ -66,10 +88,14 @@
     return { lines, total };
   }
 
+  // Pays off up to `amount`, limited to what there is and what is owed. Returns what
+  // was really paid. Clearing the arrears brings the belongings back at once, and what
+  // is left over counts towards the next bills.
   function payMortgage(economy, amount) {
     const paid = Math.max(0, Math.min(Math.floor(amount), economy.money, economy.mortgage));
     economy.money -= paid;
     economy.mortgage -= paid;
+    economy.paidAhead += Math.max(0, paid - economy.arrears);
     economy.arrears = Math.min(Math.max(0, economy.arrears - paid), economy.mortgage);
     if (economy.arrears === 0) {
       economy.repossessed = [];
@@ -77,12 +103,18 @@
     return paid;
   }
 
+  const regularPayment = (economy) => FIRST_PAYMENT * PAYMENT_GROWTH ** economy.paymentsAsked;
+
+  // What the bank wants next time: the arrears plus the regular payment, less what was
+  // paid ahead. 0 when the next bill is already covered.
   function nextPayment(economy) {
-    return Math.min(economy.mortgage, economy.arrears + FIRST_PAYMENT * PAYMENT_GROWTH ** economy.paymentsAsked);
+    return Math.min(economy.mortgage, economy.arrears + Math.max(0, regularPayment(economy) - economy.paidAhead));
   }
 
   // Runs once after every shift. Missing a payment never ends the game: the
   // Bailiff takes a belonging instead, and brings it back once you catch up.
+  // Returns { due: false }, { due, missed: false, paid } or { due, missed: true,
+  // amount, taken }; `taken` is null when there is nothing left to take.
   function settlePayment(economy) {
     if (economy.mortgage <= 0) {
       return { due: false };
@@ -93,11 +125,15 @@
     }
     economy.shiftsUntilPayment = PAYMENT_EVERY;
     const amount = nextPayment(economy);
+    const stillAhead = Math.max(0, economy.paidAhead - regularPayment(economy));
     economy.paymentsAsked += 1;
     if (economy.money >= amount) {
-      return { due: true, missed: false, paid: payMortgage(economy, amount) };
+      const paid = payMortgage(economy, amount);
+      economy.paidAhead = stillAhead; // this was the bill itself, nothing extra
+      return { due: true, missed: false, paid };
     }
-    economy.arrears = amount;
+    economy.paidAhead = stillAhead;
+    economy.arrears = amount; // already includes the old arrears, see nextPayment
     const taken = BELONGINGS.find((belonging) => !economy.repossessed.includes(belonging)) ?? null;
     if (taken) {
       economy.repossessed.push(taken);
@@ -105,7 +141,9 @@
     return { due: true, missed: true, amount, taken };
   }
 
-  // The bank is happy to lend a ladder. It grows dearer with the depth of the lift.
+  // The bank is happy to lend a ladder, so nobody is ever stuck in a hole. It grows
+  // dearer with the depth of the lift, or it would soon cost nothing. Returns the
+  // price. With the mortgage paid off it comes out of your own money, down to zero.
   function chargeLadder(economy) {
     const price = 2 * 3 ** economy.levels.lift;
     if (economy.mortgage > 0) {

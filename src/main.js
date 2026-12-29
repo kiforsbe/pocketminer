@@ -1,1 +1,121 @@
 "use strict";
+
+// Starts the game and keeps it running: reads the controls, moves the game on
+// in fixed steps, lets it be heard and felt, and draws the result.
+(() => {
+  const { SOUNDS, STEP, createArt, createAudio, createFeedback, createInput, createScreen, createSession, createWorldView, centreOf, drawHud, drawMapScreen, drawScreen, drawSpeechBubble, updateSession } = PocketMiner;
+
+  const MOST_STEPS = 5; // after a hiccup, skip time rather than race to catch up
+  const DRAWN_OVER_WORLD = Object.freeze(["shift", "demo", "pause", "result", "map"]);
+
+  const canvas = document.getElementById("game");
+  const screen = createScreen(canvas);
+  const input = createInput(canvas);
+  const audio = createAudio(SOUNDS);
+  const art = createArt();
+  const world = createWorldView(art);
+  const feedback = createFeedback(audio);
+  const session = createSession({ storage: safeStorage() });
+  let latest = null; // the most recent state of the controls
+  let previousTime = null;
+  let waiting = 0; // seconds not yet simulated
+  let lostFocus = false;
+
+  // Some browsers forbid storage for local files. Then the game just forgets.
+  function safeStorage() {
+    try {
+      window.localStorage.getItem("test");
+      return window.localStorage;
+    } catch {
+      return { getItem: () => null, setItem() {} };
+    }
+  }
+
+  // Browsers only allow full screen right after a key press or click.
+  function toggleFullScreen() {
+    const change = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.({ navigationUI: "hide" });
+    change?.catch?.(() => {}); // a gamepad press does not count as permission everywhere
+  }
+
+  // While the mouse button is down he digs where the mouse points.
+  function aimWithMouse(controls, mouse) {
+    if (!mouse.down || session.screen !== "shift" || !session.camera) {
+      return controls;
+    }
+    const { x, y } = centreOf(session.shift.miner);
+    return { ...controls, aimX: session.camera.x + mouse.x - x, aimY: session.camera.y + mouse.y - y };
+  }
+
+  function step() {
+    latest = input.poll(STEP);
+    const mouse = { ...latest.mouse, ...screen.toPicture(latest.mouse.x, latest.mouse.y) };
+    const pause = latest.pause || (lostFocus && session.screen === "shift");
+    lostFocus = false;
+    updateSession(session, { ...latest, pause, controls: aimWithMouse(latest.controls, mouse), mouse: latest.usesMouse ? mouse : null });
+    if (session.sounds.includes("fullScreen")) {
+      toggleFullScreen();
+    }
+    feedback.update(session, latest.gamepad, STEP);
+    world.update(session, STEP);
+  }
+
+  function draw(seconds) {
+    const { context } = screen;
+    const details = { session, art, device: input.device, time: session.time };
+    context.imageSmoothingEnabled = false;
+    if (DRAWN_OVER_WORLD.includes(session.screen)) {
+      world.draw(context, session, seconds);
+    }
+    if (session.screen === "shift" || session.screen === "demo") {
+      drawHud(context, details);
+      drawSpeech(context);
+    } else if (session.screen === "map") {
+      drawMapScreen(context, details);
+    } else {
+      drawScreen(context, details);
+    }
+    canvas.style.cursor = session.screen === "shift" && input.device === "gamepad" ? "none" : "crosshair";
+    screen.show();
+  }
+
+  // In the demo the characters talk. The bubble follows whoever is speaking.
+  function drawSpeech(context) {
+    const { speech, shift, camera, picture } = session;
+    if (session.screen !== "demo" || !speech) {
+      return;
+    }
+    const heads = { miner: () => centreOf(shift.miner), bailiff: () => shift.entities.first("bailiff")?.position, grub: () => shift.entities.first("grub")?.position };
+    const head = heads[speech.who]();
+    if (head) {
+      drawSpeechBubble(context, speech.text, Math.round(head.x - camera.x), Math.round(head.y - camera.y) - 24, picture);
+    }
+  }
+
+  function frame(now) {
+    const seconds = previousTime === null ? 0 : (now - previousTime) / 1000;
+    previousTime = now;
+    waiting = Math.min(waiting + seconds, MOST_STEPS * STEP);
+    screen.resize();
+    Object.assign(session.picture, { width: screen.width, height: screen.height });
+    while (waiting >= STEP) {
+      waiting -= STEP;
+      step();
+    }
+    draw(Math.min(seconds, 0.1));
+    requestAnimationFrame(frame);
+  }
+
+  window.addEventListener("keydown", (event) => {
+    if (event.code === "F11" || (event.code === "Enter" && event.altKey)) {
+      event.preventDefault();
+      toggleFullScreen();
+    }
+  });
+  // Nobody should lose a shift because a message popped up.
+  window.addEventListener("blur", () => { lostFocus = true; });
+
+  audio.preload();
+  canvas.focus();
+  requestAnimationFrame(frame);
+  PocketMiner.session = session; // handy in the browser's console when debugging
+})();

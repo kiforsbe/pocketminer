@@ -1,11 +1,17 @@
 "use strict";
 
+// Builds a mine from its seed: layers, then caves, then ore.
+//
+// The same seed must always give the same mine, because saves store only the
+// seed and what was dug. Any change here (or to the order of random calls) moves
+// the ore in existing saves, so raise SAVE_VERSION in session.js with it.
 (() => {
   const { LAYERS, createRandom, layerIndexAtRow } = PocketMiner;
 
-  const SHAFT_MARGIN = 3;
+  const SHAFT_MARGIN = 3; // solid blocks kept on both sides of the shaft
 
-  // Fills an empty mine with layers, caves and ore veins, in that order.
+  // Fills an empty mine in place. Caves come before veins, because ore is only
+  // placed in blocks that are still solid.
   function generateMine(mine) {
     const random = createRandom(mine.seed);
     layRock(mine, random);
@@ -13,6 +19,8 @@
     growVeins(mine, random);
   }
 
+  // Two waves of different length bend the layer borders by about three blocks. The
+  // top rows stay flat so the ground meets the grass.
   function layRock(mine, random) {
     const waves = [random.between(0, 9), random.between(0, 9)];
     for (let column = 0; column < mine.columns; column += 1) {
@@ -23,6 +31,8 @@
     }
   }
 
+  // Empties a block, but leaves the surface, the edges of the world and the rock
+  // around the shaft alone. A cave may never open into the lift by itself.
   function openBlock(mine, column, row) {
     const nearShaft = column >= mine.shaft.left - SHAFT_MARGIN && column < mine.shaft.left + mine.shaft.width + SHAFT_MARGIN;
     if (row < 4 || row >= mine.rows - 2 || column < 2 || column >= mine.columns - 2 || nearShaft) {
@@ -31,6 +41,7 @@
     mine.quarters[mine.indexOf(column, row)] = 0;
   }
 
+  // An ellipse with three soft bumps, so caves do not look like stamped ovals.
   function carveBlob(mine, random, centreColumn, centreRow, halfWidth, halfHeight) {
     const wobble = random.between(0, 6);
     for (let row = Math.floor(centreRow - halfHeight); row <= centreRow + halfHeight; row += 1) {
@@ -44,8 +55,10 @@
     }
   }
 
+  // About one cave per 1000 blocks in each layer, each made of two overlapping
+  // blobs. Tunnels join some of the caves that lie on the same side of the shaft.
   function carveCaves(mine, random) {
-    let top = 7;
+    let top = 7; // the first cave starts below the first few rows
     for (const layer of LAYERS) {
       const bottom = Math.min(layer.toRow, mine.rows) - 4;
       if (bottom <= top) {
@@ -72,6 +85,7 @@
     }
   }
 
+  // Wanders from one cave to another, more sideways than down so it can be walked.
   function carveTunnel(mine, random, from, to) {
     let { column, row } = from;
     for (let step = 0; step < 160 && (column !== to.column || row !== to.row); step += 1) {
@@ -86,6 +100,10 @@
     }
   }
 
+  // from and to are block rows. per1000 is veins started per 1000 blocks, length the
+  // number of steps a vein grows. Ranges run on past the end of a layer on purpose:
+  // the old ore still turns up while the rock is already tougher. Veins that start
+  // below the bottom of a small mine are skipped.
   const VEINS = [
     { ore: "coal", from: 2, to: 44, per1000: 3.6, length: [7, 15] },
     { ore: "copper", from: 14, to: 60, per1000: 1.9, length: [6, 13] },
@@ -116,6 +134,8 @@
     }
   }
 
+  // Walks sideways in one direction with small steps up and down, two blocks thick
+  // in the middle. The result is a long band that is fun to follow.
   function growVein(mine, random, { ore, length }, startColumn, startRow) {
     const steps = random.whole(...length);
     const heading = random.pick([-1, 1]);
@@ -133,11 +153,13 @@
       if (random.next() < 0.72) {
         column += heading;
       } else {
-        row += random.pick([-1, 1, 1]);
+        row += random.pick([-1, 1, 1]); // down twice as often as up
       }
     }
   }
 
+  // Turns a solid block into ore. The shaft's columns stay clean all the way down,
+  // because the lift will be extended through them.
   function placeOre(mine, column, row, ore) {
     const inShaft = column >= mine.shaft.left && column < mine.shaft.left + mine.shaft.width;
     if (column < 0 || column >= mine.columns || row < 1 || row >= mine.rows || inShaft) {

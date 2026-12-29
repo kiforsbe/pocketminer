@@ -1,24 +1,29 @@
 "use strict";
 
+// The end of a shift: the clock, the siren, the Bailiff and falling rocks. It is
+// there to make the way home exciting. It may cost ore, but never the game.
 (() => {
   const { BLOCK, GRAVITY, MAX_FALL, QUARTER, STEP, centreOf, inLift, inShaft, loseHalfTheBag } = PocketMiner;
 
-  const SIREN_SECONDS = 15;
-  const COUNTDOWN_SECONDS = 5;
+  const SIREN_SECONDS = 15; // before the end, however long the shift is
+  const COUNTDOWN_SECONDS = 5; // ticking
 
+  // The Bailiff, in pixels, seconds and pixels per second. He starts slower than the
+  // miner walks and gets faster, so leaving in time works.
   const BAILIFF_START_DISTANCE = 340;
   const BAILIFF_SPEED = 48;
   const BAILIFF_ACCELERATION = 3;
   const BAILIFF_REACH = 20;
-  const BAILIFF_GLOAT_SECONDS = 2.6;
+  const BAILIFF_GLOAT_SECONDS = 2.6; // a head start before he can catch you again
   const BAILIFF_WAITS_AT = 74; // how close he comes while you are safe in the lift
 
-  const ROCK_EVERY = 1.1;
-  const ROCK_WARNING = 0.65;
-  const STUN_SECONDS = 0.35;
+  const ROCK_EVERY = 1.1; // seconds, give or take
+  const ROCK_WARNING = 0.65; // seconds of dust before it falls
+  const STUN_SECONDS = 0.35; // a stumble, not a punishment
 
   const sirenOn = (shift) => shift.timeLeft <= SIREN_SECONDS;
 
+  // Counts down. Emits siren once and tick every second at the end.
   function clockSystem(shift) {
     const before = shift.timeLeft;
     shift.timeLeft -= STEP;
@@ -31,6 +36,7 @@
   }
 
   // He comes from the side facing away from the lift, so home is always a way out.
+  // His component: { awake and gloating in seconds, facing, waiting: outside the lift }.
   function wakeBailiff({ entities, mine, miner }) {
     const side = miner.position.x < (mine.shaft.left + 1) * BLOCK ? -1 : 1;
     entities.add({
@@ -39,6 +45,8 @@
     });
   }
 
+  // Walks straight at the miner, through rock. Reaching him costs half the bag, except
+  // in the lift. Emits caught.
   function bailiffSystem(shift) {
     const { miner } = shift;
     for (const { position, bailiff } of shift.entities.with("bailiff")) {
@@ -65,6 +73,8 @@
     }
   }
 
+  // During the siren rocks come loose near the miner. They only stun; nothing is
+  // lost. Emits crumble and rockfall. Component: { warning: seconds of dust left }.
   function looseRockSystem(shift) {
     if (sirenOn(shift)) {
       shift.untilRock -= STEP;
@@ -96,13 +106,14 @@
     return Math.abs(x - position.x - size.width / 2) < 12 && y > position.y && y < position.y + size.height;
   }
 
-  // Finds a bit of ceiling above the miner. Dust falls first as a warning.
+  // Finds a bit of ceiling up to 16 quarters above the miner, or does nothing. The
+  // rock in the ceiling stays; only the falling piece is new.
   function loosenRock(shift) {
     const { mine, miner, random, entities } = shift;
     if (inShaft(shift, miner)) {
       return;
     }
-    const qx = Math.floor((miner.position.x + 8 + random.between(-90, 90)) / QUARTER);
+    const qx = Math.floor((centreOf(miner).x + random.between(-90, 90)) / QUARTER);
     const start = Math.floor(miner.position.y / QUARTER);
     let qy = start;
     while (qy > start - 16 && !mine.isSolid(qx, qy)) {

@@ -1,3 +1,6 @@
+// Digging, the edges of the world, what every generated mine must offer, and
+// saving. The numbers of the generator are guarded here.
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { loadGame } from "../helpers/loadGame.js";
@@ -42,6 +45,7 @@ test("the same seed gives the same mine, and different seeds differ", () => {
   assert.notEqual(rocks(7), rocks(8));
 });
 
+// Twenty-five seeds, because a generator that fails sometimes still fails.
 test("every mine has real caves, ore veins and an open lift shaft", () => {
   for (let seed = 1; seed <= 25; seed += 1) {
     const mine = new Mine({ seed });

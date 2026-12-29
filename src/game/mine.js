@@ -1,20 +1,35 @@
 "use strict";
 
+// The mine's rock, ore, ladders and map, and how they are saved. It lasts from
+// shift to shift; everything that moves lives in shift.js instead.
+//
+// Two grids are used. Blocks (column, row) are 32 pixels and carry the rock, ore
+// and ladder. Quarters (qx, qy) are 16 pixels and are what gets dug: block
+// (c, r) holds quarters (2c, 2r) to (2c+1, 2r+1). Row 0 is just under the grass.
 (() => {
   const { LAYERS, generateMine } = PocketMiner;
 
-  const BLOCK = 32;
-  const QUARTER = 16;
+  const BLOCK = 32; // pixels
+  const QUARTER = 16; // pixels
+  // Rows the shaft reaches down to, one per level of the lift upgrade.
   const LIFT_STOPS = Object.freeze([10, 22, 36, 52, 70, 90, 112, 136, 162]);
-  const WHOLE = 0b1111;
-  const ORE_TOUGHNESS = 1.4;
+  const WHOLE = 0b1111; // all four quarters of a block
+  const ORE_TOUGHNESS = 1.4; // ore is a bit harder than the rock around it
   const SAVE_BASE = 48; // the character "0"
 
+  // Bits 1, 2, 4, 8: top left, top right, bottom left, bottom right.
   const quarterBit = (qx, qy) => 1 << ((qx & 1) + (qy & 1) * 2);
 
   // The rock itself: whole blocks for planning, four quarters each for digging.
   // Quarter coordinates (qx, qy) count in 16-pixel steps from the top left.
   class Mine {
+    // Builds the whole mine at once. columns and rows are in blocks; liftStop is an
+    // index into LIFT_STOPS. The arrays hold one value per block, see indexOf:
+    //   rocks     index into LAYERS, also for dug blocks (the wall behind them)
+    //   quarters  one bit per quarter that is still there, 0 when the block is empty
+    //   ores      a key of ORES or null; stays after digging, so check quarters too
+    //   ladders, seen   0 or 1
+    //   damage    quarter -> power dealt so far; not saved, cracks are gone after a reload
     constructor({ seed, columns = 192, rows = 180, liftStop = 0 }) {
       this.seed = seed;
       this.columns = columns;
@@ -27,7 +42,7 @@
       this.seen = new Uint8Array(columns * rows); // for the map
       this.damage = new Map();
       this.liftStop = liftStop;
-      this.version = 0; // goes up when the rock changes, so drawings can be reused
+      this.version = 0; // goes up when the rock changes, so drawings can be reused (ladders and damage do not count)
       generateMine(this);
       this.applyLiftStop();
     }
@@ -44,10 +59,12 @@
       return this.rows * BLOCK;
     }
 
+    // The first solid row under the shaft. The lift's floor rests on top of it.
     shaftBottomRow() {
       return Math.min(LIFT_STOPS[this.liftStop], this.rows - 2);
     }
 
+    // Opens the shaft down to the current stop. Call it after changing liftStop.
     applyLiftStop() {
       for (let row = 0; row < this.shaftBottomRow(); row += 1) {
         for (let column = this.shaft.left; column < this.shaft.left + this.shaft.width; column += 1) {
@@ -57,6 +74,7 @@
       this.version += 1;
     }
 
+    // Makes a block whole again with this rock and ore. For building test mines.
     setBlock(column, row, { rock, ore = null }) {
       const index = this.indexOf(column, row);
       this.rocks[index] = rock;
@@ -65,6 +83,8 @@
       this.version += 1;
     }
 
+    // Takes quarters. Above the ground is open sky; the sides and bottom of the world
+    // are solid, so nothing can fall out.
     isSolid(qx, qy) {
       if (qy < 0) {
         return false;
@@ -83,7 +103,7 @@
       return this.inside(column, row) && this.ladders[this.indexOf(column, row)] === 1;
     }
 
-    // Ladders need a block the miner fits through.
+    // Returns whether a piece was placed. A block that is still whole has no room.
     addLadder(column, row) {
       if (!this.inside(column, row) || this.hasLadder(column, row) || this.quarters[this.indexOf(column, row)] === WHOLE) {
         return false;
@@ -96,16 +116,19 @@
       return this.inside(column, row) && this.seen[this.indexOf(column, row)] === 1;
     }
 
+    // Puts a block on the map.
     look(column, row) {
       if (this.inside(column, row)) {
         this.seen[this.indexOf(column, row)] = 1;
       }
     }
 
+    // Solid and inside the world: the edges are solid but cannot be dug.
     canDig(qx, qy) {
       return qx >= 0 && qy >= 0 && qx < this.columns * 2 && qy < this.rows * 2 && this.isSolid(qx, qy);
     }
 
+    // Digging power needed to break this quarter.
     toughnessAt(qx, qy) {
       const index = this.indexOf(qx >> 1, qy >> 1);
       return LAYERS[this.rocks[index]].toughness * (this.ores[index] ? ORE_TOUGHNESS : 1);
@@ -117,11 +140,14 @@
       return dealt ? dealt / this.toughnessAt(qx, qy) : 0;
     }
 
+    // Deals `power` to one quarter. Returns { broken, leftover, rock, ore }, where
+    // leftover is the power not needed, to be spent on the next quarter. rock and ore
+    // are missing if there was nothing to dig. Dropping the ore is up to the caller.
     hit(qx, qy, power) {
       if (!this.canDig(qx, qy)) {
         return { broken: false, leftover: 0 };
       }
-      const key = qy * this.columns * 2 + qx;
+      const key = qy * this.columns * 2 + qx; // the same key as in damageAt
       const index = this.indexOf(qx >> 1, qy >> 1);
       const dealt = (this.damage.get(key) ?? 0) + power;
       const toughness = this.toughnessAt(qx, qy);
@@ -135,6 +161,7 @@
       return { broken: true, leftover: dealt - toughness, rock: this.rocks[index], ore: this.ores[index] };
     }
 
+    // Ore blocks within `near` columns of the shaft. Only the tests use this.
     countOre(ore, { fromRow, toRow, near }) {
       let count = 0;
       for (let row = fromRow; row <= toRow; row += 1) {
@@ -146,6 +173,7 @@
       return count;
     }
 
+    // Blocks in the biggest connected open space, by flood fill. Only the tests use this.
     largestCave() {
       const seen = new Uint8Array(this.quarters.length);
       let largest = 0;
@@ -175,8 +203,9 @@
       return largest;
     }
 
-    // The rock is rebuilt from the seed, so only what changed is stored: one
-    // letter per block for its remaining quarters, ladder and place on the map.
+    // The rock is rebuilt from the seed, so only what changed is stored: one letter
+    // per block for its remaining quarters (bits 0-3), ladder (4) and place on the map
+    // (5). That is about 35 KB for a full mine, small enough for browser storage.
     toSave() {
       let blocks = "";
       for (let index = 0; index < this.quarters.length; index += 1) {
@@ -185,6 +214,8 @@
       return { seed: this.seed, columns: this.columns, rows: this.rows, liftStop: this.liftStop, blocks };
     }
 
+    // Rebuilds a mine from toSave(). Blocks of the wrong length are ignored, which
+    // gives an undug mine instead of a crash.
     static fromSave({ blocks, ...options }) {
       const mine = new Mine(options);
       if (blocks?.length === mine.quarters.length) {

@@ -1,7 +1,14 @@
 "use strict";
 
+// Random numbers that can be repeated. The rules must use this and never
+// Math.random, otherwise saves, tests and the demo stop being repeatable.
 (() => {
-  // Small seeded generator (mulberry32), so a mine can be rebuilt from its seed.
+  // Small seeded generator (mulberry32). A mine is rebuilt from its seed when a save
+  // is loaded, so changing the sequence would change every saved mine.
+  //   next()               0 up to, but not including, 1
+  //   between(low, high)   any number in the range
+  //   whole(low, high)     a whole number, both ends included
+  //   pick(items)          one of the items
   function createRandom(seed) {
     let state = seed >>> 0;
     const next = () => {

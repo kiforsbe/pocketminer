@@ -1,3 +1,5 @@
+// The picture must fill common screens with whole-number pixels and no gaps.
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { loadGame } from "../helpers/loadGame.js";

@@ -1,19 +1,33 @@
 "use strict";
 
+// Turns gamepad, keyboard and mouse into the same simple set of wishes, so the
+// rest of the game never asks which device is in use. Knows nothing about the
+// game itself. The gamepad comes first in the design, but everything must also
+// work with keyboard and mouse.
+//
+// Controls, read by the systems through entity.controls:
+//   { moveX, moveY, aimX, aimY }  -1 to 1, right and down are positive; of the
+//                                 aim only the direction counts, the mouse gives pixels
+//   { dig, jump, ladder }         true while held
+//   { use }                       true only in the poll where it was pressed
 (() => {
-  const DEADZONE = 0.22;
-  const STICK_DIGS_FROM = 0.5;
-  const TRIGGER = 0.3;
-  const REPEAT_AFTER = 0.34;
-  const REPEAT_EVERY = 0.09;
+  const DEADZONE = 0.22; // worn sticks rarely rest at exactly zero
+  const STICK_DIGS_FROM = 0.5; // pushing the right stick this far digs without a button
+  const TRIGGER = 0.3; // how far a trigger counts as pressed
+  const REPEAT_AFTER = 0.34; // seconds before a held menu direction repeats
+  const REPEAT_EVERY = 0.09; // seconds
+  // Numbers of the "standard" gamepad layout, with Xbox names.
   const BUTTON = Object.freeze({ a: 0, b: 1, x: 2, y: 3, leftShoulder: 4, rightShoulder: 5, leftTrigger: 6, rightTrigger: 7, view: 8, menu: 9, up: 12, down: 13, left: 14, right: 15 });
+  // Physical key positions (event.code), so WASD sits in the same place on every
+  // keyboard. One key may mean two things: Enter is `use` in the mine, `confirm` in menus.
   const KEYS = Object.freeze({
     left: ["KeyA", "ArrowLeft"], right: ["KeyD", "ArrowRight"], up: ["KeyW", "ArrowUp"], down: ["KeyS", "ArrowDown"],
-    jump: ["Space"], dig: ["KeyJ", "ControlLeft", "ControlRight"], ladder: ["KeyL", "KeyQ"], use: ["KeyE", "Enter"],
+    jump: ["Space"], dig: ["KeyJ", "KeyX"], ladder: ["KeyL", "KeyQ"], use: ["KeyE", "Enter"],
     map: ["KeyM", "Tab"], pause: ["Escape", "KeyP"], confirm: ["Enter", "Space", "KeyE"], back: ["Escape", "Backspace"],
   });
 
-  // Pushing gently walks slowly; the ends of the stick reach full speed.
+  // Pushing gently walks slowly. Full strength is reached at 0.92, because many
+  // sticks never quite reach 1.
   function readStick(x = 0, y = 0) {
     const length = Math.hypot(x, y);
     if (length < DEADZONE) {
@@ -23,6 +37,8 @@
     return { x: (x / length) * strength, y: (y / length) * strength, length: strength };
   }
 
+  // Reads one browser Gamepad (or anything with its `axes` and `buttons`). All
+  // buttons are reported as held; createInput finds the moment they are pressed.
   function readGamepad({ axes, buttons }) {
     const down = (index) => (buttons[index]?.value ?? 0) > TRIGGER || Boolean(buttons[index]?.pressed);
     const move = readStick(axes[0], axes[1]);
@@ -47,7 +63,8 @@
     };
   }
 
-  // True on the first press, then again and again after a short wait.
+  // Returns a function to call every poll with (held?, seconds passed). It answers
+  // true on the first press, then again and again after a short wait.
   function createMenuRepeat() {
     let held = 0;
     return (down, seconds) => {
@@ -62,6 +79,9 @@
     };
   }
 
+  // The id of the menu item to go to from `selected` in direction (dx, dy). Works on
+  // the items' rectangles, so any layout can be steered without extra bookkeeping.
+  // Stays put at an edge; an unknown `selected` starts at the first item.
   function moveSelection(items, selected, dx, dy) {
     const from = items.find((item) => item.id === selected);
     if (!from) {
@@ -76,7 +96,7 @@
       if (item === from || forward <= 1) {
         continue;
       }
-      const score = forward + sideways * 2;
+      const score = forward + sideways * 2; // prefer straight ahead over merely near
       if (!best || score < best.score) {
         best = { id: item.id, score };
       }
@@ -84,34 +104,46 @@
     return best?.id ?? selected;
   }
 
-  // Gamepad, keyboard and mouse become the same simple set of wishes.
+  // Starts listening and returns { device, poll(seconds) }. Call poll once per
+  // simulation step, or a press could count twice. It returns:
+  //   controls     see the top of this file
+  //   menu         { x, y: -1, 0 or 1 with repeat, confirm, confirmHeld, back }
+  //   map, pause, anyPressed   true in the poll where it was pressed
+  //   mouse        { x, y in window pixels, down, clicked, moved }
+  //   usesMouse    false while the gamepad is the last device touched
+  //   gamepad      the browser's Gamepad, undefined if there is none; for rumble()
   function createInput(canvas) {
     const keys = new Set();
+    const tapped = new Set(); // pressed since the last poll, even if already let go
     const mouse = { x: 0, y: 0, left: false, right: false, clicked: false, moved: false };
     const repeats = { up: createMenuRepeat(), down: createMenuRepeat(), left: createMenuRepeat(), right: createMenuRepeat() };
     let previous = {};
     let device = "keyboard";
     let activeKeyboard = false;
 
+    // Leaving the window hides key-up events, which would leave the miner walking forever.
     const release = () => {
       keys.clear();
+      tapped.clear();
       mouse.left = false;
       mouse.right = false;
     };
     window.addEventListener("keydown", (event) => {
+      // Keeps Space, Tab and the arrows from scrolling or leaving the page.
       const known = Object.values(KEYS).some((codes) => codes.includes(event.code));
       if (known && !event.metaKey && !event.altKey) {
         event.preventDefault();
       }
       if (!event.repeat && !event.altKey) {
         keys.add(event.code);
+        tapped.add(event.code);
       }
       activeKeyboard = true;
     });
     window.addEventListener("keyup", (event) => keys.delete(event.code));
     window.addEventListener("blur", release);
     canvas.addEventListener("pointermove", (event) => {
-      mouse.moved ||= Math.hypot(event.clientX - mouse.x, event.clientY - mouse.y) > 2;
+      mouse.moved ||= Math.hypot(event.clientX - mouse.x, event.clientY - mouse.y) > 2; // a twitch must not take over from the gamepad
       mouse.x = event.clientX;
       mouse.y = event.clientY;
     });
@@ -130,7 +162,7 @@
     canvas.addEventListener("contextmenu", (event) => event.preventDefault());
 
     function readKeyboard() {
-      const down = (name) => KEYS[name].some((code) => keys.has(code));
+      const down = (name) => KEYS[name].some((code) => keys.has(code) || tapped.has(code));
       return {
         moveX: Number(down("right")) - Number(down("left")),
         moveY: Number(down("down")) - Number(down("up")),
@@ -144,13 +176,15 @@
         pause: down("pause"),
         confirm: down("confirm"),
         back: down("back"),
-        any: keys.size > 0 || mouse.left || mouse.right,
+        any: keys.size > 0 || tapped.size > 0 || mouse.left || mouse.right,
       };
     }
 
     return {
       get device() { return device; },
       poll(seconds) {
+        // Fewer than ten buttons means it is not a normal gamepad; some headsets and
+        // keyboards report themselves as one.
         const gamepad = [...(navigator.getGamepads?.() ?? [])].find((candidate) => candidate?.connected && candidate.buttons.length >= 10);
         const fromPad = gamepad ? readGamepad(gamepad) : null;
         if (fromPad?.any) {
@@ -179,6 +213,7 @@
         };
         mouse.clicked = false;
         mouse.moved = false;
+        tapped.clear();
         previous = now;
         return result;
       },
@@ -186,6 +221,7 @@
   }
 
   // Not every controller or browser can do this, so it is only ever an extra.
+  // strong and weak are the two motors, 0 to 1.
   function rumble(gamepad, { strong = 0, weak = 0, milliseconds = 80 }) {
     gamepad?.vibrationActuator?.playEffect?.("dual-rumble", { duration: milliseconds, strongMagnitude: strong, weakMagnitude: weak })?.catch?.(() => {});
   }

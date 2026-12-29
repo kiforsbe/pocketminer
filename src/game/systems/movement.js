@@ -1,24 +1,30 @@
 "use strict";
 
+// How the miner moves: walking, jumping, climbing, wall jumps and riding the
+// lift. He is slow and heavy on purpose; boots, knees and gloves from the shop
+// are what make him nimble. Distances are pixels, speeds pixels per second and
+// accelerations pixels per second squared.
 (() => {
   const { BLOCK, STEP, approach, bagCount, bagSize, effectOf, inLift, inShaft, moveSideways, moveVertically, overlapsRock, pressesRock, rideLift } = PocketMiner;
 
   const GRAVITY = 1150;
-  const MAX_FALL = 420;
+  const MAX_FALL = 420; // 7 pixels a step, less than a quarter, see collision.js
   const JUMP_CUT = 0.42; // what is left of the speed when the button is let go early
   const GRACE_SECONDS = 0.1; // jumping just after an edge or just before landing
   const START_WALKING = 420; // he is a heavy man
-  const STOP_WALKING = 900;
-  const STEER_IN_AIR = 380;
-  const WALL_SLIDE_SPEED = 70;
+  const STOP_WALKING = 900; // also used for turning around
+  const STEER_IN_AIR = 380; // jumps are mostly decided at take-off
+  const WALL_SLIDE_SPEED = 70; // holding on to a wall, with gloves
   const WALL_CLING_SPEED = 6; // while digging into the wall he hangs on to
-  const WALL_JUMP_PUSH = 105;
-  const WALL_JUMP_LOCK = 0.11;
+  const WALL_JUMP_PUSH = 105; // away from the wall
+  const WALL_JUMP_LOCK = 0.11; // seconds without steering, or he would go straight back
   const LADDER_SPEED = 92;
-  const FULL_BAG_SLOWDOWN = 0.12;
-  const STEP_LENGTH = 26;
+  const FULL_BAG_SLOWDOWN = 0.12; // a full bag is felt, but is no punishment
+  const STEP_LENGTH = 26; // pixels between footsteps
 
+  // The value of an upgrade the player owns, not its level.
   const level = (shift, id) => effectOf(id, shift.economy.levels[id]);
+  // The speed that just reaches the height bought in the shop.
   const jumpSpeed = (shift) => Math.sqrt(2 * GRAVITY * level(shift, "jump"));
 
   // The block column and row a climber holds on to.
@@ -29,12 +35,14 @@
     };
   }
 
+  // The whole shaft counts as a ladder, so the lift is never needed to get out.
   function onLadder(shift, entity) {
     const { column, rows } = gripOf(entity);
     return inShaft(shift, entity) || rows.some((row) => shift.mine.hasLadder(column, row));
   }
 
-  // The lift, or the top of a ladder unless he is climbing down.
+  // The floor that is not rock, in pixels, or null: the lift, or the top of a ladder
+  // unless he is climbing down.
   function floorBelow(shift, entity, moveY) {
     const feet = entity.position.y + entity.size.height;
     if (inShaft(shift, entity)) {
@@ -48,7 +56,8 @@
     return lands ? row * BLOCK : nextTop ? (row + 1) * BLOCK : null;
   }
 
-  // Walking, jumping, ladders and riding the lift.
+  // Runs for everything with controls and a walker. While stunned the controls are
+  // ignored. Emits jump, land and step.
   function movementSystem(shift) {
     for (const entity of shift.entities.with("controls", "walker")) {
       const { walker, contact, velocity, position } = entity;
@@ -78,6 +87,8 @@
     }
   }
 
+  // Decides between riding the lift, climbing and neither. While digging, up and down
+  // only aim the pick.
   function updateClimbing(shift, entity, moveX, moveY, dig) {
     const { walker } = entity;
     const wantsUpOrDown = Math.abs(moveY) > 0.5 && !dig;
@@ -89,6 +100,7 @@
     } else if (!onLadder(shift, entity)) {
       walker.climbing = false;
     } else if (wantsUpOrDown) {
+      // At the foot of a ladder there is nowhere further down to climb.
       const startsDown = moveY > 0 && entity.contact.grounded && overFirmGround(shift.mine, entity);
       walker.climbing = !startsDown;
     }
@@ -96,6 +108,7 @@
 
   const overFirmGround = (mine, { position, size }) => overlapsRock(mine, { x: position.x, y: position.y + 1 }, size);
 
+  // Speeds up or slows down towards the speed the player asks for.
   function walk(shift, { walker, contact, velocity, bag }, moveX) {
     walker.wallLock = Math.max(0, walker.wallLock - STEP);
     if (moveX) {
@@ -111,6 +124,7 @@
     velocity.x = approach(velocity.x, moveX * topSpeed, acceleration * STEP);
   }
 
+  // Vertical speed: climbing, gravity, holding on to walls and short jumps.
   function fall(shift, { walker, velocity, controls }, moveX, moveY) {
     if (walker.climbing) {
       velocity.y = moveY * LADDER_SPEED;
@@ -125,6 +139,7 @@
     }
   }
 
+  // Jumps from the ground, a ladder or, with gloves, a wall.
   function tryJump(shift, { walker, contact, velocity }) {
     if (walker.sinceJumpPress > GRACE_SECONDS) {
       return;
@@ -146,6 +161,8 @@
     shift.emit("jump");
   }
 
+  // Keeps the ground timer, and turns walked pixels into footsteps. `speed` is the
+  // fall speed before the ground stopped it.
   function land(shift, { walker, contact, position, size }, speed, walked) {
     if (!contact.grounded) {
       contact.sinceGround += STEP;
