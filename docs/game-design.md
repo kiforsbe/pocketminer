@@ -278,8 +278,8 @@ The targets, for the simulated player: 22 to 30 shifts for the first mine, at mo
 
 | Mine | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Shifts | 25.9 | 13.9 | 13.2 | 12.8 | 10.6 | 9.0 | 10.8 | 10.6 |
-| Of the first | 100% | 54% | 51% | 49% | 41% | 35% | 41% | 41% |
+| Shifts | 25.9 | 12.3 | 14.1 | 12.8 | 10.4 | 9.2 | 10.4 | 10.0 |
+| Of the first | 100% | 47% | 54% | 49% | 40% | 35% | 40% | 39% |
 
 A single mine can differ a lot: the first one took between 18 and 36 shifts. No game got stuck. Before there were hearts, monsters and traps the first mine took 24.0 shifts with the same seeds. The AI is weaker than a person, so only the ratios mean something.
 
