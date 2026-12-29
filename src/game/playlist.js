@@ -1,0 +1,52 @@
+"use strict";
+
+// Decides which tune a layer of the mine plays, and when it is time for another one. A layer
+// may have any number of tunes, listed in REGIONS in estate.js; with one it just goes on.
+// Nothing here makes sound: feedback.js asks every step and tells the player.
+//
+// What counts is how long a tune has been heard, over all shifts, because one shift is often
+// shorter than one tune. The start of a shift and a new layer are the best moments to
+// change, so there a tune gives way early. In the middle of a long shift it may stay longer,
+// and then ends with its loop and its outro.
+(() => {
+  const TURN_AT_A_START = 120; // seconds a tune must have been heard to give way at a good moment
+  const TURN_IN_BETWEEN = 210; // and when there is no such moment; its last loop comes on top
+
+  // `random` returns a number from 0 to 1. Returns { next(place, tunes, options) }.
+  function createPlaylist(random = Math.random) {
+    const turns = new Map(); // place -> { tune, heard: seconds }
+    const lastTurn = new Map(); // tune -> number of its last turn, so the longest unheard come first
+    let count = 0;
+
+    function begin(place, tunes) {
+      const before = turns.get(place)?.tune;
+      const others = tunes.filter((tune) => tune !== before);
+      const waiting = [...(others.length ? others : tunes)].sort((a, b) => (lastTurn.get(a) ?? 0) - (lastTurn.get(b) ?? 0));
+      const never = waiting.filter((tune) => !lastTurn.has(tune)).length;
+      const tune = waiting[Math.floor(random() * (never || Math.ceil(waiting.length / 2)))];
+      count += 1;
+      lastTurn.set(tune, count);
+      turns.set(place, { tune, heard: 0 });
+    }
+
+    return {
+      // Call it for every step in which the music of a layer is heard. `place` is any name for
+      // the layer, `tunes` what it can play. `seconds` is the length of the step, `starts`
+      // true when he has just come here, `mayChange` false when a change would be bad now.
+      // Returns { tune, fresh: its turn has just begun, so it starts from the top }.
+      next(place, tunes, { seconds, starts = false, mayChange = true }) {
+        const turn = turns.get(place);
+        const enough = turn?.heard >= (starts ? TURN_AT_A_START : TURN_IN_BETWEEN) && tunes.length > 1 && mayChange;
+        if (!turn || enough || !tunes.includes(turn.tune)) {
+          begin(place, tunes);
+        }
+        const now = turns.get(place);
+        const fresh = now.heard === 0;
+        now.heard += seconds;
+        return { tune: now.tune, fresh };
+      },
+    };
+  }
+
+  Object.assign(PocketMiner, { TURN_AT_A_START, TURN_IN_BETWEEN, createPlaylist });
+})();

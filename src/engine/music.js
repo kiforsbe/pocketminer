@@ -16,9 +16,11 @@
   const MOST_TUNES = 4; // decoded tunes are large, so only the latest are kept
 
   // Returns:
-  //   play(name, { rate, calm })  keeps this tune going; null is silence. Meant to be called
-  //                   every frame: it acts only when something changed. calm changes tunes
-  //                   with an outro and a long fade
+  //   play(name, { rate, calm, resume, seam })  keeps this tune going; null is silence. Meant
+  //                   to be called every frame: it acts only when something changed. calm
+  //                   changes tunes with an outro and a long fade, seam does so exactly
+  //                   where the loop of the old one ends, and resume goes on where the new
+  //                   one was left the last time
   //   duck(level)     lowers the music to this part of its volume; 1 is normal
   //   setOn(on)       the switch in the options
   //   blocked         true while the browser waits for a key press or click
@@ -28,6 +30,8 @@
     let output = null; // the volume of everything
     let wanted = null; // name of the tune that should play
     let playing = null; // the deck that is heard, see startDeck
+    let leaving = null; // the deck before it while it still finishes its loop: { deck, outro, until }
+    const places = new Map(); // name -> seconds into the loop where the tune was left
     let on = true;
     let level = 1;
 
@@ -67,24 +71,30 @@
       return node;
     }
 
-    // Starts intro and loop, and returns what is needed to change or stop them.
-    function startDeck(name, tune, { delay = 0, fadeIn = 0.05, rate = 1 }) {
+    // Starts intro and loop, and returns what is needed to change or stop them. `from` is when,
+    // `place` where in the loop to begin instead of with the intro.
+    function startDeck(name, tune, { from = context.currentTime + SOON, fadeIn = 0.05, rate = 1, place = null }) {
       const gain = context.createGain();
       gain.connect(output);
-      const from = context.currentTime + SOON + delay;
       gain.gain.setValueAtTime(0, from);
       gain.gain.linearRampToValueAtTime(1, from + fadeIn);
-      const deck = { name, tune, gain, rate, from, intro: source(tune.intro, gain, rate), loop: null, loopFrom: 0 };
-      deck.intro.start(from);
-      startLoop(deck, from + tune.intro.duration / rate);
+      const deck = { name, tune, gain, rate, from, steady: true, intro: null, loop: null, loopFrom: 0 };
+      if (place === null) {
+        deck.intro = source(tune.intro, gain, rate);
+        deck.intro.start(from);
+        startLoop(deck, from + tune.intro.duration / rate);
+      } else {
+        startLoop(deck, from, place);
+      }
       return deck;
     }
 
-    function startLoop(deck, at) {
+    // loopFrom is when the loop began, or would have, had it not started in its middle.
+    function startLoop(deck, at, place = 0) {
       deck.loop = source(deck.tune.loop, deck.gain, deck.rate);
       deck.loop.loop = true;
-      deck.loop.start(at);
-      deck.loopFrom = at;
+      deck.loop.start(at, place);
+      deck.loopFrom = at - place / deck.rate;
     }
 
     function fadeOut({ gain, intro, loop }, seconds) {
@@ -92,38 +102,74 @@
       gain.gain.cancelScheduledValues(now);
       gain.gain.setValueAtTime(gain.gain.value, now);
       gain.gain.linearRampToValueAtTime(0, now + seconds);
-      intro.stop(now + seconds);
+      intro?.stop(now + seconds);
       loop.stop(now + seconds);
     }
 
-    function playOutro({ tune, rate }) {
+    // `fadeIn` 0 is for the end of a loop, from which the outro goes on without a gap.
+    function playOutro({ tune, rate }, at = context.currentTime, fadeIn = QUICK_FADE) {
       const gain = context.createGain();
       gain.connect(output);
-      const now = context.currentTime;
-      gain.gain.setValueAtTime(0, now);
-      gain.gain.linearRampToValueAtTime(1, now + QUICK_FADE);
-      gain.gain.setValueAtTime(1, now + OUTRO_ALONE);
-      gain.gain.linearRampToValueAtTime(0, now + OUTRO_ALONE + SLOW_FADE);
+      gain.gain.setValueAtTime(fadeIn ? 0 : 1, at);
+      gain.gain.linearRampToValueAtTime(1, at + fadeIn);
+      gain.gain.setValueAtTime(1, at + OUTRO_ALONE);
+      gain.gain.linearRampToValueAtTime(0, at + OUTRO_ALONE + SLOW_FADE);
       const node = source(tune.outro, gain, rate);
-      node.start(now);
-      node.stop(now + OUTRO_ALONE + SLOW_FADE);
+      node.start(at);
+      node.stop(at + OUTRO_ALONE + SLOW_FADE);
+      return node;
     }
 
-    async function change(name, { rate, calm }) {
+    // When the loop that is playing now ends.
+    function endOfLoop({ tune, rate, loopFrom }) {
+      const length = tune.loop.duration / rate;
+      const soon = context.currentTime + SOON;
+      return loopFrom + Math.max(1, Math.ceil((soon - loopFrom) / length)) * length;
+    }
+
+    // Something else is wanted while the last tune is still finishing its loop.
+    function hurryOut() {
+      if (leaving && context.currentTime < leaving.until) {
+        fadeOut(leaving.deck, QUICK_FADE);
+        leaving.outro.stop(0);
+      }
+      leaving = null;
+    }
+
+    function rememberPlace({ name, tune, rate, loopFrom }) {
+      const heard = (context.currentTime - loopFrom) * rate;
+      if (heard > 0) {
+        places.set(name, heard % tune.loop.duration);
+      }
+    }
+
+    async function change(name, { rate, calm, resume, seam }) {
       const tune = name ? await load(name).catch(() => null) : null;
       if (wanted !== name) {
         return; // something else is wanted by now
       }
       const old = playing;
       playing = null;
+      hurryOut();
+      if (seam && old?.steady && tune) {
+        const until = endOfLoop(old);
+        old.loop.stop(until);
+        leaving = { deck: old, outro: playOutro(old, until, 0), until };
+        places.delete(old.name);
+        playing = startDeck(name, tune, { from: until + OUTRO_ALONE, fadeIn: SLOW_FADE, rate });
+        return;
+      }
       if (old) {
+        rememberPlace(old);
         fadeOut(old, QUICK_FADE);
         if (calm && tune) {
           playOutro(old);
         }
       }
       if (tune) {
-        playing = startDeck(name, tune, old && calm ? { delay: OUTRO_ALONE, fadeIn: SLOW_FADE, rate } : { fadeIn: old ? QUICK_FADE : 0.05, rate });
+        const place = resume ? places.get(name) ?? null : null;
+        const from = context.currentTime + SOON + (old && calm ? OUTRO_ALONE : 0);
+        playing = startDeck(name, tune, { from, fadeIn: old && calm ? SLOW_FADE : old || place !== null ? QUICK_FADE : 0.05, rate, place });
       }
     }
 
@@ -134,6 +180,8 @@
         deck.loop.playbackRate.cancelScheduledValues(now);
         deck.loop.playbackRate.setValueAtTime(deck.loop.playbackRate.value, now);
         deck.loop.playbackRate.linearRampToValueAtTime(rate, now + RATE_GLIDE);
+        deck.loopFrom = now - ((now - deck.loopFrom) * deck.rate) / rate; // so its place in the loop stays right
+        deck.steady = false; // but only nearly, because of the glide
         deck.rate = rate;
         return;
       }
@@ -148,7 +196,7 @@
 
     return {
       get blocked() { return on && context?.state === "suspended" && !document.hidden; },
-      play(name, { rate = 1, calm = false } = {}) {
+      play(name, { rate = 1, calm = false, resume = false, seam = false } = {}) {
         try {
           wake();
         } catch {
@@ -156,7 +204,9 @@
         }
         if (wanted !== name) {
           wanted = name;
-          change(name, { rate, calm });
+          change(name, { rate, calm, resume, seam });
+        } else if (playing && playing.rate !== rate && leaving && context.currentTime < leaving.until) {
+          change(name, { rate }); // the siren: no time to finish a loop
         } else if (playing && playing.rate !== rate) {
           setRate(playing, rate);
         }

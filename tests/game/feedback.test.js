@@ -42,7 +42,7 @@ test("the music of the layer plays, faster once the siren is on", () => {
   const feedback = createFeedback(audio);
   const session = shiftSession();
   feedback.update(session, null, STEP);
-  assert.deepEqual(audio.music, { name: REGIONS.grassland.tunes[0][0], rate: 1, calm: false });
+  assert.deepEqual(audio.music, { name: REGIONS.grassland.tunes[0][0], rate: 1, calm: false, resume: false, seam: false });
   session.shift.timeLeft = 5;
   feedback.update(session, null, STEP);
   assert.ok(audio.music.rate > 1);

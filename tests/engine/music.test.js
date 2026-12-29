@@ -17,7 +17,7 @@ function pretendBrowser() {
     get currentTime() { return clock.now; }
     createGain() { return { gain: param(), connect() {} }; }
     createBufferSource() {
-      const node = { playbackRate: param(), loop: false, connect() {}, start(at) { this.from = at; started.push(this); }, stop(at = 0) { this.until = at; } };
+      const node = { playbackRate: param(), loop: false, connect() {}, start(at, place = 0) { this.from = at; this.place = place; started.push(this); }, stop(at = 0) { this.until = at; } };
       return node;
     }
     async decodeAudioData(bytes) { const part = new TextDecoder().decode(bytes); return { part, duration: LENGTHS[part] }; }
@@ -82,4 +82,60 @@ test("a tune that is no longer wanted when it has loaded never starts", async ()
   music.play("two");
   await settle();
   assert.equal(started.length, 2);
+});
+
+test("at a seam the loop is played to its end, then its outro, then the next tune", async () => {
+  const { started, clock } = pretendBrowser();
+  const music = createMusic();
+  music.play("one");
+  await settle();
+  const loop = started[1];
+  clock.now = loop.from + LENGTHS.loop * 2 + 3; // in the third round
+  music.play("two", { calm: true, seam: true });
+  await settle();
+  const end = loop.from + LENGTHS.loop * 3;
+  const [outro, intro] = started.slice(2);
+  assert.equal(loop.until, end);
+  assert.deepEqual([outro.buffer.part, outro.from], ["outro", end]);
+  assert.equal(intro.buffer.part, "intro");
+  assert.ok(intro.from > end);
+});
+
+test("when something else is wanted before the seam, the old tune leaves at once", async () => {
+  const { started, clock } = pretendBrowser();
+  const music = createMusic();
+  music.play("one");
+  await settle();
+  const loop = started[1];
+  clock.now = loop.from + 3;
+  music.play("two", { calm: true, seam: true });
+  await settle();
+  const [outro, intro] = started.slice(2);
+  music.play("boss");
+  await settle();
+  assert.ok(loop.until < clock.now + 2 && intro.until < clock.now + 2);
+  assert.equal(outro.until, 0);
+  music.play("two", { calm: true, seam: true });
+  await settle();
+  const count = started.length;
+  music.play("two", { rate: 1.2 }); // the siren sounds while "boss" finishes its loop
+  await settle();
+  assert.ok(started.length > count);
+  assert.equal(started.at(-1).playbackRate.value, 1.2);
+});
+
+test("a tune goes on where it was left", async () => {
+  const { started, clock } = pretendBrowser();
+  const music = createMusic();
+  music.play("one");
+  await settle();
+  clock.now = started[1].from + LENGTHS.loop + 6;
+  music.play("menu");
+  await settle();
+  clock.now += 30;
+  music.play("one", { resume: true });
+  await settle();
+  const again = started.at(-1);
+  assert.deepEqual([again.buffer.part, again.loop], ["loop", true]);
+  assert.ok(Math.abs(again.place - 6) < 0.01);
 });

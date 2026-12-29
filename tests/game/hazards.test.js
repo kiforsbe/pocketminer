@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { loadGame } from "../helpers/loadGame.js";
 
 const {
-  FINDS, MONSTERS, Mine, NO_CONTROLS, REGIONS, STEP, addMonster, bagCount, buyUpgrade, createDemo, createEconomy, createShift, effectOf, findOf, heal, hurt, leaveBehind, moveInto, strikeMonster, takeChestPrize, tuneFor, updateShift,
+  FINDS, MONSTERS, Mine, NO_CONTROLS, STEP, addMonster, bagCount, buyUpgrade, createDemo, createEconomy, createShift, effectOf, findOf, heal, hurt, leaveBehind, moveInto, strikeMonster, takeChestPrize, updateShift,
 } = loadGame();
 
 const BLOCK = 32;
@@ -310,15 +310,6 @@ test("every monster lives somewhere in the mine", () => {
   assert.deepEqual([...seen].sort(), [...MONSTERS].sort());
 });
 
-test("the tunes of a layer take turns", () => {
-  for (const [region, { tunes }] of Object.entries(REGIONS)) {
-    assert.equal(tunes.length, 4, region);
-    tunes.forEach((choice, layer) => {
-      const played = choice.map((_, shiftsWorked) => tuneFor({ region, shiftsWorked }, layer));
-      assert.equal(new Set(played).size, choice.length, `${region} ${layer}`);
-    });
-  }
-});
 
 test("a mine left before there were hearts can be entered and hearts bought there", () => {
   const economy = createEconomy();

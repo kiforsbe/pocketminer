@@ -5,7 +5,7 @@
 // The rules of the game only leave events behind; this file decides how they
 // sound and feel. Pictures are the business of src/render/effects.js.
 (() => {
-  const { LAYERS, SIREN_SECONDS, centreOf, isFainting, layerAt, rumble, speechPlan, tuneFor } = PocketMiner;
+  const { LAYERS, SIREN_SECONDS, centreOf, isFainting, layerAt, rumble, speechPlan, createPlaylist, regionOf } = PocketMiner;
 
   const sfx = (file, volume) => Object.freeze({ src: `assets/sfx/${file}.wav`, volume });
   const SOUNDS = Object.freeze({
@@ -84,6 +84,7 @@
     let trackLayer = 0;
     let trackShift = null; // the shift that tune belongs to
     let inNewLayer = 0;
+    const playlist = createPlaylist();
     let untilHeartbeat = 0;
     let spokenAbout = null; // what somebody last talked about
 
@@ -337,6 +338,7 @@
       }
       const row = Math.floor(shift.miner.position.y / 32);
       const begins = trackShift !== shift;
+      const before = trackLayer;
       const layer = begins ? layerIndexAt(row) : settledLayer(row, trackLayer);
       inNewLayer = layer === trackLayer ? 0 : inNewLayer + seconds;
       if (inNewLayer > TRACK_CHANGE_SECONDS || begins) {
@@ -345,7 +347,16 @@
       }
       const fighting = shift.entities.with("boss").some(({ boss }) => boss.mood !== "asleep");
       const rate = shift.timeLeft < SIREN_SECONDS && screen !== "demo" ? SIREN_MUSIC_RATE : 1;
-      audio.playMusic(fighting ? BOSS_MUSIC : tuneFor(shift.economy, trackLayer), { rate, calm: !begins && !fighting });
+      if (fighting) {
+        audio.playMusic(BOSS_MUSIC, { rate });
+        return;
+      }
+      // A tune goes on where it was interrupted, by a boss, another layer or the end of the last
+      // shift. When its turn is over in the middle of a shift, it ends with its loop.
+      const starts = begins || trackLayer !== before;
+      const region = regionOf(shift.economy);
+      const { tune: name, fresh } = playlist.next(`${region.label} ${trackLayer}`, region.tunes[trackLayer], { seconds, starts, mayChange: rate === 1 });
+      audio.playMusic(name, { rate, calm: !begins, resume: !fresh, seam: fresh && !starts });
     }
 
     return {
