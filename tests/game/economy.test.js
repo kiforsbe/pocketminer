@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { loadGame } from "../helpers/loadGame.js";
 
-const { UPGRADES, createEconomy, effectOf, priceOf, buyUpgrade, bankHaul, nextPayment, payMortgage, settlePayment, PAYMENT_EVERY, STARTING_MORTGAGE } = loadGame();
+const { UPGRADES, createEconomy, effectOf, priceOf, buyUpgrade, bankHaul, fairArrears, nextPayment, payMortgage, settlePayment, PAYMENT_EVERY, STARTING_MORTGAGE } = loadGame();
 
 test("prices grow by a fixed factor with every level", () => {
   const { basePrice, growth } = UPGRADES.power;
@@ -111,5 +111,23 @@ test("money paid ahead counts towards the bills to come", () => {
     settlePayment(economy);
   }
   assert.equal(economy.money, 100 - bill - 10, "nothing more is taken for a bill that was paid");
-  assert.equal(nextPayment(economy), bill * 5 - 10);
+  assert.equal(nextPayment(economy), bill * 3 - 10);
+});
+
+test("bills triple, and whoever never pays owes exactly the bills so far", () => {
+  const economy = createEconomy();
+  const bills = [];
+  let sum = 0;
+  for (let bill = 0; bill < 6; bill += 1) {
+    const regular = nextPayment(economy) - economy.arrears;
+    bills.push(regular);
+    sum += regular;
+    for (let shift = 0; shift < PAYMENT_EVERY; shift += 1) {
+      settlePayment(economy);
+    }
+    assert.equal(economy.arrears, sum);
+    assert.equal(fairArrears(economy), sum);
+  }
+  assert.deepEqual(bills, [60, 180, 540, 1620, 4860, 14580]);
+  assert.equal(fairArrears({ ...economy, arrears: 234360 }), sum, "debts from the time of the steep bills shrink");
 });

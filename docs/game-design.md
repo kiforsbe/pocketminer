@@ -201,21 +201,23 @@ A swing is one of his own, so a better pick makes better bombs, and no bomb open
 
 ## The mortgage
 
-It starts at 500,000€. A payment is due after every 5th shift: 60 × 5^(payments asked before) €, plus what you are behind, and never more than you owe.
+It starts at 500,000€. A payment is due after every 5th shift: 60 × 3^(payments asked before) €, plus what you are behind, and never more than you owe.
 
 | After shift | Payment if you always pay | Still owed | Bill if you never pay | The Bailiff takes |
 | ---: | ---: | ---: | ---: | --- |
 | 5 | 60 | 499,940 | 60 | your lamp |
-| 10 | 300 | 499,640 | 360 | your trousers |
-| 15 | 1,500 | 498,140 | 1,860 | nothing |
-| 20 | 7,500 | 490,640 | 9,360 | nothing |
-| 25 | 37,500 | 453,140 | 46,860 | nothing |
-| 30 | 187,500 | 265,640 | 234,360 | nothing |
-| 35 | 265,640 | 0 | | |
+| 10 | 180 | 499,760 | 240 | your trousers |
+| 15 | 540 | 499,220 | 780 | nothing |
+| 20 | 1,620 | 497,600 | 2,400 | nothing |
+| 25 | 4,860 | 492,740 | 7,260 | nothing |
+| 30 | 14,580 | 478,160 | 21,840 | nothing |
+| 35 | 43,740 | 434,420 | 65,580 | nothing |
+| 40 | 131,220 | 303,200 | 196,800 | nothing |
+| 45 | 303,200 | 0 | | |
 
 A first bill is never below 60€, also for the small loans in old saves.
 
-Each bill is about half of what a shift brings at that time. So it hurts whoever spends everything first, and nobody else.
+The first bill is about half of what a shift brings. After that income grows faster than the bills, so they hurt only whoever spends everything or falls far behind. They used to grow five times, which outran the income as soon as it levelled off, around shift 25. Saves from that time owe no more than the milder bills would have been. The loan itself is paid off by whoever wants to sell: *Pay all I have*.
 
 Without the lamp you see 4 blocks far instead of 7. Without trousers you are cold. Both come back as soon as you are no longer behind.
 

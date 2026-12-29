@@ -5,7 +5,7 @@
 // of economy.js. Nothing here knows about screens, shifts or drawing. The numbers were
 // found with tools/economy-sim.mjs and are explained in docs/game-design.md.
 (() => {
-  const { LAYERS, LIFT_STOPS, STARTING_MORTGAGE, UPGRADES, createEconomy, createRandom, gradeScale } = PocketMiner;
+  const { LAYERS, LIFT_STOPS, STARTING_MORTGAGE, UPGRADES, createEconomy, createRandom, fairArrears, gradeScale } = PocketMiner;
 
   // The music of each layer from top to bottom, as names in assets/music. A layer with several
   // tunes plays another one every shift.
@@ -198,6 +198,7 @@
     const left = structuredClone(here);
     // He may have left it before some upgrade existed, so its level starts at 0.
     Object.assign(economy, fresh, left, own, { skills, levels: { ...fresh.levels, ...left.levels } });
+    economy.arrears = fairArrears(economy);
   }
 
   // Sells this mine and buys the offered one, in one step. Returns { price, teeth }, or

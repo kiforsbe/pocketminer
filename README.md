@@ -107,7 +107,7 @@ Loose rocks also start to fall. Dust comes first as a warning. A rock on the hea
 
 ## The mortgage
 
-You owe 500,000€. Every fifth shift the bank asks for a payment: 60€ first, then five times more each time. If you have the money, it is taken automatically.
+You owe 500,000€. Every fifth shift the bank asks for a payment: 60€ first, then three times more each time. If you have the money, it is taken automatically.
 
 If you do not, the game is not over. The Bailiff takes something of yours instead: first your good lamp, then your trousers. The rest is added to the next bill. Pay what you are behind and you get your things back.
 

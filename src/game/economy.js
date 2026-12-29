@@ -9,7 +9,7 @@
   const STARTING_MORTGAGE = 500000; // euros
   const PAYMENT_EVERY = 5; // shifts
   const FIRST_PAYMENT = 60; // euros; about half of an early shift
-  const PAYMENT_GROWTH = 5; // each payment asks five times the last, about as fast as he learns to earn
+  const PAYMENT_GROWTH = 3; // each payment asks three times the last: slower than he learns to earn, so the bills fall behind
   const PRICE_GROWTH = 1.4; // steep, because the next layer pays eight times as much; upgrades may set their own
   const MILESTONES = [10, 25, 50]; // levels that double an effect, so there is always a next goal
   const VALUE_PER_GRADE = 50; // how much more ore, and the loan, are worth in each next mine
@@ -175,7 +175,12 @@
 
   // Bills grow with the loan, so a dearer mine asks more from the start. Loans from
   // old saves are tiny, but the bank does not send a letter for 2 euros.
-  const regularPayment = (economy) => Math.max(FIRST_PAYMENT, Math.round((FIRST_PAYMENT * economy.loan) / STARTING_MORTGAGE)) * PAYMENT_GROWTH ** economy.paymentsAsked;
+  const firstPayment = (economy) => Math.max(FIRST_PAYMENT, Math.round((FIRST_PAYMENT * economy.loan) / STARTING_MORTGAGE));
+  const regularPayment = (economy) => firstPayment(economy) * PAYMENT_GROWTH ** economy.paymentsAsked;
+
+  // The most he can be behind: every bill so far. In saves from when the bills grew faster it
+  // can be more, and what is too much is forgiven.
+  const fairArrears = (economy) => Math.min(economy.arrears, (firstPayment(economy) * (PAYMENT_GROWTH ** economy.paymentsAsked - 1)) / (PAYMENT_GROWTH - 1));
 
   // What the bank wants next time: the arrears plus the regular payment, less what was
   // paid ahead. 0 when the next bill is already covered.
@@ -233,5 +238,5 @@
     return price;
   }
 
-  Object.assign(PocketMiner, { chargeLadder, digPower, earn, gradeScale, loadSlowdown, oreValue, priceScale, upgradePrice, STARTING_MORTGAGE, PAYMENT_EVERY, UPGRADES, createEconomy, effectOf, priceOf, isMaxed, buyUpgrade, bankHaul, payMortgage, nextPayment, settlePayment });
+  Object.assign(PocketMiner, { chargeLadder, digPower, earn, fairArrears, gradeScale, loadSlowdown, oreValue, priceScale, upgradePrice, STARTING_MORTGAGE, PAYMENT_EVERY, UPGRADES, createEconomy, effectOf, priceOf, isMaxed, buyUpgrade, bankHaul, payMortgage, nextPayment, settlePayment });
 })();

@@ -16,7 +16,7 @@
 // there is a mine to save. The mines he has left are under ALBUM_KEY, as [{ here (see
 // leaveBehind), mine }], because they are large and seldom change.
 (() => {
-  const { LAYERS, LIFT_STOPS, Mine, REGIONS, STEP, TWISTS, autopilotControls, bankHaul, buyBomb, buyPerk, buySkill, buyUpgrade, canSell, createCodeListener, createDemo, createEconomy, createShift, demoSpeech, hearKeys, isOnTalker, leaveBehind, menuItems, mineOffers, moveInto, moveSelection, nextPayment, payMortgage, poke, rollCredits, settlePayment, signDeal, startCredits, takeChestPrize, updateShift, withoutPresses } = PocketMiner;
+  const { LAYERS, LIFT_STOPS, Mine, REGIONS, STEP, TWISTS, autopilotControls, bankHaul, buyBomb, buyPerk, buySkill, buyUpgrade, canSell, createCodeListener, createDemo, createEconomy, createShift, demoSpeech, fairArrears, hearKeys, isOnTalker, leaveBehind, menuItems, mineOffers, moveInto, moveSelection, nextPayment, payMortgage, poke, rollCredits, settlePayment, signDeal, startCredits, takeChestPrize, updateShift, withoutPresses } = PocketMiner;
 
   const SAVE_KEY = "pocket-miner";
   const ALBUM_KEY = "pocket-miner-mines";
@@ -138,7 +138,7 @@
     if (!economy.twoGloves && levels.gloves === 1) {
       levels.gloves = 2;
     }
-    return {
+    const upgraded = {
       ...fresh, earnedHere: economy.totalEarned, shiftsHere: economy.shiftsWorked, loan: Math.max(OLD_LOAN, economy.mortgage), bestDepth: economy.depthRecord ?? 0, ...economy,
       levels, twoGloves: true,
       perkLevels: { ...fresh.perkLevels, ...economy.perkLevels },
@@ -146,6 +146,7 @@
       region: Object.hasOwn(REGIONS, economy.region ?? "") ? economy.region : fresh.region,
       twist: Object.hasOwn(TWISTS, economy.twist ?? "") ? economy.twist : fresh.twist,
     };
+    return { ...upgraded, arrears: fairArrears(upgraded) };
   }
 
   // Returns the mines he has left. One that cannot be trusted is left out.
