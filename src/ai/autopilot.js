@@ -38,7 +38,7 @@
       pilot.thinkIn = THINK_EVERY;
       think(pilot, shift);
     }
-    const special = pilot.mood === "home" ? null : hitWhatIsNear(shift) ?? showOff(pilot, shift);
+    const special = pilot.mood === "home" ? null : hitWhatIsNear(shift) ?? showOff(pilot, shift) ?? throwSomething(pilot, shift);
     if (special) {
       return special;
     }
@@ -183,6 +183,24 @@
     }
     pilot.planAge = Infinity; // everything around him is about to change
     return press({ skill: true, moveX: Math.sign((pilot.path[0]?.column ?? here.column) - here.column), dig: true });
+  }
+
+  const THROW_EVERY = 9; // seconds
+
+  // A bomb now and then, where there is rock to break, and away from the lift.
+  function throwSomething(pilot, shift) {
+    pilot.untilThrow = (pilot.untilThrow ?? 3) - STEP;
+    const { bombs, economy, mine, miner } = shift;
+    if (pilot.untilThrow > 0 || !bombs[economy.chosenBomb] || miner.stunt || !miner.contact.grounded || inShaft(shift, miner)) {
+      return null;
+    }
+    const here = cellOf(miner);
+    if (!pilot.path.slice(0, 5).some((cell) => isRock(mine, cell))) {
+      return null;
+    }
+    pilot.untilThrow = THROW_EVERY;
+    pilot.planAge = Infinity;
+    return press({ use: true, moveX: Math.sign((pilot.path[0]?.column ?? here.column) - here.column) });
   }
 
   // Wriggles left and right in turn when nothing has happened for a while.

@@ -9,7 +9,7 @@
 //   { moveX, moveY, aimX, aimY }  -1 to 1, right and down are positive; of the
 //                                 aim only the direction counts, the mouse gives pixels
 //   { dig, jump, ladder, knob }   true while held
-//   { use, skill, switchSkill }   true only in the poll where it was pressed
+//   { use, skill, switchSkill, switchBomb }   true only in the poll where it was pressed
 (() => {
   const DEADZONE = 0.22; // worn sticks rarely rest at exactly zero
   const STICK_DIGS_FROM = 0.5; // pushing the right stick this far digs without a button
@@ -17,13 +17,13 @@
   const REPEAT_AFTER = 0.34; // seconds before a held menu direction repeats
   const REPEAT_EVERY = 0.09; // seconds
   // Numbers of the "standard" gamepad layout, with Xbox names.
-  const BUTTON = Object.freeze({ a: 0, b: 1, x: 2, y: 3, leftShoulder: 4, rightShoulder: 5, leftTrigger: 6, rightTrigger: 7, view: 8, menu: 9, up: 12, down: 13, left: 14, right: 15 });
+  const BUTTON = Object.freeze({ a: 0, b: 1, x: 2, y: 3, leftShoulder: 4, rightShoulder: 5, leftTrigger: 6, rightTrigger: 7, view: 8, menu: 9, leftStick: 10, rightStick: 11, up: 12, down: 13, left: 14, right: 15 });
   // Physical key positions (event.code), so WASD sits in the same place on every
   // keyboard. One key may mean two things: Enter is `use` in the mine, `confirm` in menus.
   const KEYS = Object.freeze({
     left: ["KeyA", "ArrowLeft"], right: ["KeyD", "ArrowRight"], up: ["KeyW", "ArrowUp"], down: ["KeyS", "ArrowDown"],
     jump: ["Space"], dig: ["KeyJ", "KeyX"], ladder: ["KeyL", "KeyQ"], use: ["KeyE", "Enter"],
-    skill: ["KeyK", "KeyF"], switchSkill: ["KeyR"], knob: ["KeyT", "KeyC"],
+    skill: ["KeyK", "KeyF"], switchSkill: ["KeyR"], knob: ["KeyT", "KeyC"], switchBomb: ["KeyG"],
     pageBack: ["KeyQ", "PageUp"], pageOn: ["KeyR", "PageDown"],
     map: ["KeyM", "Tab"], pause: ["Escape", "KeyP"], confirm: ["Enter", "Space", "KeyE"], back: ["Escape", "Backspace"],
   });
@@ -59,6 +59,7 @@
       ladder: down(BUTTON.y),
       skill: down(BUTTON.rightShoulder),
       knob: down(BUTTON.leftTrigger),
+      switchBomb: down(BUTTON.rightStick) || down(BUTTON.leftStick),
       switchSkill: down(BUTTON.leftShoulder),
       pageBack: down(BUTTON.leftShoulder),
       pageOn: down(BUTTON.rightShoulder),
@@ -211,6 +212,7 @@
         skill: down("skill"),
         switchSkill: down("switchSkill"),
         knob: down("knob"),
+        switchBomb: down("switchBomb"),
         pageBack: down("pageBack"),
         pageOn: down("pageOn"),
         map: down("map"),
@@ -237,7 +239,7 @@
         const now = combine(fromPad, readKeyboard(), device === "gamepad");
         const pressed = (name) => now[name] && !previous[name];
         const result = {
-          controls: { moveX: now.moveX, moveY: now.moveY, aimX: now.aimX, aimY: now.aimY, dig: now.dig, jump: now.jump, use: pressed("use"), ladder: now.ladder, skill: pressed("skill"), switchSkill: pressed("switchSkill"), knob: now.knob },
+          controls: { moveX: now.moveX, moveY: now.moveY, aimX: now.aimX, aimY: now.aimY, dig: now.dig, jump: now.jump, use: pressed("use"), ladder: now.ladder, skill: pressed("skill"), switchSkill: pressed("switchSkill"), knob: now.knob, switchBomb: pressed("switchBomb") },
           menu: {
             x: Number(repeats.right(now.moveX > 0.5, seconds)) - Number(repeats.left(now.moveX < -0.5, seconds)),
             y: Number(repeats.down(now.moveY > 0.5, seconds)) - Number(repeats.up(now.moveY < -0.5, seconds)),

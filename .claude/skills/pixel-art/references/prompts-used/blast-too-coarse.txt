@@ -1,0 +1,12 @@
+# Result: no game file; Image 1 of blast.txt
+# Image 1: Kevin, enlarged 7 times
+# Model: gpt-6.3-astra
+# Afterwards: nothing
+# Outcome: Right look, but only 40 blocks wide instead of 62.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image, a sprite sheet of a comic smoke-and-star puff effect for a cartoon game: SIX frames in two rows of THREE, wide equal gaps, nothing touching.
+Image 1: PIXEL SIZE REFERENCE. Genuine low-resolution pixel art enlarged: every block is ONE pixel. Draw with blocks of exactly this coarseness. Do not draw the creature.
+Primary request: a chunky cartoon explosion that grows and breaks up, each frame centred on the same point: 1 a small white and yellow star flash; 2 a round burst with white core, yellow, orange and red scalloped edge, short pointed spikes; 3 the largest: white core, yellow and orange fluffy cloud puffs, a few dark brown-grey smoke puffs at the rim; 4 the core is gone, orange and red puffs among many dark smoke puffs, gaps opening; 5 a loose ring of separate round dark grey-brown smoke puffs with a little orange inside; 6 only a few small grey smoke puffs far apart.
+The largest frame is 62 large square blocks wide and high, no more. Chunky clean shapes, each puff lit from the top left, three shades per puff, thin darker edge. About 14 flat colours. No half blocks, no anti-aliasing, no blur, no glow, no transparency, no text.
+Background: flat solid pure green #00FF00 everywhere, the only green in the picture.

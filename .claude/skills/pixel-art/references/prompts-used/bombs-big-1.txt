@@ -1,0 +1,17 @@
+# Result: assets/sprites/bombs-big.png 1, 4 and 5 (source/bombs-big-1.png)
+# Image 1: backpack, coins and winged boots from goods-big.png, enlarged 6 times
+# Model: gpt-6.3-astra
+# Afterwards: make-bombs.py big
+# Outcome: Used, at the first try.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image with THREE separate item sprites for a game shop in one row, all equally large, wide equal gaps between them, each as large as possible, nothing touching.
+Image 1: PIXEL FINENESS AND STYLE REFERENCE from the same game, true pixels enlarged. Match these small blocks, thin outlines, shading and rich details. Do not draw these items.
+Primary request, funny cartoon novelty props for a comic mining game, left to right:
+1 a single fat red party cracker stick of dynamite, leaning a little to the right, cream paper label with a tiny smiley face on it, two golden bands, a curly fuse on top with a small yellow-orange spark;
+2 a big round striped green watermelon with a brown curly stem that is a fuse with a small spark, a wedge cut out at the lower right so that the juicy red inside with black seeds shows;
+3 a huge perfectly round shiny black cartoon bomb with an iron cap and a short rope fuse with a spark, painted on its front a big cream-white comic skull with round dark eye holes, a gap-toothed grin and an enormous curly brown handlebar moustache.
+Each item is 94 blocks wide or high on a perfectly even square pixel grid. All stand on the same ground line.
+Outlines are one small block thick, near-black. Four to six shades per material, clean clusters, light from the top left, no stray single specks. About 40 flat colours.
+Constraints: no anti-aliasing, no blur, no glow, no text, no shadow on the ground.
+Background: flat solid magenta #FF00FF everywhere, so no pink or magenta in the items.

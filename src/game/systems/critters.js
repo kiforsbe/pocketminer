@@ -35,7 +35,7 @@
   const BLOBS_FOR_A_PRIZE = 10;
   const NOISE_RANGE = 8 * BLOCK; // bats hear explosions from so far
   const FLIGHT_SECONDS = [5, 9];
-  const LOUD = Object.freeze(["bang", "crater", "stuntGo", "bossLand", "siren"]);
+  const LOUD = Object.freeze(["bang", "blast", "crater", "stuntGo", "bossLand", "siren"]);
 
   function spawnCritters(shift, seed) {
     const random = createRandom(seed * 31 + 77);

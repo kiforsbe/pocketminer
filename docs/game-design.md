@@ -178,6 +178,24 @@ A piece on credit costs 2 × 3^(lift level) and is added to the mortgage. When t
 
 How hard they hit depends on the pick: flop and punch deal 9 swings to each quarter, the shout 6 in the middle and 3 at its edge. So no skill opens a layer he is not ready for: rock that holds stops him with a bump.
 
+## Bombs
+
+`src/game/bombs.js` and `src/game/systems/bombs.js`. Sold on their own page of the shop. A bomb is paid once; from then on every shift starts with a fresh handful. The next levels cost the second price × 1.6^(level − 1), up to level 10.
+
+| Bomb | Price, next level | A shift | Blocks around | Swings to each quarter | Goes off after | Special |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| Dynamite | 40€, 25€ | 2 + L | 1.8 + 0.1 L | 8 | 1.7 s | Rolls and bounces |
+| Dolly | 200€, 110€ | 1 + L/2 | 3 + 0.15 L | 14 | 7.5 s | Walks off, see below |
+| Chewing Gum | 350€, 150€ | 2 + L/2 | 2.2 + 0.12 L | 10 | 2 s | Sticks to the first thing it touches |
+| Cluster Melon | 900€, 300€ | 1 + L/2 | 2 + 0.1 L | 9 | 1.6 s | Bursts into 6 slices of 1.35 blocks around |
+| The Big One | 2500€, 900€ | 1 + L/3 | 5 + 0.25 L | 22 | 2.8 s | Is big |
+
+A swing is one of his own, so a better pick makes better bombs, and no bomb opens a layer too early. `relics.js` handles what breaks: echoes, sneezes and the rest work with bombs too.
+
+**Dolly** is a sheep with a fuse, and the mascot. She goes where she likes: 0.8 to 1.6 seconds of walking at 84 pixels per second in a random direction, then 0.35 to 0.9 seconds of grazing, with a hop of joy one time in three. She leaps onto any ledge up to four blocks high. For the last 1.2 seconds she stops and swells up. One wooden chest in twelve has a wild one in it, so everybody meets her early, even without money.
+
+**A blast** takes nothing from him. It throws him through the air (330 pixels per second upwards), which can be the quickest way up. It pops grubs, opens chests, hurts bosses, sets off other bombs and sends the Bailiff flying for 2.5 seconds. In the lift he is safe.
+
 ## The mortgage
 
 It starts at 15,000€. A payment is due after every 5th shift: 40 × 3^(payments asked before) €, plus what you are behind, and never more than you owe.

@@ -15,6 +15,9 @@
     coal: "#8fa0b8", copper: "#ff9a4d", tin: "#b8d8d8", iron: "#e08a6a", silver: "#e8f2ff", gold: "#ffdf5a", ruby: "#ff5a6e", sapphire: "#5ab4ff",
   });
 
+  const PUFF = Object.freeze({ size: 64, frames: 6, seconds: 0.07, apart: 26, most: 70 });
+  const BOOMS = Object.freeze({ dynamite: "BANG!", dolly: "BAAA-BOOM!", gum: "SPLAT!", melon: "JUICY!", big: "KA-BOOOOM!" });
+  const BAAS = Object.freeze(["baa", "baa?", "meh", "baa!"]);
   const KNOCKS = Object.freeze(["Knock knock!", "Wrong floor?", "Excuse me!", "Ta-daa!"]);
   const BLOBS = Object.freeze(["blob", "blop", "splorp", "blob!", "squelch"]);
   const BANGS = Object.freeze(["BOOM!", "KABLAM!", "Oops.", "Thanks, Grandma!"]);
@@ -24,6 +27,7 @@
   function createEffects() {
     let particles = [];
     let texts = [];
+    let puffs = []; // the clouds of an explosion: { x, y, age: below 0 while it waits its turn }
     let shake = 0;
     const between = (low, high) => low + Math.random() * (high - low);
 
@@ -115,6 +119,25 @@
         shake = Math.max(shake, 4);
       },
       fuse: ({ x, y }) => throwBits(x, y, { count: 8, colours: ["#ffffff", "#ffd84a", "#ff7a2e"], speed: 70, size: 2, life: 0.25, gravity: 0 }),
+      // The clouds keep their size, whatever the blast; a bigger one gets more of them,
+      // spreading from the middle.
+      blast({ x, y, radius, kind }) {
+        const count = Math.max(1, Math.round((radius / PUFF.apart) ** 2 * 1.3));
+        for (let index = 0; index < count && puffs.length < PUFF.most; index += 1) {
+          const away = Math.sqrt(index / count) * (radius - 14);
+          const angle = index * 2.4; // the golden angle spreads them evenly
+          puffs.push({ x: x + Math.cos(angle) * away, y: y + Math.sin(angle) * away, age: -away / 700, main: index === 0, reach: radius });
+        }
+        throwBits(x, y, { count: Math.min(60, 14 + count * 4), colours: ["#ffffff", "#ffe27a", "#ff9a2e", "#e0451e", "#4a3a44"], speed: 130 + radius, size: 4, life: 0.6, gravity: 160, spread: 14 });
+        if (BOOMS[kind]) {
+          write(x, y - 24, BOOMS[kind], "#ffb04a", { loud: kind === "dolly" || kind === "big" });
+        }
+        shake = Math.max(shake, Math.min(9, 2 + radius / 26));
+      },
+      noBombs: ({ x, y }) => write(x, y - 40, "Out of bombs. Until tomorrow.", "#ffb09a"),
+      baa: ({ x, y }) => write(x, y - 18, BAAS[Math.floor(Math.random() * BAAS.length)], "#ffffff"),
+      puffed: ({ x, y }) => write(x, y - 18, "...uh oh.", "#ffe27a"),
+      wildDolly: ({ x, y }) => write(x, y - 60, "A sheep?!", "#ffffff", { loud: true }),
       bang({ x, y }) {
         throwBits(x, y, { count: 34, colours: ["#ffffff", "#ffe27a", "#ff9a2e", "#e0451e", "#4a3a44"], speed: 230, size: 5, life: 0.5, gravity: 60, spread: 14 });
         write(x, y - 20, BANGS[Math.floor(Math.random() * BANGS.length)], "#ff9a2e");
@@ -217,6 +240,7 @@
       clear() {
         particles = [];
         texts = [];
+        puffs = [];
         shake = 0;
       },
       react(events, shift) {
@@ -235,6 +259,10 @@
         for (const text of texts) {
           text.age += seconds;
         }
+        for (const puff of puffs) {
+          puff.age += seconds;
+        }
+        puffs = puffs.filter(({ age }) => age < PUFF.frames * PUFF.seconds);
         particles = particles.filter((particle) => particle.age < particle.life);
         texts = texts.filter((text) => text.age < TEXT_SECONDS);
       },
@@ -251,6 +279,18 @@
           context.fillRect(Math.round(x - now / 2), Math.round(y - now / 2), now, now);
         }
       },
+      // Brighter than the darkness, so they are drawn on top of it.
+      drawBlasts(context, art) {
+        if (!art.ready("blast")) {
+          return;
+        }
+        for (const { x, y, age } of puffs) {
+          if (age >= 0) {
+            context.drawImage(art.images.blast, Math.floor(age / PUFF.seconds) * PUFF.size, 0, PUFF.size, PUFF.size, Math.round(x) - PUFF.size / 2, Math.round(y) - PUFF.size / 2, PUFF.size, PUFF.size);
+          }
+        }
+      },
+      blastLights: () => puffs.filter(({ main, age }) => main && age < PUFF.seconds * 4).slice(0, 4).map(({ x, y, reach }) => ({ x, y, radius: reach * 2 })),
       // Rises quickly, then hangs still long enough to read.
       drawTexts(context) {
         for (const { x, y, text, colour, loud, age } of texts) {

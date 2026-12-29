@@ -42,6 +42,11 @@ Sizes are in pixels. Cells are read left to right, then top to bottom.
 | `sprites/chest-big` | 640x144 | 4x1 of 160x144: closed, rattling, half open, wide open; the same from row 81 down |
 | `sprites/kevin`, `kevin-pilot` | 128x32 | 4x1 of 32x32: fly 1, fly 2, biting, happy |
 | `sprites/fusions`, `fusion-icons` | 560x80, 168x24 | 7x1: Grandma's Revenge, Black Hole Cat, Meteor Boots, Kevin's Squadron, Midas Flu, the Bailiff's Day Off, Revolving Door |
+| `sprites/bombs-big`, `bomb-icons` | 480x96, 120x24 | 5x1: dynamite, Dolly, gum, melon, the Really Big One. The big ones stand on the last row |
+| `sprites/bombs` | 96x120 | 4x5 of 24x24, on the last row; rows as above, row 1 is empty because Dolly has her own sheet. Columns: fuse burning 1, 2, 3, white and red flash. Gum in column 2 clings to a wall at the right edge of its cell, so it only burns in 0 and 1 |
+| `sprites/melon-slice` | 48x12 | 4x1 of 12x12, a quarter turn clockwise each |
+| `sprites/dolly` | 480x80 | 10x2 of 48x40, facing right, on the last row, head turned a little to us in every frame: walk 1 to 4, crouching, rising, falling, grazing, bleating, puffed up; row 1 the same with hot wool |
+| `sprites/blast` | 384x64 | 6x1 of 64x64 around the middle of the cell: flash, burst, full size, breaking up, smoke ring, last puffs |
 | `sprites/knob-sign` | 32x40 | One picture on the last row. The post is in columns 13 to 19, so x = 16 is the marked spot |
 | `sprites/revolving-door` | 160x44 | 4x1 of 40x44, one loop, on the last row. The frame never changes; the opening is columns 7 to 32, rows 13 to 38 of a cell |
 | `sprites/critters` | 96x96 | 4x6 of 24x16, facing right. Rows: blob (crawl 1, 2, squashed, splat), beetle (run 1, 2, sitting, on its back), mouse (run 1, 2, sitting, with cheese), worm (peeking 1, 2, wiggling 1, 2), salamander (run 1, 2, sitting, tongue out), jelly (one pulse, floats in the middle of its cell) |
@@ -107,6 +112,7 @@ Most pictures are drawn by scripts that always give the same result. They need P
 | `tools/art/make-people.py` | `shopkeeper-huge`, `agent-big`, `bailiff-stamp-big` |
 | `tools/art/make-skills.py` | Bosses, tooth, skill emblems, the miner's punch, flop, shout and drill sheets |
 | `tools/art/make-relics.py` | Relics, fusions and their icons, the big chest, Kevin |
+| `tools/art/make-bombs.py` | The five bombs, large and small, Dolly the sheep, melon slices, the blast |
 | `tools/art/make-doors.py` | The doorknob's signpost, the turning door |
 | `tools/art/make-life.py` | Critters, bats, cave plants, moss, rails, ruins |
 

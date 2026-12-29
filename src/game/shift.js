@@ -28,7 +28,7 @@
 //   bossHit       { x, y, weak }        weak: it was dizzy and took double
 //   bossBump      { x, y, lost }        it ran into him, lost nuggets fell out
 //   bossDown      { x, y, teeth, name }
-//   bailiffScared { x, y }              by a shout
+//   bailiffScared { x, y }              by a shout or a bomb
 //   sneeze, lucky { x, y, ore }         a relic made ore better, or doubled it
 //   fuse, bang    { x, y }              matches: about to explode, exploded
 //   stomp, boing  { x, y }              lead slippers, a jump in mid-air
@@ -50,10 +50,16 @@
 //   signUp        { x, y }              he put up his sign
 //   noSign        { x, y }              the knob has nowhere to lead to
 //   lunch         { x, y, ore }         a piece went straight into the lift
+//   throw         { x, y, kind }        a bomb left his hand
+//   noBombs       { x, y }              none of that kind left
+//   blast         { x, y, radius, kind }   a bomb went off; radius in pixels
+//   blown         { x, y }              and it threw him through the air
+//   puffed, baa, sheepJump   { x, y }   Dolly is about to go off, bleats, jumps
+//   wildDolly     { x, y }              she was asleep in a chest
 //   walled        { x, y }              the knob led into solid rock
 //   over          { reason }            "home", "missed" or "walled"
 (() => {
-  const { BLOCK, bailiffSystem, bossSystem, chestSystem, clockSystem, createEntities, createRandom, createRelicMemory, critterSystem, diggingSystem, effectOf, grubSystem, inLift, knobSystem, ladderSystem, loseHalfTheBag, looseRockSystem, movementSystem, nuggetSystem, relicSystem, sightSystem, spawnBosses, spawnChests, spawnCritters, spawnGrubs, stuntSystem, unloadSystem } = PocketMiner;
+  const { BLOCK, bailiffSystem, bombSystem, bossSystem, chestSystem, clockSystem, createEntities, createRandom, createRelicMemory, critterSystem, diggingSystem, effectOf, grubSystem, inLift, knobSystem, ladderSystem, loseHalfTheBag, looseRockSystem, movementSystem, nuggetSystem, packBombs, relicSystem, sightSystem, spawnBosses, spawnChests, spawnCritters, spawnGrubs, stuntSystem, unloadSystem } = PocketMiner;
 
   // What bumps into rock: his body only. The picture is 31 pixels tall and about 20
   // wide; the top of the helmet, its brim, the arms and the pick stick out, so they
@@ -62,12 +68,12 @@
 
   const GRUBS_PER_SHIFT = 7;
   // Hands off. The shape is explained in engine/input.js.
-  const NO_CONTROLS = Object.freeze({ moveX: 0, moveY: 0, aimX: 0, aimY: 0, dig: false, jump: false, use: false, ladder: false, skill: false, switchSkill: false, knob: false });
+  const NO_CONTROLS = Object.freeze({ moveX: 0, moveY: 0, aimX: 0, aimY: 0, dig: false, jump: false, use: false, ladder: false, skill: false, switchSkill: false, knob: false, switchBomb: false });
 
   // The order matters: the clock may wake the Bailiff, then everything moves,
   // and only then is ore handed over.
   // Ladders come before movement, so a new piece can be climbed in the same step.
-  const SYSTEMS = [clockSystem, ladderSystem, stuntSystem, movementSystem, diggingSystem, grubSystem, chestSystem, bossSystem, nuggetSystem, unloadSystem, bailiffSystem, looseRockSystem, sightSystem, relicSystem, knobSystem, critterSystem];
+  const SYSTEMS = [clockSystem, ladderSystem, stuntSystem, movementSystem, diggingSystem, grubSystem, chestSystem, bossSystem, bombSystem, nuggetSystem, unloadSystem, bailiffSystem, looseRockSystem, sightSystem, relicSystem, knobSystem, critterSystem];
 
   // The miner's components. Any entity with `controls`, `walker`, `contact`,
   // `velocity` and a body can walk; add `digger` to dig and `bag` to carry.
@@ -104,6 +110,7 @@
   //   duration, timeLeft   seconds
   //   untilRock, untilLadder   seconds until the next one may come
   //   ladders              own pieces left
+  //   bombs                { id: how many are left } of every kind he owns
   //   delivered            { ore: count } safely in the lift
   //   deepestRow           block row the feet have reached
   //   choice               what a golden chest offers, or null: { options: three of { relic },
@@ -119,6 +126,7 @@
     const entities = createEntities();
     const shift = {
       mine, economy, entities, events,
+      bombs: packBombs(economy),
       random: createRandom(seed),
       miner: entities.add(createMiner((mine.shaft.left + 1) * BLOCK, floor)),
       lift: { floor, unloading: 0 },

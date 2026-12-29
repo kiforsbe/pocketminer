@@ -5,7 +5,7 @@
 // which button to press. It only reads the session and never changes it.
 (() => {
   const {
-    BLOCK, COLOURS, HINT_LINE, FUSIONS, LAYERS, ORES, RELICS, TITLE_STYLE, bagCount, bagSize, centreOf, drawArrow, drawBar, drawHints, drawIcon, drawPlate, drawSkillDisplay, drawText,
+    BLOCK, COLOURS, HINT_LINE, FUSIONS, LAYERS, ORES, RELICS, TITLE_STYLE, bagCount, bagSize, centreOf, drawArrow, drawBar, drawBombDisplay, drawHints, drawIcon, drawPlate, drawSkillDisplay, drawText,
     effectOf, formatMoney, fusionOf, hasFusion, hintLines, inLift, inShaft, knobRestShare, layerIndexAtRow, nextPayment, ownedRelics, relicLevel, sirenOn, textWidth, usableSkills,
   } = PocketMiner;
 
@@ -45,6 +45,7 @@
       drawWayToLift(context, shift, session.camera, width, height, time);
     }
     drawRelics(context, art, shift, isDemo);
+    drawBombDisplay(context, art, shift, EDGE + 80, EDGE + ROW * (isDemo ? 1 : 2) + 1);
     drawSkillDisplay(context, art, shift, EDGE - 2, height - EDGE + 2, time);
     drawBossBar(context, shift, width, time);
     if (isDemo) {
@@ -242,6 +243,9 @@
     }
     if (knob && !economy.knobKnown && !home) {
       return [{ action: "knob", text: "turn the doorknob" }];
+    }
+    if (!economy.bombKnown && !home && Object.values(shift.bombs).some((left) => left > 0)) {
+      return [{ action: "use", text: "throw a bomb" }, ...(Object.keys(shift.bombs).length > 1 ? [{ action: "switchBomb", text: "switch" }] : [])];
     }
     if (economy.shiftsWorked >= LEARNING_SHIFTS) {
       return [];

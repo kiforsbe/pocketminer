@@ -42,6 +42,12 @@
     boss: "assets/sprites/boss.png", // 6x4 cells of 144x108: walk, walk, crouch, leap, dizzy, asleep; one row per layer
     critters: "assets/sprites/critters.png", // 4x6 cells of 24x16: blob, beetle, mouse, worm, salamander, jelly
     bat: "assets/sprites/bat.png", // 6x2 cells of 32x24: asleep, one eye open, three of flying, startled; brown, violet
+    bombsBig: "assets/sprites/bombs-big.png", // 5x1 cells of 96x96 in the order of BOMBS
+    bombIcons: "assets/sprites/bomb-icons.png", // the same, 24x24
+    bombs: "assets/sprites/bombs.png", // 4x5 cells of 24x24: three of a burning fuse, flashing; Dolly's row is empty
+    melonSlice: "assets/sprites/melon-slice.png", // 4x1 cells of 12x12
+    dolly: "assets/sprites/dolly.png", // 10x2 cells of 48x40: walk 4, crouch, up, down, graze, bleat, puffed; below red-hot
+    blast: "assets/sprites/blast.png", // 6x1 cells of 64x64
     knobSign: "assets/sprites/knob-sign.png", // 32x40, stands on its last row
     revolvingDoor: "assets/sprites/revolving-door.png", // 4x1 cells of 40x44, one turn
     grub: "assets/sprites/grub.png", // 4x1 cells of 48x32

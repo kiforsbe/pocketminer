@@ -14,7 +14,7 @@
 // It is written after every shift, purchase, payment and changed setting, once
 // there is a mine to save.
 (() => {
-  const { LAYERS, LIFT_STOPS, Mine, STEP, autopilotControls, bankHaul, buySkill, buyUpgrade, createDemo, createEconomy, createShift, demoSpeech, menuItems, moveSelection, nextPayment, payMortgage, settlePayment, takeChestPrize, updateShift } = PocketMiner;
+  const { LAYERS, LIFT_STOPS, Mine, STEP, autopilotControls, bankHaul, buyBomb, buySkill, buyUpgrade, createDemo, createEconomy, createShift, demoSpeech, menuItems, moveSelection, nextPayment, payMortgage, settlePayment, takeChestPrize, updateShift } = PocketMiner;
 
   const SAVE_KEY = "pocket-miner";
   const SETTINGS_KEY = "pocket-miner-settings"; // apart from the game, see saveSettings
@@ -204,6 +204,7 @@
     },
     leaveRelics: (session) => show(session, session.relicsFrom),
     toSkills: (session) => show(session, "skills"),
+    toBombs: (session) => show(session, "bombs"),
     toShop: (session) => show(session, "shop"),
     nextShift: startShift,
     payNext: (session) => pay(session, nextPayment(session.economy)),
@@ -216,7 +217,7 @@
     save(session);
   }
 
-  // Does what a button does. Besides ACTIONS there are "buy:<upgrade>", "skill:<id>",
+  // Does what a button does. Besides ACTIONS there are "buy:<upgrade>", "skill:<id>", "bomb:<id>",
   // "toggle:<setting>" and "pick:<0, 1, 2 or all>" for a golden chest. Returns false only when a purchase was refused.
   function chooseInMenu(session, id) {
     if (id.startsWith("buy:")) {
@@ -230,8 +231,9 @@
     if (id.startsWith("relic:") || id.startsWith("fusion:")) {
       return true; // only there to be looked at
     }
-    if (id.startsWith("skill:")) {
-      const bought = buySkill(session.economy, id.slice(6));
+    if (id.startsWith("skill:") || id.startsWith("bomb:")) {
+      const [kind, name] = id.split(":");
+      const bought = (kind === "bomb" ? buyBomb : buySkill)(session.economy, name);
       session.sounds.push(bought ? "buy" : "refuse");
       if (bought) {
         save(session);
@@ -306,11 +308,11 @@
   }
 
   // Where the back button leads, for screens that have a way back.
-  const BACK = { options: "closeOptions", pause: "resume", shop: "nextShift", skills: "toShop", relics: "leaveRelics" };
+  const BACK = { options: "closeOptions", pause: "resume", shop: "nextShift", skills: "toShop", bombs: "toShop", relics: "leaveRelics" };
 
   // The pages the shoulder buttons leaf through, round and round. Looking at the relics during a
   // break is not part of it.
-  const PAGES = Object.freeze(["shop", "skills", "relics"]);
+  const PAGES = Object.freeze(["shop", "skills", "bombs", "relics"]);
 
   // The pages before and after this screen, [before, after], or null where there are none.
   function pagesAround({ screen, relicsFrom }) {

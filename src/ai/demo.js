@@ -16,6 +16,9 @@
     chestOpen: ["Someone else's treasure. Was.", "It was like that when I got here.", "Pirates? Down here? Lovely."],
     teleport: ["I hate that part.", "Did I bring both legs?"],
     walled: ["Mmmpf mmpf. Mmpf!"],
+    throwDolly: ["Go on, girl. Make me proud.", "Dolly, no. Dolly, YES."],
+    blown: ["I meant to do that.", "I believe I can fl-", "Free ride!"],
+    wildDolly: ["Why is there a sheep in the box?"],
     squish: ["Sorry! Sorry. Sorry.", "It winked at me.", "New boots. Were."],
     batWakes: ["Bats! Pretend to be furniture.", "Good evening, ladies and gentlemen."],
     bossWake: ["That is NOT a normal grub.", "Nice grub. Big grub. Leaving now."],
@@ -32,8 +35,8 @@
   // are left out are at level 0.
   const STAGES = Object.freeze([
     { name: "First week", levels: { power: 2, speed: 1, bag: 2 }, liftStop: 0 },
-    { name: "Getting good", levels: { power: 14, speed: 10, bag: 11, boots: 6, ladders: 6, jump: 5 }, skills: { flop: 3, punch: 3 }, relics: { kevin: 1, matches: 1 }, liftStop: 2 },
-    { name: "Unstoppable", levels: { power: 30, speed: 24, bag: 25, boots: 14, ladders: 14, jump: 10, gloves: 2 }, skills: { flop: 6, punch: 8, shout: 6, drill: 6, pick: 5 }, relics: { kevin: 3, canary: 3, echo: 3, matches: 3, magnet: 2, cat: 1 }, fusions: { squadron: true, revenge: true }, liftStop: 4 },
+    { name: "Getting good", levels: { power: 14, speed: 10, bag: 11, boots: 6, ladders: 6, jump: 5 }, skills: { flop: 3, punch: 3 }, relics: { kevin: 1, matches: 1 }, bombs: { dynamite: 2, dolly: 3 }, liftStop: 2 },
+    { name: "Unstoppable", levels: { power: 30, speed: 24, bag: 25, boots: 14, ladders: 14, jump: 10, gloves: 2 }, skills: { flop: 6, punch: 8, shout: 6, drill: 6, pick: 5 }, relics: { kevin: 3, canary: 3, echo: 3, matches: 3, magnet: 2, cat: 1 }, fusions: { squadron: true, revenge: true }, bombs: { dolly: 6, melon: 4, big: 3 }, liftStop: 4 },
   ]);
 
   // Seconds: the shortest pause between ordinary lines, the longest silence, and how long
@@ -52,18 +55,23 @@
     economy.skills = { ...stage.skills };
     economy.relics = { ...stage.relics };
     economy.fusions = { ...stage.fusions };
+    economy.bombs = { ...stage.bombs };
+    economy.chosenBomb = Object.keys(economy.bombs)[0] ?? null;
     const mine = new Mine({ seed: random.whole(1, 1e9), liftStop: stage.liftStop });
     return { random, stage, economy, mine, shift: createShift({ mine, economy, seed }), pilot: createAutopilot(), sinceLine: 0, said: null, spoken: new Set() };
   }
 
   // Events the miner always comments on, and the group of LINES that fits.
   const REACTIONS = Object.freeze({
-    siren: "siren", caught: "caught", grubPop: "grubPop", chestOpen: "chestOpen", bossWake: "bossWake", squish: "squish", teleport: "teleport", walled: "walled", batWakes: "batWakes", creditLadder: "creditLadder",
+    siren: "siren", caught: "caught", grubPop: "grubPop", chestOpen: "chestOpen", bossWake: "bossWake", squish: "squish", blown: "blown", wildDolly: "wildDolly", teleport: "teleport", walled: "walled", batWakes: "batWakes", creditLadder: "creditLadder",
   });
 
   function reactionTo(event) {
     if (event.type === "collect" && event.full) {
       return "fullBag";
+    }
+    if (event.type === "throw") {
+      return event.kind === "dolly" ? "throwDolly" : null;
     }
     if (event.type === "over") {
       return event.reason === "home" ? "home" : "missed";

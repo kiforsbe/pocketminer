@@ -187,7 +187,8 @@
     if (level(shift, "gloves") && walker.sinceWall === 0 && moveX * walker.wallSide > 0) {
       velocity.y = Math.min(velocity.y, controls.dig ? WALL_CLING_SPEED : WALL_SLIDE_SPEED);
     }
-    if (!controls.jump && walker.wallLock === 0) {
+    walker.blown = walker.blown && velocity.y < 0; // a blast is no jump that can be cut short
+    if (!controls.jump && walker.wallLock === 0 && !walker.blown) {
       velocity.y = Math.max(velocity.y, -jumpSpeed(shift) * JUMP_CUT);
     }
   }

@@ -1,0 +1,14 @@
+# Result: no game file
+# Image 1: Kevin, enlarged 12 times
+# Model: gpt-6.3-astra
+# Afterwards: nothing
+# Outcome: Not used. A pure side view with thin legs was not the wanted style; see bomb-icons-2.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image, a sprite sheet of ONE small game creature: 8 frames in TWO rows of FOUR, wide equal gaps, nothing touching.
+Image 1: PIXEL SIZE AND STYLE REFERENCE. Genuine very low-resolution pixel art enlarged: every block is ONE pixel. Draw with blocks of exactly this coarseness and this thin outline. Do not draw this creature.
+Primary request: DOLLY, an adorable chubby, cheerful, slightly clueless white sheep. Side view, facing RIGHT. Round fluffy cloud of cream-white wool with a scalloped edge, small wool tuft on the forehead, dark grey-brown face with one very big round white eye with a black pupil, floppy ear, tiny smile, four short dark legs. On her back lies one small red stick of dynamite tied with a red ribbon; its short fuse stands up at the back end with a yellow-orange spark. Same size, same wool and same head in all frames.
+Frames, top row: 1 walking, front legs apart; 2 walking, legs together; 3 crouching low, squashed, ready to jump; 4 leaping up, all legs stretched, ears flying up.
+Bottom row: 5 falling, legs dangling, very worried wide eyes, ears up; 6 grazing, head down at the ground; 7 head turned to the viewer, both eyes seen, mouth wide open bleating with a little tongue; 8 puffed up completely round like a balloon, tiny legs sticking out, crossed eyes, cheeks full.
+Every frame is only 30 large square blocks wide and 24 high, no more. One-block near-black outline. About 16 flat colours. No half blocks, no anti-aliasing, no motion lines, no text, no shadow.
+Background: flat solid pure green #00FF00 everywhere, the only green in the picture.

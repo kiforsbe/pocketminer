@@ -97,6 +97,14 @@ Never rename the key of an upgrade: it is stored in saves.
 5. `WORTH_IT` in `src/ai/autopilot.js`: when the demo miner should use it.
 6. Add a test to `tests/game/skills.test.js`.
 
+### Add a bomb
+
+1. `src/game/bombs.js`: add an entry at the end of `BOMBS` with words, prices, number a shift, radius, force and fuse.
+2. `src/game/systems/bombs.js`: give it a `SIZE`. Special behaviour goes into `fly` (on its way) or `goOff`.
+3. Pictures at the end of `bombs-big.png` (96 × 96), `bomb-icons.png` (24 × 24) and `bombs.png` (a row of 24 × 24), and its word in `BOOMS` in `src/render/effects.js`.
+4. The page has room for five cards; a sixth needs a new layout in `bigCards` in `src/game/menus.js`.
+5. Add a test to `tests/game/bombs.test.js` and a row to the table in `docs/game-design.md`.
+
 ### Add a relic
 
 1. `src/game/relics.js`: add an entry at the end of `RELICS` with its words and its strength at level 1, 2 and 3.

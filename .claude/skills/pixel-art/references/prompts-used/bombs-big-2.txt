@@ -1,0 +1,16 @@
+# Result: assets/sprites/bombs-big.png 3 (source/bombs-big-2.png)
+# Image 1: backpack, coins and winged boots from goods-big.png, enlarged 6 times
+# Model: gpt-6.3-astra
+# Afterwards: make-bombs.py big
+# Outcome: Gum used, at the first try. Dolly was replaced by dolly-big: this one was too realistic. On green, because gum is as pink as magenta.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image with TWO separate sprites for a game shop side by side, both equally large, a wide gap between them, each as large as possible, nothing touching.
+Image 1: PIXEL FINENESS AND STYLE REFERENCE from the same game, true pixels enlarged. Match these small blocks, thin outlines, shading and rich details. Do not draw these items.
+Primary request, funny cartoon characters for a comic mining game, left to right:
+1 DOLLY, an adorable, chubby, cheerful, slightly clueless white sheep, side view facing RIGHT with her head turned a little to the viewer. Big round fluffy cloud of cream-white curly wool, a wool tuft on her forehead, a soft dark grey-brown face, floppy ears, two very big round white eyes that look in slightly different directions, a happy silly open smile, short dark legs. A single red stick of dynamite is tied flat on her back with a big red ribbon bow, its curly fuse stands up at the back with a yellow-orange spark, and she has no idea;
+2 a CHEWING GUM BOMB: a round glossy bubblegum-pink sticky ball with thick drips and gooey strings running down into a small puddle, a white shine at the top left, a short fuse with a spark on top, and one end of a silver and yellow gum wrapper stuck to it.
+Each is 94 blocks wide or high on a perfectly even square pixel grid. Both stand on the same ground line.
+Outlines are one small block thick, near-black. Four to six shades per material, clean clusters, light from the top left, no stray single specks. About 40 flat colours.
+Constraints: no anti-aliasing, no blur, no glow, no text, no shadow on the ground.
+Background: flat solid pure green #00FF00 everywhere, the only green in the picture.

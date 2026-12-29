@@ -110,8 +110,9 @@ test("in the shop the stick goes where the eye expects", () => {
     expect("payAll", left, "payNext");
     expect("payAll", down, "nextShift");
     expect("payNext", down, "nextShift"); // both payments lie above it
-    expect("toTitle", left, "toSkills");
-    expect("toSkills", right, "toTitle");
+    expect("toTitle", left, "toBombs");
+    expect("toBombs", left, "toSkills");
+    expect("toSkills", right, "toBombs");
     expect("toSkills", up, "buy:ladders"); // straight up, past the words about the mortgage
     expect("buy:ladders", down, "toSkills");
     expect("buy:lift", down, "payAll");

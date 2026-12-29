@@ -27,6 +27,9 @@
     start: sfx("intro-start", 0.4),
     blob: sfx("blob", 0.5),
     door: sfx("door", 0.6),
+    bombFuse: sfx("bomb-fuse", 0.25),
+    baa: sfx("baa", 0.4),
+    boing: sfx("boing", 0.25),
     squeak: sfx("squeak", 0.12),
     flutter: sfx("flutter", 0.35),
     fanfare: sfx("chest-fanfare", 0.55),
@@ -34,7 +37,7 @@
     jackpot: sfx("chest-jackpot", 0.6),
   });
 
-  const MUSIC = Object.freeze({ title: "Pocket Miner Theme", options: "Pocket Miner Theme", demo: "Pocket Miner Theme 2", result: "Pickaxe_Waltz", skills: "Underground_Hearth", shop: "Underground_Hearth" });
+  const MUSIC = Object.freeze({ title: "Pocket Miner Theme", options: "Pocket Miner Theme", demo: "Pocket Miner Theme 2", result: "Pickaxe_Waltz", skills: "Underground_Hearth", bombs: "Underground_Hearth", shop: "Underground_Hearth" });
   const BOSS_MUSIC = "Grand_Payout";
   const QUIET_SCREENS = Object.freeze(["pause", "map", "relics"]); // the tune goes on, softer
   const SIREN_MUSIC_RATE = 1.22; // the same tune, but now he is in a hurry
@@ -115,6 +118,17 @@
         audio.play("miningHit", { rate: 0.5, volume: 2 });
         shake(1, 0.3, 220);
       },
+      throw: ({ kind }) => audio.play(kind === "dolly" ? "baa" : "bombFuse", { rate: varied() }),
+      noBombs: () => audio.play("miningHitSoft", { rate: 0.5, volume: 0.6 }),
+      // The bigger the blast, the deeper.
+      blast({ radius, kind }, shake) {
+        audio.play("explode", { rate: Math.max(0.6, 1.45 - radius / 200), volume: kind === "slice" ? 0.6 : 1.3 });
+        shake(Math.min(1, radius / 110), 0.7, 120 + radius);
+      },
+      baa: () => audio.play("baa", { rate: varied(), volume: 0.7 }),
+      wildDolly: () => audio.play("baa", { rate: 0.9, volume: 1.4 }),
+      puffed: () => audio.play("baa", { rate: 1.5 }),
+      sheepJump: () => audio.play("boing", { rate: varied() }),
       teleport(_, shake) {
         audio.play("door", { rate: varied() });
         shake(0.5, 0.5, 160);

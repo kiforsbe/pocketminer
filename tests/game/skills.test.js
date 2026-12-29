@@ -230,14 +230,14 @@ test("the AI miner shows off his skills and still gets home", () => {
   assert.ok(home >= 3, `${home} of 4 home`);
 });
 
-test("the shoulder buttons leaf through shop, skills and relics, and back in the shop goes digging", () => {
+test("the shoulder buttons leaf through shop, skills, bombs and relics, and back in the shop goes digging", () => {
   const { createSession, updateSession, chooseInMenu } = globalThis.PocketMiner;
   const session = createSession({ storage: { getItem: () => null, setItem() {} }, seed: 5 });
   chooseInMenu(session, "play");
   chooseInMenu(session, "toShop");
   const step = (menu) => updateSession(session, { controls: NO_CONTROLS, menu: { x: 0, y: 0, page: 0, ...menu } });
-  const pages = [1, 1, 1, -1, -1].map((page) => { step({ page }); return session.screen; });
-  assert.deepEqual(pages, ["skills", "relics", "shop", "relics", "skills"]);
+  const pages = [1, 1, 1, 1, -1, -1].map((page) => { step({ page }); return session.screen; });
+  assert.deepEqual(pages, ["skills", "bombs", "relics", "shop", "relics", "bombs"]);
   step({ page: 1 });
   step({ back: true });
   assert.equal(session.screen, "shop");

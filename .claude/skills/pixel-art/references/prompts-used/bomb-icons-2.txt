@@ -1,0 +1,14 @@
+# Result: the design of assets/sprites/dolly.png and dolly-big.png (source/dolly.png)
+# Image 1: relic icons canary to cat, enlarged 14 times
+# Image 2: the picture made with bombs-big-2
+# Model: gpt-6.3-astra
+# Afterwards: make-bombs.py dolly and icons draw her from parts
+# Outcome: Too fine for a 24x24 icon, but the sheep became the approved look of Dolly: at 31x32 blocks she fits the mine exactly.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image with TWO separate tiny game icons in one row, both equally large, a wide gap between them.
+Image 1: PIXEL SIZE AND STYLE REFERENCE. Genuine very low-resolution pixel art enlarged: every icon is only 22 blocks wide, each block is ONE pixel. Draw with blocks of exactly this coarseness and this outline style. Do not draw these subjects.
+Image 2: SUBJECTS ONLY. The same two things, but much simplified. Its blocks are far too fine, do not copy them.
+Primary request, left to right: 1 the cheerful cartoon sheep: cream-white fluffy wool, brown face at the right with two big round white eyes, floppy ears, short dark legs, a small red stick with a red bow on her back and a short fuse with a yellow spark; 2 a round glossy pink bubblegum ball with a few thick drips at the bottom, a white shine, a short fuse with a yellow spark.
+Every icon is 22 by 22 large square blocks, no more: bold simple shapes. One-block near-black outline. About 16 flat colours. No half blocks, no anti-aliasing, no text, no shadow.
+Background: flat solid pure green #00FF00 everywhere, the only green in the picture.

@@ -4,23 +4,15 @@
 // what the two become when they melt together. What he has not found yet is a dark shape,
 // so there is always something to wonder about. It only shows; nothing can be bought here.
 (() => {
-  const { COLOURS, FUSIONS, RELICS, TITLE_STYLE, box, canFuse, drawBrackets, drawButton, drawFusion, drawPageTurns, drawPlate, drawRelic, drawText, fusionOf, hasFusion, partnerOf, relicLevel, textWidth, wrapText } = PocketMiner;
+  const { COLOURS, FUSIONS, RELICS, TITLE_STYLE, box, canFuse, drawBackWall, drawBrackets, drawButton, drawFusion, drawPageHeading, drawPlate, drawRelic, drawText, fusionOf, hasFusion, partnerOf, relicLevel, textWidth, wrapText } = PocketMiner;
 
-  const WALL = 128; // the rock texture repeats after this many pixels
   const LINE = 15;
 
   function drawRelicPage(context, view) {
     const { art, items, session, time, width, height } = view;
     const { economy } = session;
-    box(context, "#1a1024", 0, 0, width, height);
-    for (let y = 0; art.ready("wall") && y < height; y += WALL) {
-      for (let x = 0; x < width; x += WALL) {
-        context.drawImage(art.images.wall, 0, WALL * 2, WALL, WALL, x, y, WALL, WALL); // the Basalt Forge's
-      }
-    }
-    box(context, "rgba(14, 8, 26, 0.55)", 0, 0, width, height);
-    drawText(context, "Things nobody sells", width / 2, 12, { ...TITLE_STYLE, scale: 3, align: "center" });
-    drawPageTurns(context, session, view.device, 14, width - 14, 14);
+    drawBackWall(context, art, 2, width, height); // the Basalt Forge's
+    drawPageHeading(context, view, "Things nobody sells", "Found in golden chests. Two of a pair melt into something ridiculous.");
     const things = items.filter((item) => item.relic || item.fusion);
     things.filter((item) => item.fusion).forEach((item) => drawJoint(context, economy, item, things));
     for (const item of things) {
@@ -28,7 +20,7 @@
     }
     const last = things.at(-1);
     const button = items.find((item) => item.label);
-    drawDetails(context, economy, things.find((item) => item.id === session.selected) ?? things[0], last.y + last.height + 8, button.y - 6, width);
+    drawDetails(context, economy, things.find((item) => item.id === session.selected) ?? things[0], last.y + last.height + 6, button.y - 6, width);
     drawButton(context, button, { selected: button.id === session.selected, time });
   }
 

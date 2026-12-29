@@ -27,6 +27,8 @@ EXPECTED = {
     "kevin-pilot": (128, 32, 32, 32), "critters": (96, 96, 24, 16), "bat": (192, 48), "fusions": (560, 80),
     "knob-sign": (32, 40), "revolving-door": (160, 44),
     "moss": (128, 36), "rails": (128, 8), "decor-floor": (128, 256), "decor-ceiling": (128, 160), "ruins": (576, 64), "fusion-icons": (168, 24),
+    "bombs-big": (480, 96, 96, 96), "bomb-icons": (120, 24), "bombs": (96, 120), "melon-slice": (48, 12),
+    "dolly": (480, 80, 48, 40), "blast": (384, 64, 64, 64),
     "miner-drill-side": (128, 64, 64, 64), "miner-drill-up": (128, 64, 64, 64), "miner-drill-down": (128, 64, 64, 64),
 }
 SOLES = {"miner-dig-side": 51, "miner-dig-up": 51, "miner-dig-down": 51, "miner-walk": 39, "miner-climb": 39, "miner-jump": 39}
