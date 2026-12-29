@@ -53,7 +53,10 @@
   const BOSS_MUSIC = "Grand_Payout";
   const QUIET_SCREENS = Object.freeze(["pause", "map", "relics"]); // the tune goes on, softer
   const SIREN_MUSIC_RATE = 1.22; // the same tune, but now he is in a hurry
-  const TRACK_CHANGE_SECONDS = 3; // in a new layer, before its music starts
+  // The music of a layer starts once he is this deep inside it and has stayed there this long.
+  // Going back takes the same way beyond the border, so working along it changes nothing.
+  const TRACK_CHANGE_BLOCKS = 5;
+  const TRACK_CHANGE_SECONDS = 3;
 
   // Ore picked up in quick succession climbs a scale (semitones above the first).
   const SCALE = Object.freeze([0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]);
@@ -65,6 +68,15 @@
     agent: { voice: "agent", words: "agentWords" }, mines: { voice: "agent", words: "minesWords" }, cleared: { voice: "bailiff", words: "bailiffWords" },
   });
   const NEAR_BAILIFF = 260; // his heartbeat is felt from this far
+
+  const layerIndexAt = (row) => LAYERS.indexOf(layerAt(Math.max(0, row)));
+
+  // The layer whose music fits when that of layer `playing` is on: another one only from
+  // TRACK_CHANGE_BLOCKS beyond the border.
+  function settledLayer(row, playing) {
+    const [above, below] = [layerIndexAt(row - TRACK_CHANGE_BLOCKS), layerIndexAt(row + TRACK_CHANGE_BLOCKS)];
+    return above > playing ? above : below < playing ? below : playing;
+  }
 
   function createFeedback(audio) {
     let streak = 0;
@@ -310,8 +322,8 @@
       }
     }
 
-    // Menus change tunes quickly. In the mine the tune follows the layer, but only after he
-    // has been there for a while, so digging along a border does not make it flicker. An
+    // Menus change tunes quickly. In the mine the tune follows the layer, but only when he is
+    // well inside it and stays, so digging along a border does not make it flicker. An
     // awake boss has a tune of its own.
     function chooseMusic(session, seconds) {
       const { screen, shift } = session;
@@ -323,9 +335,10 @@
         audio.playMusic(tune);
         return;
       }
-      const layer = LAYERS.indexOf(layerAt(Math.max(0, Math.floor(shift.miner.position.y / 32))));
-      inNewLayer = layer === trackLayer ? 0 : inNewLayer + seconds;
+      const row = Math.floor(shift.miner.position.y / 32);
       const begins = trackShift !== shift;
+      const layer = begins ? layerIndexAt(row) : settledLayer(row, trackLayer);
+      inNewLayer = layer === trackLayer ? 0 : inNewLayer + seconds;
       if (inNewLayer > TRACK_CHANGE_SECONDS || begins) {
         trackLayer = layer;
         trackShift = shift;

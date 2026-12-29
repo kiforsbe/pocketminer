@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { loadGame } from "../helpers/loadGame.js";
 
-const { REGIONS, STEP, createFeedback, createSession, updateSession } = loadGame();
+const { LAYERS, REGIONS, STEP, createFeedback, createSession, updateSession } = loadGame();
 const NOTHING = { controls: { moveX: 0, moveY: 0, aimX: 0, aimY: 0 }, menu: { x: 0, y: 0 } };
 
 // Writes down what would have been heard.
@@ -78,4 +78,26 @@ test("the shopkeeper talks once per choice and stops when you leave", () => {
   assert.equal(audio.spoken, 2);
   look("title", "play");
   assert.equal(audio.quiet, 1);
+});
+
+test("the music changes only well inside another layer, and the same on the way back", () => {
+  const audio = fakeAudio();
+  const feedback = createFeedback(audio);
+  const session = shiftSession();
+  const [[first], [second]] = REGIONS.grassland.tunes;
+  const border = LAYERS[0].toRow;
+  const stayAt = (row, seconds = 4) => {
+    session.shift.miner.position.y = row * 32;
+    for (let time = 0; time < seconds; time += STEP) {
+      feedback.update(session, null, STEP);
+    }
+    return audio.music.name;
+  };
+  assert.equal(stayAt(border - 1), first);
+  assert.equal(stayAt(border + 3, 20), first); // over the line, however long
+  assert.equal(stayAt(border + 6, 1), first); // deep enough, but only passing
+  assert.equal(stayAt(border + 3), first);
+  assert.equal(stayAt(border + 6), second);
+  assert.equal(stayAt(border - 4, 20), second);
+  assert.equal(stayAt(border - 7), first);
 });

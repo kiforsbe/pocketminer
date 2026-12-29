@@ -25,7 +25,7 @@ Each part may use what is to its left. There is one exception: `game/session.js`
 | `src/render/` | Draws the current state | Change the rules' data |
 | `src/main.js` | Connects it all to the browser | Contain rules |
 
-`game/feedback.js` is the link to the ears and hands: it turns events into sound, music and rumble. `engine/audio.js` plays sound effects with plain `<audio>` elements. `engine/music.js` plays the tunes with Web Audio, because only that can loop without a gap and let one tune flow into the next: intro, loop, and an outro when he digs into another layer. Web Audio needs the bytes of a file, which a page opened from disk may not read. So `tools/audio/pack-music.mjs` packs every tune into a script (`assets/music`), and scripts may be loaded.
+`game/feedback.js` is the link to the ears and hands: it turns events into sound, music and rumble. `engine/audio.js` plays sound effects with plain `<audio>` elements. `engine/music.js` plays the tunes with Web Audio, because only that can loop without a gap and let one tune flow into the next: intro, loop, and an outro when he digs into another layer. That happens only once he is 5 blocks inside it and has stayed for 3 seconds, in both directions, so working along a border changes nothing. Web Audio needs the bytes of a file, which a page opened from disk may not read. So `tools/audio/pack-music.mjs` packs every tune into a script (`assets/music`), and scripts may be loaded.
 
 ## The loop
 
