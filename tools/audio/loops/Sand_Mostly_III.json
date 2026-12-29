@@ -1,0 +1,37 @@
+{
+ "madeWith": "ACE Music v1 Flash",
+ "structure": "[Main Theme - oud]\n\n[Variation - square wave lead]\n\n[Main Theme - oud and square wave lead]\n\n[Variation - square wave lead]\n\n[Main Theme - oud and square wave lead]\n\n[Variation - square wave lead]\n\n[Main Theme - oud and square wave lead]",
+ "key": "D minor",
+ "time": 4,
+ "seconds": 110,
+ "bpm": 112,
+ "title": "Desert 1, Sand, Mostly",
+ "caption": "A playful instrumental in the style of a 16-bit desert level. An oud plays a simple, catchy melody over hand drums, a bouncing synth bass and light electronic percussion, and a cheeky square wave lead answers it. The mix is clear and punchy, like the best 16-bit game soundtracks, and the energy stays steady. The groove never stops: the same theme comes back again and again over the same beat, without a break and without an ending.",
+ "number": 3,
+ "seed": 11037891,
+ "song": "2307e236a6784154ab32811f085e88af",
+ "file": "take-3.mp3",
+ "length": 110.0,
+ "loudness": -14.2,
+ "rawLoudness": -16.0,
+ "eq": [
+  2.4,
+  1.0,
+  0.1,
+  0.4,
+  0.2,
+  -0.5,
+  -0.2,
+  -0.3,
+  -1.2,
+  -1.9
+ ],
+ "pressed": [
+  2.8,
+  1.5
+ ],
+ "raw": "take-3-raw.mp3",
+ "from": 39.41529166666667,
+ "to": 99.4178125,
+ "likeness": 0.937
+}

@@ -92,7 +92,7 @@
     song("Mummy's Cellar I and II", "ACE Music v1 Flash"),
     song("Mushroom Mulch I and II", "ACE Music v1 Flash"),
     song("Permafrown I and II", "ACE Music v1 Flash"),
-    song("Sand, Mostly I and II", "ACE Music v1 Flash"),
+    song("Sand, Mostly I, II and III", "ACE Music v1 Flash"),
     song("Sandwich Stone I and II", "ACE Music v1 Flash"),
     song("Shale Shelf I and II", "ACE Music v1 Flash"),
     song("Spore Loser I and II", "ACE Music v1 Flash"),

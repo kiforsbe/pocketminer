@@ -11,7 +11,7 @@
   // any number of them; playlist.js decides when it is time for another one.
   const TUNES = Object.freeze({
     grassland: [["Topsoil_Vein", "Topsoil_Vein_II"], ["Shale_Shelf", "Shale_Shelf_II"], ["Basalt_Forge", "Basalt_Forge_II"], ["Abyssal_Crown", "Abyssal_Crown_II"]],
-    desert: [["Sand_Mostly", "Sand_Mostly_II"], ["Sandwich_Stone", "Sandwich_Stone_II"], ["Mummys_Cellar", "Mummys_Cellar_II"], ["The_Hot_Bit", "The_Hot_Bit_II"]],
+    desert: [["Sand_Mostly", "Sand_Mostly_II", "Sand_Mostly_III"], ["Sandwich_Stone", "Sandwich_Stone_II"], ["Mummys_Cellar", "Mummys_Cellar_II"], ["The_Hot_Bit", "The_Hot_Bit_II"]],
     frozen: [["Yellow_Snow", "Yellow_Snow_II"], ["Permafrown", "Permafrown_II"], ["Mammoth_Freezer", "Mammoth_Freezer_II"], ["Absolute_Zero", "Absolute_Zero_II"]],
     jungle: [["Mushroom_Mulch", "Mushroom_Mulch_II"], ["Damp_Cellar", "Damp_Cellar_II"], ["Spore_Loser", "Spore_Loser_II"], ["The_Big_Fungus", "The_Big_Fungus_II"]],
   });
