@@ -5,8 +5,8 @@
 // which button to press. It only reads the session and never changes it.
 (() => {
   const {
-    BLOCK, COLOURS, LAYERS, ORES, TITLE_STYLE, bagCount, bagSize, drawArrow, drawBar, drawHints, drawIcon, drawPlate, drawText,
-    effectOf, formatMoney, hintLines, inLift, inShaft, layerIndexAtRow, nextPayment, sirenOn, textWidth,
+    BLOCK, COLOURS, LAYERS, ORES, TITLE_STYLE, bagCount, bagSize, centreOf, drawArrow, drawBar, drawHints, drawIcon, drawPlate, drawSkillDisplay, drawText,
+    effectOf, formatMoney, hintLines, inLift, inShaft, layerIndexAtRow, nextPayment, sirenOn, textWidth, usableSkills,
   } = PocketMiner;
 
   const EDGE = 6; // space between the display and the edge of the picture
@@ -43,6 +43,8 @@
     if (needsTheLift(shift)) {
       drawWayToLift(context, shift, session.camera, width, height, time);
     }
+    drawSkillDisplay(context, art, shift, EDGE - 2, height - EDGE + 2, time);
+    drawBossBar(context, shift, width, time);
     if (isDemo) {
       drawDemoSign(context, session, width, height, time);
     } else {
@@ -51,6 +53,25 @@
         drawHintPlate(context, hints, device, width, height);
       }
     }
+  }
+
+  const BOSS_BAR = 260;
+
+  // Name and health of the boss that is awake, below the clock.
+  function drawBossBar(context, { entities }, width, time) {
+    const awake = entities.with("boss").find(({ boss }) => boss.mood !== "asleep");
+    if (!awake) {
+      return;
+    }
+    const { name, health, most, mood } = awake.boss;
+    const x = Math.round((width - BOSS_BAR) / 2);
+    const y = EDGE + 58; // "LAST CALL!" fits above it
+    drawPlate(context, x - 6, y - 4, BOSS_BAR + 12, 34);
+    drawText(context, name, x, y, { ...TITLE_STYLE });
+    if (mood === "dizzy") {
+      drawText(context, "Dizzy! Double damage!", x + BOSS_BAR, y, { align: "right", bold: true, color: time % 0.4 < 0.2 ? "#ffffff" : COLOURS.good });
+    }
+    drawBar(context, x, y + 12, BOSS_BAR, 13, health / most, "#d23a4a", "#ff8a8a");
   }
 
   // The siren turns the clock red, makes it beat and adds words, so nobody has
@@ -161,6 +182,13 @@
 
   // --- Hints ------------------------------------------------------------------
 
+  const NEAR_CHEST = 44; // pixels between the middles
+
+  const nearChest = ({ miner, entities }) => entities.with("treasure").some((chest) => {
+    const [a, b] = [centreOf(miner), centreOf(chest)];
+    return Math.hypot(a.x - b.x, a.y - b.y) < NEAR_CHEST;
+  });
+
   // Which hints are useful now. A new player is told one thing at a time, and
   // each hint goes away as soon as the player has done it.
   function hudHints(shift) {
@@ -171,8 +199,14 @@
     if (home && carrying === 0 && delivered > 0) {
       return [{ action: "use", text: "end the shift" }];
     }
+    if (economy.chosenSkill && !economy.skillUsed) {
+      return [{ action: "skill", text: "show off" }, ...(usableSkills(economy).length > 1 ? [{ action: "switchSkill", text: "switch" }] : [])];
+    }
     if (economy.shiftsWorked >= LEARNING_SHIFTS) {
       return [];
+    }
+    if (nearChest(shift)) {
+      return [{ action: "dig", text: "break it open" }];
     }
     if (carrying === 0 && delivered === 0) {
       const dig = { action: "dig", text: "hold to dig" };

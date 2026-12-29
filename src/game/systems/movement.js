@@ -5,7 +5,7 @@
 // are what make him nimble. Distances are pixels, speeds pixels per second and
 // accelerations pixels per second squared.
 (() => {
-  const { BLOCK, STEP, approach, bagCount, bagSize, effectOf, inLift, inShaft, moveSideways, moveVertically, overlapsRock, pressesRock, rideLift } = PocketMiner;
+  const { BLOCK, STEP, approach, bagCount, bagSize, effectOf, inLift, inShaft, isBusy, isDrilling, moveSideways, moveVertically, overlapsRock, pressesRock, rideLift } = PocketMiner;
 
   const GRAVITY = 1150;
   const MAX_FALL = 420; // 7 pixels a step, less than a quarter, see collision.js
@@ -20,6 +20,8 @@
   const WALL_JUMP_LOCK = 0.11; // seconds without steering, or he would go straight back
   const LADDER_SPEED = 92;
   const FULL_BAG_SLOWDOWN = 0.12; // a full bag is felt, but is no punishment
+  const DRILL_PULL = 1.5; // it drags him along
+  const DRILL_LIFT = 105; // and pulls him up when he points it at the ceiling
   const STEP_LENGTH = 26; // pixels between footsteps
 
   // The value of an upgrade the player owns, not its level.
@@ -62,6 +64,9 @@
     for (const entity of shift.entities.with("controls", "walker")) {
       const { walker, contact, velocity, position } = entity;
       walker.stun = Math.max(0, walker.stun - STEP);
+      if (isBusy(entity)) {
+        continue; // a punch, flop or shout moves him by itself, see stunts.js
+      }
       const free = walker.stun === 0;
       const moveX = free ? entity.controls.moveX : 0;
       const moveY = free ? entity.controls.moveY : 0;
@@ -109,7 +114,8 @@
   const overFirmGround = (mine, { position, size }) => overlapsRock(mine, { x: position.x, y: position.y + 1 }, size);
 
   // Speeds up or slows down towards the speed the player asks for.
-  function walk(shift, { walker, contact, velocity, bag }, moveX) {
+  function walk(shift, { walker, contact, velocity, bag, stunt }, moveX) {
+    const drilling = isDrilling({ stunt });
     walker.wallLock = Math.max(0, walker.wallLock - STEP);
     if (moveX) {
       walker.facing = Math.sign(moveX);
@@ -118,14 +124,18 @@
       return;
     }
     const fullness = bag ? Math.min(1, bagCount(bag) / bagSize(shift)) : 0;
-    const topSpeed = level(shift, "boots") * (1 - fullness * FULL_BAG_SLOWDOWN);
+    const topSpeed = level(shift, "boots") * (drilling ? DRILL_PULL : 1) * (1 - fullness * FULL_BAG_SLOWDOWN);
     const starting = moveX * velocity.x >= 0 && moveX !== 0;
     const acceleration = !contact.grounded && !walker.climbing ? STEER_IN_AIR : starting ? START_WALKING : STOP_WALKING;
     velocity.x = approach(velocity.x, moveX * topSpeed, acceleration * STEP);
   }
 
   // Vertical speed: climbing, gravity, holding on to walls and short jumps.
-  function fall(shift, { walker, velocity, controls }, moveX, moveY) {
+  function fall(shift, { walker, velocity, controls, digger, stunt }, moveX, moveY) {
+    if (isDrilling({ stunt }) && digger.aim.y < 0) {
+      velocity.y = -DRILL_LIFT;
+      return;
+    }
     if (walker.climbing) {
       velocity.y = moveY * LADDER_SPEED;
       return;

@@ -256,15 +256,15 @@ def cloud():
 # --- Title --------------------------------------------------------------------
 
 def painting(name):
-    """A generated picture in real pixels: 640x360, 128 colours.
+    """A generated picture in real pixels: 960x540, 192 colours.
 
     The originals have no even grid (their steps are 3 to 5 pixels). An average would
     blur them, so every pixel becomes the colour of the patch under it that is closest
     to all the others: nearly always the commonest one, and never a stray speck.
     """
-    width, height = 640, 360
+    width, height = 960, 540
     picture = Image.open(SOURCE / f"{name}.png").convert("RGB")
-    flat = picture.quantize(128, Image.Quantize.MEDIANCUT, kmeans=2, dither=Image.Dither.NONE)
+    flat = picture.quantize(192, Image.Quantize.MEDIANCUT, kmeans=2, dither=Image.Dither.NONE)
     palette = np.array(flat.getpalette()).reshape(-1, 3)
     numbers, colours = np.array(flat), palette.astype(float)
     across = np.linspace(0, picture.width, width + 1).round().astype(int)

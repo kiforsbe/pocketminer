@@ -5,13 +5,14 @@
 // page's canvas, and the picture is never read back: a page opened as a file is not
 // allowed to read pixels once an image has been drawn.
 (() => {
-  // The normal screen shapes. The common sizes (720p, 1080p, 1440p, 4K) are a whole
-  // number of times 640x360, close to what a 16-bit console showed, so the miner is big
-  // enough to enjoy from a sofa. Every menu must fit all three.
+  // The normal screen shapes. The miner and the 32x32 tiles set the size of a pixel, and
+  // this decides how many of them fit on the screen: many more than on an old console, so
+  // there is room to look around, but few enough that every pixel can still be seen.
+  // 1080p and 4K are a whole number of times this size. Every menu must fit all three.
   const SHAPES = Object.freeze([
-    { width: 640, height: 360 }, // 16:9
-    { width: 640, height: 400 }, // 16:10
-    { width: 640, height: 480 }, // 4:3
+    { width: 960, height: 540 }, // 16:9
+    { width: 960, height: 600 }, // 16:10
+    { width: 960, height: 720 }, // 4:3
   ]);
   const BARS = "#06040c"; // around the picture when the window has another shape
 

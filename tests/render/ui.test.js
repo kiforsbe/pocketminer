@@ -7,11 +7,11 @@ import { loadGame } from "../helpers/loadGame.js";
 const {
   keeperPose,
   LAYERS, MAP_COLOURS, Mine, ORES, UPGRADES, chooseInMenu, countedMoney, createSession, formatClock, formatFullMoney, formatMoney, fullMapLayout, hasLetter, haulValue, hintLines, hudHints,
-  keeperWords, liftPointer, mapMark, menuItems, miniMapView, nextMilestone, paymentLines, placeBubble, saidLines, shopLayout, textHeight, textWidth, upgradeFacts, wrapText,
+  keeperWords, liftPointer, mapMark, menuItems, miniMapView, nextMilestone, paymentLines, placeBubble, saidLines, shopLayout, smoothInk, textHeight, textWidth, upgradeFacts, wrapText,
 } = loadGame();
 
 // The three shapes from src/engine/screen.js.
-const PICTURES = [[640, 360], [640, 400], [640, 480]];
+const PICTURES = [[960, 540], [960, 600], [960, 720]];
 const newSession = () => createSession({ storage: { getItem: () => null, setItem() {} }, seed: 5 });
 
 test("the font has every letter the game may write", () => {
@@ -54,6 +54,16 @@ test("the clock counts the second that has begun", () => {
   assert.equal(formatClock(-1), "0:00");
 });
 
+test("big letters have detail in single pixels and keep their size", () => {
+  const plain = smoothInk("O/", { scale: 1, bold: false });
+  for (const scale of [2, 3]) {
+    const big = smoothInk("O/", { scale, bold: false });
+    assert.deepEqual([big.length, big[0].length], [plain.length * scale, plain[0].length * scale]);
+    const blocky = plain.flatMap((row) => Array(scale).fill(row.flatMap((ink) => Array(scale).fill(ink))));
+    assert.notDeepEqual(big, blocky, "only enlarged");
+  }
+});
+
 test("the map shows unseen rock, rock, ore, tunnels, ladders and the shaft", () => {
   const mine = new Mine({ seed: 3 });
   const [column, row] = [mine.shaft.left - 3, 5];
@@ -71,7 +81,7 @@ test("the map shows unseen rock, rock, ore, tunnels, ladders and the shaft", () 
 });
 
 test("every ore and every layer has its own colour on the map", () => {
-  const names = ["unseen", "open", "ladder", "shaft", ...LAYERS.map((_, index) => `rock${index}`), ...Object.keys(ORES)];
+  const names = ["unseen", "open", "ladder", "shaft", "chest", "boss", ...LAYERS.map((_, index) => `rock${index}`), ...Object.keys(ORES)];
   assert.equal(new Set(names.map((name) => MAP_COLOURS[name])).size, names.length);
   assert.ok(names.every((name) => /^#[0-9a-f]{6}$/.test(MAP_COLOURS[name])));
 });
@@ -208,6 +218,10 @@ test("hints teach digging, then ladders, then how to end the shift", () => {
   assert.deepEqual(actions(), ["use"]);
   shift.miner.position.x -= 200;
   shift.miner.bag = { coal: 2 };
+  const [chest] = shift.entities.with("treasure");
+  chest.position = { ...shift.miner.position };
+  assert.deepEqual(hudHints(shift), [{ action: "dig", text: "break it open" }]);
+  shift.entities.with("treasure").forEach((other) => shift.entities.remove(other));
   assert.deepEqual(actions(), ["ladder"]);
   assert.equal(haulValue(shift), 5);
   shift.economy.shiftsWorked = 3;

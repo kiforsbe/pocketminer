@@ -9,8 +9,8 @@
 // the game's own data stays free of them.
 (() => {
   const {
-    COLOURS, MAP_COLOURS, ORES, STARTING_MORTGAGE, TITLE_STYLE, UPGRADES, box, drawBar, drawBeam, drawBolt, drawBrackets, drawBubbleBody, drawButton, drawHints, drawIcon,
-    drawPanel, drawPlate, drawText, effectOf, formatFullMoney, formatMoney, isMaxed, lettersSaid, menuItems, mouthOpen, nextPayment, priceOf, shopLayout, speckle, textWidth, wrapText,
+    COLOURS, MAP_COLOURS, ORES, STARTING_MORTGAGE, TITLE_STYLE, UPGRADES, box, drawBar, drawBeam, drawBolt, drawBrackets, drawBubbleBody, drawButton, drawChestChoice, drawGoods, drawHints, drawIcon,
+    drawPanel, drawPlate, drawSkills, drawText, drawTooth, effectOf, formatFullMoney, formatMoney, isMaxed, lettersSaid, menuItems, mouthOpen, nextPayment, priceOf, shopLayout, speckle, textWidth, wrapText,
   } = PocketMiner;
 
   function drawScreen(context, view) {
@@ -23,7 +23,7 @@
     SCREENS[session.screen]?.(context, { ...view, width, height, items });
   }
 
-  const SCREENS = { title: drawTitle, options: drawOptions, pause: drawPause, result: drawResult, shop: drawShop };
+  const SCREENS = { title: drawTitle, options: drawOptions, pause: drawPause, result: drawResult, shop: drawShop, chest: drawChestChoice, skills: drawSkills };
 
   function drawButtons(context, { items, session, time }) {
     const buttons = items.filter((item) => !item.upgrade); // the shop draws its own cards
@@ -306,11 +306,11 @@
 
   // --- The shop ---------------------------------------------------------------
 
-  const SHOP_ZOOM = 2; // goods, counter and shopkeeper are drawn twice as big, to be looked at closely
-  const KEEPER = { width: 80, height: 72 };
-  const KEEPER_LAP = 10; // rows at the bottom that do not move when he breathes
+  const KEEPER = { width: 160, height: 144 };
+  const KEEPER_LAP = 20; // rows at the bottom that do not move when he breathes
+  const BREATH = 2; // pixels his head sinks
   const CHEER_SECONDS = 0.7; // how long he is pleased about a sale
-  const EMPTY_ABOVE_KEEPER = 18; // rows of his picture above the hat
+  const EMPTY_ABOVE_KEEPER = 36; // rows of his picture above the hat
   const COUNTER_HEIGHT = 24; // how much of the counter can be seen
   const FLASH_SECONDS = 0.45;
   const SHELF_THICKNESS = 11;
@@ -414,10 +414,9 @@
     box(context, "#0c1232", 0, 0, width, height);
     if (art.ready("wall")) {
       const size = 128; // the second texture is the blue rock of the Shale Shelf
-      const shown = size * SHOP_ZOOM;
-      for (let y = 0; y < height; y += shown) {
-        for (let x = 0; x < width; x += shown) {
-          context.drawImage(art.images.wall, 0, size, size, size, x, y, shown, shown);
+      for (let y = 0; y < height; y += size) {
+        for (let x = 0; x < width; x += size) {
+          context.drawImage(art.images.wall, 0, size, size, size, x, y, size, size);
         }
       }
       return;
@@ -446,9 +445,9 @@
       const context = glow.getContext("2d");
       context.fillStyle = "rgba(255, 150, 40, 0.13)";
       for (const radius of [GLOW_RADIUS, 52, 32]) {
-        for (let y = -radius; y < radius; y += SHOP_ZOOM) {
-          const half = Math.floor(Math.sqrt(radius * radius - (y + 1) * (y + 1)) / SHOP_ZOOM) * SHOP_ZOOM;
-          context.fillRect(GLOW_RADIUS - half, GLOW_RADIUS + y, half * 2, SHOP_ZOOM);
+        for (let y = -radius; y < radius; y += 1) {
+          const half = Math.floor(Math.sqrt(radius * radius - (y + 0.5) * (y + 0.5)));
+          context.fillRect(GLOW_RADIUS - half, GLOW_RADIUS + y, half * 2, 1);
         }
       }
     }
@@ -461,24 +460,25 @@
     const half = Math.floor(layout.columns / 2);
     [half, layout.columns - half].forEach((gap, index) => {
       const x = layout.left + gap * (layout.cardWidth + layout.gap) - layout.gap / 2;
-      const flicker = Math.floor(time * 7 + index * 3) % 5 === 0 ? SHOP_ZOOM : 0; // now and then, not both at once
+      const flicker = Math.floor(time * 7 + index * 3) % 5 === 0 ? 2 : 0; // now and then, not both at once
       context.drawImage(glowPicture(), x - GLOW_RADIUS, 30 - GLOW_RADIUS + flicker);
-      drawLantern(context, art, x - 8, 9, 1);
+      drawLantern(context, art, "lantern", x - 8, 9);
     });
     // With room to spare a big one hangs from the lowest shelf and lights the counter.
     if (layout.inside >= ROOM_FOR_LANTERN) {
       const x = layout.ledger.x - 44;
       const y = shelfTop(layout, layout.shelves - 1) + SHELF_THICKNESS;
       context.drawImage(glowPicture(), x + 16 - GLOW_RADIUS, y + 40 - GLOW_RADIUS);
-      drawLantern(context, art, x, y, SHOP_ZOOM);
+      drawLantern(context, art, "lanternBig", x, y);
     }
   }
 
-  function drawLantern(context, art, x, y, zoom) {
-    if (art.ready("lantern")) {
-      context.drawImage(art.images.lantern, x, y, 16 * zoom, 32 * zoom);
+  function drawLantern(context, art, name, x, y) {
+    if (art.ready(name)) {
+      context.drawImage(art.images[name], x, y);
       return;
     }
+    const zoom = name === "lanternBig" ? 2 : 1;
     const part = (color, dx, dy, width, height) => box(context, color, x + dx * zoom, y + dy * zoom, width * zoom, height * zoom);
     part(COLOURS.ink, 7, 0, 2, 8);
     part(COLOURS.ink, 1, 7, 14, 20);
@@ -493,7 +493,12 @@
     const money = formatMoney(economy.money);
     const right = layout.left + layout.inside - 2;
     drawText(context, money, right, 11, { ...TITLE_STYLE, scale: 2, align: "right" });
-    drawIcon(context, art, "coin", right - textWidth(money, { scale: 2, bold: true }) - 28, 6);
+    const coin = right - textWidth(money, { scale: 2, bold: true }) - 28;
+    drawIcon(context, art, "coin", coin, 6);
+    const teeth = String(economy.teeth);
+    const toothX = coin - 46 - textWidth(teeth, { scale: 2, bold: true });
+    drawTooth(context, art, toothX, 6);
+    drawText(context, teeth, toothX + 27, 11, { ...TITLE_STYLE, scale: 2 });
   }
 
   // One upgrade: its name, its picture standing on the shelf, its level and a
@@ -508,7 +513,7 @@
     const boardHeight = card.height - 21; // the part above the shelf
     const board = selected ? "#2b3f8f" : card.disabled ? "rgba(12, 12, 34, 0.86)" : "rgba(24, 32, 82, 0.92)";
     drawPlate(context, x, y, width, boardHeight, board);
-    drawGoods(context, art, id, middle, y + boardHeight, { level, shaded: card.disabled && !maxed });
+    drawShelf(context, art, id, middle, y + boardHeight, { level, shaded: card.disabled && !maxed });
     // After the picture: in the lowest pictures the two just touch.
     drawText(context, UPGRADES[id].label, middle, y + 5, { align: "center", bold: true, color: selected ? COLOURS.gold : COLOURS.text });
     drawPriceTag(context, art, middle, y + card.height - 21, { price: maxed ? null : priceOf(id, level), affordable: !card.disabled, selected });
@@ -522,12 +527,12 @@
 
   // The goods stand on the shelf, whose top is at `bottom`, with their level
   // beside them. What he cannot afford yet lies in the shade.
-  function drawGoods(context, art, id, middle, bottom, { level, shaded }) {
-    const size = 24 * SHOP_ZOOM;
+  function drawShelf(context, art, id, middle, bottom, { level, shaded }) {
+    const size = 48;
     const x = middle - Math.round((size + 4 + 46) / 2); // 46 is the width of "×2 at 10"
     const y = bottom - size + 1;
     context.globalAlpha = shaded ? 0.5 : 1;
-    drawIcon(context, art, id, x, y, SHOP_ZOOM);
+    drawGoods(context, art, id, x, y);
     context.globalAlpha = 1;
 
     const textX = x + size + 4;
@@ -575,6 +580,7 @@
 
   const OTHER_WORDS = Object.freeze({
     nextShift: "Mind the step. It is rather a long one.",
+    toSkills: "Ah, the special shelf. Teeth only. Do not ask whose.",
     payNext: "Paying the bank? On purpose?",
     toTitle: "Leaving? The hole will wait. Holes are patient.",
     payAll: "All of it? I sell nice things too, you know.",
@@ -608,8 +614,8 @@
   }
 
   // How the shopkeeper sits still without looking stuffed. Returns the row of his picture
-  // (0 smiling, 1 nose twitch, 2 eyes open, 3 hand up) and how far his head sinks while
-  // breathing, in art pixels. The odd lengths keep it from looking like a pattern.
+  // (0 smiling, 1 nose twitch, 2 eyes open, 3 hand up) and whether he has breathed out,
+  // 0 or 1. The odd lengths keep it from looking like a pattern.
   function keeperPose(time, sinceBought) {
     const within = (every, length, offset) => (time + offset) % every < length;
     const breath = within(3.4, 1.5, 0) ? 1 : 0;
@@ -639,20 +645,20 @@
     // His lowest rows are behind the counter; in a low picture he stoops, so his
     // hat (the picture has empty rows above it) stays clear of the price tags.
     const shelfEnd = layout.header + layout.shelves * layout.shelfPitch;
-    const y = Math.max(counterY + 8 - KEEPER.height * SHOP_ZOOM, shelfEnd - EMPTY_ABOVE_KEEPER * SHOP_ZOOM);
-    if (art.ready("shopkeeper")) {
+    const y = Math.max(counterY + 8 - KEEPER.height, shelfEnd - EMPTY_ABOVE_KEEPER);
+    if (art.ready("shopkeeperBig")) {
       const { row, breath } = keeperPose(time, time - Math.max(-Infinity, ...Object.values(memory.boughtAt)));
       const [column, cell] = [talking ? KEEPER.width : 0, row * KEEPER.height];
-      // Breathing: everything above his lap sinks by one art pixel, the rest stays put.
+      // Breathing: everything above his lap sinks a little, the rest stays put.
       const lap = KEEPER.height - KEEPER_LAP;
-      context.drawImage(art.images.shopkeeper, column, cell + lap, KEEPER.width, KEEPER_LAP, x, y + lap * SHOP_ZOOM, KEEPER.width * SHOP_ZOOM, KEEPER_LAP * SHOP_ZOOM);
-      context.drawImage(art.images.shopkeeper, column, cell, KEEPER.width, lap, x, y + breath * SHOP_ZOOM, KEEPER.width * SHOP_ZOOM, lap * SHOP_ZOOM);
+      context.drawImage(art.images.shopkeeperBig, column, cell + lap, KEEPER.width, KEEPER_LAP, x, y + lap, KEEPER.width, KEEPER_LAP);
+      context.drawImage(art.images.shopkeeperBig, column, cell, KEEPER.width, lap, x, y + breath * BREATH, KEEPER.width, lap);
     } else {
       drawPlainKeeper(context, x, y, talking);
     }
     drawCounter(context, art, width, counterY);
     // Beside his raised hand, level with his nose.
-    const bubbleX = x + KEEPER.width * SHOP_ZOOM - 20;
+    const bubbleX = x + KEEPER.width - 20;
     const lantern = layout.inside >= ROOM_FOR_LANTERN ? 50 : 6;
     drawKeeperBubble(context, { words, letters, facts: upgradeFacts(session) }, bubbleX, y + 76, layout.ledger.x - lantern - bubbleX);
   }
@@ -672,10 +678,9 @@
   }
 
   function drawCounter(context, art, width, y) {
-    if (art.ready("counter")) {
-      const [tileWidth, tileHeight] = [64 * SHOP_ZOOM, 32 * SHOP_ZOOM];
-      for (let x = 0; x < width; x += tileWidth) {
-        context.drawImage(art.images.counter, x, y, tileWidth, tileHeight);
+    if (art.ready("counterBig")) {
+      for (let x = 0; x < width; x += art.images.counterBig.naturalWidth) {
+        context.drawImage(art.images.counterBig, x, y);
       }
       return;
     }

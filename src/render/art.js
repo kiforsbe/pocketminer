@@ -22,8 +22,21 @@
     minerClimbBare: "assets/sprites/miner-climb-bare.png",
     minerJumpBare: "assets/sprites/miner-jump-bare.png",
     bailiff: "assets/sprites/bailiff.png", // one picture of 40x56
+    // The big skills, cells of 64x64 like the dig sheets.
+    minerPunch: "assets/sprites/miner-punch.png", // 4x1: fist back, further back, flying, flying
+    minerFlop: "assets/sprites/miner-flop.png", // 3x1: top of the hop, falling, falling
+    minerShout: "assets/sprites/miner-shout.png", // 3x1: deep breath, shouting, shouting
+    minerDrillSide: "assets/sprites/miner-drill-side.png", // 2x1: the bit turns
+    minerDrillUp: "assets/sprites/miner-drill-up.png",
+    minerDrillDown: "assets/sprites/miner-drill-down.png",
+    skills: "assets/sprites/skills.png", // 5x1 cells of 64x64 in the order of SKILLS
+    skillIcons: "assets/sprites/skill-icons.png", // the same, 24x24
+    tooth: "assets/sprites/tooth.png", // 24x24, the rare currency
+    boss: "assets/sprites/boss.png", // 6x4 cells of 96x72: walk, walk, crouch, leap, dizzy, asleep; one row per layer
     grub: "assets/sprites/grub.png", // 4x1 cells of 48x32
-    shopkeeper: "assets/sprites/shopkeeper.png", // 2x4 cells of 80x72: mouth closed, open; rows smiling, nose twitch, eyes open, hand up
+    chest: "assets/sprites/chest.png", // 4x1 cells of 32x24: wooden closed, wooden open, golden closed, golden open
+    goods: "assets/sprites/goods.png", // 10x1 cells of 48x48: the ten upgrades in shop order, as they stand on the shelf
+    shopkeeperBig: "assets/sprites/shopkeeper-big.png", // 2x4 cells of 160x144: mouth closed, open; rows smiling, nose twitch, eyes open, hand up
     nuggets: "assets/sprites/nuggets.png", // 8 ores across, 4 looks down, cells of 12x12
     icons: "assets/sprites/icons.png", // 11x1 cells of 24x24: the ten upgrades in shop order, then a coin
     // The mine.
@@ -43,10 +56,12 @@
     mountains: "assets/tiles/mountains.png", // 256x80, repeats sideways
     cloud: "assets/tiles/cloud.png",
     // Screens.
-    title: "assets/title-pixel.png", // 640x360
+    title: "assets/title-pixel.png", // 960x540
     panel: "assets/ui/panel.png", // 48x48 wooden frame, cut into nine pieces of 16x16
     counter: "assets/ui/counter.png", // 64x32 shop counter, repeats sideways
+    counterBig: "assets/ui/counter-big.png", // 128x64, the same counter seen closely, in the shop
     lantern: "assets/ui/lantern.png", // 16x32 hanging lantern
+    lanternBig: "assets/ui/lantern-big.png", // 32x64, the big one in wide shops
   });
 
   // A missing picture never stops the game; whoever draws it asks `ready` first.

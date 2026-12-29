@@ -157,6 +157,17 @@
     }
   }
 
+  const GOODS_SIZE = 48;
+
+  // An upgrade as a thing on a shelf, 48 x 48, for screens that show it closely.
+  function drawGoods(context, art, id, x, y) {
+    if (art.ready("goods")) {
+      context.drawImage(art.images.goods, ICON_ORDER.indexOf(id) * GOODS_SIZE, 0, GOODS_SIZE, GOODS_SIZE, x, y, GOODS_SIZE, GOODS_SIZE);
+    } else {
+      drawIcon(context, art, id, x, y, GOODS_SIZE / ICON_SIZE);
+    }
+  }
+
   const DISC_WIDTHS = [6, 10, 12, 14, 16, 16, 18, 18, 18, 18, 18, 18, 16, 16, 14, 12, 10, 6];
 
   // A filled circle 18 pixels wide, made smaller all round by `inset`.
@@ -231,11 +242,11 @@
   // What to press for each action. Keep this in step with src/engine/input.js.
   const BUTTON_MARKS = Object.freeze({
     gamepad: {
-      jump: [round("A")], dig: [round("X"), key("RT")], ladder: [round("Y")], use: [round("B")], map: [key("View")], pause: [key("Menu")],
+      jump: [round("A")], dig: [round("X"), key("RT")], ladder: [round("Y")], use: [round("B")], skill: [key("RB")], switchSkill: [key("LB")], map: [key("View")], pause: [key("Menu")],
       ride: [key("↑"), key("↓")], move: [key("Stick")], confirm: [round("A")], back: [round("B")],
     },
     keyboard: {
-      jump: [key("Space")], dig: [key("J"), mouse("left")], ladder: [key("Q"), mouse("right")], use: [key("E")], map: [key("M")], pause: [key("Esc")],
+      jump: [key("Space")], dig: [key("J"), mouse("left")], ladder: [key("Q"), mouse("right")], use: [key("E")], skill: [key("K")], switchSkill: [key("R")], map: [key("M")], pause: [key("Esc")],
       ride: [key("↑"), key("↓")], move: [key("WASD")], confirm: [key("Enter")], back: [key("Esc")],
     },
   });
@@ -370,7 +381,7 @@
   }
 
   Object.assign(PocketMiner, {
-    COLOURS, TITLE_STYLE, BUTTON_MARKS, box, speckle, drawBeam, drawBolt, drawPanel, drawPlate, drawBrackets, drawBar, drawIcon, drawButton,
+    COLOURS, TITLE_STYLE, BUTTON_MARKS, box, speckle, drawBeam, drawBolt, drawPanel, drawPlate, drawBrackets, drawBar, drawIcon, drawGoods, drawButton,
     drawHint, drawHints, hintWidth, hintLines, drawArrow, placeBubble, drawBubbleBody, drawSpeechBubble,
   });
 })();

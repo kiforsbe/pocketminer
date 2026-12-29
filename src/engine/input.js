@@ -9,7 +9,7 @@
 //   { moveX, moveY, aimX, aimY }  -1 to 1, right and down are positive; of the
 //                                 aim only the direction counts, the mouse gives pixels
 //   { dig, jump, ladder }         true while held
-//   { use }                       true only in the poll where it was pressed
+//   { use, skill, switchSkill }   true only in the poll where it was pressed
 (() => {
   const DEADZONE = 0.22; // worn sticks rarely rest at exactly zero
   const STICK_DIGS_FROM = 0.5; // pushing the right stick this far digs without a button
@@ -23,6 +23,7 @@
   const KEYS = Object.freeze({
     left: ["KeyA", "ArrowLeft"], right: ["KeyD", "ArrowRight"], up: ["KeyW", "ArrowUp"], down: ["KeyS", "ArrowDown"],
     jump: ["Space"], dig: ["KeyJ", "KeyX"], ladder: ["KeyL", "KeyQ"], use: ["KeyE", "Enter"],
+    skill: ["KeyK", "KeyF"], switchSkill: ["KeyR"],
     map: ["KeyM", "Tab"], pause: ["Escape", "KeyP"], confirm: ["Enter", "Space", "KeyE"], back: ["Escape", "Backspace"],
   });
 
@@ -55,6 +56,8 @@
       jump: down(BUTTON.a),
       use: down(BUTTON.b),
       ladder: down(BUTTON.y),
+      skill: down(BUTTON.rightShoulder) || down(BUTTON.leftTrigger),
+      switchSkill: down(BUTTON.leftShoulder),
       map: down(BUTTON.view),
       pause: down(BUTTON.menu),
       confirm: down(BUTTON.a),
@@ -200,6 +203,8 @@
         jump: down("jump"),
         use: down("use"),
         ladder: down("ladder") || mouse.right,
+        skill: down("skill"),
+        switchSkill: down("switchSkill"),
         map: down("map"),
         pause: down("pause"),
         confirm: down("confirm"),
@@ -224,7 +229,7 @@
         const now = combine(fromPad, readKeyboard(), device === "gamepad");
         const pressed = (name) => now[name] && !previous[name];
         const result = {
-          controls: { moveX: now.moveX, moveY: now.moveY, aimX: now.aimX, aimY: now.aimY, dig: now.dig, jump: now.jump, use: pressed("use"), ladder: now.ladder },
+          controls: { moveX: now.moveX, moveY: now.moveY, aimX: now.aimX, aimY: now.aimY, dig: now.dig, jump: now.jump, use: pressed("use"), ladder: now.ladder, skill: pressed("skill"), switchSkill: pressed("switchSkill") },
           menu: {
             x: Number(repeats.right(now.moveX > 0.5, seconds)) - Number(repeats.left(now.moveX < -0.5, seconds)),
             y: Number(repeats.down(now.moveY > 0.5, seconds)) - Number(repeats.up(now.moveY < -0.5, seconds)),

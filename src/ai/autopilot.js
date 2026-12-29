@@ -4,10 +4,10 @@
 // special powers. It runs the demo behind the title screen, and it is the
 // simulated player in the tests, so changes to the rules are tested by playing.
 //
-// How it thinks: explore every block nearby (pathfinding.js), pick the ore that
-// earns most per second, follow the path there, and go home in time.
+// How it thinks: explore every block nearby (pathfinding.js), pick the ore or chest
+// that earns most per second, follow the path there, and go home in time.
 (() => {
-  const { BLOCK, NO_CONTROLS, ORES, QUARTER, SIREN_SECONDS, STEP, bagCount, bagSize, cellKey, centreOf, exploreFrom, inLift, inShaft, pathTo } = PocketMiner;
+  const { BLOCK, LAYER_ORES, NO_CONTROLS, ORES, QUARTER, SIREN_SECONDS, STEP, bagCount, bagSize, cellKey, centreOf, exploreFrom, inLift, inShaft, pathTo } = PocketMiner;
 
   const THINK_EVERY = 0.3; // seconds; exploring is too slow for every step
   const KEEP_PLAN = 2.5; // changing plans too often looks nervous and gets nowhere
@@ -37,6 +37,10 @@
     if (pilot.thinkIn <= 0) {
       pilot.thinkIn = THINK_EVERY;
       think(pilot, shift);
+    }
+    const chestInReach = pilot.mood === "home" ? null : hitNearChest(shift);
+    if (chestInReach) {
+      return chestInReach;
     }
     noticeBeingStuck(pilot, shift.miner);
     if (pilot.mood === "home" && inLift(shift, shift.miner)) {
@@ -82,18 +86,30 @@
     pilot.path = pathTo(mine, search, pilot.goal) ?? [];
   }
 
-  // The ore that earns most per second, counting its neighbours and the way back.
-  function pickOre({ mine, timeLeft, lift, ladders }, { cost }) {
+  // The ore or chest that earns most per second, counting its neighbours and the way back.
+  function pickOre(shift, { cost }) {
+    const { mine, timeLeft, lift, ladders } = shift;
     const liftCell = { column: mine.shaft.left, row: lift.floor / BLOCK - 1 };
     let best = null;
-    for (const [key, seconds] of cost) {
-      if (!mine.ores[key] || !mine.quarters[key]) {
-        continue;
-      }
-      const cell = { column: key % mine.columns, row: Math.floor(key / mine.columns) };
+    // Keeps the place if it is the best so far and leaves time for the way back.
+    const consider = (cell, seconds, value) => {
       const back = guessSeconds(cell, liftCell);
       const tooDeep = cell.row - liftCell.row > ladders + 3; // no way back up without going into debt
       if (tooDeep || seconds + back * HOME_SAFETY + HOME_MARGIN > timeLeft) {
+        return;
+      }
+      const score = value / (seconds + back * 0.25 + 1.5);
+      if (!best || score > best.score) {
+        best = { ...cell, score };
+      }
+    };
+    for (const { cell, value } of chestGoals(shift)) {
+      if (cost.has(cellKey(mine, cell))) {
+        consider(cell, cost.get(cellKey(mine, cell)), value);
+      }
+    }
+    for (const [key, seconds] of cost) {
+      if (!mine.ores[key] || !mine.quarters[key]) {
         continue;
       }
       let value = 0;
@@ -101,12 +117,33 @@
         const ore = mine.quarters[key + near] ? mine.ores[key + near] : null;
         value += ore ? ORES[ore].value : 0;
       }
-      const score = value / (seconds + back * 0.25 + 1.5);
-      if (!best || score > best.score) {
-        best = { ...cell, score };
-      }
+      consider({ column: key % mine.columns, row: Math.floor(key / mine.columns) }, seconds, value);
     }
     return best;
+  }
+
+  const CHEST_WORTH = Object.freeze({ wood: 12, gold: 30 }); // in good nuggets of the layer
+
+  // The chests he can reach in time, as places to go to with what they are worth.
+  function chestGoals({ entities, mine }) {
+    return entities.with("treasure").map((entity) => {
+      const cell = cellOf(entity);
+      const { good } = LAYER_ORES[mine.rocks[cellKey(mine, cell)]];
+      return { cell, value: ORES[good].value * CHEST_WORTH[entity.treasure.chest.kind] };
+    });
+  }
+
+  // How to hit a chest within reach, or null.
+  function hitNearChest({ entities, miner }) {
+    const at = centreOf(miner);
+    for (const entity of entities.with("treasure")) {
+      const chest = centreOf(entity);
+      const [aimX, aimY] = [chest.x - at.x, chest.y - at.y];
+      if (Math.abs(aimX) < 28 && Math.abs(aimY) < 28) {
+        return press({ aimX, aimY, dig: true });
+      }
+    }
+    return null;
   }
 
   // Wriggles left and right in turn when nothing has happened for a while.

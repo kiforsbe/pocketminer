@@ -30,8 +30,19 @@
     sapphire: { label: "Sapphire", value: 850, layer: 3 },
   });
 
+  // What each layer offers, by layer: a junk ore that is everywhere, a medium ore, a good
+  // ore from the next layer in small clusters, and now and then the next layer's best.
+  // So there is always something better to look out for, and a taste of what is below.
+  // The last layer has nothing below it, so its own best ore takes those places.
+  const LAYER_ORES = Object.freeze([
+    { junk: "coal", medium: "copper", good: "tin", jackpot: "iron" },
+    { junk: "tin", medium: "iron", good: "silver", jackpot: "gold" },
+    { junk: "silver", medium: "gold", good: "ruby", jackpot: "sapphire" },
+    { junk: "ruby", medium: "sapphire", good: "sapphire", jackpot: "sapphire" },
+  ]);
+
   // Index into LAYERS for a block row, ignoring the wavy borders of a real mine.
   const layerIndexAtRow = (row) => LAYERS.findIndex((layer) => row < layer.toRow);
 
-  Object.assign(PocketMiner, { LAYERS, ORES, layerIndexAtRow });
+  Object.assign(PocketMiner, { LAYERS, LAYER_ORES, ORES, layerIndexAtRow });
 })();

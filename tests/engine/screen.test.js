@@ -7,14 +7,13 @@ import { loadGame } from "../helpers/loadGame.js";
 const { fitPicture } = loadGame();
 
 for (const [name, window, picture, scale] of [
-  ["720p", [1280, 720], [640, 360], 2],
-  ["1080p", [1920, 1080], [640, 360], 3],
-  ["1440p", [2560, 1440], [640, 360], 4],
-  ["4K", [3840, 2160], [640, 360], 6],
-  ["a 16:10 laptop", [1920, 1200], [640, 400], 3],
-  ["an old 4:3 screen", [1280, 960], [640, 480], 2],
+  ["1080p", [1920, 1080], [960, 540], 2],
+  ["1440p", [2560, 1440], [960, 540], 8 / 3],
+  ["4K", [3840, 2160], [960, 540], 4],
+  ["a 16:10 laptop", [1920, 1200], [960, 600], 2],
+  ["an old 4:3 screen", [1920, 1440], [960, 720], 2],
 ]) {
-  test(`${name} is filled completely with whole pixels`, () => {
+  test(`${name} is filled completely`, () => {
     const fit = fitPicture(...window);
     assert.deepEqual([fit.width, fit.height, fit.scale, fit.left, fit.top], [...picture, scale, 0, 0]);
   });
@@ -22,14 +21,14 @@ for (const [name, window, picture, scale] of [
 
 test("odd windows get the shape that fills most of them, centred between bars", () => {
   const wide = fitPicture(3440, 1440);
-  assert.deepEqual([wide.width, wide.height], [640, 360]);
-  assert.equal(wide.left, (3440 - 640 * 4) / 2);
+  assert.deepEqual([wide.width, wide.height], [960, 540]);
+  assert.equal(wide.left, (3440 - 2560) / 2);
   assert.equal(wide.top, 0);
   const tall = fitPicture(900, 1400);
-  assert.deepEqual([tall.width, tall.height, tall.left], [640, 480, 0]);
+  assert.deepEqual([tall.width, tall.height, tall.left], [960, 720, 0]);
   assert.ok(tall.top > 300);
   const nearlySquare = fitPicture(1202, 914);
-  assert.equal(nearlySquare.height, 480);
+  assert.equal(nearlySquare.height, 720);
   for (const fit of [wide, tall, nearlySquare]) {
     assert.ok(fit.left >= 0 && fit.top >= 0);
   }

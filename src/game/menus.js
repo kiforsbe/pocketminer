@@ -6,7 +6,7 @@
 // drawing more: `on` for a switch, `disabled` for something that cannot be
 // bought now, `important` for the button that moves the game on.
 (() => {
-  const { UPGRADES, isMaxed, nextPayment, priceOf } = PocketMiner;
+  const { SKILLS, UPGRADES, canBuySkill, isMaxed, nextPayment, priceOf } = PocketMiner;
 
   // Buttons below each other in the middle of the picture. `lower` moves them
   // down to make room for the heading and text the screen puts above them.
@@ -44,7 +44,7 @@
   ];
 
   const SHOP_HEADER = 26; // the beam, the sign and the money
-  const COUNTER_ROOM = 112; // the shopkeeper, the counter and the mortgage
+  const COUNTER_ROOM = 150; // the shopkeeper, the way to the skills, the counter and the mortgage
   const SHOP_SIDE = 16; // the posts at both sides
   const WIDEST_SHOP = 900; // on very wide screens the goods stay together
   const CARD_GAP = 6;
@@ -107,6 +107,7 @@
       ...payments.map((payment, index) => ({
         ...payment, x: ledger.x + 12 + index * (payWidth + PAY_GAP), y: ledger.y + ledger.height - 29, width: payWidth, height: 20, disabled: economy.money < 1,
       })),
+      { id: "toSkills", label: "Special skills", important: economy.teeth > 0, x: ledger.x, y: ledger.y - 34, width: ledger.width, height: 28 },
       { id: "toTitle", label: "Call it a day", x: ledger.x, width: LEAVE_WIDTH, ...bottom },
       { id: "nextShift", label: "Go dig!", important: true, x: ledger.x + LEAVE_WIDTH + 8, width: ledger.width - LEAVE_WIDTH - 8, ...bottom },
     ];
@@ -126,7 +127,42 @@
     ], width, height, { lower: 8 }),
     result: (session, width, height) => [{ id: "toShop", label: "To the shop", important: true, x: Math.round(width / 2) - 95, y: height - 38, width: 190, height: 30 }],
     shop: shopItems,
+    chest: chestItems,
+    skills: skillItems,
   };
+
+  const SKILL_CARD = Object.freeze({ width: 174, height: 270, gap: 10 });
+
+  // One card for every big skill, and the ways out below them.
+  function skillItems({ economy }, width, height) {
+    const ids = Object.keys(SKILLS);
+    const total = ids.length * (SKILL_CARD.width + SKILL_CARD.gap) - SKILL_CARD.gap;
+    const left = Math.round((width - total) / 2);
+    const top = Math.round((height - SKILL_CARD.height) / 2) + 16;
+    const bottom = { y: top + SKILL_CARD.height + 44, height: 30 };
+    return [
+      ...ids.map((id, index) => ({
+        id: `skill:${id}`, skill: id, disabled: !canBuySkill(economy, id),
+        x: left + index * (SKILL_CARD.width + SKILL_CARD.gap), y: top, width: SKILL_CARD.width, height: SKILL_CARD.height,
+      })),
+      { id: "toShop", label: "Back to the shop", x: left, width: 200, ...bottom },
+      { id: "nextShift", label: "Go dig!", important: true, x: left + total - 200, width: 200, ...bottom },
+    ];
+  }
+
+  const PRIZE_CARD = Object.freeze({ width: 150, height: 148, gap: 14 });
+
+  // The three cards of a golden chest, side by side.
+  function chestItems({ shift }, width, height) {
+    const { options } = shift.choice;
+    const total = options.length * (PRIZE_CARD.width + PRIZE_CARD.gap) - PRIZE_CARD.gap;
+    return options.map((option, index) => ({
+      id: `pick:${index}`, prize: option,
+      x: Math.round((width - total) / 2) + index * (PRIZE_CARD.width + PRIZE_CARD.gap),
+      y: Math.round((height - PRIZE_CARD.height) / 2) + 22,
+      width: PRIZE_CARD.width, height: PRIZE_CARD.height,
+    }));
+  }
 
   const menuItems = (session, width, height) => MENUS[session.screen]?.(session, width, height) ?? [];
 
