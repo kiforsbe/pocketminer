@@ -225,8 +225,8 @@ The price is that order matters: a script can only use what was loaded before it
 | `ui/keeper.js` | Nothing; what the shopkeeper says about everything on his shelves, and when nobody buys anything |
 | `ui/shop.js` | The shop: one room for all five pages, the shopkeeper, his wall and his visitors |
 | `ui/estate.js` | The paid mortgage, the estate agent with his offers and contract |
-| `ui/hud.js`, `ui/map.js` | The display during a shift, the map |
-| `ui/skills.js`, `ui/bombs.js`, `ui/relics.js` | The pictures and cards on the special shelves, and the small displays during a shift |
+| `ui/hud.js`, `ui/slots.js`, `ui/map.js` | The display during a shift; in it the slots of skill, bomb and doorknob with their buttons; the map |
+| `ui/skills.js`, `ui/bombs.js`, `ui/relics.js` | The pictures and cards on the special shelves |
 | `ui/chest.js`, `ui/screens.js` | The opening of a golden chest; title, options, pause and pay slip |
 
 Pictures of a region are asked for with `regional(name, region)`: "rock" becomes "rock:desert", and what has no version of its own keeps its name. The plain names are those of the grasslands. `decor.js` decides what grows, stands and flows where, by names from the grasslands ("frame", "crystals"); in another region the same place in the sheet shows something else. The same goes for the colours of flying bits (`rockColours`) and of rock on the map (`rockOnMap`).

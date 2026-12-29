@@ -5,7 +5,7 @@
 // which button to press. It only reads the session and never changes it.
 (() => {
   const {
-    BLOCK, COLOURS, HINT_LINE, FUSIONS, ORES, RELICS, TITLE_STYLE, bagCount, bagSize, centreOf, drawArrow, drawBar, drawBombDisplay, drawHints, drawIcon, drawPlate, drawSkillDisplay, drawText,
+    BLOCK, BUTTON_MARKS, COLOURS, HINT_LINE, FUSIONS, ORES, RELICS, TITLE_STYLE, bagCount, bagSize, centreOf, drawArrow, drawBar, drawHints, drawIcon, drawMark, drawPlate, drawSlots, drawText,
     effectOf, formatMoney, fusionOf, hasFusion, hintLines, inLift, inShaft, knobRestShare, layerIndexAtRow, nextPayment, oreValue, ownedRelics, regionOf, relicLevel, sirenOn, textWidth, twistOf, usableSkills, wrapText,
   } = PocketMiner;
 
@@ -38,14 +38,13 @@
     const isDemo = session.screen === "demo";
     const { width, height } = context.canvas;
     drawClock(context, shift, width, time);
-    drawPurse(context, art, shift, isDemo, time);
+    drawPurse(context, art, shift, isDemo ? null : device, time);
     drawPlace(context, shift, width, time);
     if (needsTheLift(shift)) {
       drawWayToLift(context, shift, session.camera, width, height, time);
     }
     drawRelics(context, art, shift, isDemo);
-    drawBombDisplay(context, art, shift, EDGE + 80, EDGE + ROW * (isDemo ? 1 : 2) + 1);
-    drawSkillDisplay(context, art, shift, EDGE - 2, height - EDGE + 2, time);
+    drawSlots(context, art, shift, isDemo ? null : device, EDGE - 2, height - EDGE + 2, time);
     drawBossBar(context, shift, width, time);
     if (isWelcome(shift) && !isDemo) {
       drawWelcome(context, shift, width);
@@ -147,8 +146,9 @@
   // Top left: money, the bag, ladders and what this shift has earned so far. The
   // mortgage is left to the shop, except for a bill that is due after this shift.
   // The demonstration plays with made-up money, so there money is left out.
-  function drawPurse(context, art, shift, isDemo, time) {
+  function drawPurse(context, art, shift, device, time) {
     const { economy } = shift;
+    const isDemo = !device;
     const x = EDGE;
     const bill = !isDemo && economy.mortgage > 0 && economy.shiftsUntilPayment <= 1 ? nextPayment(economy) : 0;
     let y = EDGE;
@@ -162,7 +162,11 @@
     drawBag(context, art, shift, x, y, time);
     drawIcon(context, art, "ladders", x + 2, y + ROW + 1);
     const none = shift.ladders <= 0;
-    drawText(context, none ? "on credit" : `×${shift.ladders}`, x + 31, y + ROW + 8, { color: none ? COLOURS.bad : COLOURS.text });
+    const ladders = none ? "credit" : `×${shift.ladders}`;
+    drawText(context, ladders, x + 31, y + ROW + 8, { color: none ? COLOURS.bad : COLOURS.text });
+    if (device) {
+      drawMark(context, BUTTON_MARKS[device].ladder[0], x + 37 + textWidth(ladders), y + ROW + 4);
+    }
     if (bill > 0) {
       drawText(context, `${formatMoney(bill)} due today`, x + 6, y + ROW * 2 + 3, { color: COLOURS.bad, bold: true });
     }

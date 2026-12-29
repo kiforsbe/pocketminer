@@ -13,7 +13,7 @@
   // `always` marks a skill that works by itself and is never put on the button.
   const SKILLS = Object.freeze({
     flop: { label: "Belly Flop", joke: "Gravity does the work. He supplies the belly.", teeth: 1, basePrice: 40, maxLevel: 12, recharge: 9, effect: (level) => 3 + level, show: (value) => `${value} blocks straight down` },
-    punch: { label: "Meteor Punch", joke: "No tools. Just feelings.", teeth: 2, basePrice: 60, maxLevel: 12, recharge: 10, effect: (level) => 4 + level, show: (value) => `a tunnel of ${value} blocks` },
+    punch: { label: "Meteor Punch", joke: "No tools. Just feelings.", teeth: 2, basePrice: 60, maxLevel: 12, recharge: 10, effect: (level) => 4 + level, show: (value) => `${value} blocks, any way you aim` },
     pick: { label: "The Big Pick", joke: "Hits what you meant, and its neighbours.", teeth: 2, basePrice: 80, maxLevel: 8, always: true, effect: (level) => 0.3 + level * 0.1, show: (value) => `${Math.round(value * 100)}% to the rock around` },
     shout: { label: "The Big Shout", joke: "He read the bill out loud.", teeth: 4, basePrice: 150, maxLevel: 10, recharge: 15, effect: (level) => 2.6 + level * 0.4, show: (value) => `${value.toFixed(1)} blocks all around` },
     drill: { label: "The Drill", joke: "Borrowed. The dentist has not noticed.", teeth: 6, basePrice: 250, maxLevel: 12, recharge: 22, effect: (level) => 3 + level * 0.5, show: (value) => `${value.toFixed(1)} seconds of brrrrr` },

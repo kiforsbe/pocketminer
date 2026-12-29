@@ -1,10 +1,9 @@
 "use strict";
 
-// Pictures for the big skills: their emblems, the card with an emblem on it that the shop
-// also uses for bombs and perks, and the small display of the skill on the button while
-// digging. Nothing here changes the game.
+// Pictures for the big skills: their emblems, and the card with an emblem on it that the
+// shop also uses for bombs and perks. Nothing here changes the game.
 (() => {
-  const { COLOURS, SKILLS, TITLE_STYLE, box, drawBar, drawBrackets, drawIcon, drawPlate, drawText, textHeight, formatCount, formatMoney, hasSkill, textWidth, usableSkills } = PocketMiner;
+  const { COLOURS, SKILLS, TITLE_STYLE, box, drawBrackets, drawIcon, drawPlate, drawText, textHeight, formatCount, formatMoney, textWidth } = PocketMiner;
 
   const IDS = Object.keys(SKILLS);
   const BIG = 64;
@@ -125,31 +124,5 @@
     drawText(context, priceText(price), x + 30, y + (priceScale(price) === 2 ? 7 : 9), { scale: priceScale(price), bold: true, outline: null, color: COLOURS.ink });
   }
 
-  // While digging: the skill on the button, filling up while it recharges. Drawn from its
-  // lower left corner. Nothing is shown before he has one.
-  function drawSkillDisplay(context, art, { economy, recharge, miner }, x, bottom, time) {
-    const id = economy.chosenSkill;
-    if (!id || !hasSkill(economy, id)) {
-      return;
-    }
-    const left = recharge[id] ?? 0;
-    const ready = left <= 0;
-    const y = bottom - 40;
-    const width = 172;
-    drawPlate(context, x, y, width, 40);
-    if (ready && !miner.stunt && time % 1.2 < 0.6) {
-      drawPlate(context, x + 6, y + 6, 28, 28, COLOURS.gold);
-    }
-    context.globalAlpha = ready || miner.stunt ? 1 : 0.45;
-    drawSkill(context, art, id, x + 8, y + 8, SMALL);
-    context.globalAlpha = 1;
-    drawText(context, SKILLS[id].label.replace("The ", ""), x + 40, y + 7, { bold: true, color: ready ? COLOURS.gold : COLOURS.text });
-    if (ready) {
-      drawText(context, usableSkills(economy).length > 1 ? "ready, or switch" : "ready!", x + 40, y + 22, { color: COLOURS.good });
-    } else {
-      drawBar(context, x + 40, y + 22, width - 48, 11, 1 - left / SKILLS[id].recharge, "#8a5ae0", "#c9a8ff");
-    }
-  }
-
-  Object.assign(PocketMiner, { drawEmblemCard, drawSkill, drawSkillDisplay, drawStage, drawTooth, pricePlateWidth });
+  Object.assign(PocketMiner, { drawEmblemCard, drawSkill, drawStage, drawTooth, pricePlateWidth });
 })();

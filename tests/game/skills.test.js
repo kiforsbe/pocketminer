@@ -75,6 +75,36 @@ test("the punch makes a tunnel he can walk through, and needs time to recharge",
   assert.equal(events.filter((event) => event.type === "stunt").length, 2);
 });
 
+const WAYS = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
+
+test("the punch goes left, right, up and down, with the stick, the keys or by aiming", () => {
+  for (const [way, [x, y]] of Object.entries(WAYS)) {
+    for (const controls of [{ moveX: x, moveY: y }, { aimX: x * 0.9 + y * 0.2, aimY: y * 0.9 + x * 0.2 }]) {
+      const { run, press, isOpen, column, row, economy } = inRock();
+      press(controls);
+      run(1.5);
+      for (let step = 1; step < skillEffect(economy, "punch"); step += 1) {
+        assert.ok(isOpen(column + x * step, row + y * step), `${way}, block ${step}`);
+      }
+      assert.ok(!isOpen(column - x * 2, row - y * 2), `${way}: only one way`);
+    }
+  }
+});
+
+test("he can still make up his mind while he draws back his fist, but not in flight", () => {
+  for (const [way, [x, y]] of Object.entries(WAYS)) {
+    const { shift, run, press, isOpen, column, row } = inRock();
+    press(); // first the button, a moment later the direction
+    run(0.1);
+    run(0.1, { moveX: x, moveY: y });
+    run(0.3); // letting go does not change it back
+    assert.deepEqual([shift.miner.stunt.dx, shift.miner.stunt.dy], [x, y], way);
+    run(1, { moveX: -x, moveY: -y });
+    assert.ok(isOpen(column + x * 3, row + y * 3), way);
+    assert.ok(!isOpen(column - x * 2, row - y * 2), way);
+  }
+});
+
 test("rock far too hard for him stops the punch with a bump", () => {
   const { shift, events, run, press, column } = inRock({ rock: 3 });
   press({ moveX: 1 });

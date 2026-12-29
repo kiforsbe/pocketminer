@@ -43,6 +43,8 @@ The game is made for a gamepad, but everything also works with keyboard and mous
 | Poke whoever is behind the counter | `Y` | `T`, or click on him |
 | Full screen | In the options | `F11`, `Alt`+`Enter`, or in the options |
 
+Everything you can set off during a shift shows its button on the screen, for the gamepad or the keyboard, whichever you used last.
+
 Good to know:
 
 - You can dig in eight directions, diagonals too.
@@ -141,7 +143,7 @@ Gold teeth buy the really good stuff, on the page *Skills* in the shop. After th
 | Skill | What it does |
 | --- | --- |
 | Belly Flop | Straight down, belly first |
-| Meteor Punch | Punches a tunnel through the rock, with him behind the fist |
+| Meteor Punch | Punches a tunnel left, right, up or down, with him behind the fist. Hold the direction |
 | The Big Pick | Every swing also hits the rock around |
 | The Big Shout | Rock breaks all around, and the Bailiff loses his hat |
 | The Drill | Seconds of pure brrrrr, also upwards |

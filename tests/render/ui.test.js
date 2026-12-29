@@ -486,3 +486,33 @@ test("the shopkeeper breathes, looks up, twitches and cheers after a sale", () =
   assert.equal(keeperPose(3, 0.1).row, 3);
 });
 
+
+test("skill, bomb and doorknob show their buttons, and everything fits in their slots", () => {
+  const { BUTTON_MARKS: marks, createShift, RELICS: relics, relicLevel, slotTextRoom, slotsOf } = globalThis.PocketMiner;
+  const session = newSession();
+  chooseInMenu(session, "play");
+  const { economy } = session;
+  assert.equal(slotsOf(session.shift).length, 0, "a new player sees none of it");
+  assert.ok("doorknob" in relics && relicLevel(economy, "doorknob") === 0);
+  Object.assign(economy, { skills: { flop: 1, punch: 1, shout: 1, drill: 1 }, bombs: { dynamite: 1, dolly: 1, gum: 1, melon: 1, big: 1 } });
+  economy.relics.doorknob = 2;
+  for (const chosenSkill of Object.keys(economy.skills)) {
+    for (const chosenBomb of Object.keys(BOMBS)) {
+      Object.assign(economy, { chosenSkill, chosenBomb });
+      const shift = createShift({ mine: session.mine, economy, seed: 1 });
+      for (const count of [0, 12]) {
+        shift.bombs[chosenBomb] = count;
+        const slots = slotsOf(shift);
+        assert.deepEqual(slots.map(({ action }) => action), ["skill", "use", "knob"]);
+        for (const device of ["gamepad", "keyboard"]) {
+          for (const { action, switchAction, name, state } of slots) {
+            assert.ok(marks[device][action] && (!switchAction || marks[device][switchAction]));
+            const room = slotTextRoom(device, switchAction);
+            assert.ok(textWidth(name, { bold: true }) <= room, `${name}: ${textWidth(name, { bold: true })} of ${room}`);
+            assert.ok(textWidth(state) <= room, `${state}: ${textWidth(state)} of ${room}`);
+          }
+        }
+      }
+    }
+  }
+});

@@ -438,6 +438,6 @@
 
   Object.assign(PocketMiner, {
     COLOURS, TITLE_STYLE, BUTTON_MARKS, BUBBLE_LINE, BUBBLE_TOP, GOODS_SIZE, HINT_LINE, box, speckle, drawBeam, drawBolt, drawPaper, drawPanel, drawPlate, drawBrackets, drawBar, drawIcon, drawGoods, buttonScale, drawButton,
-    drawHint, drawHints, drawPageTurns, hintWidth, hintLines, drawArrow, bubbleHeight, placeBubble, drawBubbleBody, drawSpeechBubble,
+    drawHint, drawHints, drawMark, markWidth, drawPageTurns, hintWidth, hintLines, drawArrow, bubbleHeight, placeBubble, drawBubbleBody, drawSpeechBubble,
   });
 })();

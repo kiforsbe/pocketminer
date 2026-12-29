@@ -60,21 +60,35 @@
   }
 
   // A punch goes where he aims, but never diagonally: he has to fit through the hole.
-  function directionOf({ controls, walker }, id) {
-    if (id === "flop") {
-      return { dx: 0, dy: 1 };
-    }
+  function directionOf(miner, id) {
+    return id === "flop" ? { dx: 0, dy: 1 } : aimedAt(miner) ?? { dx: miner.walker.facing, dy: 0 };
+  }
+
+  // Left, right, up or down, whichever is closest to where he aims or walks; null for neither.
+  function aimedAt({ controls }) {
     const [x, y] = Math.hypot(controls.aimX, controls.aimY) > 0.1 ? [controls.aimX, controls.aimY] : [controls.moveX, controls.moveY];
     if (Math.hypot(x, y) < 0.3) {
-      return { dx: walker.facing, dy: 0 };
+      return null;
     }
     return Math.abs(x) >= Math.abs(y) ? { dx: Math.sign(x), dy: 0 } : { dx: 0, dy: Math.sign(y) };
+  }
+
+  // Until his fist flies he can still choose where to: nobody presses two buttons in the same
+  // instant. Down is out of the question in the shaft, where the lift is.
+  function steer(shift, miner, stunt) {
+    const wanted = aimedAt(miner);
+    if (wanted && !(wanted.dy > 0 && inShaft(shift, miner))) {
+      Object.assign(stunt, wanted);
+    }
   }
 
   function carryOn(shift, miner, stunt) {
     stunt.time += STEP;
     if (stunt.winding > 0) {
       stunt.winding -= STEP;
+      if (stunt.id === "punch") {
+        steer(shift, miner, stunt);
+      }
       if (stunt.id !== "drill") {
         hold(shift, miner, stunt);
       }

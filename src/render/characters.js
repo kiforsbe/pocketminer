@@ -29,6 +29,16 @@
     context.restore();
   }
 
+  // A cell turned by exactly a quarter around the middle of his body, so every pixel stays a
+  // whole pixel.
+  function drawTurned(context, image, { width, height, feet, frame, turn }, x, y) {
+    const middle = feet - 16; // half of him, above his soles
+    context.save();
+    context.transform(0, turn, -turn, 0, x, y);
+    context.drawImage(image, frame * width, 0, width, height, -width / 2, -middle, width, height);
+    context.restore();
+  }
+
   // Which picture the pick is at. The swing right after a hit starts on "hit",
   // pulls back, is raised, and comes down just before the next hit.
   function digFrame(digger, swingsPerSecond) {
@@ -80,7 +90,9 @@
     const x = Math.round(position.x + size.width / 2 - pose.width / 2);
     const y = Math.round(position.y + size.height + contact.stepOffset - pose.feet);
     const blinks = walker.stun > 0 && Math.floor(walker.stun * 24) % 2 === 0;
-    if (!blinks) {
+    if (!blinks && pose.turn) {
+      drawTurned(context, art.images[pose.sheet + bare], pose, Math.round(position.x + size.width / 2), Math.round(position.y + size.height / 2));
+    } else if (!blinks) {
       drawCell(context, art.images[pose.sheet + bare], pose.width, pose.height, pose.frame, x, y, walker.facing < 0);
     }
   }

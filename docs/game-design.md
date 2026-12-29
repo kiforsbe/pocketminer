@@ -173,7 +173,7 @@ A piece on credit costs 2 × 3^(lift level) and is added to the mortgage. When t
 | Skill | Teeth | Base price | Levels | Effect at level L | Recharge |
 | --- | ---: | ---: | ---: | --- | ---: |
 | Belly Flop | 1 | 40€ | 12 | digs 3 + L blocks straight down | 9 s |
-| Meteor Punch | 2 | 60€ | 12 | flies through 4 + L blocks, sideways or up | 10 s |
+| Meteor Punch | 2 | 60€ | 12 | flies through 4 + L blocks: left, right, up or down. The direction can still change in the 0.4 s before he takes off | 10 s |
 | The Big Pick | 2 | 80€ | 8 | every swing also hits the four quarters beside, with 30% + 10% × L | always on |
 | The Big Shout | 4 | 150€ | 10 | breaks rock within 2.6 + 0.4 L blocks and scares the Bailiff off | 15 s |
 | The Drill | 6 | 250€ | 12 | 3 + 0.5 L seconds: at least 14 swings a second at 1.6 times the power; pulls him along, also upwards | 22 s |

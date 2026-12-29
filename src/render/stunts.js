@@ -5,7 +5,7 @@
 // (see src/game/systems/stunts.js), so it always fits what really happens.
 // Short bursts at the start and end are in effects.js.
 (() => {
-  const { centreOf } = PocketMiner;
+  const { centreOf, drawArrow } = PocketMiner;
 
   const FIRE = Object.freeze(["#ffffff", "#ffe27a", "#ff9a2e", "#e0451e", "#7a1e2e"]); // from the fist backwards
   const VOICE = Object.freeze(["#ffffff", "#9fe8ff", "#4fb0ff"]);
@@ -51,6 +51,10 @@
     }
     const { x, y } = centreOf(miner);
     if (stunt.winding > 0) {
+      if (stunt.id === "punch") { // where it will go
+        const ahead = 34 + (Math.floor(time * 12) % 3) * 3;
+        drawArrow(context, Math.round(x + stunt.dx * ahead), Math.round(y + stunt.dy * ahead), stunt.dx, stunt.dy, FIRE[1]);
+      }
       // Sparks are drawn in from all around while he gathers strength.
       const colours = stunt.id === "shout" ? VOICE : FIRE;
       for (let spark = 0; spark < 14; spark += 1) {
@@ -81,7 +85,8 @@
   }
 
   // Which sheet, frame and cell he is drawn with during a skill, or null when he has none.
-  // The same shape as minerPose in characters.js returns.
+  // The same shape as minerPose in characters.js returns; `turn` is -1 for head up and 1 for
+  // head down, a quarter of a turn from the picture that flies to the right.
   function stuntPose({ stunt, digger }) {
     if (!stunt) {
       return null;
@@ -94,7 +99,7 @@
       return { ...cell, sheet, frame: flicker };
     }
     if (stunt.id === "punch") {
-      return { ...cell, sheet: "minerPunch", frame: winding ? (stunt.time > 0.2 ? 1 : 0) : 2 + flicker };
+      return { ...cell, sheet: "minerPunch", turn: stunt.dy, frame: winding ? (stunt.time > 0.2 ? 1 : 0) : 2 + flicker };
     }
     return { ...cell, sheet: stunt.id === "flop" ? "minerFlop" : "minerShout", frame: winding ? 0 : 1 + flicker };
   }
