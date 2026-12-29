@@ -15,7 +15,7 @@
 // It is written after every shift, purchase, payment and changed setting, once
 // there is a mine to save.
 (() => {
-  const { LAYERS, LIFT_STOPS, Mine, REGIONS, STEP, TWISTS, autopilotControls, bankHaul, buyBomb, buyPerk, buySkill, buyUpgrade, canSell, createDemo, createEconomy, createShift, demoSpeech, menuItems, mineOffers, moveSelection, nextPayment, payMortgage, settlePayment, signDeal, takeChestPrize, updateShift } = PocketMiner;
+  const { LAYERS, LIFT_STOPS, Mine, REGIONS, STEP, TWISTS, autopilotControls, bankHaul, buyBomb, buyPerk, buySkill, buyUpgrade, canSell, createDemo, createEconomy, createShift, demoSpeech, isOnTalker, menuItems, mineOffers, moveSelection, nextPayment, payMortgage, poke, settlePayment, signDeal, takeChestPrize, updateShift } = PocketMiner;
 
   const SAVE_KEY = "pocket-miner";
   const SETTINGS_KEY = "pocket-miner-settings"; // apart from the game, see saveSettings
@@ -33,6 +33,7 @@
   const CLEARED_SHOW = Object.freeze({ stamps: 1.1 });
   const SKIP_AFTER = 0.4; // a button pressed earlier was meant for the pick
   const CHOICE_PAUSE = 0.3; // seconds the prizes lie there before one can be taken
+  const DEAF_AFTER_SALE = 0.6;
   const FIRST_REPEAT = 0.32;
   const FASTEST_REPEAT = 0.035;
 
@@ -70,7 +71,7 @@
       offers: null, chosenOffer: null, sale: null,
       selected: null, holding: null,
       idle: 0, time: 0, endingIn: 0, shownAt: 0,
-      relicsFrom: "skills", selectedAt: 0,
+      relicsFrom: "skills", selectedAt: 0, poked: null,
       confirmingNewGame: false,
       waitForRelease: false, // see show
       events: [], sounds: [], picture: { width: 768, height: 432 },
@@ -266,7 +267,9 @@
 
   // What each menu button does. The keys are the button ids in menus.js.
   const ACTIONS = {
-    play: (session) => showUnlessCleared(session, () => startShift(session)),
+    // A mine that was bought but never dug begins with the perks, which only count before
+    // its first shift.
+    play: (session) => showUnlessCleared(session, () => (session.economy.minesSold > 0 && session.economy.shiftsHere === 0 ? toPerks(session) : startShift(session))),
     options: (session) => show(session, "options"),
     closeOptions: (session) => show(session, "title"),
     askNewGame: (session) => { session.confirmingNewGame = true; session.selected = null; },
@@ -476,10 +479,20 @@
         } else if (menu.page && pagesAround(session)) {
           turnPage(session, menu.page);
         } else {
-          updateMenu(session, menu, mouse);
+          if (menu.poke || (mouse?.clicked && isOnTalker(session, mouse))) {
+            poke(session);
+          }
+          const deaf = session.time - session.shownAt < deafFor(session);
+          updateMenu(session, deaf ? { x: menu.x, y: menu.y } : menu, deaf ? null : mouse);
           waitForDemo(session, anyPressed || menu.x || menu.y || mouse?.moved);
         }
     }
+  }
+
+  // How many seconds a screen ignores presses: one that was meant for the screen before must
+  // not skip the stamp under the mortgage or the news of a sale.
+  function deafFor({ screen, sale }) {
+    return screen === "cleared" ? CLEARED_SHOW.stamps + CHOICE_PAUSE : screen === "perks" && sale ? DEAF_AFTER_SALE : 0;
   }
 
   // First the show, which any press cuts short, then the choice.

@@ -438,12 +438,16 @@ o     p     q     r    s    t    u     v     w       x     y     z
   const WHOLE_BELOW = 10000; // up to here every euro still matters to the player
 
   // Short money, three digits long: 950€, 12.3k€, 4.56M€. Always rounded down,
-  // so the game never claims you have more than you do.
+  // so the game never claims you have more than you do. When the names run out: 4.7e39€.
   function formatMoney(euros) {
     const sign = euros < 0 ? "-" : "";
     const amount = Math.floor(Math.abs(euros));
     if (amount < WHOLE_BELOW) {
       return `${sign}${amount}€`;
+    }
+    if (amount >= 10 ** (MONEY_UNITS.length * 3)) {
+      const zeros = Math.floor(Math.log10(amount) + 1e-9);
+      return `${sign}${(Math.floor((amount / 10 ** zeros) * 10 + 1e-6) / 10).toFixed(1)}e${zeros}€`;
     }
     let unit = 0;
     let size = 1;

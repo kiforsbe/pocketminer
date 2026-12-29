@@ -9,7 +9,7 @@
   const {
     BOMBS, COLOURS, GOODS_SIZE, PERKS, SKILLS, TITLE_STYLE, UPGRADES, aboutWare, bombLevel, bombPrice, box, bubbleRoom, counterPlace, drawBar, drawBeam, drawBolt, drawBomb, drawBrackets, drawButton, drawCounter, drawEmblemCard, drawGoods, drawHint, drawIcon, drawPageTurns,
     drawPanel, drawPlate, drawRecipes, drawSkill, drawTalkBubble, drawTalker, drawText, drawTooth, formatCount, formatFullMoney, formatMoney, isMaxed, isPerkMaxed, keeperPose, keeperWords, lettersSaid, mouthOpen, nextPayment, paintCaveWall, perkPriceOf,
-    salePrice, shopLayout, skillLevel, skillPrice, speechTopic, teethFor, textWidth, upgradePrice, wareFacts,
+    salePrice, shopLayout, skillLevel, skillPrice, speechTopic, squirm, teethFor, tickled, textWidth, upgradePrice, wareFacts,
   } = PocketMiner;
 
   const FLASH_SECONDS = 0.45;
@@ -279,8 +279,9 @@
     const name = ["shopkeeperHuge", "shopkeeperBig"].find((candidate) => art.ready(candidate));
     if (name) {
       const pose = keeperPose(time, time - Math.max(-Infinity, ...Object.values(memory.boughtAt)));
+      const giggles = tickled(session) && time - tickled(session).at < 1.4;
       const watching = mouseAt(time) !== null && pose.row !== 3;
-      drawTalker(context, art.images[name], middle, floor, watching ? { ...pose, row: 2 } : pose, talking);
+      drawTalker(context, art.images[name], middle + squirm(session), floor, giggles ? { row: 3, breath: Math.floor(time / 0.09) % 2 } : watching ? { ...pose, row: 2 } : pose, talking);
     } else {
       drawPlainKeeper(context, middle - 80, floor - 144, talking);
     }

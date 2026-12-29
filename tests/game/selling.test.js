@@ -139,7 +139,7 @@ test("signing builds the new mine, saves it and opens the perks", () => {
   assert.deepEqual(reopened.economy, session.economy);
   assert.deepEqual(reopened.mine.ores, session.mine.ores);
   chooseInMenu(reopened, "play");
-  assert.equal(reopened.screen, "shift");
+  assert.equal(reopened.screen, "perks", "they only count before the first shift");
 });
 
 test("holding or pressing the button again never signs a second time", () => {
@@ -173,6 +173,7 @@ test("perks are bought like upgrades, also by holding the button, and are saved"
   const storage = memoryStorage();
   const session = sold({ storage });
   session.economy.teeth = 1e6;
+  wait(session, 1);
   session.selected = "perk:biceps";
   step(session, { menu: { confirm: true, confirmHeld: true } });
   assert.equal(session.economy.perkLevels.biceps, 1);
@@ -442,4 +443,46 @@ test("the demo also plays in other regions", () => {
     regions.add(mine.region);
   }
   assert.ok(regions.size >= 2 && regions.has("grassland"));
+});
+
+// --- Pressing too fast, and coming back -------------------------------------------------
+
+const press = (session) => step(session, { menu: { confirm: true, confirmHeld: true } });
+const wait = (session, seconds) => { for (let time = 0; time < seconds; time += STEP) step(session); };
+
+test("a second press on 'Sign here' or 'Pay all' does not skip what comes next", () => {
+  const seller = sold();
+  assert.equal(seller.screen, "perks");
+  press(seller);
+  press(seller);
+  assert.equal(seller.screen, "perks");
+  wait(seller, 1);
+  press(seller);
+  assert.equal(seller.screen, "shift", "later the button works");
+  const payer = inShop();
+  chooseInMenu(payer, "payAll");
+  press(payer);
+  press(payer);
+  assert.equal(payer.screen, "cleared");
+  wait(payer, 2);
+  press(payer);
+  assert.notEqual(payer.screen, "cleared");
+});
+
+test("whoever stops right after a sale comes back to the perks, not to a running shift", () => {
+  const storage = memoryStorage();
+  sold({ storage });
+  const session = createSession({ storage, seed: 5 });
+  chooseInMenu(session, "play");
+  assert.equal(session.screen, "perks");
+  chooseInMenu(session, "nextShift");
+  endShiftWith(session, {});
+  const later = createSession({ storage, seed: 5 });
+  chooseInMenu(later, "play");
+  assert.equal(later.screen, "shift");
+});
+
+test("an old save with its small loan still gets bills worth mentioning", () => {
+  const economy = createEconomy();
+  assert.equal(PocketMiner.nextPayment({ ...economy, loan: 15000, mortgage: 15000 }), PocketMiner.nextPayment(economy));
 });

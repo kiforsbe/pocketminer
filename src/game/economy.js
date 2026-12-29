@@ -165,8 +165,9 @@
     return paid;
   }
 
-  // Bills grow with the loan, so a dearer mine asks more from the start.
-  const regularPayment = (economy) => Math.round((FIRST_PAYMENT * economy.loan) / STARTING_MORTGAGE) * PAYMENT_GROWTH ** economy.paymentsAsked;
+  // Bills grow with the loan, so a dearer mine asks more from the start. Loans from
+  // old saves are tiny, but the bank does not send a letter for 2 euros.
+  const regularPayment = (economy) => Math.max(FIRST_PAYMENT, Math.round((FIRST_PAYMENT * economy.loan) / STARTING_MORTGAGE)) * PAYMENT_GROWTH ** economy.paymentsAsked;
 
   // What the bank wants next time: the arrears plus the regular payment, less what was
   // paid ahead. 0 when the next bill is already covered.

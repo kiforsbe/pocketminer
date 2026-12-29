@@ -6,7 +6,7 @@
 (() => {
   const {
     CLEARED_SHOW, COLOURS, REGIONS, TITLE_STYLE, TWISTS, box, bubbleRoom, counterPlace, drawBeam, drawBolt, drawBrackets, drawButton, drawCounter, drawPaper, drawPlate,     drawTalkBubble, drawTalker, drawText, drawTooth, estateLayout, formatCount, formatFullMoney, formatMoney, keeperPose, lettersSaid, mouthOpen, paintCaveWall, regional, salePrice,
-    speckle, teethFor, textWidth, wrapText,
+    speckle, squirm, teethFor, tickleWords, textWidth, wrapText,
   } = PocketMiner;
 
   const LINE = 15; // from one line of text to the next
@@ -49,7 +49,7 @@
   const speaking = { shownAt: null, about: null, since: 0 };
 
   function secondsSpeaking(session, time) {
-    const about = `${session.screen} ${session.selected}`;
+    const about = PocketMiner.speechTopic(session); // in keeper.js, which loads later
     if (speaking.about !== about || speaking.shownAt !== session.shownAt) {
       Object.assign(speaking, { about, shownAt: session.shownAt, since: time });
     }
@@ -66,7 +66,7 @@
     toAgent: "Hrrrng... paid. In full. I have never been so disappointed.",
     toShop: "You want to STAY? Then I shall keep visiting. Out of habit.",
   });
-  const bailiffWords = ({ selected }) => BAILIFF_WORDS[selected] ?? BAILIFF_WORDS.toAgent;
+  const bailiffWords = (session) => tickleWords(session) ?? BAILIFF_WORDS[session.selected] ?? BAILIFF_WORDS.toAgent;
 
   function drawCleared(context, view) {
     const { art, session, time, width, height } = view;
@@ -76,7 +76,7 @@
     context.drawImage(officePicture(art, layout, width, height), 0, 0);
     drawText(context, "The bank", 14, 16, { ...TITLE_STYLE, scale: 3 });
     drawBeam(context, 0, height - FLOOR, width, FLOOR);
-    drawStamping(context, art, layout.keeper.width / 2 - DESK.width / 2, height - FLOOR - DESK.height + 2 + jolt, since);
+    drawStamping(context, art, layout.keeper.width / 2 - DESK.width / 2 + squirm(session), height - FLOOR - DESK.height + 2 + jolt, since);
     const words = bailiffWords(session);
     const letters = lettersSaid(words, secondsSpeaking(session, time), "bailiff");
     drawTalkBubble(context, { words, letters, facts: [], about: null }, layout.keeper, { top: layout.header + 14, bottom: height - FLOOR - DESK.height + 4 });
@@ -184,16 +184,22 @@
   const AGENT_TALL = 216; // pixels from the floor to just above his hair and the bubble's tail
 
   // What the agent says about the thing being looked at.
-  function agentWords({ selected, offers }) {
+  function agentWords(session) {
+    const { selected, offers } = session;
+    const protest = tickleWords(session);
+    if (protest) {
+      return protest;
+    }
     const offer = selected?.startsWith("offer:") ? offers?.[Number(selected.slice(6))] : null;
     return offer ? REGION_WORDS[offer.region] : AGENT_WORDS[selected] ?? AGENT_WORDS.toShop;
   }
 
   // Coins in his eyes at the signature, a straight look while the customer hesitates, a wink
   // for every mine he praises. Otherwise he is as restless as the mole.
-  function agentPose({ selected }, time, seconds) {
+  function agentPose(session, time, seconds) {
+    const { selected } = session;
     const { row, breath } = keeperPose(time, Infinity);
-    if (selected === "sign") {
+    if (selected === "sign" || tickleWords(session)) { // both mean money
       return { row: 3, breath: Math.floor(time / 0.3) % 2 };
     }
     if (selected === "unsign") {
@@ -211,7 +217,7 @@
     const words = agentWords(session);
     const { counterY, floor } = counterPlace(height);
     if (art.ready("agent")) {
-      drawTalker(context, art.images.agent, layout.keeper.width / 2, floor, agentPose(session, time, seconds), mouthOpen(words, seconds, "agent"));
+      drawTalker(context, art.images.agent, layout.keeper.width / 2 + squirm(session), floor, agentPose(session, time, seconds), mouthOpen(words, seconds, "agent"));
     }
     drawCounter(context, art, width, counterY);
     drawTalkBubble(context, { words, letters: lettersSaid(words, seconds, "agent"), facts: [], about: null }, layout.keeper, { ...bubbleRoom(layout.header, height), bottom: floor - AGENT_TALL });

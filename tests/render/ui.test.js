@@ -166,6 +166,13 @@ test("labels and upgrade texts fit on their buttons and cards", () => {
   }
 });
 
+test("money can be read however rich he gets", () => {
+  for (let power = 0; power < 100; power += 1) {
+    assert.ok(textWidth(formatMoney(3.21 * 10 ** power), { bold: true }) <= 66, formatMoney(3.21 * 10 ** power));
+  }
+  assert.equal(formatMoney(4.779e39), "4.7e39€");
+});
+
 test("the mortgage box has room for its words beside the buttons", () => {
   const { ledgerText } = shopLayout(...PICTURES[0]);
   for (let paymentsAsked = 0; paymentsAsked < 40; paymentsAsked += 1) {
@@ -230,7 +237,7 @@ test("names, levels and prices fit on the cards with emblems", () => {
         for (const grade of [0, 6]) {
           const { level, price } = aboutWare({ selected, economy: { ...economy, grade } });
           const badge = textWidth("Lv 30", { bold: true });
-          assert.ok(!price || pricePlateWidth(price) + badge + 22 <= card.width, `${card.id} ${level} in mine ${grade + 1}: ${pricePlateWidth(price)} + ${badge}`);
+          assert.ok(!price || pricePlateWidth(price) + badge + 22 <= card.width, `${card.id} ${level} in mine ${grade + 1}`);
         }
       }
     }

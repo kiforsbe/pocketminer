@@ -24,7 +24,7 @@
     left: ["KeyA", "ArrowLeft"], right: ["KeyD", "ArrowRight"], up: ["KeyW", "ArrowUp"], down: ["KeyS", "ArrowDown"],
     jump: ["Space"], dig: ["KeyJ", "KeyX"], ladder: ["KeyL", "KeyQ"], use: ["KeyE", "Enter"],
     skill: ["KeyK", "KeyF"], switchSkill: ["KeyR"], knob: ["KeyT", "KeyC"], switchBomb: ["KeyG"],
-    pageBack: ["KeyQ", "PageUp"], pageOn: ["KeyR", "PageDown"],
+    poke: ["KeyT", "KeyC"], pageBack: ["KeyQ", "PageUp"], pageOn: ["KeyR", "PageDown"],
     map: ["KeyM", "Tab"], pause: ["Escape", "KeyP"], confirm: ["Enter", "Space", "KeyE"], back: ["Escape", "Backspace"],
   });
 
@@ -61,6 +61,7 @@
       knob: down(BUTTON.leftTrigger),
       switchBomb: down(BUTTON.rightStick) || down(BUTTON.leftStick),
       switchSkill: down(BUTTON.leftShoulder),
+      poke: down(BUTTON.y),
       pageBack: down(BUTTON.leftShoulder),
       pageOn: down(BUTTON.rightShoulder),
       map: down(BUTTON.view),
@@ -144,7 +145,7 @@
   // simulation step, or a press could count twice. It returns:
   //   controls     see the top of this file
   //   menu         { x, y: -1, 0 or 1 with repeat, confirm, confirmHeld, back,
-  //                page: -1 or 1 to turn to the page before or after }
+  //                poke, page: -1 or 1 to turn to the page before or after }
   //   map, pause, anyPressed   true in the poll where it was pressed
   //   mouse        { x, y in window pixels, down, clicked, moved }
   //   usesMouse    false while the gamepad is the last device touched
@@ -213,6 +214,7 @@
         switchSkill: down("switchSkill"),
         knob: down("knob"),
         switchBomb: down("switchBomb"),
+        poke: down("poke"),
         pageBack: down("pageBack"),
         pageOn: down("pageOn"),
         map: down("map"),
@@ -246,6 +248,7 @@
             confirm: pressed("confirm"),
             confirmHeld: now.confirm,
             back: pressed("back"),
+            poke: pressed("poke"),
             page: Number(pressed("pageOn")) - Number(pressed("pageBack")),
           },
           map: pressed("map"),

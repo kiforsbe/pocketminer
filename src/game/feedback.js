@@ -224,6 +224,9 @@
       jackpot: () => audio.play("jackpot"),
       stamp: () => audio.play("stamp"),
       sold: () => audio.play("sold"),
+      "tickle:mole": () => audio.play("squeak", { rate: 0.75 * varied(), volume: 0.7 }),
+      "tickle:agent": () => audio.play("coin", { rate: 0.8 * varied() }),
+      "tickle:bailiff": () => audio.play("boing", { rate: 0.6 * varied(), volume: 0.7 }),
       refuse: () => audio.play("miningHitSoft", { rate: 0.6 }),
     };
 

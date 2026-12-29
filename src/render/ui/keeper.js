@@ -5,7 +5,7 @@
 // talking.js and the shop around him in shop.js.
 (() => {
   const {
-    BOMBS, FUSIONS, PERKS, RELICS, SKILLS, UPGRADES, bombFacts, bombPrice, canFuse, effectOf, formatCount, formatMoney, fusionOf, hasFusion, isMaxed, isPerkMaxed, partnerOf, perkPriceOf, relicLevel, skillLevel, skillPrice, upgradePrice,
+    BOMBS, FUSIONS, PERKS, RELICS, SKILLS, UPGRADES, bombFacts, bombPrice, canFuse, effectOf, formatCount, formatMoney, fusionOf, hasFusion, isMaxed, isPerkMaxed, partnerOf, perkPriceOf, relicLevel, skillLevel, skillPrice, tickleWords, tickled, upgradePrice,
   } = PocketMiner;
 
   // The next level that suddenly doubles an upgrade, or null. The rule itself is
@@ -123,8 +123,9 @@
     return turn < IDLE_WORDS.length ? turn : -1;
   }
 
-  // Changes whenever he begins to say something new, for his voice and the letters.
-  const speechTopic = (session) => `${session.screen} ${session.selected} ${idleRemark(session)}`;
+  // Changes whenever somebody behind a counter begins to say something new, for his voice
+  // and the letters.
+  const speechTopic = (session) => `${session.screen} ${session.selected} ${idleRemark(session)} ${tickled(session)?.count ?? 0}`;
 
   // What the thing being looked at is and does, or null for a button.
   function wareOf({ selected, economy }) {
@@ -139,6 +140,10 @@
   // What the shopkeeper says about the thing being looked at.
   function keeperWords(session) {
     const { selected, economy, screen, sale } = session;
+    const giggle = tickleWords(session);
+    if (giggle) {
+      return giggle;
+    }
     const remark = idleRemark(session);
     if (remark >= 0) {
       return IDLE_WORDS[remark];

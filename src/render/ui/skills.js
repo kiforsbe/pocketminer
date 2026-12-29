@@ -107,9 +107,9 @@
   }
 
   const priceText = (price) => (price.teeth ? formatCount(price.teeth) : formatMoney(price.money));
-  const WIDEST_PRICE = 62; // pixels; the prices of late mines are written small
+  const WIDEST_PRICE = 68; // pixels; the prices of late mines are written small
   const priceScale = (price) => (textWidth(priceText(price), { scale: 2, bold: true }) <= WIDEST_PRICE ? 2 : 1);
-  const pricePlateWidth = (price) => textWidth(priceText(price), { scale: priceScale(price), bold: true }) + 46;
+  const pricePlateWidth = (price) => textWidth(priceText(price), { scale: priceScale(price), bold: true }) + 38;
 
   // A price tag, { teeth } or { money }, that ends at `right`.
   function drawPricePlate(context, art, price, affordable, right, y) {
@@ -118,11 +118,11 @@
     drawPlate(context, x, y, width, 28, COLOURS.ink);
     drawPlate(context, x + 1, y + 1, width - 2, 26, affordable ? COLOURS.paper : "#8b84a3");
     if (price.teeth) {
-      drawTooth(context, art, x + 6, y + 2);
+      drawTooth(context, art, x + 3, y + 2);
     } else {
-      drawIcon(context, art, "coin", x + 6, y + 2);
+      drawIcon(context, art, "coin", x + 3, y + 2);
     }
-    drawText(context, priceText(price), x + 35, y + (priceScale(price) === 2 ? 7 : 9), { scale: priceScale(price), bold: true, outline: null, color: COLOURS.ink });
+    drawText(context, priceText(price), x + 30, y + (priceScale(price) === 2 ? 7 : 9), { scale: priceScale(price), bold: true, outline: null, color: COLOURS.ink });
   }
 
   // While digging: the skill on the button, filling up while it recharges. Drawn from its
