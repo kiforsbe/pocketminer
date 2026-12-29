@@ -1,4 +1,4 @@
-"""Makes the sounds of the small creatures and of the doorknob: python tools/audio/make-critters.py
+"""Makes the sounds of the small creatures, the doorknob and Dolly: python tools/audio/make-critters.py
 
 Calculated from simple waves like the jingles in make-jingles.py, only wetter.
 """
@@ -72,8 +72,30 @@ def door():
     save("door.wav", click * 0.8 + np.convolve(creak, np.ones(12) / 12, "same") + pop)
 
 
+def baa():
+    """Dolly: a wobbling, slightly offended bleat."""
+    length = 0.62
+    t = time(length)
+    wobble = 1 + 0.07 * np.sign(np.sin(2 * np.pi * 9.5 * t)) * np.clip(t / 0.1, 0, 1)
+    pitch = np.interp(t, [0, 0.06, 0.4, length], [330, 420, 385, 300]) * wobble
+    phase = 2 * np.pi * np.cumsum(pitch) / RATE
+    # Many overtones, the ones around 1100 and 2400 Hz loudest: that is what an open mouth does.
+    voice = sum(np.sin(phase * n) / n ** 0.5 * (np.exp(-((n * 400 - 1100) / 420) ** 2) + 0.6 * np.exp(-((n * 400 - 2400) / 500) ** 2) + 0.12) for n in range(1, 12))
+    tremble = 0.72 + 0.28 * np.sign(np.sin(2 * np.pi * 9.5 * t))
+    save("baa.wav", voice * np.convolve(tremble, np.ones(500) / 500, "same") * np.interp(t, [0, 0.05, 0.42, length], [0, 1, 0.8, 0]), 0.7)
+
+
+def boing():
+    """A spring under four hooves."""
+    length = 0.28
+    t = time(length)
+    save("boing.wav", glide([180, 420, 330, 520], length) * np.exp(-t / 0.1) * (1 + 0.5 * np.sin(2 * np.pi * 34 * t)), 0.6)
+
+
 if __name__ == "__main__":
     blob()
     squeak()
     flutter()
     door()
+    baa()
+    boing()

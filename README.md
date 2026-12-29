@@ -31,6 +31,8 @@ The game is made for a gamepad, but everything also works with keyboard and mous
 | Next big skill | `LB` | `R` |
 | Turn the Dodgy Doorknob, once you have it | Left trigger | `T` or `C` |
 | Put up a sign for it | Hold the left trigger | Hold `T` or `C` |
+| Throw a bomb | `B`, outside the lift | `E` or `Enter` |
+| Next kind of bomb | Press a stick | `G` |
 | Go home early (in the lift) | `B` | `E` or `Enter` |
 | Map | View | `M` or `Tab` |
 | Pause | Menu | `Esc` or `P` |
@@ -142,6 +144,14 @@ Gold teeth buy the really good stuff, on the page *Special skills* in the shop. 
 | The Big Pick | Every swing also hits the rock around |
 | The Big Shout | Rock breaks all around, and the Bailiff loses his hat |
 | The Drill | Seconds of pure brrrrr, also upwards |
+
+## Bombs
+
+The shop has a page full of them. Pay once, and every shift starts with a fresh handful. Dynamite rolls, Chewing Gum sticks to walls, the Cluster Melon bursts into slices, and The Big One is exactly that.
+
+And then there is **Dolly**. Dolly is a sheep with a fuse. She wanders about as she pleases, jumps onto everything, has a bite to eat, and explodes. Where, only Dolly knows.
+
+Blasts do not hurt you. They do throw you through the air, and some people use that as a staircase.
 
 ## Tips
 

@@ -6,7 +6,7 @@
 // src/game/menus.js; nothing here changes the game.
 (() => {
   const {
-    CLEARED_SHOW, COLOURS, PERKS, REGIONS, TITLE_STYLE, TWISTS, box, bubbleRoom, counterPlace, drawBeam, drawBolt, drawBrackets, drawButton, drawCounter, drawPageTurns, drawPaper, drawPlate, drawPricePlate, drawPurse,
+    CLEARED_SHOW, COLOURS, PERKS, REGIONS, TITLE_STYLE, TWISTS, box, bubbleRoom, counterPlace, drawBeam, drawBolt, drawBrackets, drawButton, drawCounter, drawPageHeading, drawPaper, drawPlate, drawPricePlate,
     drawStage, drawTalkBubble, drawTalker, drawText, drawTooth, estateLayout, formatCount, formatFullMoney, formatMoney, isPerkMaxed, keeperPose, lettersSaid, mouthOpen, paintCaveWall, perkPriceOf, regional, salePrice,
     speckle, teethFor, textWidth, wrapText,
   } = PocketMiner;
@@ -345,7 +345,7 @@
   function contractTerms(economy) {
     const teeth = teethFor(salePrice(economy));
     return {
-      lost: ["this mine, ladders and all", `your money: ${formatMoney(economy.money)}`, "all upgrades from the shop", "all relics and fusions", "skill levels above 1"],
+      lost: ["this mine, ladders and all", `your money: ${formatMoney(economy.money)}`, "all upgrades and bombs", "all relics and fusions", "skill levels above 1"],
       kept: [`${formatCount(economy.teeth)} gold teeth, and ${formatCount(teeth)} more`, "your big skills, at level 1", "your perks, for ever", "your trousers, wherever they are"],
     };
   }
@@ -427,12 +427,7 @@
     }
     box(context, "rgba(6, 18, 14, 0.5)", 0, 0, width, height);
     const cards = items.filter((item) => item.perk);
-    const [first, final] = [cards[0], cards.at(-1)];
-    const right = final.x + final.width;
-    drawText(context, "Family matters", width / 2, first.y - 54, { ...TITLE_STYLE, scale: 3, align: "center" });
-    drawText(context, perkNews(session), width / 2, first.y - 22, { align: "center", color: session.sale ? COLOURS.gold : COLOURS.text });
-    drawPurse(context, art, economy, first.x, right, first.y - 56);
-    drawPageTurns(context, session, view.device, first.x, right, first.y - 28);
+    drawPageHeading(context, view, "Family matters", perkNews(session), Boolean(session.sale));
     for (const card of chosenLast(cards, session)) {
       drawPerkCard(context, art, economy, card, { selected: card.id === session.selected, time, since: session.time - (bought.at[card.perk] ?? -Infinity) });
     }

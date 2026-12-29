@@ -1,0 +1,14 @@
+# Result: assets/sprites/blast.png (source/blast.png)
+# Image 1: the picture made with blast-too-coarse
+# Image 2: winged boots and ladder from goods-big.png, enlarged 7 times
+# Model: gpt-6.3-astra
+# Afterwards: make-bombs.py blast
+# Outcome: Used. Showing the coarse one again with a finer reference gave the right size.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image, a sprite sheet of a comic smoke-and-star puff effect for a cartoon game: SIX frames in two rows of THREE, wide equal gaps, nothing touching.
+Image 1: SUBJECT. Redraw exactly this effect in the same order, colours and style, but in pixel art with FINER blocks: the third frame is now 62 blocks wide instead of 40, so there is room for more and smaller puffs.
+Image 2: PIXEL FINENESS REFERENCE, true pixels enlarged. Match these small blocks and thin outlines. Do not draw these items.
+Frames, each centred on the same point: 1 a white and yellow star flash; 2 a round burst with white core, yellow, orange and red scalloped edge with short pointed spikes; 3 the largest: white core, yellow and orange fluffy cloud puffs, dark brown-grey smoke puffs at the rim; 4 the core is gone, orange and red puffs among many dark smoke puffs, gaps opening; 5 a loose wide ring of round dark grey-brown smoke puffs of different sizes with a little orange inside; 6 seven or eight small dark smoke puffs far apart in a wide ring.
+Frames 3 to 6 are all equally wide, 62 blocks. Chunky clean shapes, each puff lit from the top left, three shades per puff, one-block near-black edge. About 14 flat colours. No half blocks, no anti-aliasing, no blur, no glow, no transparency, no text.
+Background: flat solid pure green #00FF00 everywhere, also in the gaps between the puffs, the only green in the picture.

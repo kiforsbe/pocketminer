@@ -1,0 +1,14 @@
+# Result: assets/sprites/bombs-big.png 2 (source/dolly-big.png)
+# Image 1: the sheep of the picture made with bomb-icons-2
+# Image 2: backpack, coins and winged boots from goods-big.png, enlarged 6 times
+# Model: gpt-6.3-astra
+# Afterwards: make-bombs.py big
+# Outcome: Used, at the first try: exactly 94 blocks wide.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one square image with ONE sprite for a game shop, as large as possible, with a small empty margin.
+Image 1: SUBJECT AND STYLE. Redraw exactly this sheep: same three-quarter pose facing right, same proportions, same big head low in front of the body, same cream woolly fringe, same two round white eyes looking in different directions, same two floppy brown ears with pink insides, same open grin with pink tongue, same chunky round cream body, same four short stubby legs with pale hooves, same large red bow on a fat red stick on her back, same curly brown fuse with a big yellow star spark. Same thick near-black outline and the same simple flat shading with a few scallop-shaped shadows. But draw it in pixel art that is THREE TIMES AS FINE: the sheep is now 94 blocks wide and high instead of 31, so edges are rounder and there is room for a little more detail in bow, wool, eyes and mouth.
+Image 2: PIXEL FINENESS REFERENCE from the same game, true pixels enlarged. Match these small blocks. Do not draw these items.
+Outlines are two small blocks thick around the whole figure, one block inside it. Three to four flat shades per material, warm cream wool, clean clusters, light from the top left, no stray single specks. About 30 flat colours.
+Constraints: no anti-aliasing, no blur, no glow, no text, no shadow on the ground.
+Background: flat solid pure green #00FF00 everywhere, the only green in the picture.

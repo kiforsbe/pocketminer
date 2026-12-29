@@ -15,7 +15,7 @@
 // It is written after every shift, purchase, payment and changed setting, once
 // there is a mine to save.
 (() => {
-  const { LAYERS, LIFT_STOPS, Mine, REGIONS, STEP, TWISTS, autopilotControls, bankHaul, buyPerk, buySkill, buyUpgrade, canSell, createDemo, createEconomy, createShift, demoSpeech, menuItems, mineOffers, moveSelection, nextPayment, payMortgage, settlePayment, signDeal, takeChestPrize, updateShift } = PocketMiner;
+  const { LAYERS, LIFT_STOPS, Mine, REGIONS, STEP, TWISTS, autopilotControls, bankHaul, buyBomb, buyPerk, buySkill, buyUpgrade, canSell, createDemo, createEconomy, createShift, demoSpeech, menuItems, mineOffers, moveSelection, nextPayment, payMortgage, settlePayment, signDeal, takeChestPrize, updateShift } = PocketMiner;
 
   const SAVE_KEY = "pocket-miner";
   const SETTINGS_KEY = "pocket-miner-settings"; // apart from the game, see saveSettings
@@ -291,6 +291,7 @@
     },
     leaveRelics: (session) => show(session, session.relicsFrom),
     toSkills: (session) => show(session, "skills"),
+    toBombs: (session) => show(session, "bombs"),
     toShop, toAgent, toPerks, sign,
     unsign: takeBackOffer,
     nextShift: startShift,
@@ -307,13 +308,13 @@
     }
   }
 
-  // Buying is the same for upgrades, skills and perks. All but the skills repeat while the
-  // button is held; a skill is a big step and deserves a press of its own.
-  const PURCHASES = { "buy:": buyUpgrade, "skill:": buySkill, "perk:": buyPerk };
+  // Buying is the same for upgrades, skills, bombs and perks. Upgrades and perks repeat while
+  // the button is held; a skill or a bomb is a big step and deserves a press of its own.
+  const PURCHASES = { "buy:": buyUpgrade, "skill:": buySkill, "bomb:": buyBomb, "perk:": buyPerk };
   const REPEATED = ["buy:", "perk:"];
   const purchasePrefix = (id) => Object.keys(PURCHASES).find((prefix) => id.startsWith(prefix));
 
-  // Does what a button does. Besides ACTIONS there are "buy:<upgrade>", "skill:<id>",
+  // Does what a button does. Besides ACTIONS there are "buy:<upgrade>", "skill:<id>", "bomb:<id>",
   // "perk:<perk>", "offer:<index>", "toggle:<setting>" and "pick:<0, 1, 2 or all>" for a
   // golden chest. Returns false only when a purchase was refused.
   function chooseInMenu(session, id) {
@@ -400,18 +401,21 @@
 
   // Where the back button leads, for screens that have a way back.
   const BACK = {
-    options: () => "closeOptions", pause: () => "resume", shop: () => "nextShift", skills: () => "toShop", relics: () => "leaveRelics",
+    options: () => "closeOptions", pause: () => "resume", shop: () => "nextShift", skills: () => "toShop", bombs: () => "toShop", relics: () => "leaveRelics",
     cleared: () => "toShop", perks: () => "toShop",
     agent: ({ chosenOffer }) => (chosenOffer === null ? "toShop" : "unsign"),
   };
 
   // The pages the shoulder buttons leaf through, round and round. Looking at the relics during a
   // break is not part of it, and there are no perks before the first sale.
-  const PAGES = Object.freeze(["shop", "skills", "relics", "perks"]);
+  const PAGES = Object.freeze(["shop", "skills", "bombs", "relics", "perks"]);
+
+  const pagesOf = ({ economy }) => PAGES.filter((page) => page !== "perks" || economy.minesSold > 0);
 
   // The pages before and after this screen, [before, after], or null where there are none.
-  function pagesAround({ screen, relicsFrom, economy }) {
-    const pages = PAGES.filter((page) => page !== "perks" || economy.minesSold > 0);
+  function pagesAround(session) {
+    const { screen, relicsFrom } = session;
+    const pages = pagesOf(session);
     const at = pages.indexOf(screen);
     return at < 0 || (screen === "relics" && relicsFrom === "pause") ? null : [pages.at(at - 1), pages[(at + 1) % pages.length]];
   }
@@ -535,5 +539,5 @@
   // The LAYERS entry for a block row, for its name and music.
   const layerAt = (row) => LAYERS.find((layer) => row < layer.toRow);
 
-  Object.assign(PocketMiner, { CHEST_SHOW, CLEARED_SHOW, pagesAround, DEMO_AFTER_SECONDS, createSession, updateSession, chooseInMenu, layerAt });
+  Object.assign(PocketMiner, { CHEST_SHOW, CLEARED_SHOW, pagesAround, pagesOf, DEMO_AFTER_SECONDS, createSession, updateSession, chooseInMenu, layerAt });
 })();

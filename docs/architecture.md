@@ -119,7 +119,7 @@ Everything that moves in a shift is an *entity*: a plain object. Its properties 
 | `bailiff` | | | | ● | |
 | `looseRock` | | | | | ● |
 
-Chests have `position`, `velocity`, `size`, `contact` and `treasure`; bosses the same with `boss` instead. While the miner performs a big skill he also has `stunt`.
+Chests have `position`, `velocity`, `size`, `contact` and `treasure`; bosses the same with `boss` instead. Lit bombs have `bomb`, Dolly also has `sheep`, and small creatures have `critter`. While the miner performs a big skill he also has `stunt`.
 
 The systems run in this order, once per step (`SYSTEMS` in `game/shift.js`):
 
@@ -133,6 +133,7 @@ The systems run in this order, once per step (`SYSTEMS` in `game/shift.js`):
 | `grubSystem` | `grub` | Crawls and eats |
 | `chestSystem` | `treasure` | Lets chests fall |
 | `bossSystem` | `boss`, and the miner | Sleeps, walks, leaps, bumps |
+| `bombSystem` | `bomb`, `sheep`, and the miner | Throws bombs, moves them and lets them go off; Dolly wanders |
 | `nuggetSystem` | `nugget`, and those with a `bag` | Bounces, floats, gets collected |
 | `unloadSystem` | `bag` + `contact` | Empties the bag in the lift |
 | `tubeSystem` | the miner | Sends ore to the lift through the pneumatic tube, a perk |
@@ -211,14 +212,15 @@ The price is that order matters: a script can only use what was loaded before it
 | `characters.js` | Miner, Bailiff, grubs, bosses, chests, nuggets, lift |
 | `nature.js` | Plants, old timber, small creatures, fireflies, drops of water and eyes in the dark |
 | `stunts.js` | Fire, rings and sparks of the big skills |
-| `effects.js` | Particles, floating words, screen shake |
+| `bombs.js` | Lit bombs and Dolly |
+| `effects.js` | Explosions, particles, floating words, screen shake |
 | `camera.js` | Nothing; decides which part of the mine is in view, calmly |
 | `world.js` | Puts all of the above together |
 | `ui/font.js`, `ui/panels.js` | Letters, panels, buttons |
 | `ui/talking.js` | People behind a counter and their speech bubbles: the mole, the agent, the Bailiff |
 | `ui/estate.js` | The paid mortgage, the estate agent with his offers and contract, the page with the perks |
 | `ui/hud.js`, `ui/map.js` | The display during a shift, the map |
-| `ui/chest.js`, `ui/relics.js`, `ui/skills.js`, `ui/screens.js` | The opening of a golden chest, the page with the relics, the page with the big skills, all other screens |
+| `ui/chest.js`, `ui/relics.js`, `ui/skills.js`, `ui/bombs.js`, `ui/screens.js` | The opening of a golden chest, the page with the relics, the pages with the big skills and the bombs (they share their cards and heading), all other screens |
 
 Pictures of a region are asked for with `regional(name, region)`: "rock" becomes "rock:desert", and what has no version of its own keeps its name. The same goes for the colours of flying bits (`rockColours`) and of rock on the map (`rockOnMap`).
 

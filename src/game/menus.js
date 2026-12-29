@@ -6,7 +6,7 @@
 // drawing more: `on` for a switch, `disabled` for something that cannot be
 // bought now, `important` for the button that moves the game on.
 (() => {
-  const { PERKS, FUSIONS, SKILLS, UPGRADES, canBuySkill, canSell, perkPriceOf, isPerkMaxed, isMaxed, nextPayment, upgradePrice } = PocketMiner;
+  const { BOMBS, PERKS, FUSIONS, SKILLS, UPGRADES, canBuyBomb, canBuySkill, canSell, perkPriceOf, isPerkMaxed, isMaxed, nextPayment, upgradePrice } = PocketMiner;
 
   // Buttons below each other in the middle of the picture. `lower` moves them
   // down to make room for the heading and text the screen puts above them.
@@ -50,7 +50,7 @@
   const CARD = Object.freeze({ width: 104, height: 137, gap: 2 }); // a name, a picture of 96 and a price tag
   const LEDGER = Object.freeze({ height: 64, side: 14 }); // side: its frame and some air
   const PAY = Object.freeze({ next: 108, all: 136, height: 28, gap: 8 });
-  const EXIT = Object.freeze({ skills: 146, perks: 66, leave: 120, height: 38, gap: 6 }); // the way on gets the rest
+  const EXIT = Object.freeze({ skills: 74, bombs: 74, perks: 66, leave: 108, height: 38, gap: 6 }); // the way on gets the rest
   const SHOP_FOOT = 12; // the counter's edge below the lowest buttons
 
   // The shopkeeper stands on the left. On the right are two shelves of five goods, with
@@ -89,16 +89,19 @@
     const pay = { y: ledger.y + (LEDGER.height - PAY.height) / 2, height: PAY.height, disabled: economy.money < 1 };
     const payAllX = left + inside - LEDGER.side - PAY.all;
     const exit = { y: layout.exits, height: EXIT.height };
-    const perks = economy.minesSold > 0 ? EXIT.perks + EXIT.gap : 0; // room for one more button
-    const leaveX = left + EXIT.skills + EXIT.gap + perks;
+    const bombsX = left + EXIT.skills + EXIT.gap;
+    const perksX = bombsX + EXIT.bombs + EXIT.gap;
+    const hasPerks = economy.minesSold > 0;
+    const leaveX = perksX + (hasPerks ? EXIT.perks + EXIT.gap : 0);
     const digX = leaveX + EXIT.leave + EXIT.gap;
     return [
       ...shopCards(economy, layout),
       economy.mortgage > 0 && bill > 0 && { id: "payNext", label: `Pay ${formatMoney(Math.min(bill, economy.money || bill))}`, x: payAllX - PAY.gap - PAY.next, width: PAY.next, ...pay },
       economy.mortgage > 0 && { id: "payAll", label: "Pay all I have", x: payAllX, width: PAY.all, ...pay },
       canSell(economy) && { id: "toAgent", label: "Sell the mine", important: true, x: payAllX, width: PAY.all, ...pay, disabled: false },
-      { id: "toSkills", label: "Special skills", important: economy.teeth > 0, x: left, width: EXIT.skills, ...exit },
-      perks > 0 && { id: "toPerks", label: "Perks", x: left + EXIT.skills + EXIT.gap, width: EXIT.perks, ...exit },
+      { id: "toSkills", label: "Skills", important: economy.teeth > 0, x: left, width: EXIT.skills, ...exit },
+      { id: "toBombs", label: "Bombs", x: bombsX, width: EXIT.bombs, ...exit },
+      hasPerks && { id: "toPerks", label: "Perks", x: perksX, width: EXIT.perks, ...exit },
       { id: "toTitle", label: "Call it a day", x: leaveX, width: EXIT.leave, ...exit },
       { id: "nextShift", label: "Go dig!", important: true, x: digX, width: left + inside - digX, ...exit },
     ].filter(Boolean);
@@ -144,14 +147,14 @@
     ];
   }
 
-  const PERK_CARD = Object.freeze({ width: 121, height: 312, gap: 5 });
+  const PERK_CARD = Object.freeze({ width: 121, height: 300, gap: 5 });
 
   // One card for every perk, like the big skills, with the ways out below them.
   function perkItems({ economy }, width, height) {
     const ids = Object.keys(PERKS);
     const total = ids.length * (PERK_CARD.width + PERK_CARD.gap) - PERK_CARD.gap;
     const left = Math.round((width - total) / 2);
-    const top = Math.round((height - PERK_CARD.height) / 2) + 6;
+    const top = Math.round((height - PERK_CARD.height) / 2) + 8;
     const bottom = { y: top + PERK_CARD.height + 9, height: 36 };
     return [
       ...ids.map((id, index) => ({
@@ -179,22 +182,31 @@
     shop: shopItems,
     chest: chestItems,
     skills: skillItems,
+    bombs: bombItems,
     relics: relicItems,
     cleared: clearedItems, agent: agentItems, perks: perkItems,
   };
 
-  const SKILL_CARD = Object.freeze({ width: 146, height: 312, gap: 5 });
+  const SKILL_CARD = Object.freeze({ width: 146, height: 300, gap: 5 });
 
-  // One card for every big skill, and the ways out below them.
   function skillItems({ economy }, width, height) {
-    const ids = Object.keys(SKILLS);
+    return bigCards("skill", Object.keys(SKILLS), (id) => canBuySkill(economy, id), width, height);
+  }
+
+  function bombItems({ economy }, width, height) {
+    return bigCards("bomb", Object.keys(BOMBS), (id) => canBuyBomb(economy, id), width, height);
+  }
+
+  // Five large cards side by side, for skills or bombs, and the ways out below them. An
+  // item's id is "skill:<id>" or "bomb:<id>", and it carries the id under that name too.
+  function bigCards(kind, ids, canBuy, width, height) {
     const total = ids.length * (SKILL_CARD.width + SKILL_CARD.gap) - SKILL_CARD.gap;
     const left = Math.round((width - total) / 2);
-    const top = Math.round((height - SKILL_CARD.height) / 2) + 6;
+    const top = Math.round((height - SKILL_CARD.height) / 2) + 8; // the tabs, the heading and a line of text above
     const bottom = { y: top + SKILL_CARD.height + 9, height: 36 };
     return [
       ...ids.map((id, index) => ({
-        id: `skill:${id}`, skill: id, disabled: !canBuySkill(economy, id),
+        id: `${kind}:${id}`, [kind]: id, disabled: !canBuy(id),
         x: left + index * (SKILL_CARD.width + SKILL_CARD.gap), y: top, width: SKILL_CARD.width, height: SKILL_CARD.height,
       })),
       { id: "toShop", label: "Back to the shop", x: left, width: 220, ...bottom },
@@ -203,21 +215,21 @@
     ];
   }
 
-  const RELIC_CELL = Object.freeze({ width: 98, height: 76, fusion: 90, gap: 8, joint: 12 });
+  const RELIC_CELL = Object.freeze({ width: 98, height: 66, fusion: 84, gap: 8, apart: 4, joint: 8 });
 
   // Seven columns: a pair of relics above each other and their fusion below. The relics do
   // nothing when pressed; looking at them is enough.
   function relicItems(session, width, height) {
-    const { width: wide, height: tall, fusion: big, gap, joint } = RELIC_CELL;
+    const { width: wide, height: tall, fusion: big, gap, apart, joint } = RELIC_CELL;
     const ids = Object.keys(FUSIONS);
     const left = Math.round((width - ids.length * (wide + gap) + gap) / 2);
-    const top = 46 + Math.round((height - 432) / 6);
+    const top = 73 + Math.round((height - 432) / 6);
     const at = (index) => left + index * (wide + gap);
     const relics = [0, 1].flatMap((row) => ids.map((id, index) => {
       const relic = FUSIONS[id].parts[row];
-      return { id: `relic:${relic}`, relic, x: at(index), y: top + row * (tall + gap), width: wide, height: tall };
+      return { id: `relic:${relic}`, relic, x: at(index), y: top + row * (tall + apart), width: wide, height: tall };
     }));
-    const below = top + 2 * tall + gap + joint;
+    const below = top + 2 * tall + apart + joint;
     return [
       ...relics,
       ...ids.map((id, index) => ({ id: `fusion:${id}`, fusion: id, x: at(index), y: below, width: wide, height: big })),

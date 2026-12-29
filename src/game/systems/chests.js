@@ -20,6 +20,7 @@
   // Free levels from a golden chest: more in deeper layers, where one level means less.
   const FREE_LEVELS = 2;
   const ALL_THREE = 0.12; // chance that he may keep all three
+  const WILD_DOLLY = 0.08; // chance that a sheep with a fuse was asleep in a wooden chest
   const ONE_AT_A_TIME = Object.freeze(["lift", "gloves", "jump"]); // each level of these is a big step
 
   const layerOf = (mine, { column, row }) => mine.rocks[mine.indexOf(column, row)];
@@ -119,6 +120,10 @@
       const roll = shift.random.next();
       const ore = roll < JACKPOT_SHARE ? jackpot : roll < JACKPOT_SHARE + GOOD_SHARE ? good : medium;
       dropNugget(shift, ore, x, y);
+    }
+    // Read late: bombs.js is loaded after this file.
+    if (shift.random.next() < WILD_DOLLY && PocketMiner.addBomb(shift, "dolly", x, y + SIZE.height / 2)) {
+      shift.emit("wildDolly", { x, y });
     }
   }
 

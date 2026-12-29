@@ -270,11 +270,11 @@
   // What to press for each action. Keep this in step with src/engine/input.js.
   const BUTTON_MARKS = Object.freeze({
     gamepad: {
-      jump: [round("A")], dig: [round("X"), key("RT")], ladder: [round("Y")], use: [round("B")], skill: [key("RB")], switchSkill: [key("LB")], knob: [key("LT")], map: [key("View")], pause: [key("Menu")],
+      jump: [round("A")], dig: [round("X"), key("RT")], ladder: [round("Y")], use: [round("B")], skill: [key("RB")], switchSkill: [key("LB")], knob: [key("LT")], switchBomb: [key("R3")], map: [key("View")], pause: [key("Menu")],
       ride: [key("↑"), key("↓")], move: [key("Stick")], confirm: [round("A")], back: [round("B")], pageBack: [key("LB")], pageOn: [key("RB")],
     },
     keyboard: {
-      jump: [key("Space")], dig: [key("J"), mouse("left")], ladder: [key("Q"), mouse("right")], use: [key("E")], skill: [key("K")], switchSkill: [key("R")], knob: [key("T")], map: [key("M")], pause: [key("Esc")],
+      jump: [key("Space")], dig: [key("J"), mouse("left")], ladder: [key("Q"), mouse("right")], use: [key("E")], skill: [key("K")], switchSkill: [key("R")], knob: [key("T")], switchBomb: [key("G")], map: [key("M")], pause: [key("Esc")],
       ride: [key("↑"), key("↓")], move: [key("WASD")], confirm: [key("Enter")], back: [key("Esc")], pageBack: [key("Q")], pageOn: [key("R")],
     },
   });
@@ -319,16 +319,31 @@
     drawText(context, hint.text, left + 3, y + 4);
   }
 
-  const PAGE_NAMES = Object.freeze({ shop: "Shop", skills: "Skills", relics: "Relics", perks: "Perks" });
+  const PAGE_NAMES = Object.freeze({ shop: "Shop", skills: "Skills", bombs: "Bombs", relics: "Relics", perks: "Perks" });
 
-  // Which button turns to the page before and after, at the left and right edge given.
-  function drawPageTurns(context, session, device, left, right, y) {
-    const pages = PocketMiner.pagesAround(session);
-    if (pages) {
-      const [before, after] = [{ action: "pageBack", text: PAGE_NAMES[pages[0]] }, { action: "pageOn", text: PAGE_NAMES[pages[1]] }];
-      drawHint(context, before, device, left, y);
-      drawHint(context, after, device, right - hintWidth(after, device), y);
+  const TABS = Object.freeze({ middle: 396, y: 6, height: 20, air: 9 }); // right of the shopkeeper's sign, left of the purse
+
+  // The pages of the shop as a row of tabs, with the buttons that turn them at both ends. It
+  // is at the same place on every page, so nothing moves while leafing.
+  function drawPageTurns(context, session, device) {
+    if (!PocketMiner.pagesAround(session)) {
+      return;
     }
+    const pages = PocketMiner.pagesOf(session);
+    const [back, on] = ["pageBack", "pageOn"].map((action) => BUTTON_MARKS[device][action][0]);
+    const tabs = pages.map((page) => ({ page, name: PAGE_NAMES[page], width: textWidth(PAGE_NAMES[page], { bold: true }) + TABS.air * 2 }));
+    const total = tabs.reduce((sum, { width }) => sum + width, markWidth(back) + markWidth(on) + 12);
+    let x = TABS.middle - Math.round(total / 2);
+    drawMark(context, back, x, TABS.y + 1);
+    x += markWidth(back) + 6;
+    for (const { page, name, width } of tabs) {
+      const here = page === session.screen;
+      drawPlate(context, x, TABS.y, width, TABS.height, COLOURS.ink);
+      drawPlate(context, x + 1, TABS.y + 1, width - 2, TABS.height - 2, here ? COLOURS.gold : "#33265a");
+      drawText(context, name, x + width / 2, TABS.y + 5, { align: "center", bold: true, ...(here ? { outline: null, color: COLOURS.ink } : { color: COLOURS.quiet }) });
+      x += width;
+    }
+    drawMark(context, on, x + 6, TABS.y + 1);
   }
 
   // Several hints in the middle of a line. They go on more lines if they must.

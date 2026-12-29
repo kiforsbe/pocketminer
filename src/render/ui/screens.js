@@ -9,7 +9,7 @@
 // the game's own data stays free of them.
 (() => {
   const {
-    CHEER_SECONDS, COLOURS, GOODS_SIZE, INK_TONES, MAP_COLOURS, ORES, TITLE_STYLE, UPGRADES, box, bubbleRoom, canSell, counterPlace, drawBar, drawBeam, drawBolt, drawBrackets, drawButton, drawAgent, drawChestChoice, drawCleared, drawCounter, drawGoods, drawHint, drawHints, drawPageTurns, drawIcon,
+    CHEER_SECONDS, COLOURS, GOODS_SIZE, INK_TONES, MAP_COLOURS, ORES, TITLE_STYLE, UPGRADES, box, bubbleRoom, canSell, counterPlace, drawBar, drawBeam, drawBolt, drawBombs, drawBrackets, drawButton, drawAgent, drawChestChoice, drawCleared, drawCounter, drawGoods, drawHint, drawHints, drawPageTurns, drawIcon,
     drawPanel, drawPaper, drawPerks, drawPlate, drawRelicPage, drawSkills, drawTalkBubble, drawTalker, drawText, drawTooth, effectOf, formatCount, formatFullMoney, formatMoney, isMaxed, keeperPose, lettersSaid, menuItems, mouthOpen, nextPayment, paintCaveWall, salePrice, shopLayout, teethFor, textWidth, upgradePrice, wrapText,
   } = PocketMiner;
 
@@ -23,7 +23,7 @@
     SCREENS[session.screen]?.(context, { ...view, width, height, items });
   }
 
-  const SCREENS = { title: drawTitle, options: drawOptions, pause: drawPause, result: drawResult, shop: drawShop, chest: drawChestChoice, skills: drawSkills, relics: drawRelicPage, cleared: drawCleared, agent: drawAgent, perks: drawPerks };
+  const SCREENS = { title: drawTitle, options: drawOptions, pause: drawPause, result: drawResult, shop: drawShop, chest: drawChestChoice, skills: drawSkills, bombs: drawBombs, relics: drawRelicPage, cleared: drawCleared, agent: drawAgent, perks: drawPerks };
 
   function drawButtons(context, { items, session, time }) {
     const buttons = items.filter((item) => !item.upgrade); // the shop draws its own cards
@@ -361,7 +361,7 @@
     drawKeeper(context, view, layout, memory);
     drawLedger(context, art, session.economy, layout);
     drawButtons(context, view);
-    drawPageTurns(context, session, view.device, layout.left + 10, layout.left + layout.inside - 196, 8);
+    drawPageTurns(context, session, view.device);
     const go = items.find((item) => item.id === "nextShift");
     drawHint(context, { action: "back", text: "" }, view.device, go.x + 12, go.y + Math.round((go.height - 20) / 2) - (session.selected === go.id ? 1 : 0));
   }

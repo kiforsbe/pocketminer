@@ -162,3 +162,18 @@ These stand on green instead of magenta, because they have violet magic in them.
 | [relics-4](relics-4.txt) | assets/sprites/relics.png 13 and 14 (source/relics-4.png) | Used. Finer than the 62 blocks asked for, but it survived snapping; only the pupils were lost, shifty() draws them again. |
 | [fusions-3](fusions-3.txt) | assets/sprites/fusions.png 7 (source/fusions-3.png) | Used. Finer than asked for, yet clean after snapping. |
 | [relic-icons-3](relic-icons-3.txt) | assets/sprites/fusion-icons.png 7 (source/relic-icons-3.png) | Only the third figure is used. Doorknob and lunchbox lost their eyes and stars at 24x24, so they are written out in make-relics.py. |
+
+## Bombs
+
+The small bombs, their icons, the melon slices and Dolly in the mine are written out in `make-bombs.py`.
+
+| Prompt | Result | What happened |
+| --- | --- | --- |
+| [bombs-big-1](bombs-big-1.txt) | assets/sprites/bombs-big.png 1, 4 and 5 (source/bombs-big-1.png) | Used, at the first try. |
+| [bombs-big-2](bombs-big-2.txt) | assets/sprites/bombs-big.png 3 (source/bombs-big-2.png) | Gum used, at the first try. On green, because gum is as pink as magenta. Its Dolly was replaced by dolly-big. |
+| [dolly-design](dolly-design.txt) | no game file | Not used. A pure side view with thin legs was not the wanted style. |
+| [bomb-icons-1](bomb-icons-1.txt) | no game file | Not used: about 29 blocks instead of 22, the faces turned to mush at 24x24. |
+| [bomb-icons-2](bomb-icons-2.txt) | the design of dolly.png and dolly-big.png (source/dolly.png) | Too fine for an icon, but its sheep became the approved look of Dolly: 31x32 blocks fit the mine exactly. The script builds her from parts after it. |
+| [blast-too-coarse](blast-too-coarse.txt) | no game file; Image 1 of blast.txt | Right look, but only 40 blocks wide instead of 62. |
+| [blast](blast.txt) | assets/sprites/blast.png (source/blast.png) | Used. Showing the coarse one again with a finer reference gave the right size. |
+| [dolly-big](dolly-big.txt) | assets/sprites/bombs-big.png 2 (source/dolly-big.png) | Used. "Three times as fine, 94 blocks instead of 31" worked at once. |

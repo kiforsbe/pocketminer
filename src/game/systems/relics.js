@@ -109,7 +109,7 @@
 
   const pickPower = ({ economy }) => digPower(economy);
 
-  // Hits everything in a circle around x, y.
+  // Hits everything in a circle around x, y. Bombs use it too, with the source "bomb".
   function hitCircle(shift, { x, y }, radius, force, source) {
     const reach = Math.ceil(radius / QUARTER);
     const [middleX, middleY] = [Math.floor(x / QUARTER), Math.floor(y / QUARTER)];
@@ -336,5 +336,5 @@
     return best;
   }
 
-  Object.assign(PocketMiner, { buzzFactor, createRelicMemory, magnetFactor, mineOre, relicSystem });
+  Object.assign(PocketMiner, { buzzFactor, createRelicMemory, hitCircle, magnetFactor, mineOre, relicSystem });
 })();

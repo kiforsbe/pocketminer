@@ -6,7 +6,7 @@ import { loadGame } from "../helpers/loadGame.js";
 
 const {
   MINE_NAMES, PERKS, REGIONS, TWISTS, agentWords, bailiffWords, contractTerms, isWelcome, mineOffers, newGameLoses, perkNews, rockOnMap, speechPlan,
-  BUTTON_MARKS, SKILLS, aboutUpgrade, billWords, buttonScale, createEconomy, bubbleRoom, keeperPose, measureTalkBubble,
+  BOMBS, BOMB_STAGE, BUTTON_MARKS, bigCardRoom, bigCardWords, bombFacts, SKILLS, aboutUpgrade, billWords, buttonScale, createEconomy, bubbleRoom, keeperPose, measureTalkBubble,
   LAYERS, MAP_COLOURS, Mine, ORES, UPGRADES, chooseInMenu, countedMoney, createSession, formatClock, formatFullMoney, formatMoney, fullMapLayout, hasLetter, haulValue, hintLines, hudHints,
   keeperWords, liftPointer, mapMark, menuItems, miniMapView, nextMilestone, paymentLines, placeBubble, saidLines, shopLayout, smoothInk, textHeight, textWidth, upgradeFacts, wrapText,
 } = loadGame();
@@ -108,7 +108,7 @@ test("the full map fits every picture, twice as large or more", () => {
 
 // Each menu in the states that change its buttons.
 const MENU_STATES = {
-  title() {}, options() {}, pause() {}, result() {}, shop() {}, skills() {}, relics() {}, perks() {}, cleared() {},
+  title() {}, options() {}, pause() {}, result() {}, shop() {}, skills() {}, bombs() {}, relics() {}, perks() {}, cleared() {},
   "title with a save": (session) => { session.screen = "title"; session.hasSave = true; },
   "new game question": (session) => { session.screen = "title"; session.confirmingNewGame = true; },
   "shop without a mortgage": (session) => { session.screen = "shop"; session.economy.mortgage = 0; },
@@ -177,16 +177,19 @@ test("the mortgage box has room for its words beside the buttons", () => {
   assert.ok(textWidth("Seized: lamp, trousers") <= ledgerText);
 });
 
-test("everything on a skill card fits above its price", () => {
+test("everything on a card for a skill or a bomb fits above its price", () => {
   const session = newSession();
-  session.screen = "skills";
-  for (const card of menuItems(session, ...PICTURES[0]).filter((item) => item.skill)) {
-    const { label, joke, effect, maxLevel, show } = SKILLS[card.skill];
-    const rows = (text, options) => wrapText(text, card.width - 12, options).length;
-    assert.ok(textWidth(label, { bold: true }) <= card.width - 8, label);
-    for (let level = 1; level < maxLevel; level += 1) {
-      const lines = rows(joke) + rows(show(effect(level))) + rows(`→ ${show(effect(level + 1))}`, { bold: true });
-      assert.ok(138 + 7 + lines * 15 <= card.height - 34, `${label} at level ${level}`);
+  for (const [screen, kind, table, stage] of [["skills", "skill", SKILLS, 84], ["bombs", "bomb", BOMBS, BOMB_STAGE]]) {
+    session.screen = screen;
+    for (const card of menuItems(session, ...PICTURES[0]).filter((item) => item[kind])) {
+      const id = card[kind];
+      const { label, joke, effect, maxLevel, show } = table[id];
+      assert.ok(textWidth(label, { bold: true }) <= card.width - 8, label);
+      for (let level = 0; level <= maxLevel; level += 1) {
+        const facts = kind === "bomb" ? bombFacts({ bombs: { [id]: level } }, id)
+          : { joke, now: level ? show(effect(level)) : null, next: level < maxLevel ? show(effect(level + 1)) : null };
+        assert.ok(bigCardWords(facts, card.width) <= bigCardRoom(card.height, stage), `${label} at level ${level}: ${bigCardWords(facts, card.width)}`);
+      }
     }
   }
 });
@@ -292,6 +295,7 @@ test("every character the game writes is in the font", () => {
     ...Object.values(SKILLS).flatMap(({ label, joke, show, effect }) => [label, joke, show(effect(3))]),
     ...Object.values(PERKS).flatMap(({ label, joke, show, effect }) => [label, joke, show(effect(3))]),
     ...Object.values(TWISTS).flatMap(({ label, pitch, truth }) => [label, pitch, truth]), ...MINE_NAMES, ...Object.values(REGIONS).flatMap(({ label, layers }) => [label, ...layers]),
+    ...Object.values(BOMBS).flatMap(({ label, joke }) => [label, joke]),
     ...LAYERS.map(({ name }) => name), ...Object.values(ORES).map(({ label }) => label),
     ...Object.values(BUTTON_MARKS).flatMap((marks) => Object.values(marks).flat()).map(({ key, round }) => key ?? round ?? ""),
     formatFullMoney(14992), formatMoney(-1.5e6),
@@ -323,7 +327,7 @@ test("the shopkeeper says how much is missing", () => {
   assert.match(keeperWords(session), /You are 5€ short/);
   session.economy.money = 300;
   assert.equal(keeperWords(session), UPGRADES.power.joke);
-  session.economy.levels.gloves = 1;
+  session.economy.levels.gloves = 2;
   session.selected = "buy:gloves";
   assert.match(keeperWords(session), /all/);
 });

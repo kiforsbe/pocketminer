@@ -72,6 +72,8 @@
       levels: Object.fromEntries(Object.keys(UPGRADES).map((id) => [id, 0])),
       mortgage: STARTING_MORTGAGE, // euros still owed
       knobKnown: false, signKnown: false, // he has used the Dodgy Doorknob, and put up its sign; they only end hints
+      bombs: {}, // { id: level } of the bombs he owns, see bombs.js
+      chosenBomb: null, // the kind he throws next
       twoGloves: true, // made after the gloves got a second level, see load in session.js
       arrears: 0, // euros of missed payments
       paidAhead: 0, // euros already paid towards bills that are not due yet

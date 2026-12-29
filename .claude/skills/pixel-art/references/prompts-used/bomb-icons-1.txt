@@ -1,0 +1,14 @@
+# Result: no game file
+# Image 1: relic icons canary to cat, enlarged 14 times
+# Image 2: the picture made with bombs-big-1
+# Model: gpt-6.3-astra
+# Afterwards: make-bombs.py icons draws them
+# Outcome: Not used: about 29 blocks instead of 22, the faces turned to mush at 24x24.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image with THREE separate tiny game icons in one row, all equally large, wide equal gaps between them.
+Image 1: PIXEL SIZE AND STYLE REFERENCE. Genuine very low-resolution pixel art enlarged: every icon is only 22 blocks wide, each block is ONE pixel. Draw with blocks of exactly this coarseness and this outline style. Do not draw these subjects.
+Image 2: SUBJECTS ONLY. The same three things, but much simplified. Its blocks are far too fine, do not copy them.
+Primary request, left to right: 1 a fat red cartoon stick of dynamite with two golden bands and a short fuse with a yellow spark; 2 a round green striped watermelon with a red wedge cut out and a short stem fuse with a spark; 3 a round black cartoon bomb with a cream skull with two black eye holes and a big brown handlebar moustache, short fuse with a spark.
+Every icon is 22 by 22 large square blocks, no more: bold simple shapes. One-block near-black outline. About 16 flat colours. No half blocks, no anti-aliasing, no text, no shadow.
+Background: flat solid magenta #FF00FF everywhere.
