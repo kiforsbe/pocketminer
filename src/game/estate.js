@@ -9,16 +9,21 @@
 
   // The music of each layer from top to bottom, as names in assets/music. A layer with several
   // tunes plays another one every shift.
-  const FIRST_TUNES = Object.freeze([["Morning_Shift_at_the_Quarry"], ["Iron_Throat"], ["Vein_of_Obsidian"], ["Crucible_of_the_Deep"]]);
+  const TUNES = Object.freeze({
+    grassland: [["Topsoil_Vein", "Morning_Shift_at_the_Quarry"], ["Shale_Shelf", "Iron_Throat"], ["Basalt_Forge", "Vein_of_Obsidian"], ["Abyssal_Crown", "Crucible_of_the_Deep"]],
+    desert: [["Sand_Mostly"], ["Sandwich_Stone"], ["Mummys_Cellar"], ["The_Hot_Bit"]],
+    frozen: [["Yellow_Snow"], ["Permafrown"], ["Mammoth_Freezer"], ["Absolute_Zero"]],
+    jungle: [["Mushroom_Mulch"], ["Damp_Cellar"], ["Spore_Loser"], ["The_Big_Fungus"]],
+  });
 
   // Where a mine can be. Regions differ in looks, names and music only: `layers` are the names
   // of LAYERS there, from top to bottom, and `tunes` their music. The keys are stored in saves and are part of
   // the names of pictures: never rename one.
   const REGIONS = Object.freeze({
-    grassland: { label: "Grasslands", layers: LAYERS.map((layer) => layer.name), tunes: FIRST_TUNES },
-    desert: { label: "Desert", layers: ["Sand, Mostly", "Sandwich Stone", "Mummy's Cellar", "The Hot Bit"], tunes: FIRST_TUNES },
-    frozen: { label: "Frozen peaks", layers: ["Yellow Snow", "Permafrown", "Mammoth Freezer", "Absolute Zero"], tunes: FIRST_TUNES },
-    jungle: { label: "Fungal jungle", layers: ["Mushroom Mulch", "Damp Cellar", "Spore Loser", "The Big Fungus"], tunes: FIRST_TUNES },
+    grassland: { label: "Grasslands", layers: LAYERS.map((layer) => layer.name), tunes: TUNES.grassland },
+    desert: { label: "Desert", layers: ["Sand, Mostly", "Sandwich Stone", "Mummy's Cellar", "The Hot Bit"], tunes: TUNES.desert },
+    frozen: { label: "Frozen peaks", layers: ["Yellow Snow", "Permafrown", "Mammoth Freezer", "Absolute Zero"], tunes: TUNES.frozen },
+    jungle: { label: "Fungal jungle", layers: ["Mushroom Mulch", "Damp Cellar", "Spore Loser", "The Big Fungus"], tunes: TUNES.jungle },
   });
 
   // What is odd about a mine. `pitch` is what the agent says, `truth` what it means.

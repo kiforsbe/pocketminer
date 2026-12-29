@@ -1,0 +1,37 @@
+{
+ "madeWith": "ACE Music v1 Flash",
+ "structure": "[Intro - distorted oud]\n\n[Main Theme - distorted oud]\n\n[Variation - synth brass]\n\n[Main Theme - distorted oud and synth brass]\n\n[Variation - synth brass]\n\n[Main Theme - distorted oud and synth brass]\n\n[Outro]",
+ "key": "D minor",
+ "time": 4,
+ "seconds": 110,
+ "bpm": 136,
+ "title": "Desert 4, The Hot Bit",
+ "caption": "A fiery, fast instrumental in the style of a 16-bit lava level. A gritty, amplified oud plays a driving melody over thundering drums and a growling synth bass, and synth brass stabs flare up like flames. The mix is clear and punchy, like the best 16-bit game soundtracks, and the energy stays steady.",
+ "number": 8,
+ "seed": 5443350,
+ "song": "94e453b1516b40fbb7f5c7ad10972cb8",
+ "file": "take-8.mp3",
+ "length": 109.0,
+ "loudness": -14.0,
+ "rawLoudness": -16.0,
+ "eq": [
+  -0.5,
+  -0.6,
+  -0.0,
+  0.9,
+  1.1,
+  1.0,
+  0.8,
+  0.2,
+  -0.9,
+  -1.9
+ ],
+ "pressed": [
+  2.4,
+  1.1
+ ],
+ "raw": "take-8-raw.mp3",
+ "from": 31.917416666666668,
+ "to": 77.80066666666667,
+ "likeness": 0.976
+}

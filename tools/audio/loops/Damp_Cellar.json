@@ -1,0 +1,37 @@
+{
+ "madeWith": "ACE Music v1 Flash",
+ "structure": "[Intro - mallets]\n\n[Main Theme - mallets]\n\n[Variation - shakuhachi]\n\n[Main Theme - mallets and shakuhachi]\n\n[Variation - shakuhachi]\n\n[Main Theme - mallets and shakuhachi]\n\n[Outro]",
+ "key": "E minor",
+ "time": 4,
+ "seconds": 110,
+ "bpm": 94,
+ "title": "Jungle 2, Damp Cellar",
+ "caption": "An ambient instrumental for a jungle cave at night, blending retro chiptune with world folk. Soft mallets play a gentle, memorable melody over a slow dub bass and quiet hand percussion, gentle arpeggios rise like fireflies, and a shakuhachi calls from far away. It is nostalgic, humid and cosy. The mix is clear and punchy, like the best 16-bit game soundtracks, and the energy stays steady.",
+ "number": 14,
+ "seed": 7939596,
+ "song": "3f61d7f61b8244dfb7d7fce288e9cb04",
+ "file": "take-14.mp3",
+ "length": 109.76,
+ "loudness": -14.3,
+ "rawLoudness": -16.0,
+ "eq": [
+  1.2,
+  0.6,
+  -0.4,
+  -1.5,
+  -2.5,
+  -1.6,
+  0.4,
+  1.3,
+  1.3,
+  1.3
+ ],
+ "pressed": [
+  2.9,
+  1.1
+ ],
+ "raw": "take-14-raw.mp3",
+ "from": 43.30441666666667,
+ "to": 94.36829166666666,
+ "likeness": 0.885
+}

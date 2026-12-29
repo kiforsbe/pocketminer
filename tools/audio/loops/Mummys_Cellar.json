@@ -1,0 +1,37 @@
+{
+ "madeWith": "ACE Music v1 Flash",
+ "structure": "[Intro - bassoon]\n\n[Main Theme - bassoon]\n\n[Variation - theremin]\n\n[Main Theme - bassoon and theremin]\n\n[Variation - theremin]\n\n[Main Theme - bassoon and theremin]\n\n[Outro]",
+ "key": "C minor",
+ "time": 4,
+ "seconds": 110,
+ "bpm": 92,
+ "title": "Desert 3, Mummy's Cellar",
+ "caption": "A spooky but silly instrumental in the style of a 16-bit haunted level. A bassoon plays a sneaky, catchy melody over pizzicato strings, a creeping synth bass and ticking percussion, and a wobbly theremin answers it. The mix is clear and punchy, like the best 16-bit game soundtracks, and the energy stays steady.",
+ "number": 7,
+ "seed": 7879719,
+ "song": "233e222f769847d9b56a4a9f18058755",
+ "file": "take-7.mp3",
+ "length": 109.96,
+ "loudness": -14.1,
+ "rawLoudness": -16.0,
+ "eq": [
+  0.4,
+  -0.1,
+  0.2,
+  0.7,
+  0.0,
+  -0.5,
+  -0.1,
+  0.1,
+  -0.1,
+  -0.6
+ ],
+ "pressed": [
+  2.9,
+  1.6
+ ],
+ "raw": "take-7-raw.mp3",
+ "from": 32.004958333333335,
+ "to": 84.17689583333333,
+ "likeness": 0.961
+}

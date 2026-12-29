@@ -27,6 +27,7 @@ GAME = Path(__file__).resolve().parents[4]
 TAKES = GAME / "tools" / "audio" / "takes"
 LOUDNESS = -13  # LUFS, like the tunes that are there already
 RATE = 44100
+OUTRO = 6  # seconds; music.js fades it out after five
 STRUCTURE = "[Intro]\n\n[Main Theme]\n\n[Variation]\n\n[Main Theme]\n\n[Outro]"
 
 # Nothing is sent anywhere, and nothing is looked up online once the models are there.
@@ -247,7 +248,7 @@ def find_loop(path):
     looper = shutil.which("pymusiclooper") or str(Path.home() / ".local" / "bin" / "pymusiclooper")
     try:
         found = subprocess.run([looper, "export-points", "--path", str(path), "--alt-export-top", "40", "--no-read-tags",
-                                "--min-loop-duration", str(round(info.duration * 0.4)), "--max-loop-duration", str(round(info.duration * 0.85))], capture_output=True, text=True)
+                                "--min-loop-duration", str(round(info.duration * 0.3)), "--max-loop-duration", str(round(info.duration * 0.9))], capture_output=True, text=True)
     except OSError:  # it is not installed; the take is still a good take
         return None
     # Each line: start and end in samples, difference in notes, difference in loudness, score.
@@ -259,12 +260,20 @@ def find_loop(path):
 
 
 def parts(path, cut):
-    """Intro, loop and outro. The end of the loop melts into what comes before its start."""
+    """Intro, loop and outro. The end of the loop melts into what comes before its start.
+
+    A take without a place to jump back plays to its end and begins again: its loop is the
+    whole tune, turned so that it starts just after the intro.
+    """
     import numpy as np
     sound, rate = read(path)
+    if "from" not in cut:
+        start, ending = rate // 2, int(2 * rate)
+        sound[-ending:] *= np.linspace(1, 0, ending)[:, None]
+        return {"intro": sound[:start].copy(), "loop": np.concatenate([sound[start:], sound[:start]]), "outro": sound[-OUTRO * rate:].copy()}, rate
     first, second = int(cut["from"] * rate), int(cut["to"] * rate)
     melt = int(0.06 * rate)
-    intro, loop, outro = sound[:first].copy(), sound[first:second].copy(), sound[second:].copy()
+    intro, loop, outro = sound[:first].copy(), sound[first:second].copy(), sound[second:second + OUTRO * rate].copy()  # the game never plays more of it
     turn = np.linspace(0, np.pi / 2, melt)[:, None]
     loop[-melt:] = loop[-melt:] * np.cos(turn) + sound[first - melt:first] * np.sin(turn)
     ending = min(len(outro), int(1.5 * rate))
@@ -285,16 +294,16 @@ def finish(args):
     if not take:
         sys.exit(f"There is no take {args.take}.")
     if "from" not in take:
-        sys.exit("No place to jump back was found in this take, so it cannot play on and on. Render another one.")
+        print("No place to jump back was found in this take, so it plays to its end and begins again.")
     tune = args.tune or args.name
     source = folder / f"take-{args.take}.flac"
     measured = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(source), "-af", "loudnorm=print_format=json", "-f", "null", "-"], capture_output=True, text=True, check=True).stderr
-    level = json.loads(measured[measured.rindex("{"):])
+    level, _ = json.JSONDecoder().raw_decode(measured[measured.rindex("{"):])  # some versions of ffmpeg go on talking after it
     # One gain for all three parts, or the seams would be steps; and never louder than full.
     gain = min(LOUDNESS - float(level["input_i"]), -0.6 - float(level["input_tp"]))
     pieces, rate = parts(source, take)
     for part, sound in pieces.items():
-        wav = folder / f"{part}.wav"
+        wav = folder / f"{tune}-{part}.wav"  # named after the tune, so several can be finished at once
         soundfile.write(wav, sound, rate, subtype="FLOAT")
         encode(wav, GAME / "tools" / "audio" / "loops" / f"{tune}-{part}.mp3", gain)
         wav.unlink()

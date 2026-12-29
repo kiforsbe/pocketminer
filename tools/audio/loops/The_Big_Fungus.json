@@ -1,0 +1,37 @@
+{
+ "madeWith": "ACE Music v1 Flash",
+ "structure": "[Intro - low flutes]\n\n[Main Theme - low flutes]\n\n[Variation - synth lead]\n\n[Main Theme - low flutes and synth lead]\n\n[Variation - synth lead]\n\n[Main Theme - low flutes and synth lead]\n\n[Outro]",
+ "key": "D minor",
+ "time": 4,
+ "seconds": 110,
+ "bpm": 126,
+ "title": "Jungle 4, The Big Fungus",
+ "caption": "A mighty, primal instrumental in the style of the last jungle level of a 16-bit game. Low, breathy flutes play a dark, memorable melody over big tribal drums and a throbbing synth bass, and a sharp synth lead takes it over at full power. The mix is clear and punchy, like the best 16-bit game soundtracks, and the energy stays steady.",
+ "number": 16,
+ "seed": 14692627,
+ "song": "bcc76310cc744f99b32c427f87c1908c",
+ "file": "take-16.mp3",
+ "length": 109.92,
+ "loudness": -14.1,
+ "rawLoudness": -16.0,
+ "eq": [
+  -0.1,
+  -0.3,
+  0.7,
+  1.8,
+  1.6,
+  0.7,
+  -0.3,
+  -1.1,
+  -1.4,
+  -1.7
+ ],
+ "pressed": [
+  2.9,
+  1.7
+ ],
+ "raw": "take-16-raw.mp3",
+ "from": 42.63125,
+ "to": 103.58872916666667,
+ "likeness": 0.964
+}

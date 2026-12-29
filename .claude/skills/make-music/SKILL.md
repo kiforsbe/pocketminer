@@ -33,7 +33,7 @@ The user says what they want to hear. You do everything else: write the prompt, 
    & "$env:USERPROFILE\source\ace-step\.venv\Scripts\python.exe" .claude\skills\make-music\scripts\music.py finish --name "Round_2" --take 1 --tune "Banjo_Shift"
    ```
 
-   It writes intro, loop and outro to `tools/audio/loops`, a `.json` with the settings beside them, and the packed tune to `assets/music`.
+   It writes intro, loop and outro to `tools/audio/loops`, a `.json` with the settings beside them, and the packed tune to `assets/music`. Several can be finished at the same time. A take without a place to jump back plays to its end and begins again; say so to the user, because it can be heard.
 6. **Let the game play it.** Add the name to `TUNES` in `tools/audio/pack-music.mjs`, and use it: `tunes` of a region in `src/game/estate.js` for a layer (several take turns), `MUSIC` or `BOSS_MUSIC` in `src/game/feedback.js` for screens and bosses. Run `node --test tests/game/files.test.js tests/engine`. Add it to the documents where tunes are listed.
 
 ## What the page can do

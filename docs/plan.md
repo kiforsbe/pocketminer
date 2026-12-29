@@ -33,7 +33,7 @@ Most of phases 1 to 7 can be played, from the first shift to selling the mine an
 - Crews that earn while you are away.
 - A rule of its own for each region.
 - The ending at the bank, achievements and collections.
-- New music. ACE Music v1 Flash sounds good to the owner. Two tunes for every layer of every region are being made and judged; they will take turns.
+- More music. Every layer of every region has a tune of its own, made with ACE Music v1 Flash and approved by the owner. A second set is being made; the tunes of a layer take turns.
 - Playtests by people. The pace has only been measured with a simulated player.
 
 ## Verdict: a solid base, but not fun yet

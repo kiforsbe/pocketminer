@@ -1,0 +1,37 @@
+{
+ "madeWith": "ACE Music v1 Flash",
+ "structure": "[Intro - marimba]\n\n[Main Theme - marimba]\n\n[Variation - chiptune arpeggio]\n\n[Main Theme - marimba and chiptune arpeggio]\n\n[Variation - chiptune arpeggio]\n\n[Main Theme - marimba and chiptune arpeggio]\n\n[Outro]",
+ "key": "E minor",
+ "time": 4,
+ "seconds": 110,
+ "bpm": 104,
+ "title": "Grasslands 2, Shale Shelf",
+ "caption": "A curious, slightly sneaky instrumental in the style of a 16-bit cave level. A marimba plays a catchy, tiptoeing melody over a round synth bass, light electronic drums and a quiet chiptune arpeggio, and a mellow square wave lead takes over in the middle. Echoes drip through the cave. The mix is clear and punchy, like the best 16-bit game soundtracks, and the energy stays steady.",
+ "number": 2,
+ "seed": 14086845,
+ "song": "3b3bdb1de9254370a7ef814bab5eb93b",
+ "file": "take-2.mp3",
+ "length": 100.4,
+ "loudness": -14.5,
+ "rawLoudness": -16.0,
+ "eq": [
+  1.9,
+  0.3,
+  -0.5,
+  0.0,
+  0.1,
+  0.0,
+  0.1,
+  -0.2,
+  -0.6,
+  -1.2
+ ],
+ "pressed": [
+  2.9,
+  1.5
+ ],
+ "raw": "take-2-raw.mp3",
+ "from": 39.39120833333333,
+ "to": 85.79275,
+ "likeness": 0.948
+}

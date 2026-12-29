@@ -1,0 +1,37 @@
+{
+ "madeWith": "ACE Music v1 Flash",
+ "structure": "[Intro - synth brass]\n\n[Main Theme - synth brass]\n\n[Variation - crunchy guitar]\n\n[Main Theme - synth brass and crunchy guitar]\n\n[Variation - crunchy guitar]\n\n[Main Theme - synth brass and crunchy guitar]\n\n[Outro]",
+ "key": "D minor",
+ "time": 4,
+ "seconds": 110,
+ "bpm": 128,
+ "title": "Grasslands 3, Basalt Forge",
+ "caption": "A heavy, driving instrumental in the style of a 16-bit forge level. Synth brass plays a proud, memorable melody over a galloping bassline, tight rock drums and hammer strikes on metal, and a crunchy electric guitar doubles it. The mix is clear and punchy, like the best 16-bit game soundtracks, and the energy stays steady.",
+ "number": 3,
+ "seed": 10073035,
+ "song": "71edb296d8df43d99504a1fea1e84444",
+ "file": "take-3.mp3",
+ "length": 104.88,
+ "loudness": -14.0,
+ "rawLoudness": -16.0,
+ "eq": [
+  2.6,
+  1.4,
+  0.4,
+  1.0,
+  1.1,
+  -0.2,
+  -1.5,
+  -1.7,
+  -1.5,
+  -1.7
+ ],
+ "pressed": [
+  2.2,
+  0.9
+ ],
+ "raw": "take-3-raw.mp3",
+ "from": 22.204979166666668,
+ "to": 78.46141666666666,
+ "likeness": 0.927
+}

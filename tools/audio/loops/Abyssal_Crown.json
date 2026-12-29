@@ -1,0 +1,37 @@
+{
+ "madeWith": "ACE Music v1 Flash",
+ "structure": "[Intro - pipe organ]\n\n[Main Theme - pipe organ]\n\n[Variation - glassy synth]\n\n[Main Theme - pipe organ and glassy synth]\n\n[Variation - glassy synth]\n\n[Main Theme - pipe organ and glassy synth]\n\n[Outro]",
+ "key": "C minor",
+ "time": 4,
+ "seconds": 110,
+ "bpm": 100,
+ "title": "Grasslands 4, Abyssal Crown",
+ "caption": "A grand, dark instrumental in the style of the last level of a 16-bit gothic action game. A pipe organ plays a noble, memorable melody over a pulsing synth bass and strong drums, and a glassy synth lead answers it over a wide choir pad. The mix is clear and punchy, like the best 16-bit game soundtracks, and the energy stays steady.",
+ "number": 4,
+ "seed": 11197534,
+ "song": "3aff0c6603e745dd9e4b18222ced26eb",
+ "file": "take-4.mp3",
+ "length": 109.84,
+ "loudness": -14.0,
+ "rawLoudness": -16.0,
+ "eq": [
+  -1.1,
+  0.1,
+  0.7,
+  0.7,
+  0.2,
+  -0.3,
+  -0.1,
+  0.1,
+  0.0,
+  -0.1
+ ],
+ "pressed": [
+  2.7,
+  1.0
+ ],
+ "raw": "take-4-raw.mp3",
+ "from": 44.57825,
+ "to": 82.98602083333333,
+ "likeness": 0.915
+}

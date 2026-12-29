@@ -13,6 +13,11 @@ const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const TUNES = [
   "Pocket Miner Theme", "Pocket Miner Theme 2", "Pickaxe_Waltz", "Underground_Hearth", "Grand_Payout",
   "Morning_Shift_at_the_Quarry", "Iron_Throat", "Vein_of_Obsidian", "Crucible_of_the_Deep", "Pocket Miner Outro",
+  // One for every layer of every region.
+  "Topsoil_Vein", "Shale_Shelf", "Basalt_Forge", "Abyssal_Crown",
+  "Sand_Mostly", "Sandwich_Stone", "Mummys_Cellar", "The_Hot_Bit",
+  "Yellow_Snow", "Permafrown", "Mammoth_Freezer", "Absolute_Zero",
+  "Mushroom_Mulch", "Damp_Cellar", "Spore_Loser", "The_Big_Fungus",
 ];
 
 mkdirSync(`${ROOT}assets/music`, { recursive: true });

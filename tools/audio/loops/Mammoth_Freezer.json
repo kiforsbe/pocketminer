@@ -1,0 +1,37 @@
+{
+ "madeWith": "ACE Music v1 Flash",
+ "structure": "[Intro - french horns]\n\n[Main Theme - french horns]\n\n[Variation - synth choir]\n\n[Main Theme - french horns and synth choir]\n\n[Variation - synth choir]\n\n[Main Theme - french horns and synth choir]\n\n[Outro]",
+ "key": "D minor",
+ "time": 4,
+ "seconds": 110,
+ "bpm": 90,
+ "title": "Frozen 3, Mammoth Freezer",
+ "caption": "A huge, slow instrumental in the style of a 16-bit fantasy epic, for a hall with a frozen mammoth. French horns play a broad, noble melody over heavy, lumbering drums and a deep synth bass, and a synth choir rises behind them. The mix is clear and punchy, like the best 16-bit game soundtracks, and the energy stays steady.",
+ "number": 11,
+ "seed": 748343,
+ "song": "e172ab1f04ef4163adda867206408615",
+ "file": "take-11.mp3",
+ "length": 99.76,
+ "loudness": -14.0,
+ "rawLoudness": -16.0,
+ "eq": [
+  -0.3,
+  -0.0,
+  0.2,
+  0.6,
+  0.4,
+  0.1,
+  0.1,
+  0.2,
+  -0.2,
+  -1.0
+ ],
+ "pressed": [
+  2.3,
+  1.0
+ ],
+ "raw": "take-11-raw.mp3",
+ "from": 22.111833333333333,
+ "to": 71.44839583333334,
+ "likeness": 0.938
+}

@@ -1,0 +1,37 @@
+{
+ "madeWith": "ACE Music v1 Flash",
+ "structure": "[Intro - ney flute]\n\n[Main Theme - ney flute]\n\n[Variation - chiptune arpeggio]\n\n[Main Theme - ney flute and chiptune arpeggio]\n\n[Variation - chiptune arpeggio]\n\n[Main Theme - ney flute and chiptune arpeggio]\n\n[Outro]",
+ "key": "E minor",
+ "time": 4,
+ "seconds": 110,
+ "bpm": 100,
+ "title": "Desert 2, Sandwich Stone",
+ "caption": "A cool, laid-back instrumental in the style of a 16-bit tomb level. A breathy ney flute plays a memorable melody over a slinky synth bass, finger cymbals and a slow electronic beat, while a soft chiptune arpeggio glitters like dust in torchlight. The mix is clear and punchy, like the best 16-bit game soundtracks, and the energy stays steady.",
+ "number": 6,
+ "seed": 7697316,
+ "song": "9799ed45875846168a2ef391103e4747",
+ "file": "take-6.mp3",
+ "length": 109.96,
+ "loudness": -14.3,
+ "rawLoudness": -16.0,
+ "eq": [
+  -0.2,
+  0.4,
+  0.3,
+  0.4,
+  0.5,
+  0.1,
+  0.2,
+  0.3,
+  -0.4,
+  -1.4
+ ],
+ "pressed": [
+  2.8,
+  1.2
+ ],
+ "raw": "take-6-raw.mp3",
+ "from": 28.803583333333332,
+ "to": 86.40685416666666,
+ "likeness": 0.911
+}

@@ -1,0 +1,37 @@
+{
+ "madeWith": "ACE Music v1 Flash",
+ "structure": "[Intro - celesta]\n\n[Main Theme - celesta]\n\n[Variation - electric piano]\n\n[Main Theme - celesta and electric piano]\n\n[Variation - electric piano]\n\n[Main Theme - celesta and electric piano]\n\n[Outro]",
+ "key": "A minor",
+ "time": 4,
+ "seconds": 110,
+ "bpm": 98,
+ "title": "Frozen 2, Permafrown",
+ "caption": "A frosty, thoughtful instrumental in the style of a 16-bit ice cave. A celesta plays an icy, memorable melody over a warm electric piano, a soft synth bass and a slow, crisp beat. High synth strings shimmer behind it. The mix is clear and punchy, like the best 16-bit game soundtracks, and the energy stays steady.",
+ "number": 10,
+ "seed": 12034385,
+ "song": "b125a6f27ec84e468f5c1d65f309c6a6",
+ "file": "take-10.mp3",
+ "length": 109.76,
+ "loudness": -14.1,
+ "rawLoudness": -16.0,
+ "eq": [
+  1.7,
+  0.2,
+  -0.3,
+  -0.0,
+  -0.4,
+  -0.7,
+  -0.3,
+  0.1,
+  0.0,
+  -0.5
+ ],
+ "pressed": [
+  2.8,
+  1.2
+ ],
+ "raw": "take-10-raw.mp3",
+ "from": 36.662333333333336,
+ "to": 75.84825,
+ "likeness": 0.874
+}
