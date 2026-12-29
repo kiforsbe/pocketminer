@@ -59,6 +59,11 @@ stateDiagram-v2
   [*] --> title
   title --> shift: Play, Continue, New game
   title --> options: Options
+  title --> mines: Mines
+  mines --> title: Back
+  mines --> shop: visit a mine
+  mines --> agent: What is for sale?
+  agent --> mines: Back
   options --> title: Back
   title --> demo: 30 s without input
   demo --> demo: shift over, next one
@@ -94,7 +99,9 @@ stateDiagram-v2
 
 "Leave the shift" sets the clock to zero. The shift then ends itself in the next step. `main.js` also pauses a shift when the window loses focus.
 
-"Cleared" appears once in every mine (`showUnlessCleared`), also when the game was closed before it could. The agent asks for a signature on the same screen: `session.chosenOffer` is the offer he is asked about, or null. The shoulder buttons leaf through shop, skills, bombs, relics and, after the first sale, perks (`PAGES`).
+"Cleared" appears once in every mine (`showUnlessCleared`), also when the game was closed before it could. The agent asks for a signature on the same screen: `session.chosenOffer` is the offer he is asked about, or null. From the mines screen he can look at the same offers before the mortgage is paid; `session.previewing` then keeps him from taking one. The shoulder buttons leaf through shop, skills, bombs, relics and, after the first sale, perks (`PAGES`).
+
+**All his mines.** A sold mine is kept. `leaveBehind` in `estate.js` packs what belongs to a mine (money, upgrades, bombs, relics, skill levels), and `moveInto` brings back that of another; `HIS_OWN` lists what goes with the player instead. `session.album` holds the mines he has left. `economy.sold` marks one he only visits: `canSell` is false there, so it pays teeth once. The screen is `ui/mines.js`.
 
 **One shop.** Its five pages share a room: the shopkeeper on the left, tabs and purse at the top, "Call it a day" and "Go dig!" below. Only the goods on the right change, so nothing jumps when leafing. The tabs are the only way between the pages: `pageTabs` in `panels.js` places them, `menus.js` makes menu items of them (`tab`, no `label`), and Q/E or LB/RB leaf as well. What a thing does is said by him and not printed on the card. `wareOf` in `keeper.js` knows the words for every kind of thing. `speechTopic` changes whenever anybody begins to say something new; both his voice (`feedback.js`) and the letters in the bubble start again when it does.
 
@@ -174,7 +181,7 @@ shift.emit("grubPop", { ...at, count: ores.length });
 
 ## Saving
 
-The settings are saved on their own, under `pocket-miner-settings`, because they can change in the middle of a shift. The game itself is one JSON text in the browser's `localStorage` under `pocket-miner`, written after a shift and after every purchase:
+The settings are saved on their own, under `pocket-miner-settings`, because they can change in the middle of a shift. The mines he has left are under `pocket-miner-mines`, about 35 KB each, and are written only when he sells or travels. The game itself is one JSON text in the browser's `localStorage` under `pocket-miner`, written after a shift and after every purchase:
 
 ```js
 { version, economy, mine: { seed, region, twist, grade, columns, rows, liftStop, blocks, opened, beaten } }
@@ -224,6 +231,7 @@ The price is that order matters: a script can only use what was loaded before it
 | `ui/talking.js` | People behind a counter and their speech bubbles: the mole, the agent, the Bailiff |
 | `ui/keeper.js` | Nothing; what the shopkeeper says about everything on his shelves, and when nobody buys anything |
 | `ui/shop.js` | The shop: one room for all five pages, the shopkeeper, his wall and his visitors |
+| `ui/mines.js` | The agent's album: all regions, and the player's own mines |
 | `ui/estate.js` | The paid mortgage, the estate agent with his offers and contract |
 | `ui/hud.js`, `ui/slots.js`, `ui/map.js` | The display during a shift; in it the slots of skill, bomb and doorknob with their buttons; the map |
 | `ui/skills.js`, `ui/bombs.js`, `ui/relics.js` | The pictures and cards on the special shelves |

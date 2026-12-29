@@ -6,7 +6,7 @@
 // drawing more: `on` for a switch, `disabled` for something that cannot be
 // bought now, `important` for the button that moves the game on.
 (() => {
-  const { BOMBS, PERKS, FUSIONS, SKILLS, UPGRADES, canBuyBomb, canBuySkill, canSell, perkPriceOf, isPerkMaxed, isMaxed, nextPayment, upgradePrice } = PocketMiner;
+  const { BOMBS, PERKS, FUSIONS, REGIONS, SKILLS, UPGRADES, canBuyBomb, canBuySkill, canSell, perkPriceOf, isPerkMaxed, isMaxed, nextPayment, upgradePrice } = PocketMiner;
 
   // Buttons below each other in the middle of the picture. `lower` moves them
   // down to make room for the heading and text the screen puts above them.
@@ -27,6 +27,7 @@
     const buttons = [
       { id: "play", label: hasSave ? "Continue" : "Play", important: true },
       hasSave && { id: "askNewGame", label: "New game" },
+      { id: "toMines", label: "Mines" },
       { id: "options", label: "Options" },
     ].filter(Boolean);
     const top = height - TITLE_FOOTER - buttons.length * (TITLE_BUTTON.height + TITLE_BUTTON.gap);
@@ -113,6 +114,7 @@
       ...shopCards(economy, layout),
       economy.mortgage > 0 && bill > 0 && { id: "payNext", label: `Pay ${formatMoney(Math.min(bill, economy.money || bill))}`, x: payAllX - PAY.gap - PAY.next, width: PAY.next, ...pay },
       economy.mortgage > 0 && { id: "payAll", label: "Pay all I have", x: payAllX, width: PAY.all, ...pay },
+      economy.sold && { id: "toHome", label: "Back to my mine", important: true, x: payAllX, width: PAY.all, ...pay, disabled: false },
       canSell(economy) && { id: "toAgent", label: "Sell the mine", important: true, x: payAllX, width: PAY.all, ...pay, disabled: false },
       ...waysOut(width, height), ...tabItems(session),
     ].filter(Boolean);
@@ -146,7 +148,7 @@
 
   // The three mines for sale, or the question whether he is sure. The way back comes
   // first there, so a button pressed twice does not sell the mine.
-  function agentItems({ offers, chosenOffer }, width, height) {
+  function agentItems({ offers, chosenOffer, agentFrom }, width, height) {
     const layout = estateLayout(width, height);
     if (chosenOffer !== null) {
       return pairOfExits([{ id: "unsign", label: "Let me think" }, { id: "sign", label: "Sign here", important: true }], layout);
@@ -154,8 +156,44 @@
     const { left, inside, exits, cards } = layout;
     return [
       ...(offers ?? []).map((offer, index) => ({ id: `offer:${index}`, label: offer.name, offer, x: left + index * (cards.width + OFFER_GAP), y: cards.y, width: cards.width, height: cards.height })),
-      { id: "toShop", label: "No thanks, I like my hole", x: left + Math.round((inside - STAY_WIDTH) / 2), y: exits, width: STAY_WIDTH, height: EXIT.height },
+      { ...(agentFrom === "mines" ? { id: "leaveAgent", label: "Back to the mines" } : { id: "toShop", label: "No thanks, I like my hole" }), x: left + Math.round((inside - STAY_WIDTH) / 2), y: exits, width: STAY_WIDTH, height: EXIT.height },
     ];
+  }
+
+  // --- All the mines -------------------------------------------------------------------
+
+  const MINES = Object.freeze({ heading: 26, between: 26, across: 4, gap: 6, turn: 26 });
+
+  // Where the two rows of cards and their headings are: all regions, and below them his mines.
+  function minesLayout(width, height) {
+    const { left, inside, exits, header, keeper } = shopLayout(width, height);
+    const { heading, between, across, gap } = MINES;
+    const top = header - 8 + heading;
+    const tall = Math.floor((exits - 8 - top - between) / 2);
+    return { left, inside, exits, header, keeper, regions: top, mines: top + tall + between, card: { width: Math.floor((inside - gap * (across - 1)) / across), height: tall } };
+  }
+
+  // The regions are there to be looked at. A mine takes him there. More than four mines
+  // are turned over with two small buttons, the newest first.
+  function minesItems(session, width, height) {
+    const { left, inside, exits, regions, mines: second, card } = minesLayout(width, height);
+    const { across, gap, turn } = MINES;
+    const place = (index, y) => ({ x: left + index * (card.width + gap), y, ...card });
+    const owned = PocketMiner.minesOf(session); // read late: session.js comes after this file
+    const pages = Math.ceil(owned.length / across);
+    const page = Math.max(0, Math.min(session.minesPage, pages - 1));
+    const small = { y: second - 22, width: turn, height: 18 };
+    const foot = { y: exits, height: EXIT.height };
+    const goX = left + EXIT.leave + EXIT.gap;
+    const go = { x: goX, width: left + inside - goX, important: true, ...foot };
+    return [
+      ...Object.keys(REGIONS).map((region, index) => ({ id: `region:${region}`, region, ...place(index, regions) })),
+      ...owned.slice(page * across, (page + 1) * across).map((mine, index) => ({ id: `mine:${mine.number}`, mine, ...place(index, second) })),
+      page > 0 && { id: "newerMines", label: "<", x: left + inside - turn * 2 - 4, ...small },
+      page < pages - 1 && { id: "olderMines", label: ">", x: left + inside - turn, ...small },
+      { id: "leaveMines", label: "Back", x: left, width: EXIT.leave, ...foot },
+      owned.length ? { id: "lookAtOffers", label: canSell(session.economy) ? "Sell my mine" : "What is for sale?", ...go } : { id: "play", label: "Go dig!", ...go },
+    ].filter(Boolean);
   }
 
   // --- The other pages of the shop -------------------------------------------------------
@@ -262,10 +300,10 @@
     skills: skillItems,
     bombs: bombItems,
     relics: relicItems,
-    cleared: clearedItems, agent: agentItems, perks: perkItems,
+    cleared: clearedItems, agent: agentItems, mines: minesItems, perks: perkItems,
   };
 
   const menuItems = (session, width, height) => MENUS[session.screen]?.(session, width, height) ?? [];
 
-  Object.assign(PocketMiner, { estateLayout, menuItems, prizeCards, shopLayout });
+  Object.assign(PocketMiner, { estateLayout, menuItems, minesLayout, prizeCards, shopLayout });
 })();

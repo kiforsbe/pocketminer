@@ -200,6 +200,7 @@
   });
   const AGENT_WORDS = Object.freeze({
     toShop: "Stay? In THAT hole? As you wish. It only gets dearer.",
+    leaveAgent: "Do come back. With money. Mostly with money.",
     unsign: "Take your time. I already counted to three.",
     sign: "Sign here and here, and do not read there. I pay in gold teeth. Do not ask whose.",
   });
@@ -214,6 +215,9 @@
       return protest;
     }
     const offer = selected?.startsWith("offer:") ? offers?.[Number(selected.slice(6))] : null;
+    if (offer && session.previewing) {
+      return `${REGION_WORDS[offer.region]} Not yours yet, though. Pay off your mine first.`;
+    }
     return offer ? REGION_WORDS[offer.region] : AGENT_WORDS[selected] ?? AGENT_WORDS.toShop;
   }
 
@@ -234,22 +238,29 @@
     return { row: seconds > 0.5 && seconds < 1 ? 1 : row === 2 ? 2 : 0, breath };
   }
 
-  function drawAgent(context, view) {
-    const { art, items, session, time, width, height } = view;
+  // His office with him in it, saying `words`. `about` and `facts` stand above them in the
+  // bubble, as in the shop.
+  function drawOffice(context, view, { words, facts = [], about = null }) {
+    const { art, session, time, width, height } = view;
     const layout = estateLayout(width, height);
     context.drawImage(officePicture(art, layout, width, height), 0, 0);
     drawPlaceName(context, "Weasel & Co");
     const seconds = secondsSpeaking(session, time);
-    const words = agentWords(session);
     const { counterY, floor } = counterPlace(height);
     if (art.ready("agent")) {
       drawTalker(context, art.images.agent, layout.keeper.width / 2 + squirm(session), floor, agentPose(session, time, seconds), showTime(session) === null && mouthOpen(words, seconds, "agent"));
     }
     drawCounter(context, art, width, counterY);
     drawLostTooth(context, art, layout.keeper.width / 2, floor, counterY, showTime(session));
-    drawTalkBubble(context, { words, letters: lettersSaid(words, seconds, "agent"), facts: [], about: null }, layout.keeper, { ...bubbleRoom(layout.header, height), bottom: floor - AGENT_TALL });
+    drawTalkBubble(context, { words, letters: lettersSaid(words, seconds, "agent"), facts, about }, layout.keeper, { ...bubbleRoom(layout.header, height), bottom: floor - AGENT_TALL });
+  }
+
+  function drawAgent(context, view) {
+    const { art, items, session, time, width, height } = view;
+    const layout = estateLayout(width, height);
+    drawOffice(context, view, { words: agentWords(session) });
     if (session.chosenOffer === null) {
-      drawPrice(context, art, session.economy, layout);
+      session.previewing ? drawNotYet(context, session, layout) : drawPrice(context, art, session.economy, layout);
       for (const card of chosenLast(items.filter((item) => item.offer), session)) {
         drawOfferCard(context, art, card, { selected: card.id === session.selected, time });
       }
@@ -290,6 +301,14 @@
     drawText(context, teeth, right, y + 11, { ...TITLE_STYLE, scale: 3, align: "right" });
     drawTooth(context, art, teethLeft - 30, y + 9);
     drawText(context, `${formatMoney(price)} =`, teethLeft - 40, y + 14, { ...TITLE_STYLE, scale: 2, align: "right" });
+  }
+
+  // The same place while he may only look.
+  function drawNotYet(context, session, { left, inside, price: { y, height } }) {
+    const { mortgage } = PocketMiner.minesOf(session)[0]; // the newest mine is the one he owns
+    drawPlate(context, left + 4, y, inside - 8, height, "rgba(12, 12, 34, 0.86)");
+    drawText(context, "Your next mine is one of these", left + 16, y + 8, { bold: true });
+    drawText(context, mortgage > 0 ? `Pay off the mortgage first: ${formatFullMoney(mortgage)} to go` : "Go back to your own mine to sell it", left + 16, y + 24, { color: COLOURS.quiet });
   }
 
   const PREVIEW = Object.freeze({ least: 84, words: 199 }); // of a card: the smallest picture, and the room its words take
@@ -425,7 +444,7 @@
     const { lost, kept } = contractTerms(economy);
     const columns = top + picture.height + 16;
     const half = Math.round((right - left) / 2);
-    [["You lose", lost, BAD_INK, left], ["You keep", kept, GOOD_INK, left + half + 6]].forEach(([heading, lines, color, x]) => {
+    [["Stays here", lost, BAD_INK, left], ["You keep", kept, GOOD_INK, left + half + 6]].forEach(([heading, lines, color, x]) => {
       drawText(context, heading, x, columns, { ...INK, bold: true, scale: 2, color });
       lines.forEach((line, index) => {
         box(context, color, x + 1, columns + 27 + index * 17, 5, 5);
@@ -433,8 +452,8 @@
       });
     });
     box(context, COLOURS.paperDark, left + half - 6, columns, 1, 24 + lost.length * 17);
-    drawText(context, "Small print: there is no way back.", (left + right) / 2, paper.y + paper.height - 18, { ...QUIET_INK, align: "center" });
+    drawText(context, "Small print: you may visit. You may not sell it twice.", (left + right) / 2, paper.y + paper.height - 18, { ...QUIET_INK, align: "center" });
   }
 
-  Object.assign(PocketMiner, { agentWords, bailiffWords, contractTerms, drawAgent, drawCleared });
+  Object.assign(PocketMiner, { agentWords, bailiffWords, contractTerms, drawAgent, drawCleared, drawOffice, regionPicture });
 })();

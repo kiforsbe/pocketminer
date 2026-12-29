@@ -7,17 +7,19 @@
 //
 // Screens: title, options, shift, pause, map, chest, result, shop, skills,
 // relics, demo, and for selling the mine cleared (the mortgage is paid), agent (the
-// offers) and perks. The diagram in
+// offers), perks, and mines (all regions, and his own mines to go back to). The diagram in
 // docs/architecture.md shows how they lead to each other.
 //
 // What is saved, as JSON under SAVE_KEY:
 //   { version, economy (see createEconomy), settings, mine (see Mine.toSave) }
 // It is written after every shift, purchase, payment and changed setting, once
-// there is a mine to save.
+// there is a mine to save. The mines he has left are under ALBUM_KEY, as [{ here (see
+// leaveBehind), mine }], because they are large and seldom change.
 (() => {
-  const { LAYERS, LIFT_STOPS, Mine, REGIONS, STEP, TWISTS, autopilotControls, bankHaul, buyBomb, buyPerk, buySkill, buyUpgrade, canSell, createDemo, createEconomy, createShift, demoSpeech, isOnTalker, menuItems, mineOffers, moveSelection, nextPayment, payMortgage, poke, settlePayment, signDeal, takeChestPrize, updateShift } = PocketMiner;
+  const { LAYERS, LIFT_STOPS, Mine, REGIONS, STEP, TWISTS, autopilotControls, bankHaul, buyBomb, buyPerk, buySkill, buyUpgrade, canSell, createDemo, createEconomy, createShift, demoSpeech, isOnTalker, leaveBehind, menuItems, mineOffers, moveInto, moveSelection, nextPayment, payMortgage, poke, settlePayment, signDeal, takeChestPrize, updateShift } = PocketMiner;
 
   const SAVE_KEY = "pocket-miner";
+  const ALBUM_KEY = "pocket-miner-mines";
   const SETTINGS_KEY = "pocket-miner-settings"; // apart from the game, see saveSettings
   // Raise this when old saves can no longer be read: they are then ignored and the
   // player starts over. New economy or settings fields do not need it.
@@ -48,6 +50,11 @@
   //   result               what the result screen shows, see endShift
   //   offers, chosenOffer  the three mines at the agent (see mineOffers) and the index of the
   //                        one he is asked to sign for, or null
+  //   previewing           he may look at the offers but not take one yet
+  //   agentFrom            the screen the agent's "back" leads to: shop or mines
+  //   album                the mines he has left, see ALBUM_KEY; may hold an old copy of this one
+  //   newAlbum             the saved album is of another game and is replaced by the next save
+  //   minesPage            which page of his mines is shown, 0 for the newest
   //   sale                 { price, teeth } right after a sale, for the perks screen; else null
   //   holding              the upgrade being bought while the button is held
   //   idle, endingIn       seconds until the demo starts, or starts over
@@ -68,7 +75,8 @@
       mine: saved ? Mine.fromSave(saved.mine) : null,
       settings: loadSettings(storage),
       shift: null, demo: null, speech: null, result: null,
-      offers: null, chosenOffer: null, sale: null,
+      offers: null, chosenOffer: null, sale: null, previewing: false, agentFrom: "shop",
+      album: saved ? loadAlbum(storage) : [], newAlbum: !saved, minesPage: 0,
       selected: null, holding: null,
       idle: 0, time: 0, endingIn: 0, shownAt: 0,
       relicsFrom: "skills", selectedAt: 0, poked: null,
@@ -128,9 +136,35 @@
       ...fresh, earnedHere: economy.totalEarned, shiftsHere: economy.shiftsWorked, loan: Math.max(OLD_LOAN, economy.mortgage), bestDepth: economy.depthRecord ?? 0, ...economy,
       levels, twoGloves: true,
       perkLevels: { ...fresh.perkLevels, ...economy.perkLevels },
+      number: economy.number ?? economy.minesSold ?? 0,
       region: Object.hasOwn(REGIONS, economy.region ?? "") ? economy.region : fresh.region,
       twist: Object.hasOwn(TWISTS, economy.twist ?? "") ? economy.twist : fresh.twist,
     };
+  }
+
+  // Returns the mines he has left. One that cannot be trusted is left out.
+  function loadAlbum(storage) {
+    try {
+      return JSON.parse(storage.getItem(ALBUM_KEY)).filter(({ here, mine }) => Number.isInteger(here?.number) && Number.isInteger(mine?.seed)
+        && Object.hasOwn(REGIONS, here.region) && Object.hasOwn(TWISTS, here.twist));
+    } catch {
+      return [];
+    }
+  }
+
+  // Puts the mine he is in into the album, or replaces the old copy of it. It is saved before
+  // the game itself is, so a mine can be there twice for a moment but never be lost.
+  function keepMine(session, here = leaveBehind(session.economy)) {
+    session.album = [...session.album.filter((each) => each.here.number !== here.number), { here, mine: session.mine.toSave() }];
+    saveAlbum(session);
+  }
+
+  function saveAlbum({ storage, album }) {
+    try {
+      storage.setItem(ALBUM_KEY, JSON.stringify(album));
+    } catch {
+      // Same as in save: they last until the page closes.
+    }
   }
 
   function save(session) {
@@ -139,6 +173,10 @@
     }
     try {
       const { economy, mine } = session;
+      if (session.newAlbum) {
+        session.newAlbum = false;
+        saveAlbum(session);
+      }
       session.storage.setItem(SAVE_KEY, JSON.stringify({ version: SAVE_VERSION, economy, mine: mine.toSave() }));
       session.hasSave = true;
     } catch {
@@ -180,12 +218,59 @@
       session.sounds.push("refuse");
       return;
     }
-    session.offers = mineOffers(session.economy, session.mine.seed);
-    session.chosenOffer = null;
+    Object.assign(session, { offers: mineOffers(session.economy, session.mine.seed), chosenOffer: null, previewing: false });
+    session.agentFrom = session.screen === "mines" ? "mines" : "shop";
     show(session, "agent");
   }
 
+  // --- All his mines ------------------------------------------------------------------
+
+  // The mines he has or had, the newest first, as { number, name, region, ... } of what
+  // leaveBehind keeps. The one he is in is always up to date.
+  function minesOf({ economy, mine, album }) {
+    const others = album.map(({ here }) => here).filter(({ number }) => number !== economy.number);
+    return [...others, ...(mine ? [economy] : [])].sort((a, b) => b.number - a.number);
+  }
+
+  // The offers he will get for the mine he owns, wherever he is now. They are the real ones,
+  // because they only depend on that mine. Before it is paid he can look but not sign.
+  function lookAtOffers(session) {
+    const { economy, mine, album } = session;
+    const owned = economy.sold ? album.find(({ here }) => !here.sold && here.number !== economy.number) : { here: economy, mine };
+    if (!mine || !owned) {
+      session.sounds.push("refuse");
+      return;
+    }
+    if (canSell(economy)) {
+      showUnlessCleared(session, () => toAgent(session));
+      return;
+    }
+    Object.assign(session, { offers: mineOffers({ ...economy, ...owned.here }, owned.mine.seed), chosenOffer: null, previewing: true, agentFrom: "mines" });
+    show(session, "agent");
+  }
+
+  // Leaves this mine as it is and goes on in another one of his.
+  function travel(session, number) {
+    const { economy, album } = session;
+    if (session.screen !== "mines" && session.screen !== "shop") {
+      return; // never in the middle of a shift
+    }
+    const there = album.find(({ here }) => here.number === number);
+    if (number !== economy.number && there) {
+      keepMine(session);
+      moveInto(economy, there.here);
+      session.mine = Mine.fromSave(there.mine);
+      Object.assign(session, { shift: null, result: null, sale: null });
+      save(session);
+    }
+    toShop(session);
+  }
+
   function chooseOffer(session, index) {
+    if (session.previewing) {
+      session.sounds.push("refuse");
+      return;
+    }
     if (session.screen === "agent" && session.offers[index]) {
       session.chosenOffer = index;
       session.selected = null;
@@ -200,12 +285,14 @@
   // Sells the mine and moves into the new one. Does nothing unless an offer is on the
   // table, and signDeal refuses a mine with a mortgage, so it cannot happen twice.
   function sign(session) {
-    const offer = session.screen === "agent" ? session.offers[session.chosenOffer] : null;
+    const offer = session.screen === "agent" && !session.previewing ? session.offers[session.chosenOffer] : null;
+    const old = leaveBehind(session.economy); // before the deal changes everything
     const sale = offer ? signDeal(session.economy, offer) : null;
     if (!sale) {
       session.sounds.push("refuse");
       return;
     }
+    keepMine(session, { ...old, sold: true }); // he can visit it, see travel
     const { seed, region, twist, grade } = offer;
     session.mine = new Mine({ seed, region, twist, grade, liftStop: session.economy.levels.lift });
     Object.assign(session, { sale, offers: null, chosenOffer: null, shift: null, result: null });
@@ -278,6 +365,8 @@
       session.confirmingNewGame = false;
       session.economy = createEconomy();
       session.mine = null;
+      session.album = [];
+      session.newAlbum = true; // the old game, with its mines, lasts until the new one is saved
       session.seed += 7919; // a different mine; any number would do
       startShift(session);
     },
@@ -296,6 +385,16 @@
     toSkills: (session) => show(session, "skills"),
     toBombs: (session) => show(session, "bombs"),
     toShop, toAgent, toPerks, sign,
+    toMines(session) {
+      session.minesPage = 0;
+      show(session, "mines");
+    },
+    leaveMines: (session) => show(session, "title"),
+    leaveAgent: (session) => show(session, "mines"),
+    newerMines: (session) => { session.minesPage -= 1; },
+    olderMines: (session) => { session.minesPage += 1; },
+    lookAtOffers,
+    toHome: (session) => travel(session, Math.max(...minesOf(session).map(({ number }) => number))), // the newest is the one he owns
     unsign: takeBackOffer,
     nextShift: startShift,
     payNext: (session) => pay(session, nextPayment(session.economy)),
@@ -318,7 +417,7 @@
   const purchasePrefix = (id) => Object.keys(PURCHASES).find((prefix) => id.startsWith(prefix));
 
   // Does what a button does. Besides ACTIONS there are "buy:<upgrade>", "skill:<id>", "bomb:<id>",
-  // "perk:<perk>", "offer:<index>", "toggle:<setting>" and "pick:<0, 1, 2 or all>" for a
+  // "perk:<perk>", "mine:<number>", "offer:<index>", "toggle:<setting>" and "pick:<0, 1, 2 or all>" for a
   // golden chest. Returns false only when a purchase was refused.
   function chooseInMenu(session, id) {
     const prefix = purchasePrefix(id);
@@ -330,7 +429,7 @@
       }
       return bought;
     }
-    if (id.startsWith("relic:") || id.startsWith("fusion:")) {
+    if (id.startsWith("relic:") || id.startsWith("fusion:") || id.startsWith("region:")) {
       return true; // only there to be looked at
     }
     if (id.startsWith("pick:")) {
@@ -343,6 +442,8 @@
       const setting = id.slice(7);
       session.settings[setting] = !session.settings[setting];
       saveSettings(session);
+    } else if (id.startsWith("mine:")) {
+      travel(session, Number(id.slice(5)));
     } else if (id.startsWith("offer:")) {
       chooseOffer(session, Number(id.slice(6)));
     } else {
@@ -405,8 +506,8 @@
   // Where the back button leads, for screens that have a way back.
   const BACK = {
     options: () => "closeOptions", pause: () => "resume", shop: () => "nextShift", skills: () => "toShop", bombs: () => "toShop", relics: () => "leaveRelics",
-    cleared: () => "toShop", perks: () => "toShop",
-    agent: ({ chosenOffer }) => (chosenOffer === null ? "toShop" : "unsign"),
+    cleared: () => "toShop", perks: () => "toShop", mines: () => "leaveMines",
+    agent: ({ chosenOffer, agentFrom }) => (chosenOffer !== null ? "unsign" : agentFrom === "mines" ? "leaveAgent" : "toShop"),
   };
 
   // The pages the shoulder buttons leaf through, round and round. Looking at the relics during a
@@ -560,5 +661,5 @@
   // The LAYERS entry for a block row, for its name and music.
   const layerAt = (row) => LAYERS.find((layer) => row < layer.toRow);
 
-  Object.assign(PocketMiner, { CHEST_SHOW, CLEARED_SHOW, pagesAround, pagesOf, DEMO_AFTER_SECONDS, createSession, updateSession, chooseInMenu, layerAt });
+  Object.assign(PocketMiner, { CHEST_SHOW, CLEARED_SHOW, minesOf, pagesAround, pagesOf, DEMO_AFTER_SECONDS, createSession, updateSession, chooseInMenu, layerAt });
 })();

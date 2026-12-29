@@ -403,6 +403,12 @@
     drawPanel(context, art, x, y, width, height);
     const left = x + 14;
     const right = left + ledgerText;
+    if (economy.sold) {
+      drawText(context, "Not your mine any more", left, y + 13, { bold: true, color: COLOURS.gold });
+      drawText(context, "You are only visiting. What you", left, y + 27);
+      drawText(context, "earn here is spent here.", left, y + 41);
+      return;
+    }
     if (economy.mortgage <= 0) {
       const price = salePrice(economy);
       const teeth = teethFor(price);

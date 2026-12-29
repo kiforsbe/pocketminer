@@ -486,3 +486,130 @@ test("an old save with its small loan still gets bills worth mentioning", () => 
   const economy = createEconomy();
   assert.equal(PocketMiner.nextPayment({ ...economy, loan: 15000, mortgage: 15000 }), PocketMiner.nextPayment(economy));
 });
+
+// --- Going back ---------------------------------------------------------------------
+
+test("a sold mine is kept as it was, can be visited and dug in, and never sold again", () => {
+  const storage = memoryStorage();
+  const session = paidOff({ storage });
+  Object.assign(session.economy, { money: 777, bombs: { dynamite: 2 }, skills: { flop: 4 }, relics: { kevin: 2 } });
+  session.economy.levels.power = 9;
+  session.mine.quarters[session.mine.indexOf(3, 5)] = 0;
+  const [oldSeed, first] = [session.mine.seed, 0];
+  for (const id of ["toAgent", "offer:1", "sign"]) {
+    chooseInMenu(session, id);
+  }
+  const { teeth, mortgage } = session.economy;
+  assert.equal(session.economy.number, 1);
+  session.economy.money = 55;
+  chooseInMenu(session, "toTitle");
+  chooseInMenu(session, "toMines");
+  assert.deepEqual(ids(session).filter((id) => id.startsWith("mine:")), ["mine:1", "mine:0"], "the newest first");
+  chooseInMenu(session, `mine:${first}`);
+  assert.equal(session.screen, "shop");
+  assert.equal(session.mine.seed, oldSeed);
+  assert.equal(session.mine.quarters[session.mine.indexOf(3, 5)], 0, "his holes are still there");
+  assert.deepEqual([session.economy.money, session.economy.levels.power, session.economy.bombs, session.economy.skills, session.economy.relics], [777, 9, { dynamite: 2 }, { flop: 4 }, { kevin: 2 }]);
+  assert.deepEqual([session.economy.teeth, session.economy.minesSold], [teeth, 1], "teeth come along");
+  assert.ok(!ids(session).includes("toAgent") && ids(session).includes("toHome"));
+  chooseInMenu(session, "toAgent");
+  assert.equal(session.screen, "shop", "it is not his to sell");
+
+  chooseInMenu(session, "nextShift");
+  endShiftWith(session, { coal: 100 });
+  session.economy.teeth += 3;
+  const { money } = session.economy;
+  const reopened = createSession({ storage, seed: 1 });
+  assert.deepEqual([reopened.economy.number, reopened.economy.sold, reopened.economy.money], [0, true, money]);
+  chooseInMenu(session, "toShop");
+  chooseInMenu(session, "toHome");
+  assert.deepEqual([session.economy.number, session.economy.money, session.economy.mortgage, session.economy.teeth, session.economy.skills], [1, 55, mortgage, teeth + 3, { flop: 1 }]);
+  assert.equal(createSession({ storage, seed: 1 }).economy.number, 1);
+  chooseInMenu(session, "toTitle");
+  chooseInMenu(session, "toMines");
+  chooseInMenu(session, "mine:0");
+  assert.equal(session.economy.money, money, "and the other way round");
+});
+
+test("a skill bought in one mine is known in the others, at level 1", () => {
+  const session = sold();
+  session.economy.skills = { flop: 1, punch: 6 };
+  chooseInMenu(session, "toTitle");
+  chooseInMenu(session, "toMines");
+  chooseInMenu(session, "mine:0");
+  assert.deepEqual(session.economy.skills, { flop: 1, punch: 1 });
+});
+
+test("he can look at the offers before the mortgage is paid, but not take one", () => {
+  const session = inShop({ money: 5 });
+  chooseInMenu(session, "toTitle");
+  chooseInMenu(session, "toMines");
+  chooseInMenu(session, "lookAtOffers");
+  assert.equal(session.screen, "agent");
+  const { offers } = session;
+  chooseInMenu(session, "offer:1");
+  assert.equal(session.chosenOffer, null);
+  session.chosenOffer = 1; // even if it were
+  chooseInMenu(session, "sign");
+  assert.equal(session.economy.minesSold, 0);
+  session.chosenOffer = null;
+  step(session, { menu: { back: true } });
+  assert.equal(session.screen, "mines");
+  chooseInMenu(session, "mine:0");
+  session.economy.money = 1e7;
+  chooseInMenu(session, "payAll");
+  chooseInMenu(session, "toShop");
+  chooseInMenu(session, "toAgent");
+  assert.deepEqual(session.offers, offers, "what he saw is what he gets");
+});
+
+test("from an old mine he sees the offers for his own, and nothing changes hands", () => {
+  const session = sold();
+  chooseInMenu(session, "toTitle");
+  chooseInMenu(session, "toMines");
+  chooseInMenu(session, "lookAtOffers");
+  const { offers } = session;
+  assert.equal(offers[0].grade, 2);
+  chooseInMenu(session, "leaveAgent");
+  chooseInMenu(session, "mine:0");
+  chooseInMenu(session, "toTitle");
+  chooseInMenu(session, "toMines");
+  chooseInMenu(session, "lookAtOffers");
+  assert.deepEqual(session.offers, offers);
+  chooseInMenu(session, "offer:0");
+  chooseInMenu(session, "sign");
+  assert.equal(session.economy.minesSold, 1);
+});
+
+test("without a mine the album shows the world, and a new game empties it", () => {
+  const storage = memoryStorage();
+  const fresh = createSession({ storage, seed: 5 });
+  chooseInMenu(fresh, "toMines");
+  assert.deepEqual(ids(fresh), ["region:grassland", "region:desert", "region:frozen", "region:jungle", "leaveMines", "play"]);
+  chooseInMenu(fresh, "region:desert");
+  assert.equal(fresh.screen, "mines", "only to look at");
+  step(fresh, { menu: { back: true } });
+  assert.equal(fresh.screen, "title");
+  const session = sold({ storage });
+  chooseInMenu(session, "newGame");
+  assert.deepEqual(session.album, []);
+  assert.equal(createSession({ storage, seed: 1 }).album.length, 1, "closed in the first shift, the old game is still there");
+  endShiftWith(session, { coal: 5 });
+  assert.deepEqual(createSession({ storage, seed: 1 }).album, []);
+});
+
+test("more than four mines are turned over in pages", () => {
+  const session = sold();
+  const [{ here, mine }] = session.album;
+  session.album = Array.from({ length: 9 }, (_, number) => ({ here: { ...here, number }, mine }));
+  session.economy.number = 9;
+  chooseInMenu(session, "toMines");
+  const shown = () => ids(session).filter((id) => id.startsWith("mine:")).map((id) => Number(id.slice(5)));
+  assert.deepEqual(shown(), [9, 8, 7, 6]);
+  chooseInMenu(session, "olderMines");
+  chooseInMenu(session, "olderMines");
+  assert.deepEqual(shown(), [1, 0]);
+  assert.ok(!ids(session).includes("olderMines"));
+  chooseInMenu(session, "newerMines");
+  assert.deepEqual(shown(), [5, 4, 3, 2]);
+});

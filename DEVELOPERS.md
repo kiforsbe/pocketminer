@@ -137,7 +137,7 @@ Add an entry to `TWISTS` in `src/game/estate.js`: what the agent says, what is t
 1. `src/game/estate.js`: a label and four layer names in `REGIONS`.
 2. The same sixteen pictures as in `assets/tiles/grasslands/`, with the same names and layout, in a folder of its own, and its name in `REGIONS_WITH_ART` in `src/render/art.js`.
 3. Colours: `REGION_ROCK_COLOURS` in `src/render/terrain.js` and `MAP_ROCK` in `src/render/ui/map.js`.
-4. What the agent says about it: `REGION_WORDS` in `src/render/ui/estate.js`.
+4. What the agent says about it: `REGION_WORDS` in `src/render/ui/estate.js`, when he sells it, and in `src/render/ui/mines.js`, in his album.
 5. In `src/game/decor.js`: from which layer it has pools (`POOLS_FROM_LAYER`), and whether they glow. In `src/render/nature.js`: where its landmarks and its last ruin shine (`LANDMARK_LIGHTS`, `RUIN_LIGHTS`).
 
 ### Add somebody who speaks
@@ -342,7 +342,7 @@ The art of the old game is on the `main` branch.
 
 ## Saves
 
-The save is in the browser's `localStorage`, under `pocket-miner`. `src/game/session.js` reads and writes it.
+The save is in the browser's `localStorage`, under `pocket-miner`, and the mines he has left under `pocket-miner-mines`. `src/game/session.js` reads and writes it.
 
 | Change | What to do |
 | --- | --- |

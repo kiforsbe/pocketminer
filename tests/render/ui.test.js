@@ -115,6 +115,7 @@ const MENU_STATES = {
   "shop with the bill paid": (session) => { session.screen = "shop"; session.economy.paidAhead = 1000; },
   "shop of a paid mine with perks": (session) => { session.screen = "shop"; Object.assign(session.economy, { mortgage: 0, minesSold: 1 }); },
   "the agent": (session) => { session.screen = "agent"; session.offers = mineOffers(session.economy, 5); },
+  "the mines": (session) => { session.screen = "mines"; session.mine = {}; session.economy.number = 9; session.album = Array.from({ length: 9 }, (_, number) => ({ here: { ...createEconomy(), number, sold: true } })); session.minesPage = 1; },
   "the contract": (session) => { session.screen = "agent"; session.offers = mineOffers(session.economy, 5); session.chosenOffer = 0; },
   "rich shop": (session) => { session.screen = "shop"; session.economy.money = 1e9; },
 };

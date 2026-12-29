@@ -107,7 +107,9 @@ Paid it all? The Bailiff has to stamp the papers, and he hates it. From then on 
 
 The estate agent is a weasel. He offers three mines in the grasslands, the desert, the frozen peaks or the fungal jungle. Every region has its own rock, plants, animals and sights: look for the mammoth, the pharaoh and the golden miner. Each mine also has something odd about it, such as three times the grubs or a Bailiff who runs. He tells you his way, and below it stands what it really means.
 
-A new mine starts over: the money, the upgrades, the bombs, the relics and the higher levels of your skills are gone. But its ore is worth fifty times as much. And the agent pays in **gold teeth**. Do not ask whose. Teeth buy perks, which stay with you in every mine:
+*Mines* on the title screen shows every region, and the agent lets you look at the next three mines before you can afford one. The mines you have sold are there too. The new owner is never in, so go back and dig whenever you like: everything is as you left it. What you earn there stays there, and you cannot sell a mine twice.
+
+A new mine starts over: the money, the upgrades, the bombs, the relics and the higher levels of your skills stay behind in the old one. But its ore is worth fifty times as much. And the agent pays in **gold teeth**. Do not ask whose. Teeth buy perks, which stay with you in every mine:
 
 | Perk | What it does |
 | --- | --- |
@@ -176,7 +178,7 @@ The game saves in your browser after every shift, every purchase and every payme
 
 The browser plays no sound until you have clicked or pressed a key once. Gamepad buttons do not count for that.
 
-*Continue* on the title screen takes you straight into the next shift. *New game* is on the title screen too, and deletes your mine, money, upgrades, teeth and perks once the first new shift is over. *Call it a day* in the shop takes you back to the title screen.
+*Continue* on the title screen takes you straight into the next shift. *New game* is on the title screen too, and deletes your mines, money, upgrades, teeth and perks once the first new shift is over. *Call it a day* in the shop takes you back to the title screen.
 
 ## The demo
 

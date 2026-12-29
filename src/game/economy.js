@@ -96,6 +96,8 @@
       clearedSeen: false, // whether the "cleared" screen was shown for this mine
       forgiven: false, // whether the lawyer has been used in this mine
       minesSold: 0,
+      number: 0, // which of his mines this is: 0 for the first, one more for every one he bought
+      sold: false, // he has sold this mine and is only visiting
       mineName: "", // what the agent called this mine; the first one has no name
       shiftsHere: 0, // shifts worked in this mine
       regionsOwned: ["grassland"], // so the agent can offer something new

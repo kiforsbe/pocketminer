@@ -101,7 +101,8 @@
 
   // --- The sale -----------------------------------------------------------------
 
-  const canSell = (economy) => economy.mortgage <= 0;
+  // Once. A mine he sold before and only visits is not his to sell.
+  const canSell = (economy) => economy.mortgage <= 0 && !economy.sold;
 
   // Euros the agent gives for the mine: all it has paid so far, and more for every row
   // of depth. It never falls, so staying a little longer is always tempting.
@@ -169,6 +170,24 @@
   // field is lost unless it is named here. Big skills stay too, but at level 1.
   const KEPT = ["totalEarned", "shiftsWorked", "bestDepth", "perkLevels", "chosenSkill", "skillUsed", "knobKnown", "signKnown"];
 
+  // What belongs to the player and goes with him from mine to mine. Everything else in the
+  // economy, such as money, upgrades, bombs and relics, belongs to the mine and waits there.
+  const HIS_OWN = [...KEPT, "teeth", "skills", "minesSold", "regionsOwned", "twoGloves"];
+
+  // What stays in the mine when he leaves it, for moveInto. The levels of his big skills are
+  // paid with the money of the mine, so they stay as well; that he has a skill does not.
+  function leaveBehind(economy) {
+    const here = Object.fromEntries(Object.entries(economy).filter(([field]) => !HIS_OWN.includes(field)));
+    return structuredClone({ ...here, skillLevels: economy.skills });
+  }
+
+  // Makes `economy` that of another of his mines, as he left it.
+  function moveInto(economy, { skillLevels, ...here }) {
+    const own = Object.fromEntries(HIS_OWN.map((field) => [field, economy[field]]));
+    const skills = Object.fromEntries(Object.keys(economy.skills).map((id) => [id, skillLevels?.[id] ?? 1]));
+    Object.assign(economy, createEconomy(), structuredClone(here), own, { skills });
+  }
+
   // Sells this mine and buys the offered one, in one step. Returns { price, teeth }, or
   // null, with nothing changed, while there is still a mortgage.
   function signDeal(economy, offer) {
@@ -182,7 +201,7 @@
       levels: startingLevels(economy),
       teeth: economy.teeth + teeth,
       skills: Object.fromEntries(Object.keys(economy.skills).map((id) => [id, 1])),
-      minesSold: economy.minesSold + 1,
+      minesSold: economy.minesSold + 1, number: economy.minesSold + 1,
       grade: offer.grade, region: offer.region, twist: offer.twist,
       regionsOwned: [...new Set([...economy.regionsOwned, offer.region])],
       loan: offer.mortgage, mortgage: offer.mortgage, mineName: offer.name,
@@ -191,6 +210,6 @@
   }
 
   Object.assign(PocketMiner, {
-    PERKS, MINE_NAMES, REGIONS, TWISTS, buyPerk, canSell, perkEffect, perkPriceOf, teethFor, teethFound, isPerkMaxed, mineOffers, mortgageFor, regionOf, salePrice, signDeal, twistOf,
+    PERKS, MINE_NAMES, REGIONS, TWISTS, buyPerk, canSell, leaveBehind, moveInto, perkEffect, perkPriceOf, teethFor, teethFound, isPerkMaxed, mineOffers, mortgageFor, regionOf, salePrice, signDeal, twistOf,
   });
 })();

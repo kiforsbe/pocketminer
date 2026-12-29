@@ -225,6 +225,8 @@ Without the lamp you see 4 blocks far instead of 7. Without trousers you are col
 - **Price**: what the mine has earned × (1 + depth record ÷ 100). It never falls.
 - **Paid in gold teeth**: the square root of price ÷ 25,000, rounded down, at least 1. A first mine gives about 8, and each next one about seven times more.
 - **Lost**: money, upgrade levels, bombs, relics, fusions, levels of big skills above 1, the sign of the doorknob and the depth record of the mine. What the Bailiff took comes back. **Kept**: teeth, perks, unlocked skills, the best depth ever.
+- **Going back**: every sold mine is kept as it was, with its money, upgrades, bombs, relics and skill levels. *Mines* on the title leads there. Money stays in its mine; teeth, perks and the skills themselves go along. A sold mine cannot be sold again, and its chests and bosses are still worth only the teeth of its grade.
+- **Looking ahead**: *Mines* also shows all regions, and the three real offers before the mortgage is paid.
 - **Offers**: three mines, decided by the seed of the mine being sold. Leaving or reloading does not change them. At least two regions, three different twists, and a region he has never owned as long as there is one.
 
 Each next mine is one **grade** better:
