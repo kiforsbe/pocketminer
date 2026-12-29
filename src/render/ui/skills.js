@@ -4,7 +4,7 @@
 // digging. Skills, prices and strengths come from src/game/skills.js and the cards' places
 // from src/game/menus.js; nothing here changes the game.
 (() => {
-  const { COLOURS, SKILLS, TITLE_STYLE, box, drawBar, drawBrackets, drawButton, drawIcon, drawPageTurns, drawPlate, drawText, textHeight, formatMoney, hasSkill, skillLevel, skillPrice, textWidth, usableSkills, wrapText } = PocketMiner;
+  const { COLOURS, SKILLS, TITLE_STYLE, box, drawBar, drawBrackets, drawButton, drawIcon, drawPageTurns, drawPlate, drawText, textHeight, formatCount, formatMoney, hasSkill, skillLevel, skillPrice, textWidth, usableSkills, wrapText } = PocketMiner;
 
   const IDS = Object.keys(SKILLS);
   const BIG = 64;
@@ -87,7 +87,7 @@
   // Both currencies, left and right of the heading.
   function drawPurse(context, art, economy, left, right, y) {
     drawTooth(context, art, left, y);
-    drawText(context, String(economy.teeth), left + 28, y + 5, { ...TITLE_STYLE, scale: 2 });
+    drawText(context, formatCount(economy.teeth), left + 28, y + 5, { ...TITLE_STYLE, scale: 2 });
     const money = formatMoney(economy.money);
     drawText(context, money, right, y + 5, { ...TITLE_STYLE, scale: 2, align: "right" });
     drawIcon(context, art, "coin", right - textWidth(money, { scale: 2, bold: true }) - 30, y);
@@ -151,7 +151,7 @@
     write(level ? `Level ${level}` : always ? "Always on" : "Skill button", y + 119, { bold: true, color: level ? COLOURS.gold : COLOURS.quiet });
     const below = write(joke, y + 138, { color: COLOURS.text });
     writeStrength(write, id, level, below + 7);
-    drawSkillPrice(context, art, economy, id, middle, y + height - 34);
+    drawPricePlate(context, art, skillPrice(economy, id), !card.disabled, middle, y + height - 34);
     if (selected) {
       drawBrackets(context, x, y, width, height, time);
     }
@@ -169,14 +169,14 @@
     }
   }
 
-  function drawSkillPrice(context, art, economy, id, middle, y) {
-    const price = skillPrice(economy, id);
+  // A price tag for something bought with teeth or money: { teeth } or { money }, or null when
+  // there is nothing left to buy.
+  function drawPricePlate(context, art, price, affordable, middle, y) {
     if (!price) {
       drawText(context, "MASTERED", middle, y + 7, { align: "center", scale: 2, bold: true, color: COLOURS.good });
       return;
     }
-    const affordable = economy.teeth >= (price.teeth ?? 0) && economy.money >= (price.money ?? 0);
-    const text = price.teeth ? String(price.teeth) : formatMoney(price.money);
+    const text = price.teeth ? formatCount(price.teeth) : formatMoney(price.money);
     const inner = textWidth(text, { scale: 2, bold: true }) + 30;
     const width = inner + 20;
     const x = middle - Math.round(width / 2);
@@ -216,5 +216,5 @@
     }
   }
 
-  Object.assign(PocketMiner, { drawSkillDisplay, drawSkills, drawTooth });
+  Object.assign(PocketMiner, { drawPricePlate, drawPurse, drawSkillDisplay, drawSkills, drawStage, drawTooth });
 })();

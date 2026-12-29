@@ -1,0 +1,13 @@
+# Result: assets/sprites/perks.png 4 to 6 (source/perks-2.png)
+# Image 1: source/shop-goods-a.png
+# Model: gpt-6.3-astra
+# Afterwards: make-perks.py
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image with THREE separate funny item emblems for a game in one row, all equally large, wide equal gaps between them, nothing touching.
+Image 1: PIXEL DENSITY AND STYLE REFERENCE from the same game. Match its thin near-black outlines, rich colours, shading and block size. Do not draw these subjects.
+Primary request, left to right: 1 a square wooden mine lift cage with iron corners hanging from a thick rope with a pulley on top, and a big bright green arrow pointing DOWN in front of it; 2 a pneumatic tube: a thick shiny brass pipe bent like an S with a middle part of pale-blue glass in which a gold nugget flies, two small white puffs of wind at the open end; 3 a stern lawyer from the chest up: huge curly white judge wig, small round glasses, peach face with a sharp nose, black robe with a white bib, one finger raised in objection.
+Bold, comic, instantly readable silhouettes. Each object fills a square of 62 by 62 blocks on a perfectly even square pixel grid (one block is about 10 image pixels). Outlines one block thick. Three to five shades per material, clean clusters, light from the top left, no stray specks. About 28 flat colours in total. Sparkles and wind are solid flat blocks with hard edges, close to their object.
+Constraints: no anti-aliasing, no blur, no glow, no letters or digits, no shadow on the ground.
+Background: flat solid magenta #FF00FF everywhere, so no pink or magenta in the objects.

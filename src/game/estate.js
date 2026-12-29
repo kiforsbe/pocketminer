@@ -60,7 +60,7 @@
 
   const LUGGAGE = ["power", "speed", "bag"]; // what the luggage perk fills
   const DEEPER_IS_DEARER = 100; // rows of depth record that add the full earnings once more
-  const PRICE_PER_TOOTH = 1000; // euros for the first tooth; four times that for two
+  const PRICE_PER_TOOTH = 25000; // euros for the first tooth; four times that for two
 
   // Where a mine is and what is odd about it, for an economy or a mine.
   const twistOf = ({ twist }) => TWISTS[twist] ?? TWISTS.ordinary;
@@ -174,7 +174,7 @@
       minesSold: economy.minesSold + 1,
       grade: offer.grade, region: offer.region, twist: offer.twist,
       regionsOwned: [...new Set([...economy.regionsOwned, offer.region])],
-      loan: offer.mortgage, mortgage: offer.mortgage,
+      loan: offer.mortgage, mortgage: offer.mortgage, mineName: offer.name,
     });
     return { price, teeth };
   }

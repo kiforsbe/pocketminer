@@ -1,4 +1,4 @@
-"""Makes the sounds of the golden chest: python tools/audio/make-jingles.py
+"""Makes the sounds of the golden chest and of selling the mine: python tools/audio/make-jingles.py
 
 Everything is calculated from simple waves, in the spirit of an old game console with a
 bell on top. The timing of the fanfare fits the show in src/render/ui/chest.js: the
@@ -122,7 +122,49 @@ def jackpot():
     track.save("chest-jackpot.wav")
 
 
+def drop(start, end, length, fade):
+    """A tone that falls quickly, the body of every thump."""
+    t = np.arange(int(length * RATE)) / RATE
+    frequency = end + (start - end) * np.exp(-t / 0.035)
+    return np.sin(2 * np.pi * np.cumsum(frequency) / RATE) * shape(length, 0.001, fade)
+
+
+def stamp():
+    """A rubber stamp hits a desk, and everything on the desk notices."""
+    track = Track(0.9)
+    track.add(0, drop(210, 62, 0.4, 0.1), 1.3)
+    track.add(0, noise(0.12, 0.022, 3), 0.9)  # the slap of the rubber
+    track.add(0.004, pulse(170, 0.09, 0.5, 0.025), 0.35)  # the wooden handle
+    for at, name, volume in ((0.05, "E6", 0.1), (0.09, "B6", 0.07)):  # his inkwell rattles
+        track.add(at, bell(note(name), 0.25, 0.07), volume)
+    track.add(0.42, noise(0.16, 0.05, 14) * np.linspace(0.3, 1, int(0.16 * RATE)), 0.22)  # it comes off, unwillingly
+    track.save("stamp.wav")
+
+
+def sold():
+    """A pen scratches, a till rings, and gold teeth fall into a hand one by one."""
+    track = Track(3.0)
+    for index in range(7):
+        track.add(index * 0.055, noise(0.05, 0.03, 2 + index % 3), 0.16 + 0.05 * (index % 2))
+    track.add(0.46, drop(180, 80, 0.2, 0.06), 0.7)
+    for at, names in ((0.48, ["E5", "B5"]), (0.6, ["A5", "E6"])):
+        for name in names:
+            track.add(at, bell(note(name), 1.0, 0.35), 0.35)
+    melody = [("G4", 0.78), ("C5", 0.92), ("E5", 1.06), ("G5", 1.2), ("E5", 1.42), ("C6", 1.56)]
+    for name, at in melody:
+        track.add(at, pulse(note(name), 0.26, 0.25, 0.16), 0.42)
+        track.add(at, bell(note(name) * 2, 0.35, 0.18), 0.18)
+    for name, at in (("C3", 0.78), ("G2", 1.2), ("C3", 1.56)):
+        track.add(at, pulse(note(name), 0.5, 0.5, 0.3), 0.4)
+    track.chord(1.56, ["E4", "G4", "C5"], 1.2, 0.2, 0.5)
+    for index, step in enumerate([0, 7, 4, 12, 9, 16, 12, 19]):  # clink
+        track.add(1.7 + index * 0.11, bell(note("C6") * 2 ** (step / 12), 0.3, 0.09), 0.2)
+    track.save("mine-sold.wav")
+
+
 if __name__ == "__main__":
     fanfare()
     reveal()
     jackpot()
+    stamp()
+    sold()

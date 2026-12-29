@@ -6,10 +6,10 @@ import { loadGame } from "../helpers/loadGame.js";
 
 const { UPGRADES, createEconomy, effectOf, priceOf, buyUpgrade, bankHaul, nextPayment, payMortgage, settlePayment, PAYMENT_EVERY, STARTING_MORTGAGE } = loadGame();
 
-test("each level costs 15 percent more than the last", () => {
-  const { basePrice } = UPGRADES.power;
+test("prices grow by a fixed factor with every level", () => {
+  const { basePrice, growth } = UPGRADES.power;
   assert.equal(priceOf("power", 0), basePrice);
-  assert.equal(priceOf("power", 20), Math.ceil(basePrice * 1.15 ** 20));
+  assert.equal(priceOf("power", 20), Math.ceil(basePrice * growth ** 20));
 });
 
 test("levels 10, 25 and 50 double the effect of digging power", () => {
@@ -111,5 +111,5 @@ test("money paid ahead counts towards the bills to come", () => {
     settlePayment(economy);
   }
   assert.equal(economy.money, 100 - bill - 10, "nothing more is taken for a bill that was paid");
-  assert.equal(nextPayment(economy), bill * 3 - 10);
+  assert.equal(nextPayment(economy), bill * 5 - 10);
 });

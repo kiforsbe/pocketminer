@@ -50,7 +50,7 @@
   const CARD = Object.freeze({ width: 104, height: 137, gap: 2 }); // a name, a picture of 96 and a price tag
   const LEDGER = Object.freeze({ height: 64, side: 14 }); // side: its frame and some air
   const PAY = Object.freeze({ next: 108, all: 136, height: 28, gap: 8 });
-  const EXIT = Object.freeze({ skills: 150, leave: 130, height: 38, gap: 6 }); // the way on gets the rest
+  const EXIT = Object.freeze({ skills: 150, perks: 82, leave: 130, height: 38, gap: 6 }); // the way on gets the rest
   const SHOP_FOOT = 12; // the counter's edge below the lowest buttons
 
   // The shopkeeper stands on the left. On the right are two shelves of five goods, with
@@ -89,61 +89,77 @@
     const pay = { y: ledger.y + (LEDGER.height - PAY.height) / 2, height: PAY.height, disabled: economy.money < 1 };
     const payAllX = left + inside - LEDGER.side - PAY.all;
     const exit = { y: layout.exits, height: EXIT.height };
-    const digX = left + EXIT.skills + EXIT.leave + EXIT.gap * 2;
+    const perks = economy.minesSold > 0 ? EXIT.perks + EXIT.gap : 0; // room for one more button
+    const leaveX = left + EXIT.skills + EXIT.gap + perks;
+    const digX = leaveX + EXIT.leave + EXIT.gap;
     return [
       ...shopCards(economy, layout),
       economy.mortgage > 0 && bill > 0 && { id: "payNext", label: `Pay ${formatMoney(Math.min(bill, economy.money || bill))}`, x: payAllX - PAY.gap - PAY.next, width: PAY.next, ...pay },
       economy.mortgage > 0 && { id: "payAll", label: "Pay all I have", x: payAllX, width: PAY.all, ...pay },
       canSell(economy) && { id: "toAgent", label: "Sell the mine", important: true, x: payAllX, width: PAY.all, ...pay, disabled: false },
       { id: "toSkills", label: "Special skills", important: economy.teeth > 0, x: left, width: EXIT.skills, ...exit },
-      { id: "toTitle", label: "Call it a day", x: left + EXIT.skills + EXIT.gap, width: EXIT.leave, ...exit },
+      perks > 0 && { id: "toPerks", label: "Perks", x: left + EXIT.skills + EXIT.gap, width: EXIT.perks, ...exit },
+      { id: "toTitle", label: "Call it a day", x: leaveX, width: EXIT.leave, ...exit },
       { id: "nextShift", label: "Go dig!", important: true, x: digX, width: left + inside - digX, ...exit },
     ].filter(Boolean);
   }
 
-  // --- Selling the mine: plain positions, the screens may move them -----------------
+  // --- Selling the mine ---------------------------------------------------------------
 
-  const ROW_GAP = 8;
+  const OFFER_GAP = 6;
+  const PRICE = Object.freeze({ y: 28, height: 42 }); // what the agent gives, above his offers
 
-  // Buttons next to each other in the middle of the picture, with their top at y.
-  function row(buttons, width, y, { buttonWidth, buttonHeight = 30 }) {
-    const left = Math.round((width - buttons.length * (buttonWidth + ROW_GAP) + ROW_GAP) / 2);
-    return buttons.map((button, index) => ({ ...button, x: left + index * (buttonWidth + ROW_GAP), y, width: buttonWidth, height: buttonHeight }));
+  // The Bailiff's and the agent's office have the same parts as the shop: whoever speaks on
+  // the left, the rest on the right, the ways out below.
+  function estateLayout(width, height) {
+    const { left, inside, exits, keeper, header } = shopLayout(width, height);
+    const top = PRICE.y + PRICE.height + 8;
+    return { left, inside, exits, keeper, header, price: PRICE, cards: { y: top, height: exits - 8 - top, width: Math.floor((inside - OFFER_GAP * 2) / 3) } };
   }
 
-  const BOTTOM_ROW = 38; // from the lower edge to the top of the last buttons
+  // Two buttons beside each other over the whole width of the right side.
+  function pairOfExits([first, second], { left, inside, exits }) {
+    const wide = Math.floor((inside - EXIT.gap) / 2);
+    const place = { y: exits, height: EXIT.height };
+    return [{ ...first, x: left, width: wide, ...place }, { ...second, x: left + wide + EXIT.gap, width: inside - wide - EXIT.gap, ...place }];
+  }
 
-  const clearedItems = (_, width, height) => row([
-    { id: "toAgent", label: "See the agent", important: true }, { id: "toShop", label: "Keep digging" },
-  ], width, height - BOTTOM_ROW, { buttonWidth: 190 });
+  const clearedItems = (_, width, height) => pairOfExits([
+    { id: "toAgent", label: "See the agent", important: true }, { id: "toShop", label: "Keep digging here" },
+  ], estateLayout(width, height));
 
-  const OFFER_CARD = { buttonWidth: 194, buttonHeight: 170 };
+  const STAY_WIDTH = 260;
 
   // The three mines for sale, or the question whether he is sure. The way back comes
   // first there, so a button pressed twice does not sell the mine.
   function agentItems({ offers, chosenOffer }, width, height) {
+    const layout = estateLayout(width, height);
     if (chosenOffer !== null) {
-      return row([{ id: "unsign", label: "Let me think" }, { id: "sign", label: "Sign here", important: true }], width, height - BOTTOM_ROW, { buttonWidth: 190 });
+      return pairOfExits([{ id: "unsign", label: "Let me think" }, { id: "sign", label: "Sign here", important: true }], layout);
     }
-    const top = height - BOTTOM_ROW - 14 - OFFER_CARD.buttonHeight;
+    const { left, inside, exits, cards } = layout;
     return [
-      ...row((offers ?? []).map((offer, index) => ({ id: `offer:${index}`, label: offer.name, offer })), width, top, OFFER_CARD),
-      ...row([{ id: "toShop", label: "Keep my mine" }], width, height - BOTTOM_ROW, { buttonWidth: 190 }),
+      ...(offers ?? []).map((offer, index) => ({ id: `offer:${index}`, label: offer.name, offer, x: left + index * (cards.width + OFFER_GAP), y: cards.y, width: cards.width, height: cards.height })),
+      { id: "toShop", label: "No thanks, I like my hole", x: left + Math.round((inside - STAY_WIDTH) / 2), y: exits, width: STAY_WIDTH, height: EXIT.height },
     ];
   }
 
-  const PERK_CARD = { buttonWidth: 194, buttonHeight: 92 };
+  const PERK_CARD = Object.freeze({ width: 121, height: 312, gap: 5 });
 
-  // Two rows of three perks, with the ways out below them.
+  // One card for every perk, like the big skills, with the ways out below them.
   function perkItems({ economy }, width, height) {
-    const cards = Object.keys(PERKS).map((id) => ({
-      id: `perk:${id}`, perk: id, label: PERKS[id].label, disabled: isPerkMaxed(economy, id) || economy.teeth < perkPriceOf(id, economy.perkLevels[id]),
-    }));
-    const lower = height - BOTTOM_ROW - 14 - PERK_CARD.buttonHeight;
+    const ids = Object.keys(PERKS);
+    const total = ids.length * (PERK_CARD.width + PERK_CARD.gap) - PERK_CARD.gap;
+    const left = Math.round((width - total) / 2);
+    const top = Math.round((height - PERK_CARD.height) / 2) + 6;
+    const bottom = { y: top + PERK_CARD.height + 9, height: 36 };
     return [
-      ...row(cards.slice(0, 3), width, lower - ROW_GAP - PERK_CARD.buttonHeight, PERK_CARD),
-      ...row(cards.slice(3), width, lower, PERK_CARD),
-      ...row([{ id: "toShop", label: "To the shop" }, { id: "nextShift", label: "Go dig!", important: true }], width, height - BOTTOM_ROW, { buttonWidth: 190 }),
+      ...ids.map((id, index) => ({
+        id: `perk:${id}`, perk: id, disabled: isPerkMaxed(economy, id) || economy.teeth < perkPriceOf(id, economy.perkLevels[id]),
+        x: left + index * (PERK_CARD.width + PERK_CARD.gap), y: top, width: PERK_CARD.width, height: PERK_CARD.height,
+      })),
+      { id: "toShop", label: "To the shop", x: left, width: 220, ...bottom },
+      { id: "nextShift", label: "Go dig!", important: true, x: left + total - 220, width: 220, ...bottom },
     ];
   }
 
@@ -231,5 +247,5 @@
 
   const menuItems = (session, width, height) => MENUS[session.screen]?.(session, width, height) ?? [];
 
-  Object.assign(PocketMiner, { menuItems, prizeCards, shopLayout });
+  Object.assign(PocketMiner, { estateLayout, menuItems, prizeCards, shopLayout });
 })();

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { loadGame } from "../helpers/loadGame.js";
 
-loadGame({ skip: ["src/main.js", ...["font", "panels", "chest", "relics", "skills", "hud", "map", "screens"].map((name) => `src/render/ui/${name}.js`)] });
+loadGame({ skip: ["src/main.js", ...["font", "panels", "chest", "relics", "skills", "hud", "map", "talking", "estate", "screens"].map((name) => `src/render/ui/${name}.js`)] });
 const { EDGE_PERIOD, layerCoverage, oreLook, quarterShape } = globalThis.PocketMiner;
 
 const NONE = { up: false, down: false, left: false, right: false };

@@ -47,7 +47,12 @@ test("paying the last of the mortgage in the shop shows 'cleared' at once, and o
   session.sounds = [];
   chooseInMenu(session, "payAll");
   assert.equal(session.screen, "cleared");
-  assert.ok(session.sounds.includes("stamp"));
+  const heard = [];
+  for (let time = 0; time < 2; time += STEP) {
+    step(session);
+    heard.push(...session.sounds);
+  }
+  assert.deepEqual(heard, ["stamp"], "once, when the stamp comes down");
   assert.deepEqual([...ids(session)].sort(), ["toAgent", "toShop"]);
   step(session, { menu: { back: true } });
   assert.equal(session.screen, "shop");

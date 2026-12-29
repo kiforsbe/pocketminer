@@ -6,7 +6,7 @@
 // A skill is unlocked once with gold teeth, the rare currency that only bosses and
 // golden chests give, or an estate agent. After that money raises its level, like any upgrade in the shop.
 (() => {
-  const PRICE_GROWTH = 1.75; // steeper than ordinary upgrades: each level is felt
+  const PRICE_GROWTH = 2.2; // steeper than ordinary upgrades: each level is felt
 
   // teeth: price to unlock. basePrice: euros from level 1 to 2 in the first mine. recharge: seconds until it
   // can be used again. effect(level) starts at level 1; show turns it into words.

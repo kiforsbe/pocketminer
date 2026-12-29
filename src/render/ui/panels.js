@@ -65,6 +65,21 @@
     box(context, COLOURS.metalLight, x + middle + 1, y + middle + 1, 1, 1);
   }
 
+  // Cream paper with a shadow and a torn lower edge.
+  function drawPaper(context, { x, y, width, height }) {
+    box(context, "rgba(0, 0, 0, 0.45)", x + 5, y + 5, width, height);
+    box(context, COLOURS.ink, x - 1, y - 1, width + 2, height + 1);
+    box(context, COLOURS.paper, x, y, width, height);
+    box(context, "#fff6d8", x, y, width, 2);
+    box(context, COLOURS.paperDark, x + width - 2, y, 2, height);
+    for (let dx = 0; dx + 6 <= width; dx += 8) {
+      box(context, COLOURS.ink, x + dx - 1, y + height, 8, 3);
+      box(context, COLOURS.ink, x + dx + 1, y + height + 3, 4, 2);
+      box(context, COLOURS.paper, x + dx, y + height, 6, 2);
+      box(context, COLOURS.paper, x + dx + 2, y + height + 2, 2, 2);
+    }
+  }
+
   const PIECE = 16; // the panel picture is 3x3 pieces of this size
 
   // A wooden frame of any size. The corners stay as they are; the pieces between
@@ -304,7 +319,7 @@
     drawText(context, hint.text, left + 3, y + 4);
   }
 
-  const PAGE_NAMES = Object.freeze({ shop: "Shop", skills: "Skills", relics: "Relics" });
+  const PAGE_NAMES = Object.freeze({ shop: "Shop", skills: "Skills", relics: "Relics", perks: "Perks" });
 
   // Which button turns to the page before and after, at the left and right edge given.
   function drawPageTurns(context, session, device, left, right, y) {
@@ -407,7 +422,7 @@
   }
 
   Object.assign(PocketMiner, {
-    COLOURS, TITLE_STYLE, BUTTON_MARKS, BUBBLE_LINE, BUBBLE_TOP, GOODS_SIZE, HINT_LINE, box, speckle, drawBeam, drawBolt, drawPanel, drawPlate, drawBrackets, drawBar, drawIcon, drawGoods, buttonScale, drawButton,
+    COLOURS, TITLE_STYLE, BUTTON_MARKS, BUBBLE_LINE, BUBBLE_TOP, GOODS_SIZE, HINT_LINE, box, speckle, drawBeam, drawBolt, drawPaper, drawPanel, drawPlate, drawBrackets, drawBar, drawIcon, drawGoods, buttonScale, drawButton,
     drawHint, drawHints, drawPageTurns, hintWidth, hintLines, drawArrow, bubbleHeight, placeBubble, drawBubbleBody, drawSpeechBubble,
   });
 })();

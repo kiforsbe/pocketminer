@@ -29,6 +29,8 @@
   // each reel stops and when the prizes are laid out. tools/audio/make-jingles.py keeps
   // the same time.
   const CHEST_SHOW = Object.freeze({ opens: 0.7, stops: Object.freeze([1.2, 1.7, 2.2]), seconds: 2.7 });
+  // The Bailiff fights his own arm for so many seconds before the stamp comes down.
+  const CLEARED_SHOW = Object.freeze({ stamps: 1.1 });
   const SKIP_AFTER = 0.4; // a button pressed earlier was meant for the pick
   const CHOICE_PAUSE = 0.3; // seconds the prizes lie there before one can be taken
   const FIRST_REPEAT = 0.32;
@@ -111,11 +113,13 @@
     }
   }
 
+  const OLD_LOAN = 15000; // euros of every mortgage before mines could be sold
+
   // Fills in what an older version of the game did not know. Until then there was only
   // one mine, so everything earned was earned in this one.
   function upgradeEconomy(economy, fresh) {
     return {
-      ...fresh, earnedHere: economy.totalEarned, bestDepth: economy.depthRecord ?? 0, ...economy,
+      ...fresh, earnedHere: economy.totalEarned, shiftsHere: economy.shiftsWorked, loan: Math.max(OLD_LOAN, economy.mortgage), bestDepth: economy.depthRecord ?? 0, ...economy,
       levels: { ...fresh.levels, ...economy.levels },
       perkLevels: { ...fresh.perkLevels, ...economy.perkLevels },
       region: Object.hasOwn(REGIONS, economy.region ?? "") ? economy.region : fresh.region,
@@ -159,7 +163,6 @@
     }
     economy.clearedSeen = true;
     save(session);
-    session.sounds.push("stamp");
     show(session, "cleared");
   }
 
@@ -233,6 +236,7 @@
     const depthBefore = economy.depthRecord;
     const sale = bankHaul(economy, shift.result.haul);
     economy.shiftsWorked += 1;
+    economy.shiftsHere += 1;
     economy.depthRecord = Math.max(depthBefore, shift.deepestRow);
     economy.bestDepth = Math.max(economy.bestDepth, economy.depthRecord);
     session.result = { ...shift.result, ...sale, payment: settlePayment(economy), newDepth: economy.depthRecord > depthBefore ? economy.depthRecord : 0 };
@@ -447,6 +451,9 @@
         updateChest(session, menu, mouse);
         break;
       default:
+        if (session.screen === "cleared" && Math.round((session.time - session.shownAt) / STEP) === Math.round(CLEARED_SHOW.stamps / STEP)) {
+          session.sounds.push("stamp");
+        }
         if (BACK[session.screen] && (pause || menu.back)) {
           chooseInMenu(session, BACK[session.screen](session));
         } else if (menu.page && pagesAround(session)) {
@@ -523,5 +530,5 @@
   // The LAYERS entry for a block row, for its name and music.
   const layerAt = (row) => LAYERS.find((layer) => row < layer.toRow);
 
-  Object.assign(PocketMiner, { CHEST_SHOW, pagesAround, DEMO_AFTER_SECONDS, createSession, updateSession, chooseInMenu, layerAt });
+  Object.assign(PocketMiner, { CHEST_SHOW, CLEARED_SHOW, pagesAround, DEMO_AFTER_SECONDS, createSession, updateSession, chooseInMenu, layerAt });
 })();

@@ -6,11 +6,11 @@
 (() => {
   const { ORES } = PocketMiner;
 
-  const STARTING_MORTGAGE = 15000; // euros
+  const STARTING_MORTGAGE = 500000; // euros
   const PAYMENT_EVERY = 5; // shifts
-  const FIRST_PAYMENT = 40; // euros; about one careful first shift
-  const PAYMENT_GROWTH = 3; // each payment asks three times the last
-  const PRICE_GROWTH = 1.15; // the usual growth of incremental games; upgrades may set their own
+  const FIRST_PAYMENT = 60; // euros; about half of an early shift
+  const PAYMENT_GROWTH = 5; // each payment asks five times the last, about as fast as he learns to earn
+  const PRICE_GROWTH = 1.4; // steep, because the next layer pays eight times as much; upgrades may set their own
   const MILESTONES = [10, 25, 50]; // levels that double an effect, so there is always a next goal
   const VALUE_PER_GRADE = 50; // how much more ore, and the loan, are worth in each next mine
   // Upgrades get dearer faster than ore, to make up for what the perks gain with every sale.
@@ -19,7 +19,7 @@
   const PRICE_PER_GRADE = 84;
   // From the second mine on upgrades are cheaper by this factor: he knows the shop by now.
   // It is given once and not per mine, or later mines would be over in no time.
-  const REGULAR_CUSTOMER = 0.4;
+  const REGULAR_CUSTOMER = 0.33;
   const BELONGINGS = ["lamp", "trousers"]; // what the Bailiff takes, in this order
 
   const doublings = (level) => 2 ** MILESTONES.filter((milestone) => level >= milestone).length;
@@ -36,16 +36,16 @@
   // bag = nuggets, value = price factor, boots = pixels per second, jump = pixels,
   // time = seconds, lift = index into LIFT_STOPS.
   const UPGRADES = Object.freeze({
-    power: { label: "Pick power", joke: "Hit it. But more.", basePrice: 8, effect: (level) => 10 * (1 + level * 0.25) * doublings(level), show: (value) => `${Math.round(value)} per swing` },
+    power: { label: "Pick power", joke: "Hit it. But more.", basePrice: 12, growth: 1.35, effect: (level) => 10 * (1 + level * 0.25) * doublings(level), show: (value) => `${Math.round(value)} per swing` },
     speed: { label: "Swing speed", joke: "Coffee, mostly.", basePrice: 14, maxLevel: 40, effect: (level) => 3 * (1 + level * 0.06), show: (value) => `${value.toFixed(1)} swings a second` },
     bag: { label: "Bag size", joke: "Deeper pockets, literally.", basePrice: 6, effect: (level) => Math.round((24 + level * 5) * doublings(level)), show: (value) => `${value} nuggets` },
-    value: { label: "Haggling", joke: "Sigh loudly at every offer.", basePrice: 25, effect: (level) => (1 + level * 0.1) * doublings(level), show: (value) => `${value.toFixed(1)} times ore price` },
+    value: { label: "Haggling", joke: "Sigh loudly at every offer.", basePrice: 40, growth: 1.35, effect: (level) => (1 + level * 0.1) * doublings(level), show: (value) => `${value.toFixed(1)} times ore price` },
     boots: { label: "Boots", joke: "Now with both soles.", basePrice: 15, maxLevel: 20, effect: (level) => 92 * (1 + level * 0.04), show: (value) => `${Math.round((value / 92) * 100)}% speed` },
-    ladders: { label: "Ladders", joke: "The real career ladder.", basePrice: 10, maxLevel: 30, effect: (level) => 12 + level * 3, show: (value) => `${value} pieces a shift` },
+    ladders: { label: "Ladders", joke: "The real career ladder.", basePrice: 20, maxLevel: 30, effect: (level) => 12 + level * 3, show: (value) => `${value} pieces a shift` },
     jump: { label: "Knees", joke: "Previous owner: a goat.", basePrice: 30, growth: 1.5, maxLevel: 10, effect: (level) => 22 + level * 3.6, show: (value) => (value < 35 ? `${Math.round((value / 32) * 100)}% of a block` : `jumps ${(value / 32).toFixed(1)} blocks`) },
     gloves: { label: "Climbing gloves", joke: "Walls hate him.", basePrice: 600, maxLevel: 1, effect: (level) => level, show: (value) => (value ? "wall jumps" : "no wall jumps") },
     time: { label: "Shift length", joke: "Unpaid overtime, but yours.", basePrice: 20, maxLevel: 20, effect: (level) => 60 + level * 3, show: (value) => `${value} seconds` },
-    lift: { label: "Lift depth", joke: "Going down?", basePrice: 60, growth: 3.4, maxLevel: 8, effect: (level) => level, show: (value) => `stop ${value + 1}` },
+    lift: { label: "Lift depth", joke: "Going down?", basePrice: 250, growth: 6.5, maxLevel: 8, effect: (level) => level, show: (value) => `stop ${value + 1}` },
   });
 
   // A new game. New fields need a value here: saves from before they existed get it
@@ -77,6 +77,8 @@
       clearedSeen: false, // whether the "cleared" screen was shown for this mine
       forgiven: false, // whether the lawyer has been used in this mine
       minesSold: 0,
+      mineName: "", // what the agent called this mine; the first one has no name
+      shiftsHere: 0, // shifts worked in this mine
       regionsOwned: ["grassland"], // so the agent can offer something new
       perkLevels: { biceps: 0, charm: 0, luggage: 0, lift: 0, tube: 0, lawyer: 0 }, // bought with teeth, see PERKS in estate.js
     };

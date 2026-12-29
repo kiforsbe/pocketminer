@@ -1,0 +1,13 @@
+# Result: assets/sprites/perks.png 1 to 3 (source/perks-1.png)
+# Image 1: source/shop-goods-a.png
+# Model: gpt-6.3-astra
+# Afterwards: make-perks.py
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image with THREE separate funny item emblems for a game in one row, all equally large, wide equal gaps between them, nothing touching.
+Image 1: PIXEL DENSITY AND STYLE REFERENCE from the same game. Match its thin near-black outlines, rich colours, shading and block size. Do not draw these subjects.
+Primary request, left to right: 1 a flexed bare muscular arm with a huge round biceps, orange-peach skin, short rolled-up red sleeve at the shoulder, a small dark tattoo of a pickaxe on the biceps; 2 a very broad charming grin: big white teeth between red lips, one gold tooth in the middle, a curled brown moustache above it and a white four-pointed sparkle star at the gold tooth; 3 a bulging old brown leather suitcase with brass corners and straps, a pickaxe handle and one striped blue-and-white sock sticking out of it, two plain round travel stickers in blue and red.
+Bold, comic, instantly readable silhouettes. Each object fills a square of 62 by 62 blocks on a perfectly even square pixel grid (one block is about 10 image pixels). Outlines one block thick. Three to five shades per material, clean clusters, light from the top left, no stray specks. About 28 flat colours in total. Sparkles and wind are solid flat blocks with hard edges, close to their object.
+Constraints: no anti-aliasing, no blur, no glow, no letters or digits, no shadow on the ground.
+Background: flat solid magenta #FF00FF everywhere, so no pink or magenta in the objects.

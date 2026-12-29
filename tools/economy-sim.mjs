@@ -23,7 +23,11 @@ const MOST_SHIFTS = 150;
 const USEFUL = ["power", "speed", "bag", "value", "time", "boots", "ladders"];
 const LIFT_IS_WORTH = 6; // a stop of the lift is as good as something this many times cheaper
 const DIG_SECONDS = 4; // he goes deeper only if a block there takes no longer than this
-const DEAR = 0.05; // an upgrade that costs more than this part of the mortgage is dear
+const DEAR = 0.08; // an upgrade that costs more than this part of the mortgage is dear
+const SKILL_IS_WORTH = 0.5; // a level of a big skill is as good as an upgrade at this part of its price
+// The relics the AI gets something out of, best first. It never jumps on purpose, already
+// knows where chests are, and is home before the Bailiff comes.
+const RELICS_BY_TASTE = ["kevin", "matches", "echo", "cat", "sneeze", "espresso", "magnet", "clock", "canary", "slippers", "springs", "moustache"];
 const PERKS_BY_TASTE = ["biceps", "charm", "luggage", "tube", "lift", "lawyer"]; // decides between equal prices
 
 function playShift(mine, economy, seed) {
@@ -31,8 +35,24 @@ function playShift(mine, economy, seed) {
   const pilot = P.createAutopilot();
   while (!shift.over) {
     P.updateShift(shift, P.autopilotControls(pilot, shift));
+    if (shift.choice) {
+      P.takeChestPrize(shift, shift.choice.all ? "all" : bestPrize(shift));
+    }
   }
   return { ...shift.result, depth: shift.deepestRow };
+}
+
+// Which of the three things in a golden chest he takes: a fusion before anything, then a
+// relic whose partner he has, then what he likes best.
+function bestPrize({ choice, economy }) {
+  const worth = ({ fusion, relic }) => {
+    if (fusion) {
+      return 100;
+    }
+    return relic ? RELICS_BY_TASTE.length - RELICS_BY_TASTE.indexOf(relic) + (P.relicLevel(economy, P.partnerOf(relic)) || P.relicLevel(economy, relic) ? 4 : 0) : 6;
+  };
+  const worths = choice.options.map(worth);
+  return worths.indexOf(Math.max(...worths));
 }
 
 // Whether his pick is good enough for the rock at the next stop of the lift.
@@ -42,38 +62,58 @@ function canDigDeeper({ mine, economy }) {
   return (toughness * 4) / (P.digPower(economy) * P.effectOf("speed", economy.levels.speed)) <= DIG_SECONDS;
 }
 
-// What he wants next: the cheapest useful upgrade, where the lift counts for more. After a
-// shift without any ore he stops saving and takes what he can pay.
+// What he wants next, as { price, weight, buy }: the cheapest useful upgrade or level of a
+// skill, where the lift counts for more. After a shift without any ore he stops saving and
+// takes what he can pay.
 function nextWish(game) {
   const { economy, desperate } = game;
-  const wishes = USEFUL.map((id) => ({ id, weight: P.upgradePrice(economy, id) }));
+  const upgrade = (id, worth = 1) => ({ price: P.upgradePrice(economy, id), weight: P.upgradePrice(economy, id) / worth, buy: () => P.buyUpgrade(economy, id) });
+  const wishes = USEFUL.filter((id) => !P.isMaxed(economy, id)).map((id) => upgrade(id));
   if (!P.isMaxed(economy, "lift") && canDigDeeper(game)) {
-    wishes.push({ id: "lift", weight: P.upgradePrice(economy, "lift") / LIFT_IS_WORTH });
+    wishes.push(upgrade("lift", LIFT_IS_WORTH));
   }
-  const possible = wishes.filter(({ id }) => !P.isMaxed(economy, id)).sort((a, b) => a.weight - b.weight);
-  const affordable = possible.find(({ id }) => P.upgradePrice(economy, id) <= economy.money);
-  return ((desperate && affordable) || possible[0]).id;
+  for (const id of Object.keys(economy.skills)) {
+    const price = P.skillPrice(economy, id)?.money;
+    if (price) {
+      wishes.push({ price, weight: price / SKILL_IS_WORTH, buy: () => P.buySkill(economy, id) });
+    }
+  }
+  wishes.sort((a, b) => a.weight - b.weight);
+  return (desperate && wishes.find(({ price }) => price <= economy.money)) || wishes[0];
+}
+
+// Every skill he does not have yet, the cheapest first.
+function unlockSkills(economy) {
+  for (const id of Object.keys(P.SKILLS).filter((each) => !P.hasSkill(economy, each)).sort((a, b) => P.SKILLS[a].teeth - P.SKILLS[b].teeth)) {
+    if (!P.buySkill(economy, id)) {
+      return;
+    }
+  }
 }
 
 // Buys what he wants and saves for it when he has to. Once that is dear, everything goes
-// to the bank.
+// to the bank. Returns how many things he bought.
 function shop(game) {
   const { economy } = game;
+  unlockSkills(economy);
+  let bought = 0;
   for (;;) {
-    const id = nextWish(game);
-    const dear = P.upgradePrice(economy, id) > economy.mortgage * DEAR;
+    const { price, buy } = nextWish(game);
+    const dear = price > economy.mortgage * DEAR;
     if (dear || economy.money >= economy.mortgage) {
       P.payMortgage(economy, economy.money);
-      return;
+      return bought;
     }
-    if (!P.buyUpgrade(economy, id)) {
-      return;
+    if (!buy()) {
+      return bought;
     }
+    bought += 1;
   }
 }
 
-// Always the cheapest perk he can pay.
-function spendPerks(economy) {
+// The missing skills first, then always the cheapest perk he can pay.
+function spendTeeth(economy) {
+  unlockSkills(economy);
   const price = (id) => P.perkPriceOf(id, economy.perkLevels[id]);
   for (;;) {
     const [id] = PERKS_BY_TASTE.filter((each) => !P.isPerkMaxed(economy, each)).sort((a, b) => price(a) - price(b));
@@ -86,7 +126,9 @@ function spendPerks(economy) {
 // Plays one mine until the mortgage is paid. Returns what the table shows.
 function playMine(economy, mine, seed) {
   const incomes = [];
-  let late = 0;
+  const purchases = [];
+  const layerAt = []; // the shift in which he first reached each layer
+  let [late, missed] = [0, 0];
   while (economy.mortgage > 0 && incomes.length < MOST_SHIFTS) {
     mine.liftStop = economy.levels.lift;
     mine.applyLiftStop();
@@ -96,11 +138,17 @@ function playMine(economy, mine, seed) {
     economy.shiftsWorked += 1;
     economy.depthRecord = Math.max(economy.depthRecord, depth);
     economy.bestDepth = Math.max(economy.bestDepth, depth);
-    P.settlePayment(economy);
-    shop({ economy, mine, desperate: incomes.at(-1) === 0 });
+    for (let layer = P.layerIndexAtRow(depth); layer >= 0 && !layerAt[layer]; layer -= 1) {
+      layerAt[layer] = incomes.length;
+    }
+    missed += P.settlePayment(economy).missed ? 1 : 0;
+    purchases.push(shop({ economy, mine, desperate: incomes.at(-1) === 0 }));
   }
-  const { twist, grade, depthRecord, levels } = economy;
-  return { mine: grade + 1, twist, shifts: incomes.length, late, depth: depthRecord, power: levels.power, lift: levels.lift };
+  const { twist, grade, depthRecord, levels, relics, fusions, skills } = economy;
+  return {
+    mine: grade + 1, twist, shifts: incomes.length, late, missed, depth: depthRecord, power: levels.power, lift: levels.lift, incomes, purchases, layerAt,
+    relics: Object.keys(relics).length, fusions: Object.keys(fusions).length, skills: Object.values(skills).join("/"),
+  };
 }
 
 // Plays `mines` mines in a row. Returns one row per mine.
@@ -117,7 +165,7 @@ export function playMines({ mines, seed, twist = null }) {
     const [first] = P.mineOffers(economy, mine.seed);
     const offer = twist ? { ...first, twist, mortgage: P.mortgageFor(first.grade, twist) } : first;
     Object.assign(row, P.signDeal(economy, offer));
-    spendPerks(economy);
+    spendTeeth(economy);
     row.bought = Object.entries(economy.perkLevels).map(([, level]) => level).join("/");
     mine = new P.Mine({ ...offer, liftStop: economy.levels.lift });
   }

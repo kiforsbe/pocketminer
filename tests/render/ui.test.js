@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { loadGame } from "../helpers/loadGame.js";
 
 const {
-  BUTTON_MARKS, SKILLS, aboutUpgrade, billWords, buttonScale, createEconomy, keeperBubbleRoom, keeperPose, measureKeeperBubble,
+  BUTTON_MARKS, SKILLS, aboutUpgrade, billWords, buttonScale, createEconomy, bubbleRoom, keeperPose, measureTalkBubble,
   LAYERS, MAP_COLOURS, Mine, ORES, UPGRADES, chooseInMenu, countedMoney, createSession, formatClock, formatFullMoney, formatMoney, fullMapLayout, hasLetter, haulValue, hintLines, hudHints,
   keeperWords, liftPointer, mapMark, menuItems, miniMapView, nextMilestone, paymentLines, placeBubble, saidLines, shopLayout, smoothInk, textHeight, textWidth, upgradeFacts, wrapText,
 } = loadGame();
@@ -144,7 +144,7 @@ test("labels and upgrade texts fit on their buttons and cards", () => {
       assert.ok(textWidth(item.label, { bold: true, scale: buttonScale(item) }) <= item.width - 8, item.label);
     }
     const layout = shopLayout(width, height);
-    const { top, bottom } = keeperBubbleRoom(layout, height);
+    const { top, bottom } = bubbleRoom(layout.header, height);
     const bubbleWidth = layout.keeper.width - 16;
     for (const [id, { label, maxLevel = 60 }] of Object.entries(UPGRADES)) {
       assert.ok(textWidth(label) <= layout.cardWidth, label);
@@ -155,7 +155,7 @@ test("labels and upgrade texts fit on their buttons and cards", () => {
         assert.equal(facts.length, level === UPGRADES[id].maxLevel ? 1 : 2);
         const about = aboutUpgrade(looking);
         assert.ok(textWidth(about.level) <= bubbleWidth - 8, about.level);
-        const bubble = measureKeeperBubble({ words: keeperWords(looking), facts, about }, bubbleWidth);
+        const bubble = measureTalkBubble({ words: keeperWords(looking), facts, about }, bubbleWidth);
         assert.ok(top + bubble.height <= bottom, `the bubble about ${label} ${level} covers his hat at ${height}`);
       }
     }
@@ -219,7 +219,7 @@ test("milestones are found in the numbers, and only real ones", () => {
 test("the shopkeeper says how much is missing", () => {
   const session = newSession();
   session.selected = "buy:power";
-  session.economy.money = 3;
+  session.economy.money = UPGRADES.power.basePrice - 5;
   assert.match(keeperWords(session), /You are 5€ short/);
   session.economy.money = 300;
   assert.equal(keeperWords(session), UPGRADES.power.joke);

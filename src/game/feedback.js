@@ -28,6 +28,8 @@
     fanfare: sfx("chest-fanfare", 0.55),
     reveal: sfx("chest-reveal", 0.55),
     jackpot: sfx("chest-jackpot", 0.6),
+    stamp: sfx("stamp", 0.6),
+    sold: sfx("mine-sold", 0.55),
   });
 
   const MUSIC = Object.freeze({ title: "Pocket Miner Theme", options: "Pocket Miner Theme", demo: "Pocket Miner Theme 2", result: "Pickaxe_Waltz", skills: "Underground_Hearth", shop: "Underground_Hearth", cleared: "Underground_Hearth", agent: "Pickaxe_Waltz", perks: "Underground_Hearth" });
@@ -40,6 +42,10 @@
   const SCALE = Object.freeze([0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]);
   const STREAK_SECONDS = 1.1;
   const semitones = (steps) => 2 ** (steps / 12);
+  // Who speaks on which screen: his voice in speech.js, and the function that knows his words.
+  const TALKERS = Object.freeze({
+    shop: { voice: "mole", words: "keeperWords" }, agent: { voice: "agent", words: "agentWords" }, cleared: { voice: "bailiff", words: "bailiffWords" },
+  });
   const NEAR_BAILIFF = 260; // his heartbeat is felt from this far
 
   function createFeedback(audio) {
@@ -49,7 +55,7 @@
     let trackShift = null; // the shift that tune belongs to
     let inNewLayer = 0;
     let untilHeartbeat = 0;
-    let spokenAbout = null; // the shop button the shopkeeper last talked about
+    let spokenAbout = null; // the button somebody last talked about
 
     // Small changes in pitch keep the hundredth hit from sounding like the first.
     const varied = (spread = 0.12) => 1 - spread + Math.random() * spread * 2;
@@ -77,6 +83,7 @@
           shake(0.5, 0.5, 160);
         }
       },
+      tube: () => audio.play("jump", { rate: 1.9 + Math.random() * 0.3, volume: 0.7 }), // fffwip
       deliver: () => audio.play("orePop", { rate: varied(0.2) + 0.3, volume: 0.6 }),
       ladder: () => audio.play("miningHitSoft", { rate: 1.6 + Math.random() * 0.2, volume: 0.7 }),
       creditLadder: () => audio.play("cashRegister", { rate: 0.8, volume: 0.5 }),
@@ -178,8 +185,8 @@
       chestSkip: () => audio.stop("fanfare"),
       reveal: () => audio.play("reveal"),
       jackpot: () => audio.play("jackpot"),
-      stamp: () => audio.play("blockBreak", { rate: 0.6 }), // the Bailiff's rubber stamp comes down
-      sold: () => audio.play("chest"),
+      stamp: () => audio.play("stamp"),
+      sold: () => audio.play("sold"),
       refuse: () => audio.play("miningHitSoft", { rate: 0.6 }),
     };
 
@@ -198,16 +205,18 @@
       }
     }
 
-    // The shopkeeper mumbles about whatever is chosen. He starts over when the selection
-    // moves, but not after every purchase, or holding the button would make him stutter.
-    function letShopkeeperTalk(session) {
-      const about = session.screen === "shop" ? session.selected : null;
+    // The mole, the agent and the Bailiff mumble about whatever is chosen. They start over when
+    // the selection moves, but not after every purchase, or holding the button would make
+    // them stutter.
+    function letThemTalk(session) {
+      const talker = TALKERS[session.screen];
+      const about = talker && session.selected ? `${session.screen} ${session.selected}` : null;
       if (about === spokenAbout) {
         return;
       }
       spokenAbout = about;
       if (about) {
-        audio.speak(speechPlan(PocketMiner.keeperWords(session))); // his lines live with the shop screen, which loads later
+        audio.speak(speechPlan(PocketMiner[talker.words](session), talker.voice)); // the lines live with the screens, which load later
       } else {
         audio.hush();
       }
@@ -256,7 +265,7 @@
         if (session.screen === "shift") {
           heartbeat(session.shift, shake, seconds);
         }
-        letShopkeeperTalk(session);
+        letThemTalk(session);
         chooseMusic(session, seconds);
       },
     };

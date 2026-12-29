@@ -12,7 +12,7 @@ const {
 } = loadGame();
 
 // An economy that has paid for its mine and may sell it.
-function readyToSell({ earned = 40000, depth = 60 } = {}) {
+function readyToSell({ earned = 1e6, depth = 60 } = {}) {
   const economy = createEconomy();
   bankHaul(economy, { coal: earned });
   economy.depthRecord = depth;
@@ -62,7 +62,7 @@ test("selling takes the money and the levels, and keeps teeth, perks, records an
   assert.equal(economy.teeth, 3 + teethFor(price));
   assert.deepEqual([economy.skills, economy.chosenSkill, economy.perkLevels.charm], [{ flop: 1, pick: 1 }, "flop", 2]);
   assert.deepEqual([economy.relics, economy.fusions], [{}, {}]);
-  assert.equal(economy.totalEarned, 40000);
+  assert.equal(economy.totalEarned, 1e6);
   assert.equal(economy.bestDepth, 60);
   assert.equal(economy.shiftsWorked, 20);
 });
@@ -77,7 +77,7 @@ test("nothing can be sold twice", () => {
 });
 
 test("earning more and digging deeper raise the price, and teeth follow its square root", () => {
-  assert.ok(salePrice(readyToSell({ earned: 80000 })) > salePrice(readyToSell()));
+  assert.ok(salePrice(readyToSell({ earned: 2e6 })) > salePrice(readyToSell()));
   assert.ok(salePrice(readyToSell({ depth: 120 })) > salePrice(readyToSell()));
   assert.equal(teethFor(0), 1);
   for (const price of [1e6, 3e9]) {
@@ -150,8 +150,7 @@ test("bills, ladders on credit and upgrades cost more in a better mine", () => {
   const first = createEconomy();
   const second = readyToSell();
   signDeal(second, offerWith(second, { twist: "ordinary", mortgage: STARTING_MORTGAGE * 50 }));
-  assert.equal(nextPayment(first), 40);
-  assert.equal(nextPayment(second), 40 * 50);
+  assert.equal(nextPayment(second), nextPayment(first) * 50);
   assert.equal(chargeLadder(first), 2);
   assert.equal(chargeLadder(second), 2 * 50);
   assert.equal(upgradePrice(first, "power"), priceOf("power", 0));

@@ -13,6 +13,9 @@
   // sizes and layouts of the plain ones below.
   const regionPictures = Object.fromEntries(REGIONS_WITH_ART.flatMap((region) => REGION_PICTURES.map((name) => [`${name}:${region}`, `assets/tiles/${region}/${name}.png`])));
 
+  // The name of a picture in a region. Pictures without versions of their own keep it.
+  const regional = (name, region) => (REGIONS_WITH_ART.includes(region) && REGION_PICTURES.includes(name) ? `${name}:${region}` : name);
+
   const PICTURES = Object.freeze({
     // Characters. Cells are read left to right, then top to bottom.
     minerWalk: "assets/sprites/miner-walk.png", // 3x2 cells of 32x40, frame 2 also stands still
@@ -55,6 +58,7 @@
     shopkeeperBig: "assets/sprites/shopkeeper-big.png", // 2x4 cells of 160x144: mouth closed, open; rows smiling, nose twitch, eyes open, hand up
     agent: "assets/sprites/agent-big.png", // 2x4 cells of 240x216 like the shopkeeper: mouth closed, open; rows smiling, winking, looking at you, coins in his eyes
     bailiffStamp: "assets/sprites/bailiff-stamp-big.png", // 3x1 cells of 240x216: stamp raised, coming down, pressed
+    perks: "assets/sprites/perks.png", // 6x1 cells of 80x80 in the order of PERKS
     perkIcons: "assets/sprites/perk-icons.png", // 7x1 cells of 24x24: the six perks in the order of PERKS, then a perk itself
     nuggets: "assets/sprites/nuggets.png", // 8 ores across, 4 looks down, cells of 12x12
     icons: "assets/sprites/icons.png", // 11x1 cells of 24x24: the ten upgrades in shop order, then a coin
@@ -98,5 +102,5 @@
     };
   }
 
-  Object.assign(PocketMiner, { PICTURES, createArt });
+  Object.assign(PocketMiner, { PICTURES, createArt, regional });
 })();
