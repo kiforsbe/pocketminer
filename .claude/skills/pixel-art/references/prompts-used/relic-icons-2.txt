@@ -1,0 +1,14 @@
+# Result: assets/sprites/relic-icons.png 7 to 12 (source/relic-icons-2.png)
+# Image 1: the 11 icons on magenta, enlarged 10 times
+# Image 2: the last six relics side by side
+# Model: gpt-6.3-astra
+# Afterwards: make-relics.py icons
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image with SIX separate tiny game icons in one row, all equally large, wide equal gaps between them.
+Image 1: PIXEL SIZE AND STYLE REFERENCE. Genuine very low-resolution pixel art enlarged: every icon is only 22 blocks wide, each block is ONE pixel. Draw with blocks of exactly this coarseness and this outline style. Do not draw these subjects.
+Image 2: SUBJECTS, in this order; simplify them strongly so they read when tiny.
+Primary request, left to right: 1 black round glasses with a big nose and black moustache; 2 one grey lead slipper with a red pompom on cracked stone; 3 round bottle with yellow-green powder and cork, glass filled with pale blue; 4 red and brass espresso machine with gauge and small white cup; 5 cute cream grub with red-and-blue beanie cap and yellow propeller; 6 golden pocket watch with a loose coil spring jumping out.
+Every icon is 22 by 22 large square blocks, no more: bold simple shapes. One-block near-black outline. About 16 flat colours. No half blocks, no anti-aliasing, no text, no shadow.
+Background: flat solid magenta #FF00FF everywhere, so no pink or magenta in the icons.

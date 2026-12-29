@@ -1,0 +1,12 @@
+# Result: assets/tiles/tree.png, pine.png, bush.png
+# Image 1: a crop of concept-mine in real pixels, enlarged 8 times
+# Model: gpt-6.3-astra
+# Afterwards: snap-figures.py --colours 24, then make-props.py
+# Outcome: Second try with a finer reference: used.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands, do not edit files, do not use the CLI fallback. Then just say done.
+Asset type: One image containing three separate game scenery pictures in one row, wide spacing, nothing touches its neighbour.
+Image 1: PIXEL-SIZE, STYLE AND COLOUR REFERENCE. Genuine pixel art enlarged: every block is ONE pixel. Draw the leaves with SMALL blocks like these, much detail, many small leaf clusters.
+Primary request: 1. a tall round leafy tree with a brown trunk, 60 small pixels wide and 90 tall, many clusters of leaves in four greens. 2. a tall slim pine tree, 46 pixels wide and 92 tall, many layers of needles in dark blue-green. 3. a low leafy bush with a few white flowers, 44 pixels wide and 24 tall. The whole image is about 200 pixels wide, so every block is small, about 1/200 of the image width.
+Constraints: 16-bit console pixel art, about 16 flat colours, dark outline, light from the top left, each block one single flat colour, no half blocks, no thin lines, no anti-aliasing, no blur, no glow, no text, no shadow on the ground, no motion lines, no dust.
+Background: solid flat magenta #FF00FF everywhere around and between the pictures, no guide lines.

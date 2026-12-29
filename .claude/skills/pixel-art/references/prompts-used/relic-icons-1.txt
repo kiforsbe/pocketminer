@@ -1,0 +1,14 @@
+# Result: assets/sprites/relic-icons.png 1 to 6 (source/relic-icons-1.png)
+# Image 1: the 11 icons on magenta, enlarged 10 times
+# Image 2: the first six relics side by side
+# Model: gpt-6.3-astra
+# Afterwards: make-relics.py icons
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image with SIX separate tiny game icons in one row, all equally large, wide equal gaps between them.
+Image 1: PIXEL SIZE AND STYLE REFERENCE. Genuine very low-resolution pixel art enlarged: every icon is only 22 blocks wide, each block is ONE pixel. Draw with blocks of exactly this coarseness and this outline style. Do not draw these subjects.
+Image 2: SUBJECTS, in this order; simplify them strongly so they read when tiny.
+Primary request, left to right: 1 scared yellow canary in a brass birdcage; 2 red-and-cream matchbox with big matches, one burning; 3 red horseshoe magnet with a smiling orange fruit on it; 4 silver tuning fork with wooden handle, diagonal, two pale-blue sound arcs; 5 one brown boot on a steel coil spring; 6 golden lucky cat with one paw raised and red collar.
+Every icon is 22 by 22 large square blocks, no more: bold simple shapes. One-block near-black outline. About 16 flat colours. No half blocks, no anti-aliasing, no text, no shadow.
+Background: flat solid magenta #FF00FF everywhere, so no pink or magenta in the icons.

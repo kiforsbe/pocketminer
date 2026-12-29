@@ -1,0 +1,12 @@
+# Result: assets/sprites/grub.png
+# Image 1: tools/art/pixel-reference.png
+# Model: gpt-6.3-astra
+# Afterwards: import-sheet.mjs, 4x1 cells of 48x32
+# Outcome: Real transparency worked here.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands, do not edit files, do not use the CLI fallback. Then just say done.
+Asset type: One image containing a sprite sheet for a game, 4 frames in one row, read left to right.
+Image 1: PIXEL-SIZE REFERENCE ONLY. Genuine low-resolution pixel art enlarged: every block is ONE pixel. Draw with blocks of exactly this coarseness and this outline style. Do not draw the miner.
+Primary request: a looping 4-frame crawl of an ore grub, side view, facing right: fat cream-coloured grub with five body segments, round smiling head, two short red antennae, stubby red feet, gold showing in its full cheek. About 28 pixels wide and 18 pixels tall. Frames: 1 stretched long and low, 2 middle of the body arching up, 3 bunched short and tall, 4 stretching forward again. Head and face identical in every frame, feet on the same ground line, equal spacing between frames.
+Constraints: about 12 flat colours, each block one single flat colour, no half blocks, no anti-aliasing, no text, no shadow.
+Background: genuinely transparent PNG background with a real alpha channel. Not a checkerboard, not white, not a colour.

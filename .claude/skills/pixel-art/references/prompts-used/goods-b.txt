@@ -1,0 +1,15 @@
+# Result: assets/sprites/goods.png 6 to 10 (source/shop-goods-b.png)
+# Image 1: as goods-a
+# Image 2: as goods-a
+# Model: gpt-6.3-astra
+# Afterwards: goods() in make-shop.py
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image with FIVE separate item sprites for a game shop in one row, all equally large, wide equal gaps between them.
+Image 1: SUBJECT REFERENCE. Redraw the five items of its BOTTOM row, same subjects and colours, but in much finer pixel art with twice as many pixels in each direction, with more shape and detail.
+Image 2: PIXEL DENSITY AND STYLE REFERENCE. Genuine 16-bit pixel art enlarged. Match its shading, thin outlines and detail. Do not draw its characters.
+Primary request, left to right: 1 a short sturdy wooden ladder with four rungs, rope-bound joints, seen almost from the front; 2 the head of a grumpy old white billy goat with big ridged curled horns, long ears and a beard; 3 a pair of blue climbing gloves standing with fingers up, stitched leather palms and strapped cuffs; 4 a brass alarm clock with two bells, hammer, little feet and a cream dial with hands; 5 a wooden and iron mine lift cage with a barred door, hanging on a big iron hook with a short chain.
+Each item fills a square of 46 by 46 blocks on a perfectly even square pixel grid. All stand on the same ground line. Outlines are one block thick and near-black. Three to five shades per material, clean clusters, light from the top left. About 28 flat colours in total. 
+Constraints: no anti-aliasing, no blur, no glow, no text and no digits, no shadow on the ground.
+Background: flat solid magenta #FF00FF everywhere.

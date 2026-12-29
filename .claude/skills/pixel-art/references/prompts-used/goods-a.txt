@@ -1,0 +1,15 @@
+# Result: assets/sprites/goods.png 1 to 5 (source/shop-goods-a.png)
+# Image 1: the ten icons on magenta, enlarged 10 times
+# Image 2: props from title-pixel, enlarged 4 times
+# Model: gpt-6.3-astra
+# Afterwards: goods() in make-shop.py
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image with FIVE separate item sprites for a game shop in one row, all equally large, wide equal gaps between them.
+Image 1: SUBJECT REFERENCE. Redraw the five items of its TOP row, same subjects and colours, but in much finer pixel art with twice as many pixels in each direction, with more shape and detail.
+Image 2: PIXEL DENSITY AND STYLE REFERENCE. Genuine 16-bit pixel art enlarged. Match its shading, thin outlines and detail. Do not draw its characters.
+Primary request, left to right: 1 a miner's pickaxe, upright and slightly diagonal, steel head with bright edge, wooden handle with leather grip; 2 a blue enamel mug of coffee with a chip and a thick curl of pale steam; 3 a stuffed brown leather backpack with bedroll on top, buckles, straps and pockets; 4 a small heap and stack of gold coins with a white speech bubble above it that shows one bold red percent sign; 5 a pair of brown leather boots with white feathered wings on the ankles.
+Each item fills a square of 46 by 46 blocks on a perfectly even square pixel grid. All stand on the same ground line. Outlines are one block thick and near-black. Three to five shades per material, clean clusters, light from the top left. About 28 flat colours in total. The steam is made of solid pale blocks.
+Constraints: no anti-aliasing, no blur, no glow, no text except the percent sign, no shadow on the ground.
+Background: flat solid magenta #FF00FF everywhere.

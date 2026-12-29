@@ -1,0 +1,14 @@
+# Result: assets/sprites/skill-icons.png, tooth.png (source/icons-small.png)
+# Image 1: the 11 icons on magenta, enlarged 10 times
+# Image 2: the picture of skills.txt
+# Model: gpt-6.3-astra
+# Afterwards: make-skills.py emblems
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image with SIX separate tiny game icons in one row, all equally large, wide equal gaps between them.
+Image 1: PIXEL SIZE AND STYLE REFERENCE. Genuine very low-resolution pixel art enlarged: every icon is only 22 blocks wide, each block is ONE pixel. Draw with blocks of exactly this coarseness and this outline style. Do not draw these subjects.
+Image 2: SUBJECTS for icons 1 to 5; simplify them strongly.
+Primary request, left to right: 1 the miner with red helmet belly-flopping, arms spread, over a cracked grey rock; 2 a clenched fist flying right with orange-yellow flames behind; 3 a big pickaxe with steel head, gold fitting and red gem, diagonal; 4 a red and brass megaphone pointing right with two pale-blue sound arcs; 5 a yellow hand drill pointing right with a big steel spiral bit; 6 one shiny GOLD TOOTH, a molar with two roots, bright highlight at the top left.
+Every icon is 22 by 22 large square blocks, no more: bold simple shapes, readable when tiny. One-block near-black outline. About 16 flat colours. No half blocks, no anti-aliasing, no text, no shadow.
+Background: flat solid magenta #FF00FF everywhere.

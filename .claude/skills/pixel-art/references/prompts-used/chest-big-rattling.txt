@@ -1,0 +1,9 @@
+# Result: assets/sprites/chest-big.png frame 2 (source/big-chest-1.png)
+# Image 1: the picture of chest-big-closed.txt
+# Model: gpt-6.3-astra
+# Afterwards: make-relics.py chest; below the rim every frame is frame 1
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once, as an EDIT of Image 1. Do not run shell commands or edit files.
+Image 1: a finished pixel-art golden treasure chest. Return the same picture, same size, same position, same flat magenta #FF00FF background. The lower box from the thick rim downwards, with the ruby lock, scrollwork and lion paws, stays exactly the same, pixel for pixel. ONE change: the chest is bulging and rattling: the lid is lifted a little, about 45 image pixels, slightly crooked and swollen as if something pushes from inside, and through the narrow gap between lid and rim shines dazzling white-yellow light along the whole width. The ruby lock stays on the box.
+Nothing may reach higher than 170 image pixels from the upper edge of the picture, nor further left or right than the chest's rim. Light is made of solid flat blocks in white, pale yellow and gold with hard edges, no glow outside it. Same small pixel blocks, same gold colours and shading, thin near-black outlines, no anti-aliasing, no text.

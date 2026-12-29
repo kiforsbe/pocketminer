@@ -1,0 +1,10 @@
+# Result: no game file
+# Image 1: the picture of concept-mine.txt
+# Image 2: the title picture of that time (old assets/title.png)
+# Model: gpt-6.3-astra
+# Afterwards: none
+# Outcome: Mood picture for the desert region.
+---
+Use the built-in image_gen tool exactly once to create ONE image from this spec. Do not run shell commands, do not edit files, do not use the CLI fallback. After it is created just say done.
+Landscape 16:9 in-game screenshot of the same side-view 2D mining game, strictly side-on orthographic, zoomed out further than the reference: terrain of small square tiles about 1/40 of the screen width, miner about 2 tiles tall. DESERT biome. Hot turquoise-to-orange banded sky, dunes, cacti and the wooden lift tower on the surface. Below: loose golden dune sand that visibly POURS in streams into a tunnel the miner has just opened; under it firm orange sandstone in clean strata; under that buried ruins with a carved stone tomb door, pillars and a sealed treasure chamber holding amber and opal; at the bottom scorched dark red rock with heat glow. A big friendly-menacing sandworm swims through the sand layer, stopped by the sandstone. The miner runs from the pouring sand. Same minimal pixel HUD: coin icon with a number top left, timer top centre, three helmet icons top right. No other text. Coin 1240, timer 0:31.
+STYLE (apply to every image): the FIRST attached image is the approved game screenshot and the second is the title art; both are STYLE REFERENCES ONLY, match the first one closely (palette, outlines, charm, and the hero: round-faced cheerful miner, red helmet with headlamp, red shirt, blue overalls). Genuine 2D pixel art, "16-bit as fondly remembered". Coarse, clearly visible square pixels on one single uniform grid, as if drawn at 640x360 and enlarged with nearest-neighbour. Every object uses the same pixel size. Restricted palette of about 40 rich colours, hard edges, dark coloured outlines, hue-shifted shadows, light falling off in stepped bands or dithering. No smooth gradients, no blur, no anti-aliasing, no painterly texture, no 3D, no mixed pixel sizes, no watermark, no words unless listed.

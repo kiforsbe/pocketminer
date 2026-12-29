@@ -1,0 +1,9 @@
+# Result: his open eyes (source/big-agent-look.png)
+# Image 1: the picture of agent-big.txt
+# Model: gpt-6.3-astra
+# Afterwards: make-people.py pastes only that part
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once, as an EDIT of Image 1. Do not run shell commands or edit files.
+Image 1: a finished pixel-art game character. Return exactly the same picture, same size, same position, same pixels, same flat magenta #FF00FF background, with ONE change: both eyes are wide open and alert, looking straight at the viewer: big white eyes with round dark pupils in the middle with a small white glint, eyebrows raised a little. The eyes stay at the same places.
+Same small pixel blocks, same colours and shading, thin near-black outlines, no anti-aliasing, no text. Everything else does not change at all.

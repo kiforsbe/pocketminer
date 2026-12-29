@@ -1,0 +1,13 @@
+# Result: none; a crop is the reference of chest-big-closed.txt
+# Image 1: props from title-pixel, enlarged 4 times
+# Model: gpt-6.3-astra
+# Afterwards: none
+# Outcome: Pretty, but about 44 blocks wide instead of 28. The small chests are drawn by chest() in make-shop.py.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image with FOUR separate treasure chest game sprites in one row, wide equal gaps between them.
+Image 1: STYLE REFERENCE ONLY, genuine 16-bit pixel art enlarged. Match its rich orange wood, gold, dark outline and light from the top left. Do not draw its characters.
+Primary request, left to right: 1 a chunky wooden treasure chest, closed, rounded lid, dark iron bands and corner plates, big bright brass lock; 2 the same wooden chest with the lid open behind, warm yellow glow and gold coins heaped inside; 3 an ornate GOLDEN chest, closed, gold plates with darker engraved trim, a large red ruby on the lock; 4 the same golden chest open, brilliant pale glow, gems and gold inside.
+Each chest is seen straight from the front, slightly from above. Closed chests are 28 blocks wide and 20 blocks high. Open chests have exactly the same body and are 28 blocks wide and 24 high. All four stand on the same ground line.
+Genuine very low-resolution pixel art: large, perfectly even square blocks, each closed chest only 28 blocks wide. One-block near-black outline. About 16 flat colours, bold simple shapes that read when tiny. No anti-aliasing, no text, no shadow on the ground, no sparkles or rays outside the chest.
+Background: flat solid magenta #FF00FF everywhere.

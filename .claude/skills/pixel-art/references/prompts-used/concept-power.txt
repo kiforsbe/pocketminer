@@ -1,0 +1,10 @@
+# Result: no game file
+# Image 1: the picture of concept-mine.txt
+# Image 2: the title picture of that time (old assets/title.png)
+# Model: gpt-6.3-astra
+# Afterwards: none
+# Outcome: Mood picture for the late game.
+---
+Use the built-in image_gen tool exactly once to create ONE image from this spec. Do not run shell commands, do not edit files, do not use the CLI fallback. After it is created just say done.
+Landscape 16:9 in-game screenshot of the same side-view 2D mining game, strictly side-on orthographic, zoomed out further than the reference: terrain of small square tiles about 1/40 of the screen width, miner about 2 tiles tall. LATE GAME POWER. Wide zoomed-out view of the deep ABYSS layer: dark basalt, lava lake, giant purple gem geode, glowing magma cracks. The miner, wearing glowing sapphire power gauntlets and drill gear, charges right at tremendous speed through solid rock like a rocket, leaving a long perfectly straight tunnel three tiles high behind, with an explosion of rock chunks, rubies, sapphires and gold flying, blue speed streaks and shockwave ring all drawn as chunky pixels. A lava worm recoils in surprise. Same minimal pixel HUD: coin icon with a number top left, timer top centre, three helmet icons top right. No other text. Coin 48200, timer 1:12.
+STYLE (apply to every image): the FIRST attached image is the approved game screenshot and the second is the title art; both are STYLE REFERENCES ONLY, match the first one closely (palette, outlines, charm, and the hero: round-faced cheerful miner, red helmet with headlamp, red shirt, blue overalls). Genuine 2D pixel art, "16-bit as fondly remembered". Coarse, clearly visible square pixels on one single uniform grid, as if drawn at 640x360 and enlarged with nearest-neighbour. Every object uses the same pixel size. Restricted palette of about 40 rich colours, hard edges, dark coloured outlines, hue-shifted shadows, light falling off in stepped bands or dithering. No smooth gradients, no blur, no anti-aliasing, no painterly texture, no 3D, no mixed pixel sizes, no watermark, no words unless listed.

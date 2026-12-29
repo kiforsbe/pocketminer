@@ -1,0 +1,10 @@
+# Result: assets/sprites/bailiff.png (figure 6, cut out by hand and reduced to 56 high)
+# Image 1: the picture of concept-mine.txt
+# Image 2: the title picture of that time (old assets/title.png)
+# Model: gpt-6.3-astra
+# Afterwards: one-off crop, no script kept
+# Outcome: Line-up of eight characters. Also the character reference for miner-poses-rejected.txt.
+---
+Use the built-in image_gen tool exactly once to create ONE image from this spec. Do not run shell commands, do not edit files, do not use the CLI fallback. After it is created just say done.
+Landscape 16:9 pixel art character line-up sheet on one flat plain dark navy background, evenly spaced in two rows of four, all at the same pixel scale, side view, facing right, no text, no labels, no scenery: 1 the cheerful miner with red helmet and pickaxe; 2 a fat cream-coloured ore grub with gold in its cheeks; 3 a mischievous purple magpie bat carrying a gold nugget; 4 a burly miner mole with claws and tiny hard hat dragging a treasure chest; 5 a segmented lava worm with glowing orange cracks; 6 The Bailiff, tall thin stern ghostly debt collector with black bowler hat, long coat, monocle and briefcase; 7 Dolly, a fluffy white sheep with a round black bomb with a lit fuse strapped to her back, blissfully unaware; 8 a spiky green spore frog.
+STYLE (apply to every image): the FIRST attached image is the approved game screenshot and the second is the title art; both are STYLE REFERENCES ONLY, match the first one closely (palette, outlines, charm, and the hero: round-faced cheerful miner, red helmet with headlamp, red shirt, blue overalls). Genuine 2D pixel art, "16-bit as fondly remembered". Coarse, clearly visible square pixels on one single uniform grid, as if drawn at 640x360 and enlarged with nearest-neighbour. Every object uses the same pixel size. Restricted palette of about 40 rich colours, hard edges, dark coloured outlines, hue-shifted shadows, light falling off in stepped bands or dithering. No smooth gradients, no blur, no anti-aliasing, no painterly texture, no 3D, no mixed pixel sizes, no watermark, no words unless listed.

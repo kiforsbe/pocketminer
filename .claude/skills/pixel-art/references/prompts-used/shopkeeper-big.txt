@@ -1,0 +1,15 @@
+# Result: assets/sprites/shopkeeper-big.png (source/shop-keeper.png)
+# Image 1: one small shopkeeper cell on magenta, enlarged 14 times
+# Image 2: the stall from title-pixel, enlarged 6 times
+# Model: gpt-6.3-astra
+# Afterwards: snapped() and shopkeeper() in make-shop.py
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one single character sprite for a game shop counter, waist up.
+Image 1: CHARACTER, POSE AND FRAMING REFERENCE. Redraw exactly this mole shopkeeper: same pose, same silhouette, same proportions and same colours, but in much finer pixel art with twice as many pixels in each direction.
+Image 2: PIXEL DENSITY AND STYLE REFERENCE. Genuine 16-bit pixel art enlarged; the same mole stands in the stall. Match this rich shading, thin outlines and fine detail. Do not draw the stall.
+Primary request: friendly old mole, brown fur, brass goggles resting on a leather cap, big white moustache and eyebrows, large pink nose pointing right, friendly closed squinting smiling eyes, MOUTH CLOSED, cream shirt with rolled sleeves, red dungarees with brass buttons, his left arm resting low at the picture's left, his other hand raised in a friendly wave at the right, open palm with separate fingers.
+He is about 120 blocks wide and 108 blocks high on a perfectly even square pixel grid. Outlines are one block thick, near-black brown. Three to five shades per material with clean clusters: fur tufts, strands in the moustache, stitching on cap and dungarees, glints in the goggles. The body is cut off flat at the bottom by a straight horizontal edge.
+Constraints: about 28 flat colours, no anti-aliasing, no blur, no text, no shadow, nothing else in the picture. Keep clear space all round except below.
+Background: flat solid magenta #FF00FF everywhere.

@@ -1,0 +1,14 @@
+# Result: assets/ui/lantern-big.png (source/shop-lantern.png)
+# Image 1: the small lantern on magenta, enlarged 24 times
+# Image 2: the stall from title-pixel, enlarged 6 times
+# Model: gpt-6.3-astra
+# Afterwards: lantern() in make-shop.py, which adds the chain
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one single hanging miner's lantern sprite for a game, WITHOUT any chain above it: it ends at the top in a small iron ring.
+Image 1: SUBJECT, SHAPE AND COLOUR REFERENCE. Redraw this lantern in much finer pixel art with twice as many pixels in each direction.
+Image 2: PIXEL DENSITY AND STYLE REFERENCE, genuine 16-bit pixel art enlarged; the same kind of lantern hangs in it. Match its shading, thin outlines and detail. Do not draw the stall.
+Primary request: seen straight from the front, symmetrical, dark iron cap and base with rivets and small highlights, iron cage bars, warm yellow glass with a bright pale flame in the middle.
+The lantern is 26 blocks wide and 44 blocks high on a perfectly even square pixel grid, filling most of the picture. One-block near-black outline. About 20 flat colours, no anti-aliasing, no glow or halo outside the glass, no text, no shadow.
+Background: flat solid magenta #FF00FF everywhere.

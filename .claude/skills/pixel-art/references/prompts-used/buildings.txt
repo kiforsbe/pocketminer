@@ -1,0 +1,14 @@
+# Result: assets/tiles/hut.png; the iron wheel in headframe.png (source/hut.png, headframe.png)
+# Image 1: tools/art/pixel-reference.png
+# Image 2: the picture of concept-mine.txt, in real pixels
+# Model: gpt-6.3-astra
+# Afterwards: snap-figures.py, then headframe() in make-props.py; the lift is drawn by make-tiles.py
+# Outcome: The hut and the wheel were used. Tower and lift are drawn by script, because they must fit the 64 px shaft exactly.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands, do not edit files, do not use the CLI fallback. Then just say done.
+Asset type: One image containing three separate game props in one row, wide spacing, nothing touches its neighbour.
+Image 1: PIXEL-SIZE REFERENCE ONLY. Genuine low-resolution pixel art enlarged: every block is ONE pixel. Draw with blocks of exactly this coarseness and this outline style. Do not draw the miner.
+Image 2: STYLE AND COLOUR REFERENCE for the wood, bolts and light.
+Primary request: 1. a mine headframe, front view, perfectly symmetrical, about 124 pixels wide and 110 tall: wooden tower of stout orange-brown beams with iron bolts, two outer slanted legs and two upright posts, WIDE OPEN gap 64 pixels wide in the middle between the posts right down to the ground, cross beams high up, a big spoked iron winding wheel at the top. 2. a miner's small wooden shop hut, front view, about 92 pixels wide and 78 tall: crooked roof of planks, a chimney, a door, a warm lit window, a blank hanging sign. 3. a lift cage, front view, 62 pixels wide and 62 tall, square: thin iron-bound wooden corner posts, flat roof with an iron hook in the top middle, plank floor, completely EMPTY open middle showing only the magenta background.
+Constraints: 16-bit console pixel art, about 16 flat colours, dark outline, light from the top left, each block one single flat colour, no half blocks, no thin lines, no anti-aliasing, no blur, no glow, no text, no shadow on the ground, no motion lines, no dust.
+Background: solid flat magenta #FF00FF everywhere around and between the pictures, no guide lines.

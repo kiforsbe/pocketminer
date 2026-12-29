@@ -1,0 +1,15 @@
+# Result: assets/sprites/bailiff-stamp.png (source/bailiff-stamp-0..2.png)
+# Image 1: the small shopkeeper sheet, enlarged 9 times
+# Image 2: the Bailiff sprite, enlarged 16 times
+# Model: gpt-6.3-astra
+# Afterwards: snap-figures.py --colours 24, then bailiff_stamp() in make-props.py
+# Outcome: Two references, one for block size and one for the character: used.
+---
+Use the built-in image_gen tool exactly once to create ONE image from this spec. Do not run shell commands, do not edit files.
+Image 1: PIXEL-SIZE, BUST-SIZE AND SHADING REFERENCE: a mole shopkeeper, drawn twice. His bust is 66 blocks wide and 54 tall. The new figure must use blocks of exactly this coarseness or even smaller: FINE blocks, many of them. Do NOT draw the mole.
+Image 2: CHARACTER AND COLOUR REFERENCE: the Bailiff, a turquoise ghost with a dark purple-grey bowler hat, orange-gold monocle, black angry eyebrow, dark purple coat with orange-brown fur lapels, white cravat, golden waistcoat buttons.
+Primary request: the SAME Bailiff as a large detailed bust sitting behind a wooden desk, turned three-quarters to the right. The whole figure with desk is 74 blocks wide and 68 blocks tall; the head alone is about 26 blocks wide. Turquoise face, furious and humiliated: clenched square white teeth, monocle, furrowed brow, a sweat drop. A thick brown desk top runs along the bottom, with one cream sheet of paper with brown writing lines lying on it at the right. His fist at the right side of the picture holds a BIG rubber stamp with a round wooden handle and a red rubber plate, above the paper. The other hand leans on the desk.
+Draw the SAME picture three times side by side in one row; everything identical in every block except the stamp arm: 1 stamp raised high beside his hat, 2 stamp half way down at chest height, 3 stamp pressed flat on the paper.
+
+Style: genuine 16-bit low-resolution pixel art, enlarged. Every block is ONE pixel, all blocks exactly the same size and square, on one even grid. Dark one-block outline, light from the top left, flat colours, one flat colour per block, no half blocks, no anti-aliasing, no gradients, no text, no shadow on the ground.
+Background: one completely flat magenta #FF00FF, nothing else. Never use magenta or pink-purple in the figures themselves. Keep a wide empty gap between figures and at the picture's edges.

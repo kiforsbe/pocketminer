@@ -1,0 +1,9 @@
+# Result: coins in his eyes and the raised hand (source/big-agent-coins.png)
+# Image 1: the picture of agent-big.txt
+# Model: gpt-6.3-astra
+# Afterwards: make-people.py pastes only that part
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once, as an EDIT of Image 1. Do not run shell commands or edit files.
+Image 1: a finished pixel-art game character. Return exactly the same picture, same size, same position, same pixels, same flat magenta #FF00FF background, with ONE change: both eyes are wide open and each pupil is a big round shiny GOLD COIN, eyebrows raised high; and his open hand at the right with its cuff and sleeve is raised about 50 image pixels higher, still joined to the shoulder.
+Same small pixel blocks, same colours and shading, thin near-black outlines, no anti-aliasing, no text. Everything else does not change at all.

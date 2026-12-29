@@ -1,0 +1,14 @@
+# Result: none
+# Image 1: tools/art/pixel-reference.png
+# Image 2: the title picture of that time (old assets/title.png)
+# Model: gpt-6.3-astra
+# Afterwards: none
+# Outcome: Trees and mole came out too coarse: the reference had large blocks. Replaced by the next two.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands, do not edit files, do not use the CLI fallback. Then just say done.
+Asset type: One image containing separate game scenery pictures, wide spacing, nothing touches its neighbour.
+Image 1: PIXEL-SIZE REFERENCE ONLY. Genuine low-resolution pixel art enlarged: every block is ONE pixel. Draw with blocks of exactly this coarseness and this outline style. Do not draw the miner.
+Image 2: STYLE AND COLOUR REFERENCE for leaves, clouds and mountains.
+Primary request: top row: 1. a round leafy tree with a brown trunk, about 60 pixels wide and 88 tall. 2. a dark green pine tree, about 46 wide and 90 tall. 3. a low leafy bush with a few white flowers, about 44 wide and 24 tall. Bottom row: 4. a white puffy cloud with pale blue underside, about 78 wide and 30 tall. 5. a happy fat mole shopkeeper seen from the waist up, facing right, white moustache, round pink nose, brown cap with goggles, cream shirt, dark red apron, about 66 wide and 68 tall, one arm waving, MOUTH OPEN talking.
+Constraints: 16-bit console pixel art, about 16 flat colours, dark outline, light from the top left, each block one single flat colour, no half blocks, no thin lines, no anti-aliasing, no blur, no glow, no text, no shadow on the ground, no motion lines, no dust.
+Background: solid flat magenta #FF00FF everywhere around and between the pictures, no guide lines.

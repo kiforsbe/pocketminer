@@ -1,0 +1,15 @@
+# Result: assets/sprites/agent-big.png (source/big-agent.png)
+# Image 1: the picture of agent-big-first.txt
+# Image 2: fineness reference: Grandma's first two boss cells in real pixels, enlarged 6 times
+# Model: gpt-6.3-astra
+# Afterwards: make-people.py
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one single character sprite for a game shop, waist up, filling the picture.
+Image 1: CHARACTER, POSE, COLOUR AND FRAMING REFERENCE. Redraw exactly this weasel estate agent: same pose, same silhouette, same place in the picture, same half-closed smug eyes and toothy grin with one gold tooth. But draw him in pixel art that is TWICE AS FINE: he is now about 280 blocks wide instead of 154, so every block of the reference is replaced by several smaller ones and there is room for much more detail.
+Image 2: PIXEL FINENESS AND STYLE REFERENCE from the same game, true pixels enlarged. Match these small blocks, thin outlines and small details. Do not draw the grub.
+More detail: fur tufts on cheeks and neck, single shiny strands in the slicked-back hair, lines between the teeth and a glint on the gold tooth, woven checks and seams on the mustard-and-brown jacket, folds in the white shirt, silk pattern and pin on the teal tie, metal clip and printed lines on the clipboard, lines and pads of the open hand.
+Outlines are one or two small blocks thick, near-black. Curves are smooth stair-steps of small blocks. Four to six shades per material, clean clusters, light from the top left, no stray specks. The bottom is cut off flat by a straight horizontal edge.
+Constraints: about 40 flat colours, no anti-aliasing, no blur, no text, no shadow, nothing else in the picture.
+Background: flat solid magenta #FF00FF everywhere.

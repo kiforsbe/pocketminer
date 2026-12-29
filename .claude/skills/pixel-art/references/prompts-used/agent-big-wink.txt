@@ -1,0 +1,9 @@
+# Result: his wink (source/big-agent-wink.png)
+# Image 1: the picture of agent-big.txt
+# Model: gpt-6.3-astra
+# Afterwards: make-people.py pastes only that part
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once, as an EDIT of Image 1. Do not run shell commands or edit files.
+Image 1: a finished pixel-art game character. Return exactly the same picture, same size, same position, same pixels, same flat magenta #FF00FF background, with ONE change: his left eye in the picture (the one near x 570, y 410) is closed in a cheeky wink: a thick black upward-curved line with a little crease, orange-red fur around it, its eyebrow lowered slightly. The other eye stays open as it is.
+Same small pixel blocks, same colours and shading, thin near-black outlines, no anti-aliasing, no text. Everything else does not change at all.

@@ -1,0 +1,12 @@
+# Result: assets/sprites/icons.png, the lamp in ui/lantern.png (source/icon-*.png)
+# Image 1: tools/art/pixel-reference.png
+# Model: gpt-6.3-astra
+# Afterwards: snap-figures.py, then icons() in make-props.py
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands, do not edit files, do not use the CLI fallback. Then just say done.
+Asset type: One image containing game shop icons, 12 icons in a grid of 4 columns x 3 rows, equal spacing, nothing touches its neighbour.
+Image 1: PIXEL-SIZE REFERENCE ONLY. Genuine low-resolution pixel art enlarged: every block is ONE pixel. Draw with blocks of exactly this coarseness and this outline style. Do not draw the miner.
+Primary request: twelve chunky, bright, funny icons, each about 22 by 22 pixels. Row 1: a steel pickaxe with a wooden handle; a steaming mug of coffee; a stuffed brown leather backpack with a red strap; two gold coins with a white speech bubble. Row 2: a pair of brown leather boots with a small white wing; a wooden ladder; a white mountain goat's head with curved horns; a pair of blue climbing gloves. Row 3: a round brass alarm clock; a wooden lift cage hanging from a hook; one big shiny gold coin; a small lit iron lantern.
+Constraints: 16-bit console pixel art, about 16 flat colours, dark outline, light from the top left, each block one single flat colour, no half blocks, no thin lines, no anti-aliasing, no blur, no glow, no text, no shadow on the ground, no motion lines, no dust.
+Background: solid flat magenta #FF00FF everywhere around and between the pictures, no guide lines.

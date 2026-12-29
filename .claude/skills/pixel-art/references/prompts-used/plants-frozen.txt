@@ -1,0 +1,11 @@
+# Result: assets/tiles/frozen/ (source/frozen-*.png)
+# Image 1: as plants-desert
+# Model: gpt-6.3-astra
+# Afterwards: as plants-desert
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once to create ONE image from this spec. Do not run shell commands, do not edit files.
+Image 1: STYLE AND PIXEL-SIZE REFERENCE: finished plants of this game (tree 52 blocks wide and 60 tall, pine 35x62, bush 35x18). Draw with exactly this coarseness, outline, leaf shading and level of detail. Three separate new plants in one row, seen from the side, flat bottoms all on the same ground line, no ground, no soil.  Left to right: 1 a tall snowy fir tree: dark blue-green needles, thick white-blue snow on every branch tier, 37 blocks wide and 62 tall; 2 a broad bare ICY deciduous tree: dark blue-brown trunk, leafless forked branches covered with snow on top and small light-blue icicles hanging below, 50 blocks wide and 58 tall; 3 a low round bush almost covered by a cap of snow, dark green leaves and a few red berries at the bottom, 35 blocks wide and 18 tall.
+
+Style: genuine 16-bit low-resolution pixel art, enlarged. Every block is ONE pixel, all blocks exactly the same size and square, on one even grid. Dark one-block outline, light from the top left, flat colours, one flat colour per block, no half blocks, no anti-aliasing, no gradients, no text, no shadow on the ground.
+Background: one completely flat magenta #FF00FF, nothing else. Never use magenta or pink-purple in the figures themselves. Keep a wide empty gap between figures and at the picture's edges.

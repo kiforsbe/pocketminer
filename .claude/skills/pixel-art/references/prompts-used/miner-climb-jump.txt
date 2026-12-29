@@ -1,0 +1,14 @@
+# Result: assets/sprites/miner-climb.png, miner-jump.png (source/miner-climbjump-0..5.png)
+# Image 1: tools/art/pixel-reference.png
+# Model: gpt-6.3-astra
+# Afterwards: snap-figures.py, then make-miner.py moves every colour to the walk palette
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands, do not edit files, do not use the CLI fallback. Then just say done.
+Asset type: One image containing a sprite sheet for a game, 6 frames in one row, read left to right, equal wide spacing, nothing touches its neighbour.
+Image 1: CHARACTER AND PIXEL-SIZE REFERENCE. Genuine low-resolution pixel art enlarged: every block is ONE pixel. The miner is only about 31 pixels tall. Copy this character exactly (red helmet with lamp, brown hair, red shirt, blue overalls, brown boots) and draw with blocks of the same coarseness.
+Primary request: the same miner in six poses, all the same size.
+Frames 1 to 4: climbing a ladder (do NOT draw the ladder), seen exactly FROM BEHIND: back of the red helmet with no lamp visible, brown hair at the neck, red shirt, crossed blue overall straps, blue trousers, brown boots. Compact, about 30 pixels tall and 18 wide. 1 left hand up high, right hand low, right knee raised. 2 both hands at shoulder height, passing. 3 right hand up high, left hand low, left knee raised. 4 both hands at shoulder height, passing, other leg.
+Frame 5: jumping up, side view facing right, knees tucked, one fist up, happy. Frame 6: falling, side view facing right, both arms up in the air, legs apart, mouth wide open. Frames 5 and 6 are compact, no more than 28 pixels wide and 36 tall.
+Constraints: 16-bit console pixel art, about 16 flat colours, dark outline, light from the top left, each block one single flat colour, no half blocks, no thin lines, no anti-aliasing, no blur, no glow, no text, no shadow on the ground, no motion lines, no dust.
+Background: solid flat magenta #FF00FF everywhere around and between the pictures, no guide lines.

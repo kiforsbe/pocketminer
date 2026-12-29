@@ -1,0 +1,10 @@
+# Result: no game file; a crop of its mole is the reference of shopkeeper-small.txt
+# Image 1: the picture of concept-mine.txt
+# Image 2: the title picture of that time (old assets/title.png)
+# Model: gpt-6.3-astra
+# Afterwards: none
+# Outcome: Where the mole shopkeeper was born.
+---
+Use the built-in image_gen tool exactly once to create ONE image from this spec. Do not run shell commands, do not edit files, do not use the CLI fallback. After it is created just say done.
+Landscape 16:9 screenshot of the in-game STORE screen of the same game, fully pixel art interface on the same single pixel grid. A cosy lantern-lit wooden mine shop seen straight on: a grizzled friendly moustached shopkeeper mole-like old man behind a wooden counter, shelves behind him displaying five digging tools in a row from left to right: wood pick, copper pick, gold pick, ruby drill, sapphire breaker gauntlets, each with a small hanging price tag showing only a number: 12, 60, 900, 4500, 9000. The third one is highlighted by a chunky pixel selection frame and a hand cursor. Bombs in a jar and Dolly the bomb sheep in a pen at the right with a tag 2400. Bottom: a wooden framed dialog panel with the exact words GOLD PICK on the first line and SWINGS TWICE AS FAST on the second, in a bitmap pixel font. Top right a coin icon with 1240. No other text.
+STYLE (apply to every image): the FIRST attached image is the approved game screenshot and the second is the title art; both are STYLE REFERENCES ONLY, match the first one closely (palette, outlines, charm, and the hero: round-faced cheerful miner, red helmet with headlamp, red shirt, blue overalls). Genuine 2D pixel art, "16-bit as fondly remembered". Coarse, clearly visible square pixels on one single uniform grid, as if drawn at 640x360 and enlarged with nearest-neighbour. Every object uses the same pixel size. Restricted palette of about 40 rich colours, hard edges, dark coloured outlines, hue-shifted shadows, light falling off in stepped bands or dithering. No smooth gradients, no blur, no anti-aliasing, no painterly texture, no 3D, no mixed pixel sizes, no watermark, no words unless listed.

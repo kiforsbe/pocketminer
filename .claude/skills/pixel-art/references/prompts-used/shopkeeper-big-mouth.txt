@@ -1,0 +1,8 @@
+# Result: the mouth in shopkeeper-big.png (source/shop-keeper-open.png)
+# Image 1: the picture of shopkeeper-big.txt
+# Model: gpt-6.3-astra
+# Afterwards: only the rectangle of the mouth is pasted
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once, as an EDIT of Image 1. Do not run shell commands or edit files.
+Image 1: a finished pixel-art shopkeeper mole. Return exactly the same picture, same size, same position, same pixels, same flat magenta #FF00FF background, with ONE change: his mouth is now wide open in the middle of a cheerful word. Below the moustache, where the small smile was, there is an open mouth: a rounded dark red-brown opening about 100 image pixels wide and 60 high with a one-block near-black outline, a pink tongue at the bottom and a hint of upper teeth under the moustache; the chin moves down very slightly. Same block size (8 image pixels per block), flat colours, no anti-aliasing. Eyes, nose, moustache, cap, hands and clothes do not change at all.

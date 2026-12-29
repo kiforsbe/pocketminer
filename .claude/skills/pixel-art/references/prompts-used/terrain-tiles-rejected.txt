@@ -1,0 +1,11 @@
+# Result: none
+# Image 1: layout guide of a 47-tile blob set, 8x6 tiles of 16x16
+# Image 2: the picture of concept-mine.txt
+# Model: gpt-6.3-astra
+# Afterwards: none
+# Outcome: Did not import well: the edges of all 47 tiles must match exactly. Rock is drawn by make-tiles.py instead.
+---
+Use the built-in image_gen tool exactly once to create ONE image. Do not run shell commands, do not edit files, do not use the CLI fallback. Then just say done.
+The FIRST attached image is an exact LAYOUT GUIDE for a terrain tile set: a grid of 8 columns x 6 rows of square tiles with no gaps, every tile 16x16 art pixels. Brown = solid earth, magenta = empty cave. The SECOND image shows the art style and the brown topsoil rock to use.
+Repaint the guide as finished pixel art. Keep the canvas shape, every tile position and every brown silhouette EXACTLY where it is in the guide: never move, resize, round off or merge the shapes. Fill all brown areas with one continuous rich brown soil texture of small irregular stones with darker gaps, evenly lit so no tile stands out when repeated, and no large unique features. Wherever brown meets magenta, draw a clean rim just inside the brown: a one-pixel dark outline, then one lighter tan pixel on top edges, plain on side edges, darker on bottom edges.
+Neighbouring brown tiles must join seamlessly. Every art pixel is one crisp square of identical size, exactly 16 across each tile. About 12 colours, no anti-aliasing, no gradients, no grass, no objects, no text, no grid lines. All magenta areas stay solid flat pure magenta (#FF00FF).

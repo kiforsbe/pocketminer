@@ -1,0 +1,9 @@
+# Result: his talking mouth (source/big-agent-open.png)
+# Image 1: the picture of agent-big.txt
+# Model: gpt-6.3-astra
+# Afterwards: make-people.py pastes only that part
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once, as an EDIT of Image 1. Do not run shell commands or edit files.
+Image 1: a finished pixel-art game character. Return exactly the same picture, same size, same position, same pixels, same flat magenta #FF00FF background, with ONE change: his mouth is open in the middle of a word: the upper row of teeth with the gold tooth stays exactly as it is, the lower jaw drops by about 60 image pixels, and between them is a dark red-brown mouth opening with a red tongue. The jaw stays above the shirt collar and the tie knot.
+Same small pixel blocks, same colours and shading, thin near-black outlines, no anti-aliasing, no text. Everything else does not change at all.

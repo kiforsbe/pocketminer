@@ -1,0 +1,13 @@
+# Result: assets/sprites/relics.png 1 to 4 (source/relics-1.png)
+# Image 1: the picture of goods-a.txt
+# Model: gpt-6.3-astra
+# Afterwards: make-relics.py relics
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image with FOUR separate funny magic relics for a game in one row, all equally large, wide equal gaps between them, nothing touching.
+Image 1: PIXEL DENSITY AND STYLE REFERENCE from the same game. Match its thin near-black outlines, rich colours, shading and block size. Do not draw these subjects.
+Primary request, left to right: 1 a terrified yellow canary with huge eyes, sweating, squeezed into a tiny brass birdcage with a ring on top; 2 a worn red-and-cream open box of oversized matches with thick red-headed matches sticking out, one of them lit with a big flame; 3 a big red horseshoe magnet with steel tips, with a cute smiling orange-fruit fridge magnet stuck to it; 4 a pickaxe whose head is a huge silver tuning fork with two prongs, wooden handle, pale-blue sound rings at both sides of the prongs.
+Bold, comic, instantly readable silhouettes. Each object fills a square of 62 by 62 blocks on a perfectly even square pixel grid (one block is about 8 image pixels). Outlines one block thick. Three to five shades per material, clean clusters, light from the top left, no stray specks. About 28 flat colours in total. Steam, sparks, rings and flames are solid flat blocks with hard edges, close to their object.
+Constraints: no anti-aliasing, no blur, no glow, no letters or digits, no shadow on the ground.
+Background: flat solid magenta #FF00FF everywhere, so no pink or magenta in the objects.

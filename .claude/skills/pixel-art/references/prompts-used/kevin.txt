@@ -1,0 +1,13 @@
+# Result: assets/sprites/kevin.png (source/kevin.png)
+# Image 1: the grub sheet on magenta, enlarged 8 times
+# Model: gpt-6.3-astra
+# Afterwards: make-relics.py kevin
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image, a sprite sheet of ONE small flying game creature: 4 frames in one row, wide equal gaps, nothing touching.
+Image 1: SPECIES AND PIXEL SIZE REFERENCE. Genuine very low-resolution pixel art enlarged: every block is ONE pixel. Draw with blocks of exactly this coarseness, this outline and these cream and red colours.
+Primary request: KEVIN, a short chubby cute grub of the same species, no antennae, wearing a red-and-blue beanie cap with a yellow two-bladed propeller on top; three body segments, head at the RIGHT, big round friendly eye, tiny red feet dangling because he is flying. Side view, always facing right. Same size, same body and same head in all frames, all at the same height.
+Frames: 1 flying, propeller blades seen wide (long flat bar); 2 the same, propeller blades seen narrow (short bar), feet swung back; 3 biting: the same, mouth opened enormously wide with little white teeth; 4 happy: the same, eye closed in a joyful arc, big smile.
+Every frame is only 30 by 30 large square blocks, no more. One-block near-black outline. About 14 flat colours. No half blocks, no anti-aliasing, no motion lines, no text, no shadow.
+Background: flat solid magenta #FF00FF everywhere.

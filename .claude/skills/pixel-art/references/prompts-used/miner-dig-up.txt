@@ -1,0 +1,13 @@
+# Result: none directly; assets/sprites/miner-dig-up.png is built by make-miner.py
+# Image 1: tools/art/pixel-reference.png
+# Model: gpt-6.3-astra
+# Afterwards: as miner-dig-side
+# Outcome: As miner-dig-side.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands, do not edit files, do not use the CLI fallback. Then just say done.
+Asset type: One image containing a sprite sheet for a game, 4 frames in one row, read left to right, equal wide spacing, nothing touches its neighbour.
+Image 1: CHARACTER AND PIXEL-SIZE REFERENCE. Genuine low-resolution pixel art enlarged: every block is ONE pixel. The miner is only about 31 pixels tall. Copy this character exactly (red helmet with lamp, brown hair, red shirt, blue overalls, brown boots) and draw with blocks of the same coarseness.
+Primary request: the miner striking the ceiling above him with a pickaxe, side view, facing right, face looking up a little. In every frame the head, helmet, face and body size are identical, feet on the same ground line, big readable poses. He holds the pickaxe with BOTH hands: wooden handle about 16 pixels long, curved steel head about 14 pixels wide, light grey with white highlight.
+Frames: 1 pickaxe held low behind his hip, knees bent. 2 pickaxe swinging up in front of the chest, body straightening. 3 THE HIT: both arms stretched straight up, pick head well above the helmet, standing tall. 4 pickaxe coming down again in front of the face.
+Constraints: 16-bit console pixel art, about 16 flat colours, dark outline, light from the top left, each block one single flat colour, no half blocks, no thin lines, no anti-aliasing, no blur, no glow, no text, no shadow on the ground, no motion lines, no dust.
+Background: solid flat magenta #FF00FF everywhere around and between the pictures, no guide lines.

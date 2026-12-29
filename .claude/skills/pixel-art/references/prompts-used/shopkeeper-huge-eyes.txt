@@ -1,0 +1,9 @@
+# Result: his open eyes (source/big-keeper-look.png)
+# Image 1: the picture of shopkeeper-huge.txt
+# Model: gpt-6.3-astra
+# Afterwards: make-people.py pastes only the eyes
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once, as an EDIT of Image 1. Do not run shell commands or edit files.
+Image 1: a finished pixel-art game character. Return exactly the same picture, same size, same position, same pixels, same flat magenta #FF00FF background, with ONE change: both eyes are open, looking friendly at the viewer: where the closed curved lines were there are upright oval shiny near-black eyes with a cream glint at the top left, about 45 image pixels wide and 70 high for the left one, a bit narrower for the right one next to the nose. Eyebrows stay the same.
+Same small pixel blocks, same colours and shading, thin near-black outlines, no anti-aliasing, no text. Everything else does not change at all.

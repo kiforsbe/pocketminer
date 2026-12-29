@@ -1,0 +1,15 @@
+# Result: tools/art/pixel-reference.png (one walking pose, snapped and enlarged)
+# Image 1: layout guide 6x3 boxes of 24x24 (guide-frames.mjs)
+# Image 2: the picture of concept-cast.txt
+# Model: gpt-6.3-astra
+# Afterwards: grid found with an external tool, one pose cropped
+# Outcome: Too much in one sheet; not used as frames. One pose became the pixel-size reference.
+---
+Use the built-in image_gen tool exactly once to create ONE image. Do not run shell commands, do not edit files, do not use the CLI fallback. Then just say done.
+The FIRST attached image is a LAYOUT GUIDE: 6 columns x 3 rows of boxes on magenta; each box is exactly 24 art pixels wide and 24 art pixels tall. The SECOND image shows the character to draw: the cheerful miner (top left figure of the line-up): red helmet with headlamp, brown hair, red shirt, blue overalls, brown boots. NO backpack here. Same canvas shape and same box layout as the guide, exactly one pose per box.
+Original 16-bit style game sprite sheet, side view, facing RIGHT in every box. Every art pixel is one big crisp square, exactly the size of the guide's small squares. About 20 colours, dark outline, no anti-aliasing.
+CRITICAL FOR ANIMATION: it is the same character model in every box: identical head size, body proportions, colours and total height of 22 art pixels when upright. Feet stand on the bottom edge of the box. The head stays on the same vertical line in the middle of the box, so frames can be flipped through without jumping. Nothing leaves its box or touches another pose.
+Row 1: idle A (standing relaxed, holding pickaxe on shoulder), idle B (same, breathing in, one pixel taller chest), then jump up (knees bent, one arm up), falling (arms up, legs apart), hurt (leaning back, eyes shut), climbing (seen from the side, one arm up on a ladder that is not drawn).
+Row 2: a 6-frame WALK CYCLE to the right, in order: 1 contact, right leg forward and left leg back, heels apart; 2 down, weight on the right leg, knees bent, body one pixel lower; 3 passing, left leg swings past the straight right leg; 4 contact, LEFT leg forward and right leg back; 5 down, weight on the left leg, body one pixel lower; 6 passing, right leg swings past the straight left leg. Arms swing opposite to the legs. The far leg and far arm are a darker shade so the two legs can be told apart.
+Row 3: a 4-frame PICKAXE SWING in order: 1 pickaxe raised behind the head, 2 pickaxe above the head, 3 pickaxe swinging down in front, 4 pickaxe hitting low in front; then the last two boxes EMPTY.
+Solid flat pure magenta (#FF00FF) background everywhere, guide lines removed, no shadows, no dust, no motion lines, no text.

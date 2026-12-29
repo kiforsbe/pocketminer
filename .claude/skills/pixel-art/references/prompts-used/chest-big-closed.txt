@@ -1,0 +1,15 @@
+# Result: assets/sprites/chest-big.png frame 1 (source/big-chest.png)
+# Image 1: the golden chests of chests-not-used.txt
+# Image 2: fineness reference: Grandma's first two boss cells in real pixels, enlarged 6 times
+# Model: gpt-6.3-astra
+# Afterwards: make-relics.py chest
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one single game object, seen closely.
+Image 1: SUBJECT REFERENCE: the golden treasure chest at its LEFT (closed) and right (open). Draw the CLOSED golden chest much larger and with much more detail.
+Image 2: PIXEL FINENESS AND STYLE REFERENCE from the same game, true pixels enlarged. Match these small blocks, thin outlines, rich shading and small details. Do not draw the grub.
+Primary request: a magnificent ornate golden treasure chest, closed, straight from the front, slightly from above, barrel lid with two engraved gold bands, gold plates with darker engraved scrollwork, rivets, corner fittings with little lion paws as feet, a big octagonal red ruby in the lock in the middle of the rim. It stands at the bottom of the picture, exactly in the middle, with much empty space above for the lid to open later: the chest is about 1000 image pixels wide and 640 high, its feet end 30 pixels above the lower edge of the picture.
+The chest is about 140 blocks wide on a perfectly even square pixel grid. Outlines one or two blocks thick, near-black brown. Five shades of gold, clean clusters, light from the top left, no stray specks.
+Constraints: about 32 flat colours, no anti-aliasing, no glow, no rays, no text, no shadow, nothing else in the picture. The picture is nearly square, 1322 by 1190.
+Background: flat solid magenta #FF00FF everywhere.

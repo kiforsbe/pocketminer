@@ -1,0 +1,11 @@
+# Result: assets/tiles/jungle/ (source/jungle-*.png)
+# Image 1: as plants-desert
+# Model: gpt-6.3-astra
+# Afterwards: as plants-desert
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once to create ONE image from this spec. Do not run shell commands, do not edit files.
+Image 1: STYLE AND PIXEL-SIZE REFERENCE: finished plants of this game (tree 52 blocks wide and 60 tall, pine 35x62, bush 35x18). Draw with exactly this coarseness, outline, leaf shading and level of detail. Three separate new plants in one row, seen from the side, flat bottoms all on the same ground line, no ground, no soil.  Left to right: 1 a jungle PALM tree with a curved ringed brown trunk, big arching bright green fronds and three brown coconuts, 52 blocks wide and 60 tall; 2 a GIANT MUSHROOM as tall as a tree: thick cream stem with a skirt, big domed teal-blue cap with pale round spots and glowing yellow gills, two tiny mushrooms at its foot, 40 blocks wide and 58 tall; 3 a low lush bush of big broad pointed leaves, bright and dark green, with one big red hibiscus flower, 35 blocks wide and 18 tall.
+
+Style: genuine 16-bit low-resolution pixel art, enlarged. Every block is ONE pixel, all blocks exactly the same size and square, on one even grid. Dark one-block outline, light from the top left, flat colours, one flat colour per block, no half blocks, no anti-aliasing, no gradients, no text, no shadow on the ground.
+Background: one completely flat magenta #FF00FF, nothing else. Never use magenta or pink-purple in the figures themselves. Keep a wide empty gap between figures and at the picture's edges.

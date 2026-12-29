@@ -1,0 +1,15 @@
+# Result: none; reference of agent-big.txt
+# Image 1: the first small agent cell on magenta, enlarged 14 times
+# Image 2: the picture of shopkeeper-big.txt
+# Model: gpt-6.3-astra
+# Afterwards: none
+# Outcome: A step in between: 154 blocks wide, then drawn again twice as fine.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one single character sprite for a game, waist up.
+Image 1: CHARACTER, POSE AND FRAMING REFERENCE. Redraw exactly this character: same pose, same silhouette, same proportions, same colours, same place in the picture, but in much finer pixel art with twice as many pixels in each direction.
+Image 2: PIXEL DENSITY AND STYLE REFERENCE from the same game. Match this fineness, rich shading, thin outlines and detail. Do not draw this mole.
+Primary request: a slick, smarmy weasel estate agent: orange-red fur with cream muzzle, long snout to the right with dark nose, slicked-back shiny dark-brown pompadour, small round ears, heavy-lidded half-closed smug eyes, very wide toothy grin with one GOLD tooth, MOUTH otherwise closed (teeth together), loud mustard-and-brown checked jacket, white shirt, teal tie with a little diamond, clipboard with paper held under his arm at the left, other hand held out open, palm up, at the right.
+The figure is about 154 blocks wide and 134 blocks high on a perfectly even square pixel grid. Outlines are one block thick, near-black. Three to five shades per material with clean clusters.
+Constraints: about 28 flat colours, no anti-aliasing, no blur, no text, no shadow, nothing else in the picture. Keep the clear space above and beside it. The bottom is cut off flat by a straight horizontal edge.
+Background: flat solid magenta #FF00FF everywhere.

@@ -1,0 +1,16 @@
+# Result: assets/sprites/boss.png row 1 (source/boss-gary.png)
+# Image 1: the grub sheet on magenta, enlarged 8 times
+# Image 2: props from title-pixel, enlarged 4 times
+# Model: gpt-6.3-astra
+# Afterwards: bosses() in make-skills.py
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape 3:2 image holding a game sprite sheet of ONE boss creature: 6 poses in 3 columns and 2 rows, one pose in the middle of each equal cell, wide empty gaps, nothing touching another pose.
+Image 1: SPECIES REFERENCE, a small grub from the same game. The boss is the same species: cream segmented grub, two red ball antennae, little red feet, dark simple eye, head at the right.
+Image 2: SHADING AND PIXEL DENSITY REFERENCE. Genuine 16-bit pixel art enlarged. Match its outline and rich shading.
+Primary request: GARY, a gigantic, hugely fat, menacing yet very funny grub boss: massive round belly folds, thick angry eyebrow over a grumpy eye, big wide mouth with two large shiny GOLD TEETH, stubby red feet squashed under his weight. Seen from the side, always facing RIGHT. Same creature, same size and same head in all poses.
+Row 1: 1 walking, body long and low; 2 walking, middle of the body humped up; 3 crouching, squashed very flat and wide, eyes narrowed, about to leap.
+Row 2: 4 leaping, body stretched long and diagonal, head up to the right, mouth enormous and wide open with gold teeth, feet dangling; 5 dizzy, body slumped, swirly spiral eye, tongue hanging out, three yellow stars above the head; 6 asleep, slumped flat, eye closed, happy drooling mouth, a snore bubble at the nose.
+Each walking pose is about 74 blocks wide and 48 blocks high on a perfectly even square pixel grid, antennae included about 58. Outline one block thick, near-black. About 20 flat colours, clean clusters, light from the top left. No anti-aliasing, no text, no letters, no shadow on the ground, no grid lines.
+Background: flat solid magenta #FF00FF everywhere.

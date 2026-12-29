@@ -1,0 +1,13 @@
+# Result: assets/sprites/boss.png row 4 (source/boss-gran.png)
+# Image 1: the picture of boss-gary.txt
+# Model: gpt-6.3-astra
+# Afterwards: bosses() in make-skills.py
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape 3:2 image, a game sprite sheet of ONE boss creature in 6 poses, 3 columns and 2 rows.
+Image 1: LAYOUT, POSE, SIZE AND STYLE TEMPLATE: Gary, a giant fat grub. Make the same sheet for a member of his family: the same 6 poses at the same places and the same size, the same body build, the same pixel block size, thin near-black outline, two big shiny GOLD TEETH and little feet, always facing right.
+Primary request: GRANDMA GARY: deep purple-violet wrinkled skin (blue-violet), round gold-rimmed spectacles, a grey hair bun on top of the head, a knitted shawl in mustard yellow and cream with a zigzag pattern and fringe over her front segments, bushy white eyebrows, yellow-green antenna balls and feet. Terrifying sweet old lady look.
+The extras stay on in every pose and move with the head: walking, humped walking, crouching flat, leaping with the mouth wide open, dizzy (spiral eye, tongue out, three yellow stars above), asleep (eyes closed, snore bubble).
+Nothing may stick out further than the head and antennae of the template do. About 24 flat colours, clean clusters, light from the top left, perfectly even square pixel grid. No anti-aliasing, no text, no letters, no shadow on the ground, no grid lines.
+Background: flat solid magenta #FF00FF everywhere, so no pink or magenta in the creature.

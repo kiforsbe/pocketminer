@@ -1,0 +1,15 @@
+# Result: assets/sprites/miner-walk.png
+# Image 1: layout guide 3x2 boxes of 32x32 (guide-frames.mjs)
+# Image 2: tools/art/pixel-reference.png
+# Model: gpt-6.3-astra
+# Afterwards: import-sheet.mjs, 3x2 cells of 32x40, 24 colours, key ff00ff
+# Outcome: The master sheet: head and colours of all other miner sheets come from it.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands, do not edit files, do not use the CLI fallback. Then just say done.
+Asset type: One image containing a sprite sheet for a game, 6 frames, 3 columns x 2 rows, read left to right, top to bottom.
+Image 1: LAYOUT GUIDE. Six boxes, each exactly 32 x 32 art pixels; the small squares show the exact size of one art pixel.
+Image 2: CHARACTER AND PIXEL-SIZE REFERENCE. This is genuine low-resolution pixel art enlarged: every block is ONE pixel. The miner is only about 31 pixels tall. Copy this character pixel for pixel and draw every frame with blocks of the same coarseness.
+Primary request: a seamless 6-frame walk cycle of the miner from image 2, side view, facing right. Frame 6 flows back into frame 1.
+Frames: 1 contact, near leg forward, far leg back, both heels apart. 2 down, weight on near leg, whole body one block lower. 3 passing, far leg swings past the straight near leg. 4 contact, far leg forward, near leg back. 5 down, weight on far leg, whole body one block lower. 6 passing, near leg swings past the straight far leg. Arms swing opposite to the legs. Far arm and far leg are a darker shade.
+Constraints: head, helmet, lamp, face and torso are identical copies in every frame, only shifted down by one block in frames 2 and 5. Only arms and legs change. Same height, feet on the bottom edge of the box, head centred on the same vertical line. About 16 flat colours, each block one single flat colour, no shading inside a block, no half blocks, no thin lines, no anti-aliasing.
+Background: solid flat magenta #FF00FF, no guide lines, no shadow, no text.

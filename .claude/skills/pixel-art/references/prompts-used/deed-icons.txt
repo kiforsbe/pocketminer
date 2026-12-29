@@ -1,0 +1,19 @@
+# Result: assets/sprites/deed-icons.png (source/deed-*.png)
+# Image 1: the first 8 icons on magenta, enlarged 7 times
+# Model: gpt-6.3-astra
+# Afterwards: snap-figures.py, then deed_icons() in make-props.py
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once to create ONE image from this spec. Do not run shell commands, do not edit files.
+Image 1: STYLE AND PIXEL-SIZE REFERENCE: finished icons of this game, each about 22x22 blocks. Draw new icons with exactly this coarseness, outline, richness and shading.
+Primary request: SEVEN separate new icons in one row, each at most 22 blocks wide and 22 blocks tall, chunky and readable, left to right:
+1 a flexed bare muscular arm, big round biceps, skin colour orange-peach, short red sleeve at the shoulder;
+2 a smiling big set of white teeth in red lips with one gold tooth and a white sparkle star;
+3 a brown leather travel suitcase with straps, brass corners and two small travel stickers (blue, red);
+4 a wooden mine lift cage hanging from a chain with a big bright green arrow pointing DOWN in front of it;
+5 a pneumatic tube: a brass and glass pipe bent like an S or U with a gold nugget inside it, with small white wind lines;
+6 a lawyer: white curly judge's wig above a black robe collar with a white bib, small stern peach face with round glasses;
+7 a rolled-out parchment deed scroll with brown writing lines and a big red wax seal with a red ribbon.
+
+Style: genuine 16-bit low-resolution pixel art, enlarged. Every block is ONE pixel, all blocks exactly the same size and square, on one even grid. Dark one-block outline, light from the top left, flat colours, one flat colour per block, no half blocks, no anti-aliasing, no gradients, no text, no shadow on the ground.
+Background: one completely flat magenta #FF00FF, nothing else. Never use magenta or pink-purple in the figures themselves. Keep a wide empty gap between figures and at the picture's edges.

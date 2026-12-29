@@ -1,0 +1,13 @@
+# Result: none
+# Image 1: the small shopkeeper sheet, enlarged 9 times
+# Model: gpt-6.3-astra
+# Afterwards: none
+# Outcome: Blocks too small and figure too wide. Replaced by the next one.
+---
+Use the built-in image_gen tool exactly once to create ONE image from this spec. Do not run shell commands, do not edit files.
+Image 1: STYLE, SIZE AND PIXEL-SIZE REFERENCE (a shopkeeper mole, two frames). Draw with blocks of exactly this coarseness, this outline, this shading and the same bust size (about 66 blocks wide, 54 blocks tall). Do NOT draw the mole.
+Primary request: a NEW character: a smooth, over-friendly WEASEL estate agent, bust from the waist up, turned three-quarters to the right like the mole. Long slim neck, long pointed weasel snout with small dark nose, small round ears, rusty brown fur with cream chin and throat, shiny black-brown slicked-back hair with a pale shine, half-closed sly smiling eyes, raised eyebrow, very wide toothy grin with ONE gold tooth. Loud checked suit jacket in mustard yellow and brown big squares with wide lapels, white shirt, very wide short teal tie with a simple diamond pattern. One hand holds a wooden clipboard with white paper against his chest, the other hand is open, held out to the right as if presenting a house. Flat bottom edge at the waist.
+Draw the SAME picture twice, side by side: left: mouth closed in a broad grin showing teeth and the gold tooth; right: identical in every block, only the mouth is open wide, talking, with the gold tooth visible.
+
+Style: genuine 16-bit low-resolution pixel art, enlarged. Every block is ONE pixel, all blocks exactly the same size and square, on one even grid. Dark one-block outline, light from the top left, flat colours, one flat colour per block, no half blocks, no anti-aliasing, no gradients, no text, no shadow on the ground.
+Background: one completely flat magenta #FF00FF, nothing else. Never use magenta or pink-purple in the figures themselves. Keep a wide empty gap between figures and at the picture's edges.

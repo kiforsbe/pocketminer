@@ -1,0 +1,15 @@
+# Result: assets/sprites/goods-big.png 1 to 3 (source/shop-goods-big-1.png)
+# Image 1: the first three of goods-a, cropped from the generated picture
+# Image 2: fineness reference: Grandma's first two boss cells in real pixels, enlarged 6 times
+# Model: gpt-6.3-astra
+# Afterwards: goods_big() in make-shop.py
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image with THREE separate item sprites for a game shop in one row, all equally large, wide equal gaps between them, each as large as possible.
+Image 1: SUBJECTS. Redraw exactly these items: same objects, same poses, same colours, same order. But draw them in pixel art that is TWICE AS FINE: each item is now 94 blocks tall or wide instead of 47, so there is room for much more detail.
+Image 2: PIXEL FINENESS AND STYLE REFERENCE from the same game, true pixels enlarged. Match these small blocks, thin outlines and rich small details. Do not draw the grub.
+Items, left to right: pickaxe with leather-wrapped grip (wood grain, hammer marks and bright edge on the steel); blue enamel mug of coffee with cream rim, a coffee drip and three curls of cream-coloured steam (chips and reflections in the enamel); stuffed leather backpack with bedroll, red strap, gold buckle and side pockets (stitching, creases, worn edges).
+Outlines are one small block thick, near-black. Curves are smooth stair-steps of small blocks. Four to six shades per material, clean clusters, light from the top left, no stray single specks. All stand on the same ground line. About 40 flat colours.
+Constraints: no anti-aliasing, no blur, no glow, no other text, no shadow on the ground.
+Background: flat solid magenta #FF00FF everywhere.

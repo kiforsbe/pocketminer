@@ -1,0 +1,125 @@
+# The prompts that were used
+
+One file for every picture that was generated, in the order of the work. Above the line `---` stand the results, the reference pictures and the outcome. Below it is the prompt, word for word as Codex received it, so `scripts/generate.py` can run a file as it is. "source/" means `tools/art/source/`.
+
+Prompts that failed are kept too: they show what not to ask for. The reference pictures themselves are not stored; `scripts/reference.py` makes new ones from the finished sprites.
+
+## Concept pictures (mood only, never cut into sprites unless noted)
+
+| Prompt | Result | What happened |
+| --- | --- | --- |
+| [concept-mine](concept-mine.txt) | no game file; the approved look of the mine | Kept as the style reference for all later concepts. The only run with model gpt-6.1-terra. |
+| [concept-desert](concept-desert.txt) | no game file | Mood picture for the desert region. |
+| [concept-frozen-jungle](concept-frozen-jungle.txt) | no game file | Mood picture for the frozen and jungle regions. |
+| [concept-escape](concept-escape.txt) | no game file | Mood picture for the Bailiff chase. |
+| [concept-cast](concept-cast.txt) | assets/sprites/bailiff.png (figure 6, cut out by hand and reduced to 56 high) | Line-up of eight characters. Also the character reference for miner-poses-rejected.txt. |
+| [concept-power](concept-power.txt) | no game file | Mood picture for the late game. |
+| [concept-store](concept-store.txt) | no game file; a crop of its mole is the reference of shopkeeper-small.txt | Where the mole shopkeeper was born. |
+
+## First sprites
+
+| Prompt | Result | What happened |
+| --- | --- | --- |
+| [miner-poses-rejected](miner-poses-rejected.txt) | tools/art/pixel-reference.png (one walking pose, snapped and enlarged) | Too much in one sheet; not used as frames. One pose became the pixel-size reference. |
+| [terrain-tiles-rejected](terrain-tiles-rejected.txt) | none | Did not import well: the edges of all 47 tiles must match exactly. Rock is drawn by make-tiles.py instead. |
+| [miner-walk](miner-walk.txt) | assets/sprites/miner-walk.png | The master sheet: head and colours of all other miner sheets come from it. |
+| [grub](grub.txt) | assets/sprites/grub.png | Real transparency worked here. |
+| [miner-dig-side](miner-dig-side.txt) | none directly; assets/sprites/miner-dig-side.png is built by make-miner.py | Not cut into frames: generated figures change size between sheets, so the script builds every frame around the head of the walk sheet. |
+| [miner-dig-up](miner-dig-up.txt) | none directly; assets/sprites/miner-dig-up.png is built by make-miner.py | As miner-dig-side. |
+| [miner-dig-down-refused](miner-dig-down-refused.txt) | none; assets/sprites/miner-dig-down.png is drawn by make-miner.py | REFUSED by the image filter ("violence"). Not retried. |
+| [miner-climb-jump](miner-climb-jump.txt) | assets/sprites/miner-climb.png, miner-jump.png (source/miner-climbjump-0..5.png) | Used. |
+| [icons](icons.txt) | assets/sprites/icons.png, the lamp in ui/lantern.png (source/icon-*.png) | Used. |
+| [buildings](buildings.txt) | assets/tiles/hut.png; the iron wheel in headframe.png (source/hut.png, headframe.png) | The hut and the wheel were used. Tower and lift are drawn by script, because they must fit the 64 px shaft exactly. |
+| [nature-too-coarse](nature-too-coarse.txt) | none | Trees and mole came out too coarse: the reference had large blocks. Replaced by the next two. |
+| [trees](trees.txt) | assets/tiles/tree.png, pine.png, bush.png | Second try with a finer reference: used. |
+| [shopkeeper-small](shopkeeper-small.txt) | assets/sprites/shopkeeper.png (source/shopkeeper-closed.png, shopkeeper-open.png) | Second try with a finer reference: used. Only the mouth is taken from frame 2. |
+
+## Title
+
+| Prompt | Result | What happened |
+| --- | --- | --- |
+| [title-a](title-a.txt) | assets/title-pixel.png (source/title.png) | Chosen as title. |
+| [title-b](title-b.txt) | docs/main-art.png (source/main-art.png) | Same prompt with another composition; became the main art. |
+
+## Regions, estate agent, deeds (made on branch prototype/escape; small sizes)
+
+| Prompt | Result | What happened |
+| --- | --- | --- |
+| [agent-small-too-big](agent-small-too-big.txt) | none | Blocks too small and figure too wide. Replaced by the next one. |
+| [agent-small](agent-small.txt) | assets/sprites/agent.png (source/agent-closed.png, agent-open.png) | Same prompt plus an IMPORTANT SIZE paragraph: used. Still 85x74 instead of 64x58, so agent() shortens his neck and pulls the arm in. |
+| [deed-icons](deed-icons.txt) | assets/sprites/deed-icons.png (source/deed-*.png) | Used. |
+| [bailiff-stamp-small-too-coarse](bailiff-stamp-small-too-coarse.txt) | none | The large blocks of the reference made him too coarse. Replaced by the next one. |
+| [bailiff-stamp-small](bailiff-stamp-small.txt) | assets/sprites/bailiff-stamp.png (source/bailiff-stamp-0..2.png) | Two references, one for block size and one for the character: used. |
+| [plants-desert](plants-desert.txt) | assets/tiles/desert/ (source/desert-*.png) | Used. |
+| [plants-frozen](plants-frozen.txt) | assets/tiles/frozen/ (source/frozen-*.png) | Used. |
+| [plants-jungle](plants-jungle.txt) | assets/tiles/jungle/ (source/jungle-*.png) | Used. |
+
+## Shop
+
+| Prompt | Result | What happened |
+| --- | --- | --- |
+| [chests-not-used](chests-not-used.txt) | none; a crop is the reference of chest-big-closed.txt | Pretty, but about 44 blocks wide instead of 28. The small chests are drawn by chest() in make-shop.py. |
+| [shopkeeper-big](shopkeeper-big.txt) | assets/sprites/shopkeeper-big.png (source/shop-keeper.png) | Used. |
+| [shopkeeper-big-mouth](shopkeeper-big-mouth.txt) | the mouth in shopkeeper-big.png (source/shop-keeper-open.png) | Used. |
+| [goods-a](goods-a.txt) | assets/sprites/goods.png 1 to 5 (source/shop-goods-a.png) | Used. |
+| [goods-b](goods-b.txt) | assets/sprites/goods.png 6 to 10 (source/shop-goods-b.png) | Used. |
+| [lantern](lantern.txt) | assets/ui/lantern-big.png (source/shop-lantern.png) | Used. |
+| [goods-big-1](goods-big-1.txt) | assets/sprites/goods-big.png 1 to 3 (source/shop-goods-big-1.png) | Used. |
+| [goods-big-2](goods-big-2.txt) | assets/sprites/goods-big.png 4 and 5 (source/shop-goods-big-2.png) | Used. |
+| [goods-big-3](goods-big-3.txt) | assets/sprites/goods-big.png 6 to 8 (source/shop-goods-big-3.png) | Used. |
+| [goods-big-4](goods-big-4.txt) | assets/sprites/goods-big.png 9 and 10 (source/shop-goods-big-4.png) | Used. |
+
+## People at full size
+
+| Prompt | Result | What happened |
+| --- | --- | --- |
+| [shopkeeper-huge](shopkeeper-huge.txt) | assets/sprites/shopkeeper-huge.png (source/big-keeper.png) | Used. |
+| [shopkeeper-huge-mouth](shopkeeper-huge-mouth.txt) | his open mouth (source/big-keeper-open.png) | Used. |
+| [shopkeeper-huge-eyes](shopkeeper-huge-eyes.txt) | his open eyes (source/big-keeper-look.png) | Used. |
+| [shopkeeper-huge-hand](shopkeeper-huge-hand.txt) | his raised hand (source/big-keeper-hand.png) | Used. |
+| [agent-big-first](agent-big-first.txt) | none; reference of agent-big.txt | A step in between: 154 blocks wide, then drawn again twice as fine. |
+| [agent-big](agent-big.txt) | assets/sprites/agent-big.png (source/big-agent.png) | Used. |
+| [agent-big-mouth](agent-big-mouth.txt) | his talking mouth (source/big-agent-open.png) | Used. |
+| [agent-big-wink](agent-big-wink.txt) | his wink (source/big-agent-wink.png) | Used. |
+| [agent-big-eyes](agent-big-eyes.txt) | his open eyes (source/big-agent-look.png) | Used. |
+| [agent-big-coins](agent-big-coins.txt) | coins in his eyes and the raised hand (source/big-agent-coins.png) | Used. |
+| [bailiff-stamp-big](bailiff-stamp-big.txt) | assets/sprites/bailiff-stamp-big.png frame 1 (source/big-bailiff.png) | Used. |
+| [bailiff-stamp-big-halfway](bailiff-stamp-big-halfway.txt) | frame 2 (source/big-bailiff-halfway.png) | Used. |
+| [bailiff-stamp-big-pressed](bailiff-stamp-big-pressed.txt) | frame 3 (source/big-bailiff-pressed.png) | Used. The stamp came out slightly smaller than in the other frames. |
+
+## Bosses and big skills
+
+| Prompt | Result | What happened |
+| --- | --- | --- |
+| [boss-gary](boss-gary.txt) | assets/sprites/boss.png row 1 (source/boss-gary.png) | Used. |
+| [boss-dad](boss-dad.txt) | assets/sprites/boss.png row 2 (source/boss-dad.png) | Used. |
+| [boss-mum](boss-mum.txt) | assets/sprites/boss.png row 3 (source/boss-mum.png) | Used. |
+| [boss-gran](boss-gran.txt) | assets/sprites/boss.png row 4 (source/boss-gran.png) | Used. |
+| [skills](skills.txt) | assets/sprites/skills.png (source/skills.png) | Used. |
+| [skill-icons-and-tooth](skill-icons-and-tooth.txt) | assets/sprites/skill-icons.png, tooth.png (source/icons-small.png) | Used. |
+
+## Relics and the big chest
+
+| Prompt | Result | What happened |
+| --- | --- | --- |
+| [relics-1](relics-1.txt) | assets/sprites/relics.png 1 to 4 (source/relics-1.png) | Used. |
+| [relics-2](relics-2.txt) | assets/sprites/relics.png 5 to 8 (source/relics-2.png) | Used. |
+| [relics-3](relics-3.txt) | assets/sprites/relics.png 9 to 12 (source/relics-3.png) | Used. Magenta shone through the glass bottle; clear_glass() turns it pale blue. |
+| [relic-icons-1](relic-icons-1.txt) | assets/sprites/relic-icons.png 1 to 6 (source/relic-icons-1.png) | Used. |
+| [relic-icons-2](relic-icons-2.txt) | assets/sprites/relic-icons.png 7 to 12 (source/relic-icons-2.png) | Used. |
+| [chest-big-closed](chest-big-closed.txt) | assets/sprites/chest-big.png frame 1 (source/big-chest.png) | Used. |
+| [chest-big-rattling](chest-big-rattling.txt) | assets/sprites/chest-big.png frame 2 (source/big-chest-1.png) | Used. |
+| [chest-big-half-open](chest-big-half-open.txt) | assets/sprites/chest-big.png frame 3 (source/big-chest-2.png) | Used. |
+| [chest-big-wide-open](chest-big-wide-open.txt) | assets/sprites/chest-big.png frame 4 (source/big-chest-3.png) | Used. |
+| [kevin](kevin.txt) | assets/sprites/kevin.png (source/kevin.png) | Used. |
+
+## Missing or not used
+
+**Prompts that could not be found.** They are older than this way of working and nobody saved them:
+
+- the first title picture (`assets/title.png`, now replaced), and the old game's `pause.png`, `gameover.png` and `victory.png`
+- the old `assets/tiles/terrain-atlas.png`, which the owner edited by hand; whether parts of it were generated is not recorded
+
+**Written but never sent.** Six edit prompts for the agent and the Bailiff at 160x144. The wanted size changed before they ran, and they were rewritten as the agent-big and bailiff-stamp-big edits above.
+
+**Never had a prompt**, because a script draws them: rock, wall, ore, nuggets, cracks, ladder, shaft, grass, horizons, clouds, panel, counters, small chests, the "for sale" sign, and the miner's punch, flop, shout, drill and trouserless sheets. So is the lift, and the headframe except for its wheel.

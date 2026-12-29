@@ -1,0 +1,10 @@
+# Result: no game file
+# Image 1: the picture of concept-mine.txt
+# Image 2: the title picture of that time (old assets/title.png)
+# Model: gpt-6.3-astra
+# Afterwards: none
+# Outcome: Mood picture for the frozen and jungle regions.
+---
+Use the built-in image_gen tool exactly once to create ONE image from this spec. Do not run shell commands, do not edit files, do not use the CLI fallback. After it is created just say done.
+One landscape 16:9 image split exactly in half by a thin dark vertical bar, two in-game views of the same side-view 2D mining game, strictly side-on, small square tiles, miner about 2 tiles tall in each. LEFT: FROZEN PEAKS biome, snowy surface under aurora in stepped bands, translucent blue ice with diamonds visible inside it, a frozen woolly mammoth encased in ice, hot springs glowing at the bottom, tiny spiky ice mites sealing a tunnel with frost, miner sliding on ice. RIGHT: FUNGAL JUNGLE biome, dense jungle surface, twisting root maze, huge glowing mushrooms, miner bouncing high off a mushroom cap, vines regrowing across a tunnel, a spore frog mid-leap towards the headlamp, a sunken temple with a golden idol and emeralds at the bottom. No HUD, no text at all.
+STYLE (apply to every image): the FIRST attached image is the approved game screenshot and the second is the title art; both are STYLE REFERENCES ONLY, match the first one closely (palette, outlines, charm, and the hero: round-faced cheerful miner, red helmet with headlamp, red shirt, blue overalls). Genuine 2D pixel art, "16-bit as fondly remembered". Coarse, clearly visible square pixels on one single uniform grid, as if drawn at 640x360 and enlarged with nearest-neighbour. Every object uses the same pixel size. Restricted palette of about 40 rich colours, hard edges, dark coloured outlines, hue-shifted shadows, light falling off in stepped bands or dithering. No smooth gradients, no blur, no anti-aliasing, no painterly texture, no 3D, no mixed pixel sizes, no watermark, no words unless listed.

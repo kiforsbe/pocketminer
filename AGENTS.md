@@ -9,6 +9,7 @@ Pocket Miner is a comic incremental digging game in plain JavaScript on one canv
 - [docs/game-design.md](docs/game-design.md): the rules, all numbers, and how to tune them
 - [docs/art-guide.md](docs/art-guide.md): sizes, frames and rules for pictures
 - [docs/plan.md](docs/plan.md): where the game is going
+- [.claude/skills/pixel-art](.claude/skills/pixel-art/SKILL.md): how the pictures are made, with prompt template, scripts and every prompt used
 
 ## Commands
 

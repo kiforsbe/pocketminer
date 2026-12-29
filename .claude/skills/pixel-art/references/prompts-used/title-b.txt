@@ -1,0 +1,14 @@
+# Result: docs/main-art.png (source/main-art.png)
+# Image 1: as title-a
+# Image 2: as title-a
+# Model: gpt-6.3-astra
+# Afterwards: painting() in make-props.py
+# Outcome: Same prompt with another composition; became the main art.
+---
+Use the built-in image_gen tool exactly once to create ONE image. Do not run shell commands, do not edit files, do not use the CLI fallback. After it is created just say done.
+Asset type: widescreen title screen for the game "POCKET MINER", landscape 16:9, 1664x936 or the closest wide size.
+Image 1: THE CURRENT TITLE SCREEN. Keep its identity: the same big chunky golden logo POCKET MINER with the mine cart full of gold as the second N, pickaxe on the left and shovel on the right, the same cheerful miner with red helmet and lamp, blue dungarees, timber mine entrance in a hill of rounded cobblestones, lanterns, sack, bright blue sky. Make it clearly BETTER: stronger composition, more depth, richer light, more charm and humour, cleaner shapes.
+Image 2: THE CAST of the game, for their looks: the miner; the Bailiff, a teal ghost in a dark bowler hat and coat with monocle and briefcase; a cream coloured grub with red antennae and a gold nugget in its mouth; the mole shopkeeper with goggles and white moustache.
+Style: masterful late 16-bit console pixel art (1994-1996), fine even square pixels as if painted at 640x360, crisp dark outlines, ordered dithering only in the sky, limited rich palette, warm lantern light against cool blue shadows, light from the top left. No blur, no smooth gradients, no photo look, no 3D look.
+Text: only the logo, spelled exactly POCKET MINER. No other words, no buttons, no interface, no border, no watermark.
+Composition: a dramatic cut-away view. The upper third is bright morning sky, green grass, mountains and the timber headframe; the logo is large across the upper middle, fully inside the picture with a margin. Below the grass the ground is cut open: warm brown cobbles, a glittering diagonal vein of gold, darker blue slate deeper down. In the middle a lantern-lit cavern where the miner swings his pickaxe at the gold vein with a huge grin, chunks flying. From a side tunnel at the right the glowing Bailiff drifts in with his briefcase. The grub munches gold on a ledge. The mole looks out of a small hatch with a lantern. Lower left quarter: calm dark cobblestones without details, because the menu buttons go there.

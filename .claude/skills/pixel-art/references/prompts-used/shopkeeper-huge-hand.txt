@@ -1,0 +1,9 @@
+# Result: his raised hand (source/big-keeper-hand.png)
+# Image 1: the picture of shopkeeper-huge.txt
+# Model: gpt-6.3-astra
+# Afterwards: make-people.py pastes only the arm
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once, as an EDIT of Image 1. Do not run shell commands or edit files.
+Image 1: a finished pixel-art game character. Return exactly the same picture, same size, same position, same pixels, same flat magenta #FF00FF background, with ONE change: his open hand at the right with its sleeve is raised about 45 image pixels higher, the sleeve still joined to the shoulder behind the dungaree strap. The hand keeps its shape.
+Same small pixel blocks, same colours and shading, thin near-black outlines, no anti-aliasing, no text. Everything else does not change at all.

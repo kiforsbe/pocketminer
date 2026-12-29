@@ -1,0 +1,15 @@
+# Result: assets/sprites/bailiff-stamp-big.png frame 1 (source/big-bailiff.png)
+# Image 1: the first small Bailiff cell on magenta, enlarged 14 times
+# Image 2: the picture of shopkeeper-big.txt
+# Model: gpt-6.3-astra
+# Afterwards: make-people.py
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one single character sprite for a game, waist up.
+Image 1: CHARACTER, POSE AND FRAMING REFERENCE. Redraw exactly this character: same pose, same silhouette, same proportions, same colours, same place in the picture, but in much finer pixel art with twice as many pixels in each direction.
+Image 2: PIXEL DENSITY AND STYLE REFERENCE from the same game. Match this fineness, rich shading, thin outlines and detail. Do not draw this mole.
+Primary request: a ghostly Bailiff behind his desk: pale turquoise ghost skin, purple bowler hat, brass monocle on a chain, furious scowl with clenched teeth, dark purple greatcoat with orange-brown lapels and brass buttons, white cravat; one hand flat on the wooden desk at the left, the other hand raised high at the right holding a big wooden rubber stamp with a red ink pad below; the desk top runs along the whole bottom with a sheet of paper with grey lines on it at the right, under the stamp.
+The figure is about 120 blocks wide and 132 blocks high, desk included on a perfectly even square pixel grid. Outlines are one block thick, near-black. Three to five shades per material with clean clusters.
+Constraints: about 28 flat colours, no anti-aliasing, no blur, no text, no shadow, nothing else in the picture. Keep the clear space above and beside it. The bottom is cut off flat by a straight horizontal edge.
+Background: flat solid magenta #FF00FF everywhere.

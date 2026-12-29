@@ -1,0 +1,12 @@
+# Result: assets/sprites/shopkeeper.png (source/shopkeeper-closed.png, shopkeeper-open.png)
+# Image 1: a crop of the mole in concept-store in real pixels, enlarged 8 times
+# Model: gpt-6.3-astra
+# Afterwards: snap-figures.py --pitch 12.4, then shopkeeper() in make-props.py
+# Outcome: Second try with a finer reference: used. Only the mouth is taken from frame 2.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands, do not edit files, do not use the CLI fallback. Then just say done.
+Asset type: One image containing a sprite sheet with 2 frames side by side, wide spacing, nothing touches its neighbour.
+Image 1: CHARACTER, STYLE AND PIXEL-SIZE REFERENCE. Genuine pixel art enlarged: every block is ONE pixel. Draw THIS mole shopkeeper with SMALL blocks like these.
+Primary request: the happy fat mole shopkeeper seen from the waist up, facing right: brown leather cap with two round goggles, grey-brown fur, closed smiling eyes, big round pink nose, bushy white moustache, cream shirt with rolled sleeves, dark red apron with two gold buttons, one hand raised in greeting, the other arm resting in front. Each frame about 74 small pixels wide and 66 tall, so every block is about 1/180 of the image width. Flat straight bottom edge where the counter will hide him. Frame 1: mouth CLOSED under the moustache. Frame 2: exactly the same picture, only the mouth is wide OPEN, talking. Everything else identical, pixel for pixel.
+Constraints: 16-bit console pixel art, about 16 flat colours, dark outline, light from the top left, each block one single flat colour, no half blocks, no thin lines, no anti-aliasing, no blur, no glow, no text, no shadow on the ground, no motion lines, no dust.
+Background: solid flat magenta #FF00FF everywhere around and between the pictures, no guide lines.

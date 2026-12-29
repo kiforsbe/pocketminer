@@ -1,0 +1,9 @@
+# Result: frame 2 (source/big-bailiff-halfway.png)
+# Image 1: the picture of bailiff-stamp-big.txt
+# Model: gpt-6.3-astra
+# Afterwards: make-people.py pastes only the arm
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once, as an EDIT of Image 1. Do not run shell commands or edit files.
+Image 1: a finished pixel-art game character. Return exactly the same picture, same size, same position, same pixels, same flat magenta #FF00FF background, with ONE change: the arm with the stamp has come halfway down: fist and the whole stamp are about 270 image pixels lower than before, hovering above the sheet of paper, the stamp upright at the same x position, elbow bent, purple sleeve with orange cuff joined to the shoulder. Where the raised arm was there is plain magenta. Head, hat, monocle, coat, left hand, desk and paper stay the same.
+Same small pixel blocks, same colours and shading, thin near-black outlines, no anti-aliasing, no text. Everything else does not change at all.

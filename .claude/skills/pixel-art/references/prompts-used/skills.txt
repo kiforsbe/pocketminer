@@ -1,0 +1,15 @@
+# Result: assets/sprites/skills.png (source/skills.png)
+# Image 1: the walk sheet on magenta, enlarged 12 times
+# Image 2: props from title-pixel, enlarged 4 times
+# Model: gpt-6.3-astra
+# Afterwards: make-skills.py emblems
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image with FIVE separate bold emblem pictures for game skill cards in one row, all equally large, wide equal gaps between them, nothing touching.
+Image 1: CHARACTER REFERENCE, the miner hero. He appears in emblem 1.
+Image 2: SHADING AND PIXEL DENSITY REFERENCE. Genuine 16-bit pixel art enlarged. Match its outlines, rich colours and shading.
+Primary request, left to right: 1 the miner belly-flopping: horizontal in the air with arms and legs spread wide, red helmet with lamp, big grin, smashing down onto a slab of grey-brown rock that breaks with bold cracks and a few flying chips; 2 a huge clenched fist in a red sleeve punching to the right, wrapped in orange and yellow flames that trail to the left; 3 an oversized magnificent pickaxe, gleaming steel head with gold fittings and a red gem in the middle, ornate wooden handle, diagonal; 4 a brass and red megaphone pointing to the right with a wide open mouth and three thick pale-blue sound rings coming out; 5 a big heavy hand-held rock drill pointing right, yellow painted motor housing with black grip and trigger, large steel spiral bit.
+Each emblem fills a square of 62 by 62 blocks on a perfectly even square pixel grid. Outlines one block thick, near-black, bold clear silhouettes. About 28 flat colours in total. Flames and rings are solid flat blocks with hard edges.
+Constraints: no anti-aliasing, no blur, no glow, no text, no frames, no shadow on the ground.
+Background: flat solid magenta #FF00FF everywhere.

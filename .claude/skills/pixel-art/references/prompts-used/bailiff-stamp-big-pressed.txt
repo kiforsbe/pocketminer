@@ -1,0 +1,9 @@
+# Result: frame 3 (source/big-bailiff-pressed.png)
+# Image 1: the picture of bailiff-stamp-big.txt
+# Model: gpt-6.3-astra
+# Afterwards: make-people.py pastes only the arm
+# Outcome: Used. The stamp came out slightly smaller than in the other frames.
+---
+Use the built-in image_gen tool exactly once, as an EDIT of Image 1. Do not run shell commands or edit files.
+Image 1: a finished pixel-art game character. Return exactly the same picture, same size, same position, same pixels, same flat magenta #FF00FF background, with ONE change: the stamp is pressed down hard on the sheet of paper on the desk: fist and whole stamp are low, the stamp's base stands on the paper at the right of the desk, arm stretched down from the shoulder, purple sleeve with orange cuff, a little red ink squeezing out at the base of the stamp. Where the raised arm was there is plain magenta. Head, hat, monocle, coat, left hand and desk stay the same.
+Same small pixel blocks, same colours and shading, thin near-black outlines, no anti-aliasing, no text. Everything else does not change at all.

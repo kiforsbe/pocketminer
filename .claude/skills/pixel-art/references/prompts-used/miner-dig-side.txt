@@ -1,0 +1,13 @@
+# Result: none directly; assets/sprites/miner-dig-side.png is built by make-miner.py
+# Image 1: tools/art/pixel-reference.png
+# Model: gpt-6.3-astra
+# Afterwards: frames built in make-miner.py from the walk head, written bodies and a drawn pick
+# Outcome: Not cut into frames: generated figures change size between sheets, so the script builds every frame around the head of the walk sheet.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands, do not edit files, do not use the CLI fallback. Then just say done.
+Asset type: One image containing a sprite sheet for a game, 4 frames in one row, read left to right, equal wide spacing, nothing touches its neighbour.
+Image 1: CHARACTER AND PIXEL-SIZE REFERENCE. Genuine low-resolution pixel art enlarged: every block is ONE pixel. The miner is only about 31 pixels tall. Copy this character exactly (red helmet with lamp, brown hair, red shirt, blue overalls, brown boots) and draw with blocks of the same coarseness.
+Primary request: the miner swinging a pickaxe at a wall in front of him, side view, facing right. In every frame the head, helmet, face and body size are identical, feet on the same ground line, big readable poses. He holds the pickaxe with BOTH hands: wooden handle about 16 pixels long, curved steel head about 14 pixels wide, light grey with white highlight.
+Frames: 1 pickaxe raised behind and above his head, body leaning back. 2 pickaxe coming down in front of his helmet, body moving forward. 3 THE HIT: arms stretched forward at chest height, pick head far out to the right, body leaning forward, front knee bent. 4 pulling the pickaxe back, held diagonally in front of the chest.
+Constraints: 16-bit console pixel art, about 16 flat colours, dark outline, light from the top left, each block one single flat colour, no half blocks, no thin lines, no anti-aliasing, no blur, no glow, no text, no shadow on the ground, no motion lines, no dust.
+Background: solid flat magenta #FF00FF everywhere around and between the pictures, no guide lines.

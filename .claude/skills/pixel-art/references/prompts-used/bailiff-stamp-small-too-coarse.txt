@@ -1,0 +1,13 @@
+# Result: none
+# Image 1: the Bailiff sprite, enlarged 16 times
+# Model: gpt-6.3-astra
+# Afterwards: none
+# Outcome: The large blocks of the reference made him too coarse. Replaced by the next one.
+---
+Use the built-in image_gen tool exactly once to create ONE image from this spec. Do not run shell commands, do not edit files.
+Image 1: CHARACTER, COLOUR AND PIXEL-SIZE REFERENCE: the Bailiff, a turquoise ghost with a dark purple-grey bowler hat, an orange-glass monocle, black angry eyebrow, dark purple coat with orange-brown fur lapels, white cravat, golden waistcoat buttons.
+Primary request: the SAME Bailiff as a much larger bust sitting behind a wooden desk, turned three-quarters to the right, seen from the waist up. The whole figure with desk is about 74 blocks wide and 66 blocks tall, so the blocks are the same coarseness as in a figure of that size: big readable face. His turquoise teeth-gritted face is furious and humiliated: clenched square white teeth clearly visible, monocle, furrowed brow. The front edge of a thick brown desk top runs along the bottom, with one cream sheet of paper lying on it at the right. His right-hand fist (on the right side of the picture) holds a BIG rubber stamp with a round wooden handle and a red rubber plate, above the paper. The other hand leans on the desk.
+Draw the SAME picture three times side by side in one row; everything identical in every block except the stamp arm: 1 stamp raised high beside his hat, 2 stamp half way down at chest height, 3 stamp pressed flat on the paper.
+
+Style: genuine 16-bit low-resolution pixel art, enlarged. Every block is ONE pixel, all blocks exactly the same size and square, on one even grid. Dark one-block outline, light from the top left, flat colours, one flat colour per block, no half blocks, no anti-aliasing, no gradients, no text, no shadow on the ground.
+Background: one completely flat magenta #FF00FF, nothing else. Never use magenta or pink-purple in the figures themselves. Keep a wide empty gap between figures and at the picture's edges.
