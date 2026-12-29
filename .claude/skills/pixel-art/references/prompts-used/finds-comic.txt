@@ -1,0 +1,15 @@
+# Result: no game file
+# Image 1: four icons and the gold tooth, enlarged 12 times
+# Image 2: the Bailiff, enlarged 16 times
+# Model: gpt-6.3-astra
+# Afterwards: nothing
+# Outcome: Right size, but too bright and comical; the portrait was not readable.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image with EIGHT separate tiny game icons in TWO rows of FOUR, all equally large, wide equal gaps between them, nothing touching.
+Image 1: PIXEL SIZE AND STYLE REFERENCE. Genuine very low-resolution pixel art enlarged: every icon is only 22 blocks wide, each block is ONE pixel. Draw with blocks of exactly this coarseness and this outline style. Do not draw these subjects.
+Image 2: A PERSON, for icon 5 only: his bowler hat, blue-green face and monocle.
+Primary request, small lost things lying on the ground. Top row: 1 three old gold coins, two lying and one leaning on them; 2 a worn brown leather wallet, slightly open, one green banknote sticking out; 3 a golden pocket watch with a white face, two hands and a short curled chain; 4 a silver spoon lying diagonally, large bowl. Bottom row: 5 a small golden picture frame standing up, in it the grim portrait of the person of Image 2, head and hat only; 6 a set of false teeth, grinning, slightly open: red gums, big white teeth; 7 a yellow rubber duck with an orange beak facing right; 8 a thick triangular sandwich with lettuce, cheese and ham, one bite missing.
+Every icon is 20 by 20 large square blocks, no more: bold simple shapes, readable when tiny. One-block near-black outline. At most 10 flat colours each, light from the top left.
+Constraints: one flat colour per block, no half blocks, no anti-aliasing, no blur, no glow, no text, no shadow.
+Background: flat solid magenta #FF00FF everywhere, so no pink, violet or magenta in the figure.

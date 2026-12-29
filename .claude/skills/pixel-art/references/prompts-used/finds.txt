@@ -1,0 +1,16 @@
+# Result: assets/sprites/things/finds.png (source/finds.png)
+# Image 1: finds-design snapped to the wanted size, enlarged 17 times
+# Image 2: the finds-design picture
+# Model: gpt-6.3-astra
+# Afterwards: make-monsters.py finds
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: EIGHT small item icons for a game in TWO rows of FOUR: old gold coins, worn wallet with a banknote, brass pocket watch with chain, silver spoon; framed dark portrait of a man in a bowler hat, dentures, old yellow toy duck, half a sandwich.
+Image 1: THE EXACT PIXEL GRID, SIZE AND LAYOUT. It is the wanted sheet, badly shrunk: every block is ONE pixel. Your picture has blocks of exactly this size, figures of exactly this many blocks, in the same places, the same shape of picture.
+Image 2: THE DESIGN, drawn too finely. Same subjects, same poses, same muted colours, same serious tone.
+Primary request: redraw the sheet of Image 1 by hand as clean, crisp, deliberate low-resolution pixel art. Repair what the shrinking broke: a complete one-block near-black outline around every figure, simple bold shapes, clear light and dark clusters, no muddy half-dark blocks. Leave out small details that do not fit.
+Every icon at most 20 blocks wide and 20 high. In the portrait only three simple shapes: black bowler hat against a lighter brown ground, pale blue-green face, dark collar. The teeth are few and separate. At most 9 flat colours each.
+Tone: a serious 16-bit adventure game of 1995. Not comical, not cute, no grins, no big eyes.
+Light from the top left. Constraints: one flat colour per block on a perfectly even square grid, no smaller blocks anywhere, no anti-aliasing, no blur, no glow, no text, no shadow, no motion lines, no loose specks.
+Background: flat solid magenta #FF00FF everywhere, no pink, violet or magenta in the figures.

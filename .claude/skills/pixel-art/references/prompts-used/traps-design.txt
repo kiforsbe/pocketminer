@@ -1,0 +1,14 @@
+# Result: Image 2 of traps.txt
+# Image 1: stones, minecart and chest laid out in the wanted cells, enlarged 8 times
+# Model: gpt-6.3-astra
+# Afterwards: nothing
+# Outcome: Right tone, but twice as fine as asked.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: FOUR separate things for a game in one row, one in the middle of each quarter, nothing touching.
+Image 1: PIXEL SIZE AND STYLE REFERENCE from the same game. Genuine very low-resolution pixel art enlarged: every block is ONE pixel. Draw with blocks of exactly this size, this one-block near-black outline and the same sober shading. Do not draw these subjects. Ignore the empty space, only the block size counts.
+Primary request, traps on the floor of an abandoned mine, left to right: 1 a natural giant puffball mushroom, ripe and swollen: round off-white to tan ball with fine brown scales and warts, a dark puckered pore on top, a few tension cracks, short base with some earth, 26 blocks wide and 24 high; 2 the same puffball after it has burst: a low collapsed wrinkled brown-grey skin with a big ragged dark hole on top, 28 wide and 11 high; 3 an open old iron bear trap seen from the side: two rusty jaws with long pointed teeth lying open to the left and right, round trigger plate in the middle, flat spring at each side, 30 wide and 11 high, light rust edges so that it can be read on dark rock; 4 the same trap snapped shut: both jaws upright and closed in a half circle, teeth interlocked, 28 wide and 18 high. All stand on the same ground line.
+Tone: a serious 16-bit fantasy adventure game of 1995. Believable natural anatomy and materials, muted earthy colours, calm and a little eerie. NOT comical, NOT cute: no grin, no smile, no lips, no cartoon eyes, no clothes, no human expression.
+About 9 flat colours each, light from the top left.
+Constraints: one flat colour per block on a perfectly even square grid, no half blocks, no anti-aliasing, no blur, no glow, no text, no shadow on the ground, no motion lines, no loose drops or specks.
+Background: flat solid magenta #FF00FF everywhere, no pink, violet or magenta in the figures.

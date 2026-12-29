@@ -39,7 +39,7 @@
 
   const SLUG = Object.freeze({ aside: 13, drop: 6 * BLOCK, sits: 9, jumps: 3, drag: Object.freeze({ speed: 0.55, jump: 0.8 }) });
   const RAT = Object.freeze({ sees: 6 * BLOCK, strolls: 26, attacks: 122, flees: 116, takes: 6, share: 0.3, digsInAfter: 8, bonus: 0.5 });
-  const FLOWER = Object.freeze({ sees: 9 * BLOCK, breath: 0.65, rests: 1.5, seed: 165, mouth: 18 }); // mouth: pixels above the ground
+  const FLOWER = Object.freeze({ sees: 9 * BLOCK, breath: 0.65, rests: 1.5, seed: 165, mouth: 24 }); // mouth: pixels above the ground
   const CHEST = Object.freeze({ notices: 30, opens: 0.28, chases: 7, hopEvery: 0.75, along: 95, up: 190 });
   const OWNER = Object.freeze({ sees: 11 * BLOCK, least: 26, most: 62, gathers: 9, retreats: 5, away: 80 });
 

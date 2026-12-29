@@ -1,0 +1,14 @@
+# Result: no game file
+# Image 1: miner, Dolly and the Bailiff, enlarged 10 times
+# Model: gpt-6.3-astra
+# Afterwards: nothing
+# Outcome: Rejected by the owner: far too comical. Also 46 blocks instead of 34.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape sprite sheet for a game, FOUR frames in one row, equal wide spacing, nothing touching.
+Image 1: PIXEL SIZE AND STYLE REFERENCE. Genuine low-resolution pixel art enlarged: every block is ONE pixel. Draw with blocks of exactly this coarseness and this one-block dark outline. Do not draw these characters; only the ghostly blue-green of the last one's skin may be used.
+Primary request: the ghost of an old miner, the shy previous owner of the mine. Everything on him is pale and ghostly in ice blue, pale aqua and white: a round old miner's helmet with a small dead lamp, big bushy white beard and moustache, round nose, ragged shirt with braces, and no legs: his body ends in a wavy trailing tail that sweeps down to the LEFT. He floats, facing RIGHT. The outline is dark blue-teal. No see-through parts, every block is a solid colour.
+Frames: 1 shy: BOTH big hands cover his eyes completely, shoulders pulled up; 2 the same shy pose, tail waving the other way, one finger lifted so that one eye peeks out; 3 haunting: both arms stretched out to the front and up with dangling fingers, big round silly eyes, huge goofy grin with one missing tooth; 4 the same haunting pose, arms two blocks lower, tail waving the other way.
+Head, helmet and beard are identical in all frames. Every frame is about 34 blocks wide and 44 blocks high, no more. About 12 flat colours, light from the top left.
+Constraints: one flat colour per block on a perfectly even square grid, no half blocks, no anti-aliasing, no blur, no glow, no text, no shadow on the ground, no motion lines, no slime drops in the air.
+Background: flat solid magenta #FF00FF everywhere, so no pink, violet or magenta in the figure.

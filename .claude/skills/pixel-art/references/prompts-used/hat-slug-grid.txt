@@ -1,0 +1,16 @@
+# Result: no game file
+# Image 1: hat-slug-design snapped to the wanted size, enlarged 18 times
+# Image 2: the hat-slug-design picture
+# Model: gpt-6.3-astra
+# Afterwards: nothing
+# Outcome: Right size, but still a jug. The script draws the slug after its colours.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: a sprite sheet for a game, FOUR frames of a dark olive-brown cave slug in one row.
+Image 1: THE EXACT PIXEL GRID, SIZE AND LAYOUT. It is the wanted sheet, badly shrunk: every block is ONE pixel. Your picture has blocks of exactly this size, figures of exactly this many blocks, in the same places, the same shape of picture.
+Image 2: THE DESIGN, drawn too finely. Same subjects, same poses, same muted colours, same serious tone.
+Primary request: redraw the sheet of Image 1 by hand as clean, crisp, deliberate low-resolution pixel art. Repair what the shrinking broke: a complete one-block near-black outline around every figure, simple bold shapes, clear light and dark clusters, no muddy half-dark blocks. Leave out small details that do not fit.
+Frames: 1 hanging straight down from a ceiling by its tail: a small flat sucker at the top, then a soft narrow neck of body that swells smoothly like a heavy drop, head with two short feelers at the lower right; it must look like a soft wet animal, not like a jug: no straight walls; 2 falling, curled; 3 clinging, flat and heavy, 22 blocks wide; 4 the same as 3, one block higher and one narrower. The mantle is a smooth low hump. About 10 flat colours.
+Tone: a serious 16-bit adventure game of 1995. Not comical, not cute, no grins, no big eyes.
+Light from the top left. Constraints: one flat colour per block on a perfectly even square grid, no smaller blocks anywhere, no anti-aliasing, no blur, no glow, no text, no shadow, no motion lines, no loose specks.
+Background: flat solid magenta #FF00FF everywhere, no pink, violet or magenta in the figures.

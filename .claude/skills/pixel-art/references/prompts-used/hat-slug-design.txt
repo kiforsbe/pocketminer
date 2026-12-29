@@ -1,0 +1,15 @@
+# Result: the design of hat-slug.png
+# Image 1: critters and a bat laid out in the wanted cells, enlarged 18 times
+# Model: gpt-6.3-astra
+# Afterwards: redrawn by hat_slug() in make-monsters.py
+# Outcome: Right tone and colours; the hanging one looked like a jug.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: a sprite sheet for a game, FOUR frames in one row, one in the middle of each quarter, nothing touching.
+Image 1: PIXEL SIZE AND STYLE REFERENCE from the same game. Genuine very low-resolution pixel art enlarged: every block is ONE pixel. Draw with blocks of exactly this size, this one-block near-black outline and the same sober shading. Do not draw these subjects.
+Primary request: a heavy, damp cave slug, a leech-like animal the size of a man's hat. Dark olive-brown wet skin with a few darker mottles, a paler ochre foot along the underside, a mantle fold behind the head, two short feelers with tiny dark tips, small wet highlights. Seen from the side, head to the RIGHT.
+Frames: 1 hanging straight down from a ceiling by its tail, the flat sucker at the very top, body stretched and thickest at the bottom, head at the bottom, 12 blocks wide and 22 high; 2 falling, body curled in a loose C with the pale underside down, 19 wide and 15 high; 3 clinging to a round surface that is NOT drawn: a flat, heavy mound with a slightly hollow underside, 21 wide and 10 high; 4 the same as 3 breathing in: one block higher and one narrower, otherwise identical.
+Tone: a serious 16-bit fantasy adventure game of 1995. Believable natural anatomy and materials, muted earthy colours, calm and a little eerie. NOT comical, NOT cute: no grin, no smile, no lips, no cartoon eyes, no clothes, no human expression.
+About 10 flat colours, light from the top left.
+Constraints: one flat colour per block on a perfectly even square grid, no half blocks, no anti-aliasing, no blur, no glow, no text, no shadow on the ground, no motion lines, no loose drops or specks.
+Background: flat solid magenta #FF00FF everywhere, no pink, violet or magenta in the figures.

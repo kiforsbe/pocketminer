@@ -1,0 +1,14 @@
+# Result: no game file
+# Image 1: grub and Kevin, enlarged 12 times
+# Model: gpt-6.3-astra
+# Afterwards: nothing
+# Outcome: Rejected by the owner: far too comical. Also 31 blocks instead of 20.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape sprite sheet for a game, FOUR frames in one row, equal wide spacing, nothing touching.
+Image 1: PIXEL SIZE AND STYLE REFERENCE. Genuine very low-resolution pixel art enlarged: every block is ONE pixel. Draw with blocks of exactly this coarseness, this one-block near-black outline and this simple comic shading. Do not draw these creatures.
+Primary request: a fat, slimy, very smug slug that wants to be worn as a hat. Plump glossy lime-green body with three darker green spots, paler yellow-green belly, two short eye stalks with big round white eyes and black pupils, wide mouth. Seen from the side, facing RIGHT.
+Frames: 1 hanging straight down from a ceiling by its sticky tail: tail at the very top, spread flat, stretched body, head at the bottom, eyes looking down to the right, mean little grin. 2 falling head first and downwards with glee: body curved like a banana, belly first, mouth wide open laughing, eye stalks blown upwards. 3 sitting squashed flat and wide like a beret on a head (do NOT draw the head), completely flat underside, eyes half closed, extremely smug smile. 4 the same as 3 but breathing in: one block taller and one block narrower, otherwise identical.
+Every frame is about 20 large square blocks wide or high, no more: bold simple shapes, readable when tiny. About 12 flat colours, light from the top left.
+Constraints: one flat colour per block on a perfectly even square grid, no half blocks, no anti-aliasing, no blur, no glow, no text, no shadow on the ground, no motion lines, no slime drops in the air.
+Background: flat solid magenta #FF00FF everywhere, so no pink, violet or magenta in the figure.

@@ -1,0 +1,15 @@
+# Result: no game file
+# Image 1: grub and Kevin, enlarged 12 times
+# Model: gpt-6.3-astra
+# Afterwards: nothing
+# Outcome: Rejected by the owner: a rat with mask and jersey is far too comical.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape sprite sheet for a game, EIGHT frames in TWO rows of FOUR, equal wide spacing, nothing touching.
+Image 1: PIXEL SIZE AND STYLE REFERENCE. Genuine very low-resolution pixel art enlarged: every block is ONE pixel. Draw with blocks of exactly this coarseness, this one-block near-black outline and this simple comic shading. Do not draw these creatures.
+Primary request: a sneaky pickpocket rat, side view, running to the RIGHT on its two hind legs, leaning forward. Grey-brown fur, long pointed snout with a pale pink-beige nose, one big round ear, black burglar's eye mask with one bright white eye, buck tooth, a black and white horizontally striped jersey, long thin beige tail streaming behind to the left.
+Top row, a running loop with EMPTY hands: 1 legs far apart in full stride; 2 legs passing under the body, body one block higher; 3 the other leg in front, full stride; 4 legs passing, body one block higher.
+Bottom row: exactly the same four running frames, but it carries a bulging tan money sack with a tied neck over its shoulder on its back, one hand holding it.
+Head, mask and jersey are identical in every frame. Every frame is only 28 large square blocks wide and 22 high including the tail, no more: bold simple shapes, readable when tiny. Feet on the same ground line in each row. About 14 flat colours, light from the top left.
+Constraints: one flat colour per block on a perfectly even square grid, no half blocks, no anti-aliasing, no blur, no glow, no text, no shadow on the ground, no motion lines, no slime drops in the air.
+Background: flat solid magenta #FF00FF everywhere, so no pink, violet or magenta in the figure.

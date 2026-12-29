@@ -32,7 +32,7 @@ Prompts that failed are kept too: they show what not to ask for. The reference p
 | [buildings](buildings.txt) | assets/tiles/hut.png; the iron wheel in headframe.png (source/hut.png, headframe.png) | The hut and the wheel were used. Tower and lift are drawn by script, because they must fit the 64 px shaft exactly. |
 | [nature-too-coarse](nature-too-coarse.txt) | none | Trees and mole came out too coarse: the reference had large blocks. Replaced by the next two. |
 | [trees](trees.txt) | assets/tiles/grasslands/tree.png, pine.png, bush.png | Second try with a finer reference: used. |
-| [shopkeeper-small](shopkeeper-small.txt) | assets/sprites/people/shopkeeper-small.png (source/shopkeeper-closed.png, shopkeeper-open.png) | Second try with a finer reference: used. Only the mouth is taken from frame 2. |
+| [shopkeeper-small](shopkeeper-small.txt) | assets/sprites/people/shopkeeper-small.png, removed later (source/shopkeeper-closed.png, shopkeeper-open.png) | Second try with a finer reference: used. Only the mouth is taken from frame 2. |
 
 ## Title
 
@@ -46,10 +46,10 @@ Prompts that failed are kept too: they show what not to ask for. The reference p
 | Prompt | Result | What happened |
 | --- | --- | --- |
 | [agent-small-too-big](agent-small-too-big.txt) | none | Blocks too small and figure too wide. Replaced by the next one. |
-| [agent-small](agent-small.txt) | assets/sprites/people/agent-small.png (source/agent-closed.png, agent-open.png) | Same prompt plus an IMPORTANT SIZE paragraph: used. Still 85x74 instead of 64x58, so agent() shortens his neck and pulls the arm in. |
+| [agent-small](agent-small.txt) | assets/sprites/people/agent-small.png, removed later (source/agent-closed.png, agent-open.png) | Same prompt plus an IMPORTANT SIZE paragraph: used. Still 85x74 instead of 64x58, so agent() shortens his neck and pulls the arm in. |
 | [deed-icons](deed-icons.txt) | assets/sprites/deed-icons.png (source/deed-*.png) | Used. |
 | [bailiff-stamp-small-too-coarse](bailiff-stamp-small-too-coarse.txt) | none | The large blocks of the reference made him too coarse. Replaced by the next one. |
-| [bailiff-stamp-small](bailiff-stamp-small.txt) | assets/sprites/people/bailiff-stamp-small.png (source/bailiff-stamp-0..2.png) | Two references, one for block size and one for the character: used. |
+| [bailiff-stamp-small](bailiff-stamp-small.txt) | assets/sprites/people/bailiff-stamp-small.png, removed later (source/bailiff-stamp-0..2.png) | Two references, one for block size and one for the character: used. |
 | [plants-desert](plants-desert.txt) | assets/tiles/desert/ (source/desert-*.png) | Used. |
 | [plants-frozen](plants-frozen.txt) | assets/tiles/frozen/ (source/frozen-*.png) | Used. |
 | [plants-jungle](plants-jungle.txt) | assets/tiles/jungle/ (source/jungle-*.png) | Used. |

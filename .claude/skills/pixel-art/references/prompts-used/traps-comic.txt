@@ -1,0 +1,13 @@
+# Result: no game file
+# Image 1: miner, Dolly and the Bailiff, enlarged 10 times
+# Model: gpt-6.3-astra
+# Afterwards: nothing
+# Outcome: Not used: the puffball had a face.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape sprite sheet for a game, FOUR separate things in one row, equal wide spacing, nothing touching.
+Image 1: PIXEL SIZE AND STYLE REFERENCE. Genuine low-resolution pixel art enlarged: every block is ONE pixel. Draw with blocks of exactly this coarseness, this one-block near-black outline and this simple comic shading. Do not draw these characters.
+Primary request, traps on the floor of an old mine, left to right: 1 a fat round puffball mushroom, swollen like a balloon and visibly about to burst: cream-white skin with brown warts, stretched seams, a small puckered hole on top, short stubby stem, a smug sleepy face with a tiny grin and puffed cheeks; 2 the same puffball after it has puffed: collapsed into a low, wrinkled, floppy empty skin with a big torn hole on top, the same face now dazed and flat; 3 an open rusty iron bear trap seen from the front: two wide jaws lying open to the left and right with big pointed teeth standing up, round trigger plate in the middle, a short piece of chain; 4 the same bear trap snapped shut: the jaws standing up closed like a half circle, teeth interlocked, chain at the side.
+Things 1 is 26 blocks wide and 26 high; 2 is 28 blocks wide and 12 high; 3 is 30 blocks wide and 13 high; 4 is 26 blocks wide and 20 high, no more. All stand on the same ground line. About 16 flat colours, light from the top left.
+Constraints: one flat colour per block on a perfectly even square grid, no half blocks, no anti-aliasing, no blur, no glow, no text, no shadow on the ground, no spores, no dust, no blood.
+Background: flat solid magenta #FF00FF everywhere, so no pink, violet or magenta in the things.

@@ -1,0 +1,14 @@
+# Result: no game file
+# Image 1: miner, Dolly and the Bailiff, enlarged 10 times
+# Model: gpt-6.3-astra
+# Afterwards: nothing
+# Outcome: Rejected by the owner: a flower with thick lips is far too comical.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape sprite sheet for a game, FOUR frames in one row, equal wide spacing, nothing touching.
+Image 1: PIXEL SIZE AND STYLE REFERENCE. Genuine low-resolution pixel art enlarged: every block is ONE pixel. Draw with blocks of exactly this coarseness, this one-block near-black outline and this simple comic shading. Do not draw these characters.
+Primary request: a very rude flower that spits at people. A big round flower head with fat golden-yellow petals around an orange-brown face, seen three-quarter from the side and facing RIGHT: heavy bored eyelids, one raised eyebrow, a contemptuous sneer with huge thick glossy red lips that stick out to the right. Short sturdy curved green stem, growing out of a wide clump of broad green leaves on the ground.
+Frames: 1 idle, sneering, head leaning slightly left; 2 idle, sneering, head leaning slightly right, one leaf lifted; 3 cheeks blown up round and full, lips pressed together, eyes wide, head pulled back to the left; 4 spitting: head thrust forward to the right, lips in a round open O, eyes squeezed shut. No seed and no spit are drawn.
+The mouth is always at the same height, about 24 blocks above the ground. The leaf clump is identical in all frames. Every frame is about 29 blocks wide and 37 blocks high, no more. All stand on the same ground line. About 18 flat colours, light from the top left.
+Constraints: one flat colour per block on a perfectly even square grid, no half blocks, no anti-aliasing, no blur, no glow, no text, no shadow on the ground, no motion lines, no slime drops in the air.
+Background: flat solid magenta #FF00FF everywhere, so no pink, violet or magenta in the figure.

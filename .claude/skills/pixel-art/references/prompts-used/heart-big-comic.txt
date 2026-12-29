@@ -1,0 +1,13 @@
+# Result: no game file
+# Image 1: three of the big goods, enlarged 5 times
+# Model: gpt-6.3-astra
+# Afterwards: nothing
+# Outcome: Rejected by the owner: belt, patch and scar are far too comical.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one square image with ONE sprite for a game shop, as large as possible, with a small empty margin.
+Image 1: PIXEL FINENESS AND STYLE REFERENCE from the same game, true pixels enlarged. Match these small blocks, thin near-black outlines, rich shading and small details. Do not draw these items.
+Primary request: 'extra heart', a big, fat, sturdy, funny red comic heart that has been patched up many times: a large beige sticking plaster stuck crosswise on its upper left, a square brown leather patch with coarse visible stitches on the lower right, one short sewn-up scar, and a riveted iron band with a gold buckle across the middle like a belt. It looks tough and proud, with a glossy highlight at the top left. No face, no arms.
+The heart is 94 blocks wide and about 88 blocks high on an even grid. Outline one or two small blocks thick. Four to six shades per material, clean clusters, light from the top left, no stray single specks. About 32 flat colours.
+Constraints: no anti-aliasing, no blur, no glow, no text, no shadow on the ground.
+Background: flat solid pure green #00FF00 everywhere, the only green in the picture.

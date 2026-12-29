@@ -1,0 +1,16 @@
+# Result: no game file
+# Image 1: previous-owner-comic snapped to the wanted size, enlarged
+# Image 2: the previous-owner-comic picture
+# Model: gpt-6.3-astra
+# Afterwards: nothing
+# Outcome: Right size, but the same comical design.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: a sprite sheet for a game, FOUR frames of an old miner's ghost in one row.
+Image 1: THE EXACT PIXEL GRID, SIZE AND LAYOUT. It is the same sheet, badly shrunk: every block is ONE pixel. Your picture has blocks of exactly this size, figures of exactly this many blocks and the same places.
+Image 2: THE DESIGN, drawn too finely. Same creature, same poses, same colours.
+Primary request: redraw the sheet of Image 1 by hand as clean, crisp, deliberate pixel art. Repair what the shrinking broke: a complete one-block near-black outline around every figure and between its parts, simple bold shapes, big clean eyes with clear pupils, no muddy or half-dark blocks. Leave out small details that do not fit.
+Every frame at most 38 blocks wide and 44 high. 1 and 2: both hands cover his eyes; in 2 one eye peeks out between the fingers. 3 and 4: arms stretched out to the right and front with dangling fingers, two big round white eyes with dark pupils, goofy grin with one missing tooth. Helmet, head and beard are identical in all frames. The outline is dark blue-teal instead of black.
+About 12 flat colours, light from the top left.
+Constraints: one flat colour per block on a perfectly even square grid, no smaller blocks anywhere, no anti-aliasing, no blur, no glow, no text, no shadow, no motion lines.
+Background: flat solid magenta #FF00FF everywhere, no pink, violet or magenta in the figures.

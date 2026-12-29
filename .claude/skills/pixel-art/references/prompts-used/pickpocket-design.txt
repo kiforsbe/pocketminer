@@ -1,0 +1,17 @@
+# Result: Image 2 of pickpocket.txt
+# Image 1: critters and bats laid out in the wanted cells, enlarged 12 times
+# Model: gpt-6.3-astra
+# Afterwards: nothing
+# Outcome: Right tone, but about 41 blocks wide instead of 29.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: a sprite sheet for a game, EIGHT frames in TWO rows of FOUR, one in the middle of each cell, nothing touching.
+Image 1: PIXEL SIZE AND STYLE REFERENCE from the same game. Genuine very low-resolution pixel art enlarged: every block is ONE pixel. Draw with blocks of exactly this size, this one-block near-black outline and the same sober shading. Do not draw these subjects.
+Primary request: a lean, wiry cave rat running to the RIGHT on all fours, seen exactly from the side like a real rat: long low body, arched back, pointed snout, small round ear, one small dark eye with a single light block, rough grey-brown natural fur with a paler belly, thin bare tail stretched out behind to the left.
+Top row, one running loop: 1 fully stretched, front legs reaching forward, back legs pushing off; 2 legs gathering, back arched; 3 bunched up, all legs under the body; 4 landing on the front legs, back legs coming forward.
+Bottom row: exactly the same four running frames, but it carries a small tied leather pouch in its mouth by the string, hanging below the snout.
+Every frame 29 blocks wide including the tail and 14 blocks high, no more. Same head and same body size in all frames, feet on one ground line in each row.
+Tone: a serious 16-bit fantasy adventure game of 1995. Believable natural anatomy and materials, muted earthy colours, calm and a little eerie. NOT comical, NOT cute: no grin, no smile, no lips, no cartoon eyes, no clothes, no human expression.
+About 11 flat colours, light from the top left.
+Constraints: one flat colour per block on a perfectly even square grid, no half blocks, no anti-aliasing, no blur, no glow, no text, no shadow on the ground, no motion lines, no loose drops or specks.
+Background: flat solid magenta #FF00FF everywhere, no pink, violet or magenta in the figures.

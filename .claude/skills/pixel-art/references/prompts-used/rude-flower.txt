@@ -1,0 +1,16 @@
+# Result: assets/sprites/creatures/rude-flower.png (source/rude-flower.png)
+# Image 1: jungle plants and the miner laid out in the wanted cells, enlarged 12 times
+# Model: gpt-6.3-astra
+# Afterwards: make-monsters.py flower
+# Outcome: Used, at the first try. The script makes the stem five pixels longer.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: a sprite sheet for a game, FOUR frames in one row, one in the middle of each quarter, nothing touching.
+Image 1: PIXEL SIZE AND STYLE REFERENCE from the same game. Genuine very low-resolution pixel art enlarged: every block is ONE pixel. Draw with blocks of exactly this size, this one-block near-black outline and the same sober shading. Do not draw these subjects.
+Primary request: a carnivorous cave plant, a mix of a pitcher plant and a Venus flytrap. A thick ribbed green stem rises from a clump of broad dark leaves and carries one heavy pitcher-like head that opens to the RIGHT: mottled dull green outside with dark red veins, a rim of short pale thorns around the mouth, deep dark red throat. No eyes and no face at all, it is a plant.
+Frames: 1 idle, jaws of the pitcher nearly closed, head hanging a little to the left; 2 idle, the same, head a little to the right; 3 the throat below the mouth swollen thick and round like a full bladder, mouth tightly shut, head drawn back to the left; 4 spitting: head thrust to the right, mouth wide open, the dark red throat visible. Nothing comes out of the mouth.
+The mouth is always about 23 blocks above the ground. The leaf clump is identical in all frames. Every frame is about 29 blocks wide and 36 blocks high, no more. All stand on the same ground line.
+Tone: a serious 16-bit fantasy adventure game of 1995. Believable natural anatomy and materials, muted earthy colours, calm and a little eerie. NOT comical, NOT cute: no grin, no smile, no lips, no cartoon eyes, no clothes, no human expression.
+About 16 flat colours, light from the top left.
+Constraints: one flat colour per block on a perfectly even square grid, no half blocks, no anti-aliasing, no blur, no glow, no text, no shadow on the ground, no motion lines, no loose drops or specks.
+Background: flat solid magenta #FF00FF everywhere, no pink, violet or magenta in the figures.

@@ -1,0 +1,16 @@
+# Result: Image 2 of previous-owner.txt
+# Image 1: the Bailiff and the miner laid out in the wanted cells, enlarged 10 times
+# Model: gpt-6.3-astra
+# Afterwards: nothing
+# Outcome: Right tone, but 50 to 64 blocks wide instead of 37.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: a sprite sheet for a game, FOUR frames in one row, one in the middle of each quarter, nothing touching.
+Image 1: PIXEL SIZE AND STYLE REFERENCE from the same game. Genuine very low-resolution pixel art enlarged: every block is ONE pixel. Draw with blocks of exactly this size, this one-block near-black outline and the same sober shading. Do not draw these subjects.
+Primary request: the pale, sorrowful ghost of an old miner. Gaunt old man with hollow dark eye sockets, long thin grey-white beard, battered round miner's helmet, ragged work shirt with torn sleeves, a small oil lamp hanging at his belt. No legs: his body fades into a long torn wisp of a tail that trails down to the LEFT. All in cold pale colours: blue-grey, faded aqua, bone white, dark slate in the folds. He floats, seen from the side, facing RIGHT. Outline dark slate blue. Every block is a solid colour, nothing see-through.
+Frames: 1 shy: head bowed, both hands cover his face; 2 the same pose, one block lower shoulders, tail waving the other way; 3 haunting: one thin arm stretched far out to the RIGHT with a reaching open hand, the other half raised, head lifted, mouth a small dark sad opening; 4 the same, arms two blocks lower, tail waving the other way.
+Helmet, beard and body are the same in all frames. Every frame is at most 37 blocks wide and 45 blocks high.
+Tone: a serious 16-bit fantasy adventure game of 1995. Believable natural anatomy and materials, muted earthy colours, calm and a little eerie. NOT comical, NOT cute: no grin, no smile, no lips, no cartoon eyes, no clothes, no human expression.
+About 12 flat colours, light from the top left.
+Constraints: one flat colour per block on a perfectly even square grid, no half blocks, no anti-aliasing, no blur, no glow, no text, no shadow on the ground, no motion lines, no loose drops or specks.
+Background: flat solid magenta #FF00FF everywhere, no pink, violet or magenta in the figures.

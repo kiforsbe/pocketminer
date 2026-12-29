@@ -1,0 +1,13 @@
+# Result: assets/sprites/shop/goods-big.png 11, goods.png 11 (source/heart-big.png)
+# Image 1: three of the big goods, enlarged 5 times
+# Model: gpt-6.3-astra
+# Afterwards: make-monsters.py shop
+# Outcome: Used, at the first try. So plain that it also survives at 44 pixels; the icon is written out in the script.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one square image with ONE sprite for a game shop, as large as possible, with a small empty margin.
+Image 1: PIXEL FINENESS AND STYLE REFERENCE from the same game, true pixels enlarged. Match these small blocks, thin near-black outlines, rich shading and sober look. Do not draw these items.
+Primary request: 'extra heart': one plain, full, sturdy red heart with the classic symmetrical shape, deep red with a glossy highlight at the top left and dark red shade at the lower right, like polished enamel. Its only decoration is one small clean linen bandage: a beige plaster of 26 by 10 blocks stuck slantwise on the upper right. Nothing else: no face, no belt, no patches.
+The heart is 92 blocks wide and about 86 blocks high on an even grid. Outline one small block thick. Clean clusters, no stray single specks. About 24 flat colours.
+Constraints: no anti-aliasing, no blur, no glow, no text, no shadow on the ground.
+Background: flat solid pure green #00FF00 everywhere, the only green in the picture.

@@ -1,0 +1,16 @@
+# Result: assets/sprites/creatures/previous-owner.png (source/previous-owner.png)
+# Image 1: previous-owner-design snapped to the wanted size, enlarged 11 times
+# Image 2: the previous-owner-design picture
+# Model: gpt-6.3-astra
+# Afterwards: make-monsters.py ghost
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: a sprite sheet for a game, FOUR frames of an old miner's pale ghost in one row.
+Image 1: THE EXACT PIXEL GRID, SIZE AND LAYOUT. It is the wanted sheet, badly shrunk: every block is ONE pixel. Your picture has blocks of exactly this size, figures of exactly this many blocks, in the same places, the same shape of picture.
+Image 2: THE DESIGN, drawn too finely. Same subjects, same poses, same muted colours, same serious tone.
+Primary request: redraw the sheet of Image 1 by hand as clean, crisp, deliberate low-resolution pixel art. Repair what the shrinking broke: a complete one-block near-black outline around every figure, simple bold shapes, clear light and dark clusters, no muddy half-dark blocks. Leave out small details that do not fit.
+Every frame at most 37 blocks wide and 45 high. 1 and 2: head bowed, both hands cover his face; 3 and 4: one thin arm reaches out to the right with an open hand, hollow dark eye socket, long pale beard, sad open mouth. The belt lamp stays, simple. Helmet and body the same in all frames. All colours cold and pale; outline dark slate blue. About 13 flat colours.
+Tone: a serious 16-bit adventure game of 1995. Not comical, not cute, no grins, no big eyes.
+Light from the top left. Constraints: one flat colour per block on a perfectly even square grid, no smaller blocks anywhere, no anti-aliasing, no blur, no glow, no text, no shadow, no motion lines, no loose specks.
+Background: flat solid magenta #FF00FF everywhere, no pink, violet or magenta in the figures.

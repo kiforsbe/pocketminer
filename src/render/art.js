@@ -71,7 +71,7 @@
     rudeFlower: "assets/sprites/creatures/rude-flower.png", // 4x1 cells of 32x40: two waiting, breath, spit
     notAChest: "assets/sprites/creatures/not-a-chest.png", // 5x1 cells of 40x36: a chest, peeking, open, hopping, chewing
     previousOwner: "assets/sprites/creatures/previous-owner.png", // 4x1 cells of 40x48: two shy, two haunting
-    minerFaint: "assets/sprites/miner/faint.png", // 4x1 cells of 48x40: staggering, falling, lying, with his tongue out
+    minerFaint: "assets/sprites/miner/faint.png", // 4x1 cells of 48x40: staggering, falling, lying, and the same with his lamp gone out
     chest: "assets/sprites/things/chest.png", // 4x1 cells of 32x24: wooden closed, wooden open, golden closed, golden open
     goodsBig: "assets/sprites/shop/goods-big.png", // 11x1 cells of 96x96: the eleven upgrades in the order of UPGRADES, standing on the last row
     goods: "assets/sprites/shop/goods.png", // 11x1 cells of 48x48: the eleven upgrades in the order of UPGRADES, shown until the big ones have loaded

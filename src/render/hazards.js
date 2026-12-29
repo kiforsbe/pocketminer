@@ -1,7 +1,7 @@
 "use strict";
 
 // Draws what is worth picking up, the traps, the monsters and what they do to him: the slug on
-// his helmet, stars around his head, spores. Whatever it shows is decided in src/game/hazards.js
+// his helmet and the spores around his head. Whatever it shows is decided in src/game/hazards.js
 // and src/game/systems/{monsters,traps,health}.js; nothing here changes the game.
 (() => {
   const { BLOCK, FINDS, centreOf, decorHolds, findOf, isFainting } = PocketMiner;
@@ -129,23 +129,21 @@
     }
   }
 
-  // On top of him: the slug, and stars when he is out cold or has breathed the wrong air.
+  // On top of him: the slug, and spores that circle his head when he has breathed the wrong air.
   function drawMishaps(context, art, shift, time) {
     const { hat, miner } = shift;
     if (hat) {
       drawMonster(context, art, hat);
     }
     const { x } = centreOf(miner);
-    const down = isFainting(shift);
-    if (down || shift.woozy > 0) {
-      const y = miner.position.y + (down ? 10 : -8);
-      const colour = down ? "#ffe27a" : "#c8f06a";
-      for (let star = 0; star < 4; star += 1) {
-        const turn = time * 4 + (star * Math.PI) / 2;
+    if (shift.woozy > 0 && !isFainting(shift)) {
+      const y = miner.position.y - 8;
+      for (let spore = 0; spore < 4; spore += 1) {
+        const turn = time * 4 + (spore * Math.PI) / 2;
         const [sx, sy] = [Math.round(x + Math.cos(turn) * 13), Math.round(y + Math.sin(turn) * 4)];
         context.fillStyle = "#160d14";
         context.fillRect(sx - 2, sy - 2, 5, 5);
-        context.fillStyle = colour;
+        context.fillStyle = "#c8f06a";
         context.fillRect(sx - 1, sy, 3, 1);
         context.fillRect(sx, sy - 1, 1, 3);
       }

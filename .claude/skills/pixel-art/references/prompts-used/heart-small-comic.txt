@@ -1,0 +1,14 @@
+# Result: no game file
+# Image 1: the heart-big-comic picture
+# Image 2: three of the small goods, enlarged 10 times
+# Model: gpt-6.3-astra
+# Afterwards: nothing
+# Outcome: Not used, same design; 60 blocks instead of 46.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one square image with ONE sprite for a game shop, with an empty margin.
+Image 1: SUBJECT. Redraw exactly this patched-up heart with the same plaster, scar, belt, buckle and leather patch, but in pixel art that is TWICE AS COARSE: the heart is now only 46 blocks wide and 44 high instead of 94, so every detail becomes simpler and bolder.
+Image 2: PIXEL SIZE AND STYLE REFERENCE from the same game, true pixels enlarged. Match these blocks and thin one-block outlines. Do not draw these items.
+About 22 flat colours, clean clusters, light from the top left, no stray single specks.
+Constraints: one flat colour per block on a perfectly even square grid, no half blocks, no anti-aliasing, no blur, no glow, no text, no shadow on the ground.
+Background: flat solid pure green #00FF00 everywhere, the only green in the picture.
