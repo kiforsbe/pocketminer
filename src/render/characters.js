@@ -202,7 +202,7 @@
     }
   }
 
-  const BOSS_CELL = Object.freeze({ width: 96, height: 72 });
+  const BOSS_CELL = Object.freeze({ width: 144, height: 108 });
   const BOSS_FRAMES = Object.freeze({ crouching: 2, leaping: 3, dizzy: 4, asleep: 5 });
 
   function drawBosses(context, art, { entities }, time) {
@@ -215,28 +215,22 @@
         drawCell(context, art.images.boss, BOSS_CELL.width, BOSS_CELL.height, boss.layer * 6 + frame, x, y, boss.facing < 0);
       } else {
         context.fillStyle = "#160d14";
-        context.fillRect(x + 16, y + 26, 64, 46);
+        context.fillRect(x + 25, y + 41, 95, 67);
         context.fillStyle = boss.flash > 0.5 ? "#ffffff" : "#ffe9b8";
-        context.fillRect(x + 17, y + 27, 62, 44);
+        context.fillRect(x + 26, y + 42, 93, 65);
       }
-      if (boss.mood === "asleep" || boss.mood === "dizzy") {
-        drawMoodMarks(context, boss.mood, x + BOSS_CELL.width / 2, y + 16, time);
+      if (boss.mood === "asleep") {
+        drawSnoring(context, x + BOSS_CELL.width / 2 + boss.facing * 44, y + 34, time);
       }
     }
   }
 
-  // Letters that float up from a sleeper, or stars around a dizzy head.
-  function drawMoodMarks(context, mood, x, y, time) {
+  // Letters that float up from a sleeper.
+  function drawSnoring(context, x, y, time) {
     for (let mark = 0; mark < 3; mark += 1) {
-      const turn = time * 3 + mark * 2.1;
       const age = (time * 0.5 + mark / 3) % 1;
-      if (mood === "asleep") {
-        PocketMiner.drawText(context, "z", x + 14 + mark * 4 + Math.round(Math.sin(turn) * 2), y - Math.round(age * 22), { color: "#cfe0ff" });
-      } else {
-        context.fillStyle = "#ffd84a";
-        context.fillRect(Math.round(x + Math.cos(turn) * 26) - 2, Math.round(y + Math.sin(turn) * 6), 5, 1);
-        context.fillRect(Math.round(x + Math.cos(turn) * 26), Math.round(y + Math.sin(turn) * 6) - 2, 1, 5);
-      }
+      const sway = Math.round(Math.sin(time * 3 + mark * 2.1) * 2);
+      PocketMiner.drawText(context, "z", x + mark * 5 + sway, y - Math.round(age * 24), { color: "#cfe0ff" });
     }
   }
 

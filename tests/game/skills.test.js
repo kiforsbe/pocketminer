@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { loadGame } from "../helpers/loadGame.js";
 
-const { LAYERS, Mine, NO_CONTROLS, SKILLS, STEP, bagCount, buySkill, canBuySkill, createEconomy, createShift, nextSkill, skillEffect, skillPrice, strikeBoss, updateShift } = loadGame();
+const { LAYERS, Mine, NO_CONTROLS, SKILLS, STEP, autopilotControls, bagCount, buySkill, canBuySkill, createAutopilot, createEconomy, createShift, nextSkill, skillEffect, skillPrice, strikeBoss, updateShift } = loadGame();
 
 // A miner in the middle of whole topsoil, far from everything, in a hole of two blocks.
 // Every skill is unlocked.
@@ -209,4 +209,23 @@ test("a beginner can beat Gary in one shift", () => {
     run(STEP * 1.5, { dig: true, aimX: Math.sign(dx), moveX: Math.abs(dx) > 40 ? Math.sign(dx) : 0 });
   }
   assert.equal(gary.boss.lair.beaten, true, `${Math.round(gary.boss.health)} of ${gary.boss.most} left`);
+});
+
+test("the AI miner shows off his skills and still gets home", () => {
+  const used = new Set();
+  let home = 0;
+  for (let seed = 1; seed <= 4; seed += 1) {
+    const economy = createEconomy();
+    Object.assign(economy.levels, { power: 14, speed: 10, bag: 11, boots: 6, ladders: 6, jump: 5 });
+    economy.skills = { flop: 3, punch: 3, shout: 3, drill: 3 };
+    const shift = createShift({ mine: new Mine({ seed }), economy, seed });
+    const pilot = createAutopilot();
+    while (!shift.over) {
+      updateShift(shift, autopilotControls(pilot, shift)).forEach((event) => event.type === "stunt" && used.add(event.id));
+      shift.choice = null;
+    }
+    home += shift.result.reason === "home" ? 1 : 0;
+  }
+  assert.ok(used.size >= 3, [...used].join(", "));
+  assert.ok(home >= 3, `${home} of 4 home`);
 });

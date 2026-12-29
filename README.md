@@ -27,6 +27,8 @@ The game is made for a gamepad, but everything also works with keyboard and mous
 | Dig in one go | Push the right stick any way | Hold the left mouse button where you want to dig |
 | Jump | `A` | `Space` |
 | Place a ladder | `Y` | `L`, `Q` or right mouse button |
+| Use the big skill | `RB` or left trigger | `K` or `F` |
+| Next big skill | `LB` | `R` |
 | Go home early (in the lift) | `B` | `E` or `Enter` |
 | Map | View | `M` or `Tab` |
 | Pause | Menu | `Esc` or `P` |
@@ -54,6 +56,14 @@ Your tunnels and ladders stay where they are, so every shift starts with the wor
 ### Grubs
 
 Grubs are harmless, slow and greedy. They eat ore. Three hits pop one, and you get back all it has eaten and half as much again. Letting one eat first is a perfectly good business plan.
+
+### Treasure
+
+Something sparkles in the dark? Dig there. Wooden chests are full of ore, much of it from deeper down. Golden chests hide in closed rooms: they hold a gold tooth and let you pick one of three free upgrades.
+
+### Gary
+
+Somewhere in every layer sleeps a very large grub. The first is called Gary. Gary has a family. They walk at you, crouch and leap: jump when they land, and hit them while they are dizzy. Being hit costs a few nuggets, which you can pick up again. Beat one and its gold teeth are yours.
 
 ### The Bailiff
 
@@ -89,6 +99,18 @@ You get a number of free ladder pieces every shift. When they are gone, the bank
 | Lift depth | The lift goes deeper |
 
 Levels 10, 25 and 50 double the effect of pick power, bag size and haggling. Hold the button to buy many levels quickly.
+
+## Big skills
+
+Gold teeth buy the really good stuff, on the page *Special skills* in the shop. After that, money makes each one stronger.
+
+| Skill | What it does |
+| --- | --- |
+| Belly Flop | Straight down, belly first |
+| Meteor Punch | Punches a tunnel through the rock, with him behind the fist |
+| The Big Pick | Every swing also hits the rock around |
+| The Big Shout | Rock breaks all around, and the Bailiff loses his hat |
+| The Drill | Seconds of pure brrrrr, also upwards |
 
 ## Tips
 

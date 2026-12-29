@@ -7,7 +7,7 @@
 // How it thinks: explore every block nearby (pathfinding.js), pick the ore or chest
 // that earns most per second, follow the path there, and go home in time.
 (() => {
-  const { BLOCK, LAYER_ORES, NO_CONTROLS, ORES, QUARTER, SIREN_SECONDS, STEP, bagCount, bagSize, cellKey, centreOf, exploreFrom, inLift, inShaft, pathTo } = PocketMiner;
+  const { BLOCK, LAYER_ORES, NO_CONTROLS, ORES, QUARTER, SIREN_SECONDS, STEP, bagCount, bagSize, cellKey, centreOf, exploreFrom, inLift, inShaft, pathTo, usableSkills } = PocketMiner;
 
   const THINK_EVERY = 0.3; // seconds; exploring is too slow for every step
   const KEEP_PLAN = 2.5; // changing plans too often looks nervous and gets nowhere
@@ -38,9 +38,9 @@
       pilot.thinkIn = THINK_EVERY;
       think(pilot, shift);
     }
-    const chestInReach = pilot.mood === "home" ? null : hitNearChest(shift);
-    if (chestInReach) {
-      return chestInReach;
+    const special = pilot.mood === "home" ? null : hitWhatIsNear(shift) ?? showOff(pilot, shift);
+    if (special) {
+      return special;
     }
     noticeBeingStuck(pilot, shift.miner);
     if (pilot.mood === "home" && inLift(shift, shift.miner)) {
@@ -133,17 +133,56 @@
     });
   }
 
-  // How to hit a chest within reach, or null.
-  function hitNearChest({ entities, miner }) {
+  // How to hit a chest or an awake boss within reach, or null.
+  function hitWhatIsNear({ entities, miner }) {
     const at = centreOf(miner);
-    for (const entity of entities.with("treasure")) {
-      const chest = centreOf(entity);
-      const [aimX, aimY] = [chest.x - at.x, chest.y - at.y];
-      if (Math.abs(aimX) < 28 && Math.abs(aimY) < 28) {
+    const targets = [...entities.with("treasure"), ...entities.with("boss").filter(({ boss }) => boss.mood !== "asleep")];
+    for (const entity of targets) {
+      const { x, y } = centreOf(entity);
+      const [aimX, aimY] = [x - at.x, y - at.y];
+      if (Math.abs(aimX) < 15 + entity.size.width / 2 && Math.abs(aimY) < 19 + entity.size.height / 2) {
         return press({ aimX, aimY, dig: true });
       }
     }
     return null;
+  }
+
+  const isRock = (mine, { column, row }) => column > 1 && column < mine.columns - 2 && row > 2 && row < mine.rows - 2 && mine.quarters[cellKey(mine, { column, row })] !== 0;
+
+  // Whether a big skill would do some good right now. For the punch and the flop that is
+  // rock in the next three blocks of the path, all in one line.
+  const WORTH_IT = {
+    punch: ({ mine }, here, path) => path.length > 2 && path.slice(0, 3).every((cell) => cell.row === here.row && isRock(mine, cell)),
+    flop: ({ mine }, here, path) => path.length > 2 && path.slice(0, 3).every((cell) => cell.column === here.column && cell.row > here.row && isRock(mine, cell)),
+    drill: ({ mine }, here, path) => path.slice(0, 5).filter((cell) => isRock(mine, cell)).length > 3,
+    shout({ mine }, here) {
+      let ore = 0;
+      for (let row = here.row - 2; row <= here.row + 2; row += 1) {
+        for (let column = here.column - 2; column <= here.column + 2; column += 1) {
+          ore += isRock(mine, { column, row }) && mine.ores[cellKey(mine, { column, row })] ? 1 : 0;
+        }
+      }
+      return ore > 6;
+    },
+  };
+
+  // The controls for a big skill, or null. Another skill than the one on the button first
+  // needs a press or two to get there.
+  function showOff(pilot, shift) {
+    const { economy, miner, recharge } = shift;
+    if (miner.stunt || pilot.mood === "home") {
+      return null;
+    }
+    const here = cellOf(miner);
+    const id = usableSkills(economy).find((candidate) => !recharge[candidate] && WORTH_IT[candidate](shift, here, pilot.path));
+    if (!id) {
+      return null;
+    }
+    if (id !== economy.chosenSkill) {
+      return press({ switchSkill: true });
+    }
+    pilot.planAge = Infinity; // everything around him is about to change
+    return press({ skill: true, moveX: Math.sign((pilot.path[0]?.column ?? here.column) - here.column), dig: true });
   }
 
   // Wriggles left and right in turn when nothing has happened for a while.
@@ -177,6 +216,9 @@
     if (ladder && !miner.contact.grounded && !miner.walker.climbing) {
       return press({ moveY: next && next.row > here.row ? 1 : -1 });
     }
+    if (!next && pilot.mood === "home") {
+      return stepIntoLift(shift);
+    }
     if (!next) {
       replan(pilot);
       return clearOwnBlock(mine, miner, here);
@@ -196,6 +238,15 @@
       return press({ moveX: toMiddle(miner, here), moveY: blocked ? 0 : 1, aimY: 1, dig: blocked });
     }
     return climb(shift, here, blocked);
+  }
+
+  // The last step home: from the edge of the shaft to its middle, and then to the lift's
+  // floor. Standing half on the edge does not count as being in the lift.
+  function stepIntoLift({ mine, miner, lift }) {
+    const offset = (mine.shaft.left + 1) * BLOCK - centreOf(miner).x;
+    const below = lift.floor - (miner.position.y + miner.size.height);
+    const moveX = Math.abs(offset) > 6 ? Math.sign(offset) : 0;
+    return press({ moveX, moveY: moveX === 0 && Math.abs(below) > 2 ? Math.sign(below) : 0 });
   }
 
   // Thinks again almost at once.

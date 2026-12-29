@@ -179,12 +179,13 @@ def snapped(pixels, solid, width, height, colours):
     flat = flat.quantize(colours, Image.Quantize.MAXCOVERAGE, kmeans=3, dither=Image.Dither.NONE)
     palette = np.array(flat.getpalette()).reshape(-1, 3)[:colours].astype(int)
     # Edges blended with the magenta behind them: dark ones are outline, light ones lose the tint.
-    tint = np.minimum(palette[:, 0], palette[:, 2]) - palette[:, 1]
-    for colour in palette[tint > 12]:
-        if colour.sum() < 200:
-            colour[:] = rgba(OUTLINE)[:3]
-        else:
-            colour[1] = min(colour[0], colour[2])
+    # (Real purple has much more blue than red and dark red much more red than blue.)
+    for colour in palette:
+        if min(colour[0], colour[2]) - colour[1] > 12 and colour[2] * 0.8 < colour[0] < colour[2] * 1.7:
+            if colour.sum() < 200:
+                colour[:] = rgba(OUTLINE)[:3]
+            else:
+                colour[1] = min(colour[0], colour[2])
     numbers = np.zeros(solid.shape, int)
     numbers[solid] = np.array(flat)[0]
     distance = ((palette[:, None].astype(float) - palette[None]) ** 2).sum(2)
@@ -220,12 +221,19 @@ GOODS = [
 ]
 
 
-def goods():
-    """Ten things that stand on the last row of their 48x48 cell."""
-    sheet = blank(48 * len(GOODS), 48)
-    for i, (name, box, (width, height)) in enumerate(GOODS):
-        thing = snapped(*cut_out(name, box), width, height, 24)
-        sheet.alpha_composite(thing, (i * 48 + (48 - width) // 2, 48 - height))
+def goods(cell=48):
+    """Ten things that stand on the last row of their square cell. Bigger cells show more of
+    the detail in the generated pictures; nothing is enlarged."""
+    sheet = blank(cell * len(GOODS), cell)
+    for i, (name, box, size) in enumerate(GOODS):
+        pixels, solid = cut_out(name, box)
+        if cell == 48:
+            width, height = size
+        else:
+            scale = (cell - 2) / max(solid.shape)
+            width, height = round(solid.shape[1] * scale), round(solid.shape[0] * scale)
+        thing = snapped(pixels, solid, width, height, 24)
+        sheet.alpha_composite(thing, (i * cell + (cell - width) // 2, cell - height))
     return few_colours(sheet, 80)  # each thing has at most 24 of them
 
 
@@ -438,6 +446,7 @@ if __name__ == "__main__":
         save(chests(), "sprites/chest.png")
     if "goods" in wanted:
         save(goods(), "sprites/goods.png")
+        save(goods(80), "sprites/goods-big.png")
     if "keeper" in wanted:
         save(shopkeeper(), "sprites/shopkeeper-big.png")
     if "lantern" in wanted:

@@ -16,11 +16,17 @@
   ]);
   const BARS = "#06040c"; // around the picture when the window has another shape
 
+  const NEARLY = 0.03; // how far a window may be from 4:3 and still count as that shape
+
+  // The wide shapes are the normal ones. 4:3 is only for windows that really have that
+  // shape: while somebody resizes a window it must not jump there.
+  const suits = ({ width, height }, windowShape) => width / height > 1.5 || Math.abs(windowShape / (width / height) - 1) < NEARLY;
+
   // Picks the shape that fills most of the window and centres it. Takes real screen
   // pixels, returns { width, height } of the small picture, the `scale` it is enlarged
   // by, and the `left` and `top` edge of the enlarged picture.
   function fitPicture(windowWidth, windowHeight) {
-    const fits = SHAPES.map((shape) => ({ ...shape, scale: Math.min(windowWidth / shape.width, windowHeight / shape.height) }));
+    const fits = SHAPES.filter((shape) => suits(shape, windowWidth / windowHeight)).map((shape) => ({ ...shape, scale: Math.min(windowWidth / shape.width, windowHeight / shape.height) }));
     const area = ({ width, height, scale }) => width * height * scale * scale;
     const best = fits.reduce((most, fit) => (area(fit) > area(most) + 1 ? fit : most));
     return {

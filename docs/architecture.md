@@ -33,7 +33,7 @@ Each part may use what is to its left. There is one exception: `game/session.js`
 flowchart TD
   input["input.poll<br>gamepad, keyboard, mouse"] --> session["updateSession<br>which screen is it?"]
   session -->|on a menu| menu["choose, buy, pay"]
-  session -->|in a shift| shift["updateShift<br>ten systems in order"]
+  session -->|in a shift| shift["updateShift<br>systems in order"]
   shift --> events["events<br>hit, collect, siren..."]
   menu --> sounds["menu sounds"]
   events --> feedback["feedback<br>sound, music, rumble"]
@@ -46,7 +46,7 @@ flowchart TD
 
 **Fixed time step.** The game always moves in steps of 1/60 second (`STEP`). `main.js` runs as many steps as real time asks for, then draws once. So the game plays the same on a 60 Hz and a 144 Hz display, and the tests give the same result every time. After a hiccup at most five steps are caught up; the rest of the time is dropped.
 
-**One small picture.** Everything is drawn into one small canvas that is then enlarged (`engine/screen.js`), so every art pixel has the same size. It has one of three normal shapes: 640 × 360 (16:9), 640 × 400 (16:10) or 640 × 480 (4:3). The one that fills most of the window is used, with dark bars around it if the window has another shape. 720p, 1080p, 1440p and 4K are whole multiples and exactly sharp; at other sizes the edges of the pixels are slightly softened.
+**One small picture.** Everything is drawn into one small canvas that is then enlarged (`engine/screen.js`), so every art pixel has the same size. The miner and the 32 × 32 tiles set that size; no picture may be enlarged while drawing. It has one of three normal shapes: 960 × 540 (16:9), 960 × 600 (16:10) or 960 × 720 (4:3). The wide one that fills more of the window is used, with dark bars around it if the window has another shape. 4:3 is only for windows that really are 4:3. 1080p and 4K are whole multiples and exactly sharp; at other sizes the edges of the pixels are slightly softened.
 
 ## Screens
 
@@ -68,7 +68,12 @@ stateDiagram-v2
   map --> shift: Map, Pause or Back
   shift --> result: shift over
   result --> shop: To the shop
-  shop --> shift: Down we go!
+  shop --> shift: Go dig!
+  shop --> skills: Special skills
+  skills --> shop: Back
+  skills --> shift: Go dig!
+  shift --> chest: a golden chest opens
+  chest --> shift: one of three picked
 ```
 
 "Leave the shift" sets the clock to zero. The shift then ends itself in the next step. `main.js` also pauses a shift when the window loses focus.
@@ -90,15 +95,20 @@ Everything that moves in a shift is an *entity*: a plain object. Its properties 
 | `bailiff` | | | | ● | |
 | `looseRock` | | | | | ● |
 
+Chests have `position`, `velocity`, `size`, `contact` and `treasure`; bosses the same with `boss` instead. While the miner performs a big skill he also has `stunt`.
+
 The systems run in this order, once per step (`SYSTEMS` in `game/shift.js`):
 
 | System | Works on | Does |
 | --- | --- | --- |
 | `clockSystem` | the shift | Counts down, sounds the siren, wakes the Bailiff |
 | `ladderSystem` | the miner | Places ladders |
+| `stuntSystem` | the miner, `stunt` | Starts and carries out the big skills |
 | `movementSystem` | `controls` + `walker` | Walking, jumping, climbing, the lift |
 | `diggingSystem` | `controls` + `digger` | Aims and swings the pick |
 | `grubSystem` | `grub` | Crawls and eats |
+| `chestSystem` | `treasure` | Lets chests fall |
+| `bossSystem` | `boss`, and the miner | Sleeps, walks, leaps, bumps |
 | `nuggetSystem` | `nugget`, and those with a `bag` | Bounces, floats, gets collected |
 | `unloadSystem` | `bag` + `contact` | Empties the bag in the lift |
 | `bailiffSystem` | `bailiff`, and the miner | Chases and catches |
@@ -134,10 +144,10 @@ shift.emit("grubPop", { ...at, count: ores.length });
 The settings are saved on their own, under `pocket-miner-settings`, because they can change in the middle of a shift. The game itself is one JSON text in the browser's `localStorage` under `pocket-miner`, written after a shift and after every purchase:
 
 ```js
-{ version, economy, mine: { seed, columns, rows, liftStop, blocks } }
+{ version, economy, mine: { seed, columns, rows, liftStop, blocks, opened, beaten } }
 ```
 
-The rock is not stored. It is built again from the seed. `blocks` has one letter per block for what has changed: which quarters are left, whether there is a ladder, whether it is on the map. That makes about 35 KB.
+The rock is not stored. It is built again from the seed. `blocks` has one letter per block for what has changed: which quarters are left, whether there is a ladder, whether it is on the map. That makes about 35 KB. `opened` and `beaten` list the chests and bosses that are done with, by their place in the mine's lists.
 
 It is written after every shift, purchase, payment and changed setting. A save that cannot be read counts as no save. What to do when the format changes is in [DEVELOPERS.md](../DEVELOPERS.md#saves).
 
@@ -153,7 +163,7 @@ The game must start with a double-click on `index.html`, without a server. A pag
 The price is that order matters: a script can only use what was loaded before it. The order in `index.html` is:
 
 1. `engine/`
-2. `game/`: blocks, generate, mine, economy
+2. `game/`: blocks, generate, mine, economy, skills
 3. `game/systems/`: collision first, as it holds `STEP` and the helpers for bodies
 4. `game/shift.js`
 5. `ai/`
@@ -170,12 +180,14 @@ The price is that order matters: a script can only use what was loaded before it
 | `terrain.js` | Rock, ore, ladders and cracks, kept in painted chunks |
 | `light.js` | Darkness and lamps |
 | `surface.js` | Sky, trees, grass, the tower over the shaft |
-| `characters.js` | Miner, Bailiff, grubs, nuggets, lift |
+| `characters.js` | Miner, Bailiff, grubs, bosses, chests, nuggets, lift |
+| `stunts.js` | Fire, rings and sparks of the big skills |
 | `effects.js` | Particles, floating words, screen shake |
 | `camera.js` | Nothing; decides which part of the mine is in view, calmly |
 | `world.js` | Puts all of the above together |
 | `ui/font.js`, `ui/panels.js` | Letters, panels, buttons |
-| `ui/hud.js`, `ui/map.js`, `ui/screens.js` | The display during a shift, the map, all other screens |
+| `ui/hud.js`, `ui/map.js` | The display during a shift, the map |
+| `ui/chest.js`, `ui/skills.js`, `ui/screens.js` | The choice of a golden chest, the page with the big skills, all other screens |
 
 Pictures load while the game already runs, so drawing code asks `art.ready(name)` first.
 

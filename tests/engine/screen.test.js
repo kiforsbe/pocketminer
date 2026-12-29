@@ -25,11 +25,20 @@ test("odd windows get the shape that fills most of them, centred between bars", 
   assert.equal(wide.left, (3440 - 2560) / 2);
   assert.equal(wide.top, 0);
   const tall = fitPicture(900, 1400);
-  assert.deepEqual([tall.width, tall.height, tall.left], [960, 720, 0]);
+  assert.deepEqual([tall.width / tall.height, tall.left], [1.6, 0]);
   assert.ok(tall.top > 300);
-  const nearlySquare = fitPicture(1202, 914);
-  assert.equal(nearlySquare.height, 720);
+  const nearlySquare = fitPicture(1100, 1000);
+  assert.equal(nearlySquare.width / nearlySquare.height, 1.6);
   for (const fit of [wide, tall, nearlySquare]) {
     assert.ok(fit.left >= 0 && fit.top >= 0);
+  }
+});
+
+test("4:3 is only used in a window of that shape, not while resizing", () => {
+  const shape = (...window) => { const { width, height } = fitPicture(...window); return width / height; };
+  assert.equal(shape(1024, 768), 4 / 3);
+  assert.equal(shape(1600, 1210), 4 / 3); // a few pixels off, like a maximised window
+  for (const width of [900, 960, 1120, 1200, 1300]) {
+    assert.ok(shape(width, 800) > 1.5, `${width} x 800`);
   }
 });

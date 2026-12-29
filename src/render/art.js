@@ -32,7 +32,7 @@
     skills: "assets/sprites/skills.png", // 5x1 cells of 64x64 in the order of SKILLS
     skillIcons: "assets/sprites/skill-icons.png", // the same, 24x24
     tooth: "assets/sprites/tooth.png", // 24x24, the rare currency
-    boss: "assets/sprites/boss.png", // 6x4 cells of 96x72: walk, walk, crouch, leap, dizzy, asleep; one row per layer
+    boss: "assets/sprites/boss.png", // 6x4 cells of 144x108: walk, walk, crouch, leap, dizzy, asleep; one row per layer
     grub: "assets/sprites/grub.png", // 4x1 cells of 48x32
     chest: "assets/sprites/chest.png", // 4x1 cells of 32x24: wooden closed, wooden open, golden closed, golden open
     goods: "assets/sprites/goods.png", // 10x1 cells of 48x48: the ten upgrades in shop order, as they stand on the shelf

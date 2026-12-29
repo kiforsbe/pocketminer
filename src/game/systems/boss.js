@@ -11,7 +11,7 @@
   const { BLOCK, GRAVITY, LAYERS, LAYER_ORES, STEP, bagCount, centreOf, dropNugget, effectOf, moveSideways, moveVertically } = PocketMiner;
 
   const NAMES = Object.freeze(["Gary", "Gary's Dad", "Gary's Mum", "Grandma Gary"]);
-  const SIZE = Object.freeze({ width: 62, height: 44 });
+  const SIZE = Object.freeze({ width: 93, height: 66 }); // about three blocks wide: he should gulp
   const TOUGHNESS = 26; // swings of a pick that breaks this layer in one blow
   const WAKES_AT = 6.5 * BLOCK;
   const GIVES_UP_AT = 15 * BLOCK; // then it goes back to sleep and feels better at once
@@ -21,7 +21,7 @@
   const LEAP = Object.freeze({ up: 330, least: 70, most: 190 }); // pixels per second
   const DIZZY_SECONDS = 1.3;
   const DIZZY_DAMAGE = 2;
-  const SHAKE_REACH = 96; // pixels from where it lands
+  const SHAKE_REACH = 118; // pixels from where it lands
   const STUN_SECONDS = 0.4;
   const SHAKEN_LOOSE = 3; // nuggets
   const PUSH = 190;
