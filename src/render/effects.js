@@ -45,11 +45,12 @@
       texts.push({ x, y, colour, key, count: 1, text: typeof text === "function" ? text(1) : text, age: 0 });
     }
 
-    // What each event looks like. Events without an entry show nothing.
+    // What each event looks like. Events without an entry show nothing. Only rare, big
+    // moments shake the picture: digging happens several times a second, and shaking
+    // along with it makes the whole screen restless.
     const REACTIONS = {
       hit({ x, y, rock }) {
         throwBits(x, y, { count: 3, colours: ["#fff3c4", ROCK_COLOURS[rock][2]], speed: 110, size: 2, life: 0.25 });
-        shake = Math.max(shake, 0.6);
       },
       break({ x, y, rock, ore }) {
         throwBits(x, y, { count: 9, colours: ROCK_COLOURS[rock], speed: 100, size: 4, life: 0.7 });
@@ -57,7 +58,6 @@
         if (ore) {
           throwBits(x, y, { count: 5, colours: [ORE_COLOURS[ore], "#ffffff"], speed: 120, size: 2, life: 0.5 });
         }
-        shake = Math.max(shake, 1.6);
       },
       collect({ x, y, ore }) {
         throwBits(x, y, { count: 4, colours: [ORE_COLOURS[ore], "#ffffff"], speed: 55, size: 2, life: 0.35, gravity: 0, up: 0 });
@@ -74,7 +74,6 @@
       jump: (_, { miner }) => dust(centreOf(miner).x, miner.position.y + miner.size.height, 3),
       land({ x, y }) {
         dust(x, y - 2, 7);
-        shake = Math.max(shake, 1);
       },
       grubBite: ({ x, y }) => throwBits(x, y, { count: 5, colours: ["#c9a06a", "#ffdf5a"], speed: 50, size: 2 }),
       grubHit: ({ x, y }) => throwBits(x, y, { count: 6, colours: ["#ffe9b8", "#e0a96a"], speed: 90, size: 2 }),
@@ -95,7 +94,7 @@
         if (hurts) {
           write(x, y - 26, "Bonk!", "#ffb36a");
         }
-        shake = Math.max(shake, hurts ? 4 : 1.5);
+        shake = Math.max(shake, hurts ? 4 : 0);
       },
     };
 

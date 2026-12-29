@@ -172,7 +172,8 @@ The price is that order matters: a script can only use what was loaded before it
 | `surface.js` | Sky, trees, grass, the tower over the shaft |
 | `characters.js` | Miner, Bailiff, grubs, nuggets, lift |
 | `effects.js` | Particles, floating words, screen shake |
-| `world.js` | Moves the camera and puts all of the above together |
+| `camera.js` | Nothing; decides which part of the mine is in view, calmly |
+| `world.js` | Puts all of the above together |
 | `ui/font.js`, `ui/panels.js` | Letters, panels, buttons |
 | `ui/hud.js`, `ui/map.js`, `ui/screens.js` | The display during a shift, the map, all other screens |
 

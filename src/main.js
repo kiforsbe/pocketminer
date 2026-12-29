@@ -47,6 +47,7 @@
   }
 
   function step() {
+    world.beforeStep();
     latest = input.poll(STEP);
     const mouse = { ...latest.mouse, ...screen.toPicture(latest.mouse.x, latest.mouse.y) };
     const pause = latest.pause || (lostFocus && session.screen === "shift");
@@ -64,7 +65,7 @@
     const details = { session, art, device: input.device, time: session.time };
     context.imageSmoothingEnabled = false;
     if (DRAWN_OVER_WORLD.includes(session.screen)) {
-      world.draw(context, session, seconds);
+      world.draw(context, session, seconds, waiting / STEP);
     }
     if (session.screen === "shift" || session.screen === "demo") {
       drawHud(context, details);

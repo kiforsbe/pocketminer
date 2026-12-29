@@ -1,53 +1,43 @@
 "use strict";
 
-// Puts the picture of the mine together: moves the camera, then draws sky,
+// Puts the picture of the mine together: asks the camera where to look, then draws sky,
 // rock, creatures, darkness and effects from back to front.
 (() => {
-  const { BLOCK, SIREN_SECONDS, centreOf, createEffects, createLight, createTerrain, drawBailiff, drawDelivered, drawGrass, drawGrubs, drawHeadframe, drawLooseRocks, drawMiner, drawNuggets, drawShaft, drawSky, drawYard, lampReach } = PocketMiner;
+  const { BLOCK, SIREN_SECONDS, centreOf, createBetween, createCamera, createEffects, createLight, createSnap, createTerrain, drawBailiff, drawDelivered, drawGrass, drawGrubs, drawHeadframe, drawLooseRocks, drawMiner, drawNuggets, drawShaft, drawSky, drawYard, lampReach } = PocketMiner;
 
-  const LOOK_AHEAD = 46; // shows more of the side he is facing
-  const LOOK_DIG = 34; // and of the direction he digs
-  const FOLLOW_SPEED = 5; // share of the distance closed per second
   const SKY_HEIGHT = 230; // how far above the grass the camera may look
   const LIFT_LIGHT = 104;
   const SHAFT_LAMP_EVERY = 6; // blocks between the lamps in the shaft
   const BAILIFF_LIGHT = 64;
+  const BEAM_SPEED = 4; // how quickly the lamp's beam swings to a new direction, per second
 
   function createWorldView(art) {
     const terrain = createTerrain(art);
     const light = createLight();
     const effects = createEffects();
-    const camera = { x: 0, y: 0 }; // the middle of the view
+    const between = createBetween();
+    let camera = null; // made anew for every shift, just like the two snaps
+    let snapX = null;
+    let snapY = null;
     let shift = null;
-    let lookX = 0;
     let time = 0;
-
-    function moveCamera(seconds) {
-      const { x, y } = centreOf(shift.miner);
-      const { walker, digger } = shift.miner;
-      const aimed = digger.active ? digger.aim : { x: walker.facing, y: 0 };
-      const ease = 1 - Math.exp(-FOLLOW_SPEED * seconds);
-      // Turning around often would make the view swing, so looking ahead is slower.
-      lookX += (aimed.x * LOOK_AHEAD - lookX) * ease * 0.35;
-      camera.x += (x + lookX - camera.x) * ease;
-      camera.y += (y + (digger.active ? aimed.y * LOOK_DIG : 0) - camera.y) * ease * 1.3;
-    }
+    let liftPlace = null; // lets the lift be drawn between two steps like everything else
+    const beam = { x: 0, y: 0 }; // where the lamp shines furthest
 
     // Keeps the view inside the mine.
     function viewFor({ width, height }) {
-      const x = Math.max(0, Math.min(shift.mine.width - width, camera.x - width / 2));
-      const y = Math.max(-SKY_HEIGHT, Math.min(shift.mine.height - height, camera.y - height / 2));
+      const { position, contact } = shift.miner;
+      const x = Math.max(0, Math.min(shift.mine.width - width, snapX(camera.position.x - width / 2, position.x)));
+      const y = Math.max(-SKY_HEIGHT, Math.min(shift.mine.height - height, snapY(camera.position.y - height / 2, position.y + contact.stepOffset)));
       return { x: Math.round(x), y: Math.round(y), width, height };
     }
 
     function lightsNow() {
       const { miner, mine, lift, economy, entities } = shift;
       const at = centreOf(miner);
-      const { aim, active } = miner.digger;
-      const flicker = Math.sin(time * 9) * 1.5;
       const lights = [
-        { x: at.x, y: at.y - 8, radius: lampReach(economy) * BLOCK * 0.92 + flicker, aimX: active ? aim.x : miner.walker.facing, aimY: active ? aim.y : 0 },
-        { x: (mine.shaft.left + 1) * BLOCK, y: lift.floor - 34, radius: LIFT_LIGHT + flicker },
+        { x: at.x, y: at.y - 8, radius: lampReach(economy) * BLOCK * 0.92, aimX: beam.x, aimY: beam.y },
+        { x: (mine.shaft.left + 1) * BLOCK, y: lift.floor - 34, radius: LIFT_LIGHT },
       ];
       for (let row = 2; row < mine.shaftBottomRow(); row += SHAFT_LAMP_EVERY) {
         lights.push({ x: (mine.shaft.left + 1) * BLOCK, y: row * BLOCK, radius: 62 });
@@ -58,14 +48,34 @@
       return lights;
     }
 
+    // The beam turns gradually; jumping from side to side made the whole screen blink.
+    function swingBeam({ digger, walker }, seconds) {
+      const wanted = digger.active ? digger.aim : { x: walker.facing, y: 0 };
+      const share = Math.min(1, BEAM_SPEED * seconds);
+      beam.x += (wanted.x - beam.x) * share;
+      beam.y += (wanted.y - beam.y) * share;
+    }
+
+    const movingThings = () => [camera, liftPlace, ...shift.entities.with("position")];
+
     return {
+      // Call right before each simulation step.
+      beforeStep() {
+        if (shift) {
+          between.remember(movingThings());
+        }
+      },
+
       // Call once per simulation step, with what has just happened.
       update(session, seconds) {
         time += seconds;
         if (session.shift && session.shift !== shift) {
           shift = session.shift;
-          const { x, y } = centreOf(shift.miner);
-          Object.assign(camera, { x, y });
+          camera = createCamera(shift.miner);
+          snapX = createSnap();
+          snapY = createSnap();
+          const { lift } = shift;
+          liftPlace = { position: { x: 0, get y() { return lift.floor; }, set y(floor) { lift.floor = floor; } } };
           effects.clear();
         }
         if (!session.shift) {
@@ -75,11 +85,13 @@
         if (session.screen === "shift" || session.screen === "demo") {
           effects.react(session.events, shift);
           effects.update(seconds);
-          moveCamera(seconds);
+          camera.follow(shift.miner, seconds);
+          swingBeam(shift.miner, seconds);
         }
       },
 
-      draw(context, session, seconds) {
+      // `share` is how far the next step has come, 0 to 1; see createBetween.
+      draw(context, session, seconds, share = 1) {
         const { width, height } = session.picture;
         context.setTransform(1, 0, 0, 1, 0, 0);
         context.fillStyle = "#06040c";
@@ -87,6 +99,7 @@
         if (!shift) {
           return;
         }
+        between.show(movingThings(), share);
         const view = viewFor({ width, height });
         session.camera = { x: view.x, y: view.y };
         const shaking = session.settings.shake && session.screen !== "pause" ? effects.shakeOffset() : { x: 0, y: 0 };
@@ -109,6 +122,7 @@
         drawBailiff(context, art, shift, time);
         effects.drawTexts(context);
         context.restore();
+        between.restore();
       },
     };
   }
