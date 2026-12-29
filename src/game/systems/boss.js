@@ -8,7 +8,7 @@
 // for a moment and takes double damage. Being hit by one costs a few nuggets, which
 // lie around and can be picked up again, and never ends anything.
 (() => {
-  const { BLOCK, GRAVITY, LAYERS, LAYER_ORES, STEP, bagCount, centreOf, digPower, dropBossChest, dropNugget, moveSideways, moveVertically } = PocketMiner;
+  const { BLOCK, GRAVITY, LAYERS, LAYER_ORES, STEP, bagCount, centreOf, digPower, dropBossChest, dropNugget, moveSideways, moveVertically, teethFound } = PocketMiner;
 
   const NAMES = Object.freeze(["Gary", "Gary's Dad", "Gary's Mum", "Grandma Gary"]);
   const SIZE = Object.freeze({ width: 93, height: 66 }); // about three blocks wide: he should gulp
@@ -171,7 +171,7 @@
     }
     shift.entities.remove(entity);
     boss.lair.beaten = true;
-    const teeth = FIRST_TEETH + boss.layer;
+    const teeth = teethFound(shift.economy, FIRST_TEETH + boss.layer);
     shift.economy.teeth += teeth;
     const { good, medium } = LAYER_ORES[boss.layer];
     for (let index = 0; index < NUGGETS; index += 1) {

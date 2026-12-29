@@ -1,5 +1,5 @@
 // Selling the mine as it is played: the screens, the save, and whether twists and
-// deeds really do something in a shift.
+// perks really do something in a shift.
 
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -8,7 +8,7 @@ import { ROOT, loadGame } from "../helpers/loadGame.js";
 import { NO_CONTROLS, endShiftWith, memoryStorage, step } from "../helpers/session.js";
 
 const {
-  DEEDS, Mine, SIREN_SECONDS, STEP, TWISTS, addToBag, bagCount, bankHaul, chooseInMenu, createDemo, createEconomy, createFeedback, createSession, createShift, deedEffect, exploreFrom, menuItems,
+  PERKS, Mine, SIREN_SECONDS, STEP, TWISTS, addToBag, bagCount, bankHaul, chooseInMenu, createDemo, createEconomy, createFeedback, createSession, createShift, perkEffect, exploreFrom, menuItems,
   mineOffers, updateShift, upgradePrice,
 } = loadGame();
 
@@ -113,7 +113,7 @@ test("leaving the agent or closing the game never rerolls the offers", () => {
   assert.deepEqual(reopened.offers, offers);
 });
 
-test("signing builds the new mine, saves it and opens the deeds", () => {
+test("signing builds the new mine, saves it and opens the perks", () => {
   const storage = memoryStorage();
   const session = paidOff({ storage });
   chooseInMenu(session, "toAgent");
@@ -122,13 +122,13 @@ test("signing builds the new mine, saves it and opens the deeds", () => {
   chooseInMenu(session, "offer:1");
   session.sounds = [];
   chooseInMenu(session, "sign");
-  assert.equal(session.screen, "deeds");
+  assert.equal(session.screen, "perks");
   assert.deepEqual(session.sounds, ["sold"]);
-  assert.equal(session.sale.deeds, session.economy.deeds);
+  assert.equal(session.sale.teeth, session.economy.teeth);
   assert.ok(session.sale.price > 0);
   assert.notEqual(session.mine, old);
   assert.deepEqual([session.mine.seed, session.mine.region, session.mine.twist, session.mine.grade], [offer.seed, offer.region, offer.twist, 1]);
-  assert.deepEqual(ids(session), [...Object.keys(DEEDS).map((id) => `deed:${id}`), "toShop", "nextShift"]);
+  assert.deepEqual(ids(session), [...Object.keys(PERKS).map((id) => `perk:${id}`), "toShop", "nextShift"]);
 
   const reopened = createSession({ storage, seed: 1 });
   assert.deepEqual(reopened.economy, session.economy);
@@ -155,40 +155,40 @@ test("holding or pressing the button again never signs a second time", () => {
   assert.notEqual(session.screen, "agent");
 });
 
-test("the agent and the deeds are closed to those who may not go there", () => {
+test("the agent and the perks are closed to those who may not go there", () => {
   const session = inShop({ money: 5 });
   chooseInMenu(session, "toAgent");
   chooseInMenu(session, "sign");
-  chooseInMenu(session, "toDeeds");
+  chooseInMenu(session, "toPerks");
   assert.equal(session.screen, "shop");
-  assert.equal(session.economy.deeds, 0);
+  assert.equal(session.economy.teeth, 0);
 });
 
-test("deeds are bought like upgrades, also by holding the button, and are saved", () => {
+test("perks are bought like upgrades, also by holding the button, and are saved", () => {
   const storage = memoryStorage();
   const session = sold({ storage });
-  session.economy.deeds = 1e6;
-  session.selected = "deed:biceps";
+  session.economy.teeth = 1e6;
+  session.selected = "perk:biceps";
   step(session, { menu: { confirm: true, confirmHeld: true } });
-  assert.equal(session.economy.deedLevels.biceps, 1);
+  assert.equal(session.economy.perkLevels.biceps, 1);
   assert.deepEqual(session.sounds, ["buy"]);
   for (let time = 0; time < 1; time += STEP) {
     step(session, { menu: { confirmHeld: true } });
   }
-  assert.ok(session.economy.deedLevels.biceps >= 3);
-  assert.deepEqual(createSession({ storage }).economy.deedLevels, session.economy.deedLevels);
-  session.economy.deeds = 0;
+  assert.ok(session.economy.perkLevels.biceps >= 3);
+  assert.deepEqual(createSession({ storage }).economy.perkLevels, session.economy.perkLevels);
+  session.economy.teeth = 0;
   session.sounds = [];
-  chooseInMenu(session, "deed:biceps");
+  chooseInMenu(session, "perk:biceps");
   assert.deepEqual(session.sounds, ["refuse"]);
   step(session, { menu: { back: true } });
   assert.equal(session.screen, "shop");
-  chooseInMenu(session, "toDeeds");
-  assert.equal(session.screen, "deeds");
+  chooseInMenu(session, "toPerks");
+  assert.equal(session.screen, "perks");
   assert.equal(session.sale, null, "the news of the sale is told once");
 });
 
-test("a new game forgets everything, deeds too", () => {
+test("a new game forgets everything, perks too", () => {
   const session = sold();
   chooseInMenu(session, "newGame");
   assert.deepEqual(session.economy, createEconomy());
@@ -211,9 +211,9 @@ test("the new buttons stay inside every picture and do not overlap", () => {
     cleared: (session) => { session.screen = "cleared"; },
     agent: (session) => { session.screen = "agent"; session.offers = mineOffers(session.economy, 5); session.chosenOffer = null; },
     signing: (session) => { session.screen = "agent"; session.offers = mineOffers(session.economy, 5); session.chosenOffer = 0; },
-    deeds: (session) => { session.screen = "deeds"; },
+    perks: (session) => { session.screen = "perks"; },
     "shop to sell": (session) => { session.screen = "shop"; Object.assign(session.economy, { mortgage: 0, minesSold: 1 }); },
-    "shop with deeds": (session) => { session.screen = "shop"; Object.assign(session.economy, { minesSold: 1 }); },
+    "shop with perks": (session) => { session.screen = "shop"; Object.assign(session.economy, { minesSold: 1 }); },
   };
   for (const [state, prepare] of Object.entries(states)) {
     for (const [width, height] of [[768, 432], [768, 480], [768, 576]]) {
@@ -236,7 +236,7 @@ test("the new buttons stay inside every picture and do not overlap", () => {
 test("sound and music work on the new screens, also right after opening the game", () => {
   const audio = { settings: {}, played: [], play: (name) => audio.played.push(name), playMusic() {}, duckMusic() {}, stop() {}, speak() {}, hush() {} };
   const feedback = createFeedback(audio);
-  for (const screen of ["cleared", "agent", "deeds"]) {
+  for (const screen of ["cleared", "agent", "perks"]) {
     const session = createSession({ storage: memoryStorage(), seed: 5 });
     Object.assign(session, { screen, sounds: ["sold", "stamp"] });
     audio.played = [];
@@ -258,7 +258,7 @@ test("a save from before mines could be sold keeps its mine, money and levels", 
   }
   assert.equal(economy.earnedHere, old.economy.totalEarned);
   assert.equal(economy.bestDepth, old.economy.depthRecord);
-  assert.deepEqual([economy.grade, economy.region, economy.twist, economy.loan, economy.deeds, economy.minesSold], [0, "grassland", "ordinary", 15000, 0, 0]);
+  assert.deepEqual([economy.grade, economy.region, economy.twist, economy.loan, economy.teeth, economy.minesSold], [0, "grassland", "ordinary", 15000, 0, 0]);
   // What he has dug, built and seen is as he left it. Rooms for chests and bosses may only
   // appear where he has never been.
   const known = Mine.fromSave({ ...old.mine, opened: [], beaten: [] });
@@ -280,15 +280,15 @@ test("an old save whose mortgage was already paid gets to see 'cleared'", () => 
   assert.equal(session.screen, "cleared");
 });
 
-test("a region, twist or deed from another version does not break a save", () => {
+test("a region, twist or perk from another version does not break a save", () => {
   const old = JSON.parse(readFileSync(`${ROOT}tests/helpers/old-save.json`, "utf8"));
-  Object.assign(old.economy, { region: "moon", twist: "haunted", deedLevels: { charm: 2 } });
+  Object.assign(old.economy, { region: "moon", twist: "haunted", perkLevels: { charm: 2 } });
   Object.assign(old.mine, { region: "moon", twist: "haunted" });
   const storage = memoryStorage();
   storage.setItem("pocket-miner", JSON.stringify(old));
   const session = createSession({ storage, seed: 1 });
-  assert.equal(session.economy.deedLevels.charm, 2);
-  assert.equal(session.economy.deedLevels.biceps, 0);
+  assert.equal(session.economy.perkLevels.charm, 2);
+  assert.equal(session.economy.perkLevels.biceps, 0);
   assert.deepEqual([session.economy.region, session.mine.region, session.economy.twist, session.mine.twist], ["grassland", "grassland", "ordinary", "ordinary"]);
   chooseInMenu(session, "play");
   assert.equal(session.screen, "shift");
@@ -297,11 +297,11 @@ test("a region, twist or deed from another version does not break a save", () =>
 // --- In the shift ---------------------------------------------------------------
 
 // A shift in solid ground; `open` blocks are empty.
-function newShift({ twist = "ordinary", deeds = {}, levels = {}, open = [] } = {}) {
+function newShift({ twist = "ordinary", perks = {}, levels = {}, open = [] } = {}) {
   const mine = new Mine({ seed: 4, twist });
   const economy = createEconomy();
   economy.twist = twist;
-  Object.assign(economy.deedLevels, deeds);
+  Object.assign(economy.perkLevels, perks);
   Object.assign(economy.levels, levels);
   for (const [column, row] of open) {
     mine.quarters[mine.indexOf(column, row)] = 0;
@@ -355,26 +355,26 @@ test("the Bailiff walks as fast as the twist says", () => {
 
 test("biceps make the miner dig faster, and the AI knows it", () => {
   const strong = { biceps: 4 };
-  const dig = (deeds) => run(newShift({ deeds }), 4, { moveX: 1, dig: true }).filter((event) => event.type === "break").length;
+  const dig = (perks) => run(newShift({ perks }), 4, { moveX: 1, dig: true }).filter((event) => event.type === "break").length;
   assert.ok(dig(strong) > dig({}));
-  const seconds = (deeds) => {
-    const shift = newShift({ deeds });
+  const seconds = (perks) => {
+    const shift = newShift({ perks });
     const { mine } = shift;
     const start = { column: mine.shaft.left, row: 5 };
     // Two blocks beside the shaft: the walk is the same, so the rest is digging.
     return exploreFrom(shift, start).cost.get(mine.indexOf(start.column - 1, 5)) - 0.38;
   };
-  assert.ok(Math.abs(seconds({}) / seconds(strong) - DEEDS.biceps.effect(4)) < 0.01);
+  assert.ok(Math.abs(seconds({}) / seconds(strong) - PERKS.biceps.effect(4)) < 0.01);
 });
 
 test("the pneumatic tube empties the bag far from the lift, and nothing is counted twice", () => {
-  const shift = newShift({ deeds: { tube: 2 } });
+  const shift = newShift({ perks: { tube: 2 } });
   putInRoom(shift);
   addToBag(shift, shift.miner.bag, "coal", 12);
   addToBag(shift, shift.miner.bag, "gold", 6);
   const events = run(shift, 4);
   const sent = bagCount(shift.delivered);
-  assert.ok(Math.abs(sent - 4 * deedEffect(shift.economy, "tube")) <= 1, `sent ${sent}`);
+  assert.ok(Math.abs(sent - 4 * perkEffect(shift.economy, "tube")) <= 1, `sent ${sent}`);
   assert.equal(events.filter((event) => event.type === "tube").length, sent);
   assert.equal(sent + bagCount(shift.miner.bag), 18);
 
@@ -387,7 +387,7 @@ test("the pneumatic tube empties the bag far from the lift, and nothing is count
 });
 
 test("what the tube has sent is safe from the Bailiff and from being late", () => {
-  const shift = newShift({ deeds: { tube: 2 } });
+  const shift = newShift({ perks: { tube: 2 } });
   putInRoom(shift);
   addToBag(shift, shift.miner.bag, "coal", 20);
   run(shift, 3);
@@ -406,9 +406,9 @@ test("without a tube the bag stays full until the lift", () => {
   assert.equal(bagCount(shift.miner.bag), 5);
 });
 
-test("the lift deed opens the new shaft that deep", () => {
+test("the lift perk opens the new shaft that deep", () => {
   const session = paidOff();
-  session.economy.deedLevels.lift = 2;
+  session.economy.perkLevels.lift = 2;
   for (const id of ["toAgent", "offer:0", "sign"]) {
     chooseInMenu(session, id);
   }

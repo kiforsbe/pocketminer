@@ -24,7 +24,7 @@ const USEFUL = ["power", "speed", "bag", "value", "time", "boots", "ladders"];
 const LIFT_IS_WORTH = 6; // a stop of the lift is as good as something this many times cheaper
 const DIG_SECONDS = 4; // he goes deeper only if a block there takes no longer than this
 const DEAR = 0.05; // an upgrade that costs more than this part of the mortgage is dear
-const DEEDS_BY_TASTE = ["biceps", "charm", "luggage", "tube", "lift", "lawyer"]; // decides between equal prices
+const PERKS_BY_TASTE = ["biceps", "charm", "luggage", "tube", "lift", "lawyer"]; // decides between equal prices
 
 function playShift(mine, economy, seed) {
   const shift = P.createShift({ mine, economy, seed });
@@ -72,12 +72,12 @@ function shop(game) {
   }
 }
 
-// Always the cheapest deed he can pay.
-function spendDeeds(economy) {
-  const price = (id) => P.deedPriceOf(id, economy.deedLevels[id]);
+// Always the cheapest perk he can pay.
+function spendPerks(economy) {
+  const price = (id) => P.perkPriceOf(id, economy.perkLevels[id]);
   for (;;) {
-    const [id] = DEEDS_BY_TASTE.filter((each) => !P.isDeedMaxed(economy, each)).sort((a, b) => price(a) - price(b));
-    if (!P.buyDeed(economy, id)) {
+    const [id] = PERKS_BY_TASTE.filter((each) => !P.isPerkMaxed(economy, each)).sort((a, b) => price(a) - price(b));
+    if (!P.buyPerk(economy, id)) {
       return;
     }
   }
@@ -117,8 +117,8 @@ export function playMines({ mines, seed, twist = null }) {
     const [first] = P.mineOffers(economy, mine.seed);
     const offer = twist ? { ...first, twist, mortgage: P.mortgageFor(first.grade, twist) } : first;
     Object.assign(row, P.signDeal(economy, offer));
-    spendDeeds(economy);
-    row.bought = Object.entries(economy.deedLevels).map(([, level]) => level).join("/");
+    spendPerks(economy);
+    row.bought = Object.entries(economy.perkLevels).map(([, level]) => level).join("/");
     mine = new P.Mine({ ...offer, liftStop: economy.levels.lift });
   }
   return rows;
@@ -127,10 +127,10 @@ export function playMines({ mines, seed, twist = null }) {
 const pad = (text, width) => String(text).padStart(width);
 
 function printSeed(seed, rows) {
-  console.log(`\nSeed ${seed}\nmine  twist      shifts  of first  late  depth  power  lift       price    deeds  deed levels*`);
+  console.log(`\nSeed ${seed}\nmine  twist      shifts  of first  late  depth  power  lift       price    perks  perk levels*`);
   for (const row of rows) {
     const price = row.price === undefined ? "not paid" : P.formatMoney(row.price);
-    console.log(`${pad(row.mine, 4)}  ${row.twist.padEnd(9)}${pad(row.shifts, 8)}${pad(`${Math.round((row.shifts / rows[0].shifts) * 100)}%`, 10)}${pad(row.late, 6)}${pad(row.depth, 7)}${pad(row.power, 7)}${pad(row.lift, 6)}${pad(price, 12)}${pad(row.deeds ?? "-", 9)}  ${row.bought ?? ""}`);
+    console.log(`${pad(row.mine, 4)}  ${row.twist.padEnd(9)}${pad(row.shifts, 8)}${pad(`${Math.round((row.shifts / rows[0].shifts) * 100)}%`, 10)}${pad(row.late, 6)}${pad(row.depth, 7)}${pad(row.power, 7)}${pad(row.lift, 6)}${pad(price, 12)}${pad(row.teeth ?? "-", 9)}  ${row.bought ?? ""}`);
   }
 }
 
@@ -178,7 +178,7 @@ async function main([mines = "3", seeds = "1", twist = null]) {
   const jobs = Array.from({ length: to - from + 1 }, (_, index) => ({ mines: Number(mines), seed: from + index, twist }));
   const results = await playSeeds(jobs);
   results.forEach((rows, index) => printSeed(jobs[index].seed, rows));
-  console.log("\n* biceps/charm/luggage/lift/tube/lawyer, after spending the deeds of this sale");
+  console.log("\n* biceps/charm/luggage/lift/tube/lawyer, after spending the perks of this sale");
   printAverages(results);
 }
 

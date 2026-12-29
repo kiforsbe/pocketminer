@@ -44,7 +44,7 @@ Sizes are in pixels. Cells are read left to right, then top to bottom.
 | `sprites/fusions`, `fusion-icons` | 480x80, 144x24 | 6x1: Grandma's Revenge, Black Hole Cat, Meteor Boots, Kevin's Squadron, Midas Flu, the Bailiff's Day Off |
 | `sprites/agent` | 160x288 | 2x4 of 80x72: mouth closed, mouth open; rows smiling, winking, looking at you, celebrating (coins in his eyes, hand up) |
 | `sprites/bailiff-stamp` | 240x72 | 3x1 of 80x72: stamp raised, coming down, pressed on the paper. Desk included, on the last row |
-| `sprites/deed-icons` | 168x24 | 7x1 of 24x24: biceps, charm, luggage, lift, tube, lawyer, then a deed |
+| `sprites/perk-icons` | 168x24 | 7x1 of 24x24: biceps, charm, luggage, lift, tube, lawyer, then a deed |
 | `sprites/nuggets` | 96x48 | 8 ores across, 4 looks down, 12x12 each |
 | `sprites/icons` | 264x24 | 11x1 of 24x24: pick, coffee, bag, haggling, boots, ladder, goat, gloves, clock, lift, coin |
 | `tiles/rock`, `tiles/wall` | 128x512 | Four seamless 128x128 textures: topsoil, shale, basalt, abyss |

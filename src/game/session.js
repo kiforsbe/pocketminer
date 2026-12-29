@@ -7,7 +7,7 @@
 //
 // Screens: title, options, shift, pause, map, chest, result, shop, skills,
 // relics, demo, and for selling the mine cleared (the mortgage is paid), agent (the
-// offers) and deeds. The diagram in
+// offers) and perks. The diagram in
 // docs/architecture.md shows how they lead to each other.
 //
 // What is saved, as JSON under SAVE_KEY:
@@ -15,7 +15,7 @@
 // It is written after every shift, purchase, payment and changed setting, once
 // there is a mine to save.
 (() => {
-  const { LAYERS, LIFT_STOPS, Mine, REGIONS, STEP, TWISTS, autopilotControls, bankHaul, buyDeed, buySkill, buyUpgrade, canSell, createDemo, createEconomy, createShift, demoSpeech, menuItems, mineOffers, moveSelection, nextPayment, payMortgage, settlePayment, signDeal, takeChestPrize, updateShift } = PocketMiner;
+  const { LAYERS, LIFT_STOPS, Mine, REGIONS, STEP, TWISTS, autopilotControls, bankHaul, buyPerk, buySkill, buyUpgrade, canSell, createDemo, createEconomy, createShift, demoSpeech, menuItems, mineOffers, moveSelection, nextPayment, payMortgage, settlePayment, signDeal, takeChestPrize, updateShift } = PocketMiner;
 
   const SAVE_KEY = "pocket-miner";
   const SETTINGS_KEY = "pocket-miner-settings"; // apart from the game, see saveSettings
@@ -45,7 +45,7 @@
   //   result               what the result screen shows, see endShift
   //   offers, chosenOffer  the three mines at the agent (see mineOffers) and the index of the
   //                        one he is asked to sign for, or null
-  //   sale                 { price, deeds } right after a sale, for the deeds screen; else null
+  //   sale                 { price, teeth } right after a sale, for the perks screen; else null
   //   holding              the upgrade being bought while the button is held
   //   idle, endingIn       seconds until the demo starts, or starts over
   //   time, shownAt        seconds since the page opened, now and when this screen appeared
@@ -117,7 +117,7 @@
     return {
       ...fresh, earnedHere: economy.totalEarned, bestDepth: economy.depthRecord ?? 0, ...economy,
       levels: { ...fresh.levels, ...economy.levels },
-      deedLevels: { ...fresh.deedLevels, ...economy.deedLevels },
+      perkLevels: { ...fresh.perkLevels, ...economy.perkLevels },
       region: Object.hasOwn(REGIONS, economy.region ?? "") ? economy.region : fresh.region,
       twist: Object.hasOwn(TWISTS, economy.twist ?? "") ? economy.twist : fresh.twist,
     };
@@ -202,13 +202,13 @@
     Object.assign(session, { sale, offers: null, chosenOffer: null, shift: null, result: null });
     save(session);
     session.sounds.push("sold");
-    show(session, "deeds");
+    show(session, "perks");
   }
 
-  function toDeeds(session) {
+  function toPerks(session) {
     if (session.economy.minesSold > 0) {
       session.sale = null;
-      show(session, "deeds");
+      show(session, "perks");
     }
   }
 
@@ -282,7 +282,7 @@
     },
     leaveRelics: (session) => show(session, session.relicsFrom),
     toSkills: (session) => show(session, "skills"),
-    toShop, toAgent, toDeeds, sign,
+    toShop, toAgent, toPerks, sign,
     unsign: takeBackOffer,
     nextShift: startShift,
     payNext: (session) => pay(session, nextPayment(session.economy)),
@@ -298,14 +298,14 @@
     }
   }
 
-  // Buying is the same for upgrades, skills and deeds. All but the skills repeat while the
+  // Buying is the same for upgrades, skills and perks. All but the skills repeat while the
   // button is held; a skill is a big step and deserves a press of its own.
-  const PURCHASES = { "buy:": buyUpgrade, "skill:": buySkill, "deed:": buyDeed };
-  const REPEATED = ["buy:", "deed:"];
+  const PURCHASES = { "buy:": buyUpgrade, "skill:": buySkill, "perk:": buyPerk };
+  const REPEATED = ["buy:", "perk:"];
   const purchasePrefix = (id) => Object.keys(PURCHASES).find((prefix) => id.startsWith(prefix));
 
   // Does what a button does. Besides ACTIONS there are "buy:<upgrade>", "skill:<id>",
-  // "deed:<deed>", "offer:<index>", "toggle:<setting>" and "pick:<0, 1, 2 or all>" for a
+  // "perk:<perk>", "offer:<index>", "toggle:<setting>" and "pick:<0, 1, 2 or all>" for a
   // golden chest. Returns false only when a purchase was refused.
   function chooseInMenu(session, id) {
     const prefix = purchasePrefix(id);
@@ -392,17 +392,17 @@
   // Where the back button leads, for screens that have a way back.
   const BACK = {
     options: () => "closeOptions", pause: () => "resume", shop: () => "nextShift", skills: () => "toShop", relics: () => "leaveRelics",
-    cleared: () => "toShop", deeds: () => "toShop",
+    cleared: () => "toShop", perks: () => "toShop",
     agent: ({ chosenOffer }) => (chosenOffer === null ? "toShop" : "unsign"),
   };
 
   // The pages the triggers leaf through, round and round. Looking at the relics during a
-  // break is not part of it, and there are no deeds before the first sale.
-  const PAGES = Object.freeze(["shop", "skills", "relics", "deeds"]);
+  // break is not part of it, and there are no perks before the first sale.
+  const PAGES = Object.freeze(["shop", "skills", "relics", "perks"]);
 
   // The pages before and after this screen, [before, after], or null where there are none.
   function pagesAround({ screen, relicsFrom, economy }) {
-    const pages = PAGES.filter((page) => page !== "deeds" || economy.minesSold > 0);
+    const pages = PAGES.filter((page) => page !== "perks" || economy.minesSold > 0);
     const at = pages.indexOf(screen);
     return at < 0 || (screen === "relics" && relicsFrom === "pause") ? null : [pages.at(at - 1), pages[(at + 1) % pages.length]];
   }

@@ -30,7 +30,7 @@
     jackpot: sfx("chest-jackpot", 0.6),
   });
 
-  const MUSIC = Object.freeze({ title: "Pocket Miner Theme", options: "Pocket Miner Theme", demo: "Pocket Miner Theme 2", result: "Pickaxe_Waltz", skills: "Underground_Hearth", shop: "Underground_Hearth", cleared: "Underground_Hearth", agent: "Pickaxe_Waltz", deeds: "Underground_Hearth" });
+  const MUSIC = Object.freeze({ title: "Pocket Miner Theme", options: "Pocket Miner Theme", demo: "Pocket Miner Theme 2", result: "Pickaxe_Waltz", skills: "Underground_Hearth", shop: "Underground_Hearth", cleared: "Underground_Hearth", agent: "Pickaxe_Waltz", perks: "Underground_Hearth" });
   const BOSS_MUSIC = "Grand_Payout";
   const QUIET_SCREENS = Object.freeze(["pause", "map", "relics"]); // the tune goes on, softer
   const SIREN_MUSIC_RATE = 1.22; // the same tune, but now he is in a hurry

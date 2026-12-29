@@ -27,7 +27,7 @@ EXPECTED = {
     "relics": (768, 64), "relic-icons": (288, 24), "chest-big": (640, 144, 160, 144), "kevin": (128, 32, 32, 32),
     "kevin-pilot": (128, 32, 32, 32), "fusions": (480, 80), "fusion-icons": (144, 24),
     "miner-drill-side": (128, 64, 64, 64), "miner-drill-up": (128, 64, 64, 64), "miner-drill-down": (128, 64, 64, 64),
-    "agent": (160, 288, 80, 72), "bailiff-stamp": (240, 72, 80, 72), "deed-icons": (168, 24), "for-sale": (34, 42),
+    "agent": (160, 288, 80, 72), "bailiff-stamp": (240, 72, 80, 72), "perk-icons": (168, 24), "for-sale": (34, 42),
 }
 REGIONS = ("desert", "frozen", "jungle")
 # Every region has its own copy of these, in the same layout as the grasslands.

@@ -12,7 +12,7 @@
   const BLOCK = 32; // pixels
   const QUARTER = 16; // pixels
   const WHOLE = 0b1111; // all four quarters of a block
-  // Rock is this much tougher in each next mine: about what the biceps deed gains with every
+  // Rock is this much tougher in each next mine: about what the biceps perk gains with every
   // sale. More than that, and the first shift of a late mine finds nothing he can dig.
   const TOUGHNESS_PER_GRADE = 1.4;
   const ORE_TOUGHNESS = 1.4; // ore is a bit harder than the rock around it

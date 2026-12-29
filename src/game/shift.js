@@ -19,7 +19,7 @@
 //   grubHit, grubBite  { x, y }         a grub was hit, or ate a quarter of ore
 //   grubPop       { x, y, count }       a grub burst into count nuggets
 //   chestHit      { x, y }              a chest was struck
-//   chestOpen     { x, y, kind }        "wood" or "gold"
+//   chestOpen     { x, y, kind, teeth } "wood" or "gold"
 //   stunt, stuntGo, stuntEnd  { id, x, y }   a big skill: run-up, action, over
 //   skillChosen   { id }                another skill is on the button
 //   notReady      {}                    the skill button did nothing

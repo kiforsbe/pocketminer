@@ -4,7 +4,7 @@
 // the middle of the mine; the lift is the floor that travels in it. Being in the
 // lift at the end of the shift is what counts as "home".
 (() => {
-  const { BLOCK, STEP, approach, deedEffect, effectOf, overlapsRock } = PocketMiner;
+  const { BLOCK, STEP, approach, perkEffect, effectOf, overlapsRock } = PocketMiner;
 
   const LIFT_SPEED = 170; // pixels per second
   const LEVEL_SPEED = 60; // pixels per second
@@ -138,11 +138,11 @@
     }
   }
 
-  // The pneumatic tube, a deed: sends nuggets from the bag to the lift, slowly but from
+  // The pneumatic tube, a perk: sends nuggets from the bag to the lift, slowly but from
   // anywhere. Emits tube.
   function tubeSystem(shift) {
     const { miner, lift } = shift;
-    const perSecond = deedEffect(shift.economy, "tube");
+    const perSecond = perkEffect(shift.economy, "tube");
     if (perSecond === 0 || bagCount(miner.bag) === 0) {
       lift.tubing = 0;
       return;

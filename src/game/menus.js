@@ -6,7 +6,7 @@
 // drawing more: `on` for a switch, `disabled` for something that cannot be
 // bought now, `important` for the button that moves the game on.
 (() => {
-  const { DEEDS, FUSIONS, SKILLS, UPGRADES, canBuySkill, canSell, deedPriceOf, isDeedMaxed, isMaxed, nextPayment, upgradePrice } = PocketMiner;
+  const { PERKS, FUSIONS, SKILLS, UPGRADES, canBuySkill, canSell, perkPriceOf, isPerkMaxed, isMaxed, nextPayment, upgradePrice } = PocketMiner;
 
   // Buttons below each other in the middle of the picture. `lower` moves them
   // down to make room for the heading and text the screen puts above them.
@@ -132,17 +132,17 @@
     ];
   }
 
-  const DEED_CARD = { buttonWidth: 194, buttonHeight: 92 };
+  const PERK_CARD = { buttonWidth: 194, buttonHeight: 92 };
 
-  // Two rows of three deeds, with the ways out below them.
-  function deedItems({ economy }, width, height) {
-    const cards = Object.keys(DEEDS).map((id) => ({
-      id: `deed:${id}`, deed: id, label: DEEDS[id].label, disabled: isDeedMaxed(economy, id) || economy.deeds < deedPriceOf(id, economy.deedLevels[id]),
+  // Two rows of three perks, with the ways out below them.
+  function perkItems({ economy }, width, height) {
+    const cards = Object.keys(PERKS).map((id) => ({
+      id: `perk:${id}`, perk: id, label: PERKS[id].label, disabled: isPerkMaxed(economy, id) || economy.teeth < perkPriceOf(id, economy.perkLevels[id]),
     }));
-    const lower = height - BOTTOM_ROW - 14 - DEED_CARD.buttonHeight;
+    const lower = height - BOTTOM_ROW - 14 - PERK_CARD.buttonHeight;
     return [
-      ...row(cards.slice(0, 3), width, lower - ROW_GAP - DEED_CARD.buttonHeight, DEED_CARD),
-      ...row(cards.slice(3), width, lower, DEED_CARD),
+      ...row(cards.slice(0, 3), width, lower - ROW_GAP - PERK_CARD.buttonHeight, PERK_CARD),
+      ...row(cards.slice(3), width, lower, PERK_CARD),
       ...row([{ id: "toShop", label: "To the shop" }, { id: "nextShift", label: "Go dig!", important: true }], width, height - BOTTOM_ROW, { buttonWidth: 190 }),
     ];
   }
@@ -164,7 +164,7 @@
     chest: chestItems,
     skills: skillItems,
     relics: relicItems,
-    cleared: clearedItems, agent: agentItems, deeds: deedItems,
+    cleared: clearedItems, agent: agentItems, perks: perkItems,
   };
 
   const SKILL_CARD = Object.freeze({ width: 146, height: 312, gap: 5 });

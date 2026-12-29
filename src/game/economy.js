@@ -13,7 +13,7 @@
   const PRICE_GROWTH = 1.15; // the usual growth of incremental games; upgrades may set their own
   const MILESTONES = [10, 25, 50]; // levels that double an effect, so there is always a next goal
   const VALUE_PER_GRADE = 50; // how much more ore, and the loan, are worth in each next mine
-  // Upgrades get dearer faster than ore, to make up for what the deeds gain with every sale.
+  // Upgrades get dearer faster than ore, to make up for what the perks gain with every sale.
   // Found with tools/economy-sim.mjs: much lower and later mines are over in no time, much
   // higher and he cannot get going in mine 8.
   const PRICE_PER_GRADE = 84;
@@ -62,7 +62,7 @@
       shiftsUntilPayment: PAYMENT_EVERY,
       repossessed: [], // belongings the Bailiff holds now
       shiftsWorked: 0,
-      teeth: 0, // gold teeth from bosses and golden chests, see skills.js
+      teeth: 0, // gold teeth not spent yet: from bosses, golden chests and sold mines
       skills: {}, // { id: level } of the big skills he has unlocked
       chosenSkill: null, // the one on the skill button
       relics: {}, // { id: level } from golden chests, see relics.js
@@ -78,8 +78,7 @@
       forgiven: false, // whether the lawyer has been used in this mine
       minesSold: 0,
       regionsOwned: ["grassland"], // so the agent can offer something new
-      deeds: 0, // not spent yet
-      deedLevels: { biceps: 0, charm: 0, luggage: 0, lift: 0, tube: 0, lawyer: 0 }, // see DEEDS in estate.js
+      perkLevels: { biceps: 0, charm: 0, luggage: 0, lift: 0, tube: 0, lawyer: 0 }, // bought with teeth, see PERKS in estate.js
     };
   }
 
@@ -87,8 +86,11 @@
   const effectOf = (id, level) => UPGRADES[id].effect(level);
   // Factor on ore, loan, bills and ladders on credit in a mine of this grade.
   const gradeScale = (grade) => VALUE_PER_GRADE ** grade;
+  // Factor on everything he buys to get better, upgrades and levels of big skills, in a mine
+  // of this grade.
+  const priceScale = (grade) => PRICE_PER_GRADE ** grade * (grade > 0 ? REGULAR_CUSTOMER : 1);
   // Euros to go from `level` to the next in a mine of this grade.
-  const priceOf = (id, level, grade = 0) => Math.ceil(UPGRADES[id].basePrice * (UPGRADES[id].growth ?? PRICE_GROWTH) ** level * PRICE_PER_GRADE ** grade * (grade > 0 ? REGULAR_CUSTOMER : 1));
+  const priceOf = (id, level, grade = 0) => Math.ceil(UPGRADES[id].basePrice * (UPGRADES[id].growth ?? PRICE_GROWTH) ** level * priceScale(grade));
   // Euros for the next level of an upgrade in the mine he has now.
   const upgradePrice = (economy, id) => priceOf(id, economy.levels[id], economy.grade);
   const isMaxed = (economy, id) => economy.levels[id] >= (UPGRADES[id].maxLevel ?? Infinity);
@@ -107,12 +109,12 @@
   // Euros one nugget brings now. The only place that knows; everything that shows or pays
   // money for ore must use it.
   function oreValue(economy, ore) {
-    const { deedEffect, twistOf } = PocketMiner; // read late: estate.js is loaded after this file
-    return ORES[ore].value * effectOf("value", economy.levels.value) * gradeScale(economy.grade) * (twistOf(economy).value ?? 1) * deedEffect(economy, "charm");
+    const { perkEffect, twistOf } = PocketMiner; // read late: estate.js is loaded after this file
+    return ORES[ore].value * effectOf("value", economy.levels.value) * gradeScale(economy.grade) * (twistOf(economy).value ?? 1) * perkEffect(economy, "charm");
   }
 
   // Digging power of one swing. The pathfinding of the AI must use this too.
-  const digPower = (economy) => effectOf("power", economy.levels.power) * PocketMiner.deedEffect(economy, "biceps");
+  const digPower = (economy) => effectOf("power", economy.levels.power) * PocketMiner.perkEffect(economy, "biceps");
 
   // Sells a haul of { ore: count } and adds the money. Returns { lines: [{ ore,
   // count, money }], total } for the result screen.
@@ -154,7 +156,7 @@
   // Runs once after every shift. Missing a payment never ends the game: the
   // Bailiff takes a belonging instead, and brings it back once you catch up.
   // Returns { due: false }, { due, missed: false, paid, returned } or { due, missed: true,
-  // amount, taken }; `taken` is null when there is nothing left to take. The lawyer deed
+  // amount, taken }; `taken` is null when there is nothing left to take. The lawyer perk
   // saves the belongings once per mine: then `taken` is null and `forgiven` is true. The
   // money is still owed.
   function settlePayment(economy) {
@@ -177,7 +179,7 @@
     }
     economy.paidAhead = stillAhead;
     economy.arrears = amount; // already includes the old arrears, see nextPayment
-    if (!economy.forgiven && PocketMiner.deedEffect(economy, "lawyer") > 0) {
+    if (!economy.forgiven && PocketMiner.perkEffect(economy, "lawyer") > 0) {
       economy.forgiven = true;
       return { due: true, missed: true, amount, taken: null, forgiven: true };
     }
@@ -201,5 +203,5 @@
     return price;
   }
 
-  Object.assign(PocketMiner, { chargeLadder, digPower, gradeScale, oreValue, upgradePrice, STARTING_MORTGAGE, PAYMENT_EVERY, UPGRADES, createEconomy, effectOf, priceOf, isMaxed, buyUpgrade, bankHaul, payMortgage, nextPayment, settlePayment });
+  Object.assign(PocketMiner, { chargeLadder, digPower, gradeScale, oreValue, priceScale, upgradePrice, STARTING_MORTGAGE, PAYMENT_EVERY, UPGRADES, createEconomy, effectOf, priceOf, isMaxed, buyUpgrade, bankHaul, payMortgage, nextPayment, settlePayment });
 })();

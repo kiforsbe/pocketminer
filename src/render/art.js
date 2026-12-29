@@ -55,7 +55,7 @@
     shopkeeperBig: "assets/sprites/shopkeeper-big.png", // 2x4 cells of 160x144: mouth closed, open; rows smiling, nose twitch, eyes open, hand up
     agent: "assets/sprites/agent-big.png", // 2x4 cells of 240x216 like the shopkeeper: mouth closed, open; rows smiling, winking, looking at you, coins in his eyes
     bailiffStamp: "assets/sprites/bailiff-stamp-big.png", // 3x1 cells of 240x216: stamp raised, coming down, pressed
-    deedIcons: "assets/sprites/deed-icons.png", // 7x1 cells of 24x24: the six deeds in the order of DEEDS, then a deed itself
+    perkIcons: "assets/sprites/perk-icons.png", // 7x1 cells of 24x24: the six perks in the order of PERKS, then a perk itself
     nuggets: "assets/sprites/nuggets.png", // 8 ores across, 4 looks down, cells of 12x12
     icons: "assets/sprites/icons.png", // 11x1 cells of 24x24: the ten upgrades in shop order, then a coin
     // The mine.

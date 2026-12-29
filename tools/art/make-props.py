@@ -417,7 +417,7 @@ if __name__ == "__main__":
     save(shopkeeper(), "sprites/shopkeeper.png")
     save(agent(), "sprites/agent.png")
     save(bailiff_stamp(), "sprites/bailiff-stamp.png")
-    save(deed_icons(), "sprites/deed-icons.png")
+    save(deed_icons(), "sprites/perk-icons.png")
     save(for_sale(), "tiles/for-sale.png")
     for region, horizon in horizons.HORIZONS.items():
         for name in ("tree", "pine", "bush"):

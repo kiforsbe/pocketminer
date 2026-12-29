@@ -1,6 +1,6 @@
 "use strict";
 
-// Selling the mine and buying the next one: regions, twists, deeds, the agent's
+// Selling the mine and buying the next one: regions, twists, perks, the agent's
 // offers and the deal itself. Plain data and plain functions on the economy object
 // of economy.js. Nothing here knows about screens, shifts or drawing. The numbers were
 // found with tools/economy-sim.mjs and are explained in docs/game-design.md.
@@ -39,15 +39,15 @@
     fixer: { label: "Has potential", pitch: "Bring your imagination.", truth: "Half the coal. Twice the silver, gold and gems.", ores: { coal: 0.5, silver: 2, gold: 2, ruby: 2, sapphire: 2 } },
   });
 
-  // Permanent upgrades, the same shape as UPGRADES but priced in deeds. The keys are
+  // Permanent upgrades, the same shape as UPGRADES but priced in gold teeth. The keys are
   // stored in saves, and the icons picture uses the same order.
   // Units of effect: biceps and charm = factors, luggage = levels, lift = stops,
   // tube = nuggets per second, lawyer = bills forgiven per mine.
   // Biceps and charm multiply instead of adding: a sale brings about seven times the
-  // deeds of the last one, which buys about two more levels each time, and those
+  // teeth of the last one, which buys about two more levels each time, and those
   // must be worth as much in mine 8 as in mine 2. The others end, because a head start that
   // keeps growing would leave nothing to do in a new mine.
-  const DEEDS = Object.freeze({
+  const PERKS = Object.freeze({
     biceps: { label: "Family biceps", joke: "Handed down. Hardly used.", basePrice: 2, growth: 2.5, effect: (level) => 1.15 ** level, show: (value) => `${percent(value)}% digging power` },
     charm: { label: "Natural charm", joke: "He practised on the mirror.", basePrice: 2, growth: 2.5, effect: (level) => 1.15 ** level, show: (value) => `${percent(value)}% ore price` },
     luggage: { label: "Packed luggage", joke: "Mostly socks. And a pickaxe.", basePrice: 1, growth: 3, maxLevel: 4, effect: (level) => level * 2, show: (value) => (value ? `${value} free levels per mine` : "nothing packed") },
@@ -58,33 +58,33 @@
 
   const percent = (factor) => Math.round(factor * 100);
 
-  const LUGGAGE = ["power", "speed", "bag"]; // what the luggage deed fills
+  const LUGGAGE = ["power", "speed", "bag"]; // what the luggage perk fills
   const DEEPER_IS_DEARER = 100; // rows of depth record that add the full earnings once more
-  const PRICE_PER_DEED = 1000; // euros for the first deed; four times that for two
+  const PRICE_PER_TOOTH = 1000; // euros for the first tooth; four times that for two
 
   // Where a mine is and what is odd about it, for an economy or a mine.
   const twistOf = ({ twist }) => TWISTS[twist] ?? TWISTS.ordinary;
   const regionOf = ({ region }) => REGIONS[region] ?? REGIONS.grassland;
 
-  // --- Deeds --------------------------------------------------------------------
+  // --- Perks --------------------------------------------------------------------
 
-  // What a deed does now, in the units listed above.
-  const deedEffect = (economy, id) => DEEDS[id].effect(economy.deedLevels[id]);
-  // Deeds to go from `level` to the next.
-  const deedPriceOf = (id, level) => Math.ceil(DEEDS[id].basePrice * (DEEDS[id].growth ?? 1) ** level);
-  const isDeedMaxed = (economy, id) => economy.deedLevels[id] >= (DEEDS[id].maxLevel ?? Infinity);
+  // What a perk does now, in the units listed above.
+  const perkEffect = (economy, id) => PERKS[id].effect(economy.perkLevels[id]);
+  // Gold teeth to go from `level` to the next.
+  const perkPriceOf = (id, level) => Math.ceil(PERKS[id].basePrice * (PERKS[id].growth ?? 1) ** level);
+  const isPerkMaxed = (economy, id) => economy.perkLevels[id] >= (PERKS[id].maxLevel ?? Infinity);
 
   // Buys one level. Returns false, and changes nothing, if it is sold out or too dear.
-  function buyDeed(economy, id) {
-    if (!Object.hasOwn(DEEDS, id) || isDeedMaxed(economy, id)) {
+  function buyPerk(economy, id) {
+    if (!Object.hasOwn(PERKS, id) || isPerkMaxed(economy, id)) {
       return false;
     }
-    const price = deedPriceOf(id, economy.deedLevels[id]);
-    if (economy.deeds < price) {
+    const price = perkPriceOf(id, economy.perkLevels[id]);
+    if (economy.teeth < price) {
       return false;
     }
-    economy.deeds -= price;
-    economy.deedLevels[id] += 1;
+    economy.teeth -= price;
+    economy.perkLevels[id] += 1;
     return true;
   }
 
@@ -96,9 +96,10 @@
   // of depth. It never falls, so staying a little longer is always tempting.
   const salePrice = (economy) => Math.round(economy.earnedHere * (1 + economy.depthRecord / DEEPER_IS_DEARER));
 
-  // Deeds for a price. The square root means four times the price for twice the deeds:
+  // The agent pays in gold teeth; nobody asks where he gets them. The square root means
+  // four times the price for twice the teeth:
   // staying pays, but less and less.
-  const deedsFor = (price) => Math.max(1, Math.floor(Math.sqrt(price / PRICE_PER_DEED)));
+  const teethFor = (price) => Math.max(1, Math.floor(Math.sqrt(price / PRICE_PER_TOOTH)));
 
   // What a mine of this grade costs, in whole euros.
   const mortgageFor = (grade, twist) => Math.round(STARTING_MORTGAGE * gradeScale(grade) * (twistOf({ twist }).mortgage ?? 1));
@@ -138,41 +139,47 @@
     }));
   }
 
-  // Levels in a new mine: nothing but what the deeds bring along.
+  // Levels in a new mine: nothing but what the perks bring along.
   function startingLevels(economy) {
     const { levels } = createEconomy();
     for (const id of LUGGAGE) {
-      levels[id] = Math.min(deedEffect(economy, "luggage"), UPGRADES[id].maxLevel ?? Infinity);
+      levels[id] = Math.min(perkEffect(economy, "luggage"), UPGRADES[id].maxLevel ?? Infinity);
     }
-    levels.lift = Math.min(deedEffect(economy, "lift"), LIFT_STOPS.length - 1);
+    levels.lift = Math.min(perkEffect(economy, "lift"), LIFT_STOPS.length - 1);
     return levels;
   }
 
-  // What stays when a mine is sold. Everything else in the economy starts over, so a new
-  // field is lost unless it is named here.
-  const KEPT = ["totalEarned", "shiftsWorked", "bestDepth", "deedLevels"];
+  // Teeth in a golden chest or a boss count for more in better mines, or they would soon be
+  // nothing beside what a sale brings.
+  const TEETH_PER_GRADE = 5;
+  const teethFound = ({ grade }, count) => count * TEETH_PER_GRADE ** grade;
 
-  // Sells this mine and buys the offered one, in one step. Returns { price, deeds }, or
+  // What stays when a mine is sold. Everything else in the economy starts over, so a new
+  // field is lost unless it is named here. Big skills stay too, but at level 1.
+  const KEPT = ["totalEarned", "shiftsWorked", "bestDepth", "perkLevels", "chosenSkill", "skillUsed"];
+
+  // Sells this mine and buys the offered one, in one step. Returns { price, teeth }, or
   // null, with nothing changed, while there is still a mortgage.
   function signDeal(economy, offer) {
     if (!canSell(economy) || !offer) {
       return null;
     }
     const price = salePrice(economy);
-    const deeds = deedsFor(price);
+    const teeth = teethFor(price);
     const kept = Object.fromEntries(KEPT.map((field) => [field, economy[field]]));
     Object.assign(economy, createEconomy(), kept, {
       levels: startingLevels(economy),
-      deeds: economy.deeds + deeds,
+      teeth: economy.teeth + teeth,
+      skills: Object.fromEntries(Object.keys(economy.skills).map((id) => [id, 1])),
       minesSold: economy.minesSold + 1,
       grade: offer.grade, region: offer.region, twist: offer.twist,
       regionsOwned: [...new Set([...economy.regionsOwned, offer.region])],
       loan: offer.mortgage, mortgage: offer.mortgage,
     });
-    return { price, deeds };
+    return { price, teeth };
   }
 
   Object.assign(PocketMiner, {
-    DEEDS, MINE_NAMES, REGIONS, TWISTS, buyDeed, canSell, deedEffect, deedPriceOf, deedsFor, isDeedMaxed, mineOffers, mortgageFor, regionOf, salePrice, signDeal, twistOf,
+    PERKS, MINE_NAMES, REGIONS, TWISTS, buyPerk, canSell, perkEffect, perkPriceOf, teethFor, teethFound, isPerkMaxed, mineOffers, mortgageFor, regionOf, salePrice, signDeal, twistOf,
   });
 })();
