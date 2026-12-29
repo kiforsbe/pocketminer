@@ -45,8 +45,16 @@
     return inShaft(shift, entity) || rows.some((row) => shift.mine.hasLadder(column, row));
   }
 
-  // The floor that is not rock, in pixels, or null: the lift, or the top of a ladder
-  // unless he is climbing down.
+  // Whether any part of the body is over a piece of ladder in this row. Not only the middle: he
+  // must not slip through the crack between the ladder and a ragged edge.
+  function ladderUnder({ mine }, { position, size }, row) {
+    const [left, right] = [Math.floor(position.x / BLOCK), Math.floor((position.x + size.width - 1) / BLOCK)];
+    return mine.hasLadder(left, row) || mine.hasLadder(right, row);
+  }
+
+  // The floor that is not rock, in pixels, or null: the lift, the top of a ladder, or any
+  // piece of it for someone who walks onto it. Whoever presses down climbs instead, and
+  // whoever falls past the pieces keeps falling.
   function floorBelow(shift, entity, moveY) {
     const feet = entity.position.y + entity.size.height;
     if (inShaft(shift, entity)) {
@@ -54,6 +62,9 @@
     }
     const { column } = gripOf(entity);
     const row = Math.floor((feet + 1) / BLOCK);
+    if (entity.contact.grounded && !entity.walker.climbing && moveY < 0.5 && ladderUnder(shift, entity, row)) {
+      return feet; // ladders often stick out above the floor they lead to
+    }
     const isTop = shift.mine.hasLadder(column, row) && !shift.mine.hasLadder(column, row - 1);
     const lands = isTop && moveY < 0.5 && feet <= row * BLOCK + 1;
     const nextTop = shift.mine.hasLadder(column, row + 1) && !shift.mine.hasLadder(column, row) && moveY < 0.5;

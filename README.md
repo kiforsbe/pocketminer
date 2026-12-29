@@ -51,6 +51,7 @@ Good to know:
 - With the right stick you can dig one way while you walk another.
 - Hold jump for a high jump, tap it for a small one.
 - Hold the ladder button and up to build a ladder and climb it at the same time.
+- You walk straight across a ladder in the floor. Press down to climb into the hole.
 
 ## A day at work
 

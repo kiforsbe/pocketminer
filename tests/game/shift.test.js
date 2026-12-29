@@ -202,6 +202,58 @@ test("a ladder can be climbed down, stood on, and used again next shift", () => 
   assert.equal(saved.hasLadder(column, 10), true);
 });
 
+// A tunnel over a pit of one block, with a ladder in the pit that sticks out above the floor.
+function bridge(levels = {}) {
+  const [column, floor] = [24, 9]; // the row of the tunnel
+  const shift = newShift({ levels, open: [...[-3, -2, -1, 0, 1, 2, 3].flatMap((across) => [[column + across, floor], [column + across, floor - 1]]), [column, floor + 1], [column, floor + 2], [column, floor + 3]] });
+  for (let row = floor - 1; row <= floor + 3; row += 1) {
+    shift.mine.addLadder(column, row);
+  }
+  return { shift, column, floor, feet: () => shift.miner.position.y + shift.miner.size.height };
+}
+
+test("he walks on over a ladder that sticks out of a pit, both ways and at any speed", () => {
+  for (const boots of [0, 20]) {
+    for (const way of [1, -1]) {
+      const { shift, column, floor, feet } = bridge({ boots });
+      place(shift, column - way * 3, floor);
+      run(shift, 4, (now) => {
+        assert.ok(feet() <= (floor + 1) * 32 + 0.01, `fell to ${feet()} with boots ${boots}, way ${way}`);
+        return { moveX: (now.miner.position.x - column * 32) * way < 60 ? way : 0 };
+      });
+      assert.ok((shift.miner.position.x - column * 32) * way > 40, "got across");
+    }
+  }
+});
+
+test("standing on a ladder in a pit he can stop, climb down, climb up and jump", () => {
+  const onIt = () => {
+    const all = bridge();
+    place(all.shift, all.column - 1, all.floor);
+    run(all.shift, 2, (now) => ({ moveX: now.miner.position.x < all.column * 32 + 8 ? 1 : 0 }));
+    assert.equal(all.feet(), (all.floor + 1) * 32, "stands still on it");
+    assert.equal(all.shift.miner.contact.grounded, true);
+    return all;
+  };
+  const down = onIt();
+  run(down.shift, 3, { moveY: 1 });
+  assert.equal(down.feet(), (down.floor + 4) * 32);
+  const up = onIt();
+  run(up.shift, 0.3, { moveY: -1 });
+  assert.ok(up.feet() < (up.floor + 1) * 32 - 5);
+  const jump = onIt();
+  assert.ok(run(jump.shift, 0.1, { jump: true }).some(({ type }) => type === "jump"));
+});
+
+test("who falls down a pit with a ladder still falls past its pieces", () => {
+  const { shift, column, floor, feet } = bridge();
+  place(shift, column, floor + 1);
+  shift.miner.velocity.y = 200;
+  shift.miner.contact.grounded = false;
+  run(shift, 1);
+  assert.equal(feet(), (floor + 4) * 32);
+});
+
 test("when his ladders run out the bank supplies more, on the mortgage", () => {
   const { open, column, top } = pit(5);
   const shift = newShift({ open });

@@ -289,7 +289,7 @@ How the first mine goes: the shale is reached in about shift 6, the basalt in ab
 | Miner | 12 × 26 pixels: his body only, so he fits through a gap one quarter wide. Digging up or down always clears a whole block, so a ladder fits |
 | Steps over | one quarter, without jumping |
 | Full bag | up to 12% slower |
-| Climbing | 92 pixels per second, faster with boots |
+| Climbing | 92 pixels per second, faster with boots. Whoever walks onto a ladder keeps walking across it, at any height of the ladder; only down starts climbing. Whoever falls past it keeps falling |
 | Lift | 170 pixels per second. When nobody steers it comes to rest level with the nearest row of blocks. He steps up onto it from up to 40 pixels below; inside the cage he never climbs |
 | Falling | 420 pixels per second at most, no harm from falling |
 
