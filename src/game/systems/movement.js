@@ -1,0 +1,167 @@
+"use strict";
+
+(() => {
+  const { BLOCK, STEP, approach, bagCount, bagSize, effectOf, inLift, inShaft, moveSideways, moveVertically, overlapsRock, pressesRock, rideLift } = PocketMiner;
+
+  const GRAVITY = 1150;
+  const MAX_FALL = 420;
+  const JUMP_CUT = 0.42; // what is left of the speed when the button is let go early
+  const GRACE_SECONDS = 0.1; // jumping just after an edge or just before landing
+  const START_WALKING = 420; // he is a heavy man
+  const STOP_WALKING = 900;
+  const STEER_IN_AIR = 380;
+  const WALL_SLIDE_SPEED = 70;
+  const WALL_CLING_SPEED = 6; // while digging into the wall he hangs on to
+  const WALL_JUMP_PUSH = 105;
+  const WALL_JUMP_LOCK = 0.11;
+  const LADDER_SPEED = 92;
+  const FULL_BAG_SLOWDOWN = 0.12;
+  const STEP_LENGTH = 26;
+
+  const level = (shift, id) => effectOf(id, shift.economy.levels[id]);
+  const jumpSpeed = (shift) => Math.sqrt(2 * GRAVITY * level(shift, "jump"));
+
+  // The block column and row a climber holds on to.
+  function gripOf({ position, size }) {
+    return {
+      column: Math.floor((position.x + size.width / 2) / BLOCK),
+      rows: [Math.floor((position.y + size.height / 2) / BLOCK), Math.floor((position.y + size.height - 1) / BLOCK)],
+    };
+  }
+
+  function onLadder(shift, entity) {
+    const { column, rows } = gripOf(entity);
+    return inShaft(shift, entity) || rows.some((row) => shift.mine.hasLadder(column, row));
+  }
+
+  // The lift, or the top of a ladder unless he is climbing down.
+  function floorBelow(shift, entity, moveY) {
+    const feet = entity.position.y + entity.size.height;
+    if (inShaft(shift, entity)) {
+      return shift.lift.floor;
+    }
+    const { column } = gripOf(entity);
+    const row = Math.floor((feet + 1) / BLOCK);
+    const isTop = shift.mine.hasLadder(column, row) && !shift.mine.hasLadder(column, row - 1);
+    const lands = isTop && moveY < 0.5 && feet <= row * BLOCK + 1;
+    const nextTop = shift.mine.hasLadder(column, row + 1) && !shift.mine.hasLadder(column, row) && moveY < 0.5;
+    return lands ? row * BLOCK : nextTop ? (row + 1) * BLOCK : null;
+  }
+
+  // Walking, jumping, ladders and riding the lift.
+  function movementSystem(shift) {
+    for (const entity of shift.entities.with("controls", "walker")) {
+      const { walker, contact, velocity, position } = entity;
+      walker.stun = Math.max(0, walker.stun - STEP);
+      const free = walker.stun === 0;
+      const moveX = free ? entity.controls.moveX : 0;
+      const moveY = free ? entity.controls.moveY : 0;
+      const { jump, dig } = entity.controls;
+      walker.sinceJumpPress = jump && !walker.jumpHeld && free ? 0 : walker.sinceJumpPress + STEP;
+      walker.jumpHeld = jump;
+      contact.stepOffset = approach(contact.stepOffset, 0, 160 * STEP);
+
+      updateClimbing(shift, entity, moveX, moveY, dig);
+      walk(shift, entity, moveX);
+      fall(shift, entity, moveX, moveY);
+      tryJump(shift, entity);
+
+      const xBefore = position.x;
+      moveSideways(shift.mine, entity, velocity.x * STEP);
+      const pushing = moveX !== 0 && !contact.grounded && pressesRock(shift.mine, entity, Math.sign(moveX));
+      walker.sinceWall = pushing ? 0 : walker.sinceWall + STEP;
+      walker.wallSide = pushing ? Math.sign(moveX) : walker.wallSide;
+
+      const speed = velocity.y;
+      moveVertically(shift.mine, entity, velocity.y * STEP, floorBelow(shift, entity, moveY));
+      land(shift, entity, speed, Math.abs(position.x - xBefore));
+    }
+  }
+
+  function updateClimbing(shift, entity, moveX, moveY, dig) {
+    const { walker } = entity;
+    const wantsUpOrDown = Math.abs(moveY) > 0.5 && !dig;
+    if (inLift(shift, entity)) {
+      walker.climbing = false;
+      if (wantsUpOrDown && Math.abs(moveX) < 0.4) {
+        rideLift(shift, entity, moveY);
+      }
+    } else if (!onLadder(shift, entity)) {
+      walker.climbing = false;
+    } else if (wantsUpOrDown) {
+      const startsDown = moveY > 0 && entity.contact.grounded && overFirmGround(shift.mine, entity);
+      walker.climbing = !startsDown;
+    }
+  }
+
+  const overFirmGround = (mine, { position, size }) => overlapsRock(mine, { x: position.x, y: position.y + 1 }, size);
+
+  function walk(shift, { walker, contact, velocity, bag }, moveX) {
+    walker.wallLock = Math.max(0, walker.wallLock - STEP);
+    if (moveX) {
+      walker.facing = Math.sign(moveX);
+    }
+    if (walker.wallLock > 0) {
+      return;
+    }
+    const fullness = bag ? Math.min(1, bagCount(bag) / bagSize(shift)) : 0;
+    const topSpeed = level(shift, "boots") * (1 - fullness * FULL_BAG_SLOWDOWN);
+    const starting = moveX * velocity.x >= 0 && moveX !== 0;
+    const acceleration = !contact.grounded && !walker.climbing ? STEER_IN_AIR : starting ? START_WALKING : STOP_WALKING;
+    velocity.x = approach(velocity.x, moveX * topSpeed, acceleration * STEP);
+  }
+
+  function fall(shift, { walker, velocity, controls }, moveX, moveY) {
+    if (walker.climbing) {
+      velocity.y = moveY * LADDER_SPEED;
+      return;
+    }
+    velocity.y = Math.min(MAX_FALL, velocity.y + GRAVITY * STEP);
+    if (level(shift, "gloves") && walker.sinceWall === 0 && moveX * walker.wallSide > 0) {
+      velocity.y = Math.min(velocity.y, controls.dig ? WALL_CLING_SPEED : WALL_SLIDE_SPEED);
+    }
+    if (!controls.jump) {
+      velocity.y = Math.max(velocity.y, -jumpSpeed(shift) * JUMP_CUT);
+    }
+  }
+
+  function tryJump(shift, { walker, contact, velocity }) {
+    if (walker.sinceJumpPress > GRACE_SECONDS) {
+      return;
+    }
+    if (walker.climbing || contact.sinceGround <= GRACE_SECONDS) {
+      velocity.y = -jumpSpeed(shift);
+    } else if (level(shift, "gloves") && walker.sinceWall <= GRACE_SECONDS) {
+      velocity.y = -jumpSpeed(shift) * 0.92;
+      velocity.x = -walker.wallSide * WALL_JUMP_PUSH;
+      walker.wallLock = WALL_JUMP_LOCK;
+      walker.sinceWall = Infinity;
+    } else {
+      return;
+    }
+    walker.climbing = false;
+    walker.sinceJumpPress = Infinity;
+    contact.sinceGround = Infinity;
+    contact.grounded = false;
+    shift.emit("jump");
+  }
+
+  function land(shift, { walker, contact, position, size }, speed, walked) {
+    if (!contact.grounded) {
+      contact.sinceGround += STEP;
+      return;
+    }
+    if (contact.sinceGround > 0.15 && speed > 200) {
+      shift.emit("land", { x: position.x + size.width / 2, y: position.y + size.height });
+    }
+    contact.sinceGround = 0;
+    walker.walked += walked;
+    walker.sinceStep += walked;
+    if (walker.sinceStep > STEP_LENGTH) {
+      walker.sinceStep = 0;
+      shift.emit("step");
+    }
+  }
+
+  Object.assign(PocketMiner, { movementSystem, onLadder, GRAVITY, MAX_FALL });
+})();

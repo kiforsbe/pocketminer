@@ -1,0 +1,92 @@
+"use strict";
+
+(() => {
+  const { Mine, createAutopilot, createEconomy, createRandom, createShift } = PocketMiner;
+
+  // What the AI miner says. Each group fits something that just happened.
+  const LINES = Object.freeze({
+    start: ["Another day, another hole.", "Down we go. Knees, be brave.", "The brochure said 'cosy'."],
+    digging: ["It's not stealing if it's geology.", "I dig, therefore I owe.", "This rock looked at me funny.", "Left a bit. No, the other left.", "I should have been a baker.", "Dirt. Dirt. Dirt. Shiny!"],
+    ore: ["Hello, gorgeous.", "Mine! Get it? Mine?", "That's one brick of the mortgage."],
+    ladder: ["The career ladder. Finally.", "Built it myself. Don't lean on it.", "One rung closer to lunch."],
+    fullBag: ["My pockets are full of regret. And coal.", "Heavy. Lovely, but heavy.", "I can hear my spine."],
+    grubPop: ["Sorry, little fella. Business.", "Pop goes the savings account!"],
+    creditLadder: ["Ladder on credit. What could go wrong?", "Put it on the mortgage!", "Two euros for THIS?"],
+    siren: ["Lift! LIFT! Where's the lift?", "Oh no. Paperwork.", "Is that a bowler hat?"],
+    caught: ["That was my lunch money!", "I want a receipt!", "He took the good half."],
+    home: ["Home, and only slightly crushed.", "Same time tomorrow?", "Put it on my tab. All of it."],
+  });
+  const BAILIFF_LINES = ["Good evening. You owe us.", "Sign here. And here. And here.", "Running is a billable activity.", "The siren will be on your invoice."];
+  const GRUB_LINES = ["nom", "nom nom", "burp"];
+
+  const STAGES = Object.freeze([
+    { name: "First week", levels: { power: 2, speed: 1, bag: 2 }, liftStop: 0 },
+    { name: "Getting good", levels: { power: 14, speed: 10, bag: 11, boots: 6, ladders: 6, jump: 5 }, liftStop: 2 },
+    { name: "Unstoppable", levels: { power: 30, speed: 24, bag: 25, boots: 14, ladders: 14, jump: 10, gloves: 1 }, liftStop: 4 },
+  ]);
+
+  const QUIET_SECONDS = 2.6; // between two lines
+  const CHATTER_SECONDS = 9;
+  const LINE_SECONDS = 2.8;
+
+  function createDemo(seed) {
+    const random = createRandom(seed);
+    const stage = random.pick(STAGES);
+    const economy = createEconomy();
+    Object.assign(economy.levels, stage.levels, { lift: stage.liftStop });
+    const mine = new Mine({ seed: random.whole(1, 1e9), liftStop: stage.liftStop });
+    return { random, stage, economy, mine, shift: createShift({ mine, economy, seed }), pilot: createAutopilot(), sinceLine: 0, said: null, spoken: new Set() };
+  }
+
+  const REACTIONS = Object.freeze({
+    siren: "siren", caught: "caught", grubPop: "grubPop", creditLadder: "creditLadder", over: "home",
+  });
+
+  function reactionTo(event) {
+    if (event.type === "collect" && event.full) {
+      return "fullBag";
+    }
+    return REACTIONS[event.type] ?? null;
+  }
+
+  // Returns the line to show now, or null for silence.
+  function demoSpeech(demo, events, seconds) {
+    demo.sinceLine += seconds;
+    const urgent = events.map(reactionTo).find(Boolean);
+    if (urgent && demo.sinceLine > 0.8) {
+      return say(demo, "miner", LINES[urgent]);
+    }
+    if (demo.sinceLine > QUIET_SECONDS) {
+      if (demo.spoken.size === 0) {
+        return say(demo, "miner", LINES.start);
+      }
+      if (events.some((event) => event.type === "ladder") && demo.random.next() < 0.5) {
+        return say(demo, "miner", LINES.ladder);
+      }
+      if (events.some((event) => event.type === "collect") && demo.random.next() < 0.12) {
+        return say(demo, "miner", LINES.ore);
+      }
+      if (events.some((event) => event.type === "grubBite")) {
+        return say(demo, "grub", GRUB_LINES);
+      }
+      if (demo.shift.entities.first("bailiff")) {
+        return say(demo, "bailiff", BAILIFF_LINES);
+      }
+    }
+    if (demo.sinceLine > CHATTER_SECONDS) {
+      return say(demo, "miner", LINES.digging);
+    }
+    return demo.sinceLine > LINE_SECONDS ? null : demo.said;
+  }
+
+  function say(demo, who, lines) {
+    const fresh = lines.filter((line) => !demo.spoken.has(line));
+    const text = demo.random.pick(fresh.length ? fresh : lines);
+    demo.spoken.add(text);
+    demo.sinceLine = 0;
+    demo.said = { who, text };
+    return demo.said;
+  }
+
+  Object.assign(PocketMiner, { createDemo, demoSpeech });
+})();

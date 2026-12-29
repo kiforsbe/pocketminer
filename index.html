@@ -1,301 +1,55 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pocket Miner</title>
-  <link rel="icon" type="image/png" href="./assets/sprites/bomb-icon.png">
-  <link rel="stylesheet" href="./styles.css">
-</head>
-<body>
-  <main class="frame">
-    <section class="game-shell">
-      <canvas id="game" width="1280" height="720" aria-label="Pocket Miner game canvas"></canvas>
-      <div class="overlay">
-        <div id="attract-banner" class="attract-banner" data-visible="false" hidden>
-          <div class="attract-banner-title" data-role="attract-title">ATTRACT MODE</div>
-          <div class="attract-banner-copy" data-role="attract-copy">PRESS ANY BUTTON TO RETURN TO TITLE</div>
-        </div>
-        <div id="bonus-stats" class="bonus-stats" data-visible="false"></div>
-        <div class="platform-hint" aria-label="Platform placement controls">
-          <span class="platform-key-pill platform-key-pill-left">Q</span>
-          <span class="platform-key-pill platform-key-pill-mouse" aria-label="Right mouse button">
-            <span class="mouse-icon" aria-hidden="true"></span>
-          </span>
-        </div>
-        <div class="top-center">
-          <div class="top-stack">
-            <div class="top-stack-row">
-              <div class="top-stack-left">
-                <div id="round-readout" class="round-readout">
-                  <div class="timer-label">Shift</div>
-                  <div id="round-value" class="bank-value">1/30</div>
-                </div>
-              </div>
-              <div class="top-stack-center">
-                <button id="round-timer" class="timer-pill" data-urgent="false" data-can-end-shift="false" data-hovered="false" type="button" aria-label="Shift timer">
-                  <div class="timer-label">Time Left</div>
-                  <div id="round-timer-value" class="timer-value">60s</div>
-                  <div class="timer-pill-action" aria-hidden="true">End Shift</div>
-                </button>
-              </div>
-              <div class="top-stack-right">
-                <div id="bank-readout" class="bank-readout">
-                  <div class="timer-label">Bank</div>
-                  <div id="bank-value" class="bank-value">0€</div>
-                </div>
-                <div id="total-goal-readout" class="goal-readout">
-                  <div class="timer-label">Debt</div>
-                  <div id="total-goal-value" class="bank-value">15000€</div>
-                </div>
-                <div id="shift-goal-readout" class="goal-readout">
-                  <div class="timer-label">Dues</div>
-                  <div id="shift-goal-value" class="bank-value">0€</div>
-                </div>
-              </div>
-            </div>
-            <div id="round-toast" class="round-toast" data-visible="false" data-urgent="false"></div>
-          </div>
-        </div>
-        <div id="survey-panel" class="hud" data-collapsed="false">
-          <button id="survey-collapse-button" class="survey-collapse-button" type="button" aria-label="Collapse survey panel" title="Collapse survey panel">
-            <span aria-hidden="true">-</span>
-          </button>
-          <button id="survey-collapsed-button" class="survey-collapsed-button" type="button" aria-label="Expand survey panel" title="Expand survey panel">
-            <span id="survey-collapsed-stratum" class="survey-collapsed-stratum">Loading...</span>
-            <span class="survey-collapsed-body">
-              <canvas id="survey-collapsed-icon" class="survey-collapsed-icon" width="48" height="48"></canvas>
-            </span>
-            <span id="survey-collapsed-name" class="survey-collapsed-name">Ore</span>
-            <span id="survey-collapsed-value" class="survey-collapsed-value">0€</span>
-          </button>
-          <section class="survey-section">
-            <strong class="survey-heading">Survey</strong>
-            <div class="survey-row">
-              <canvas id="stratum-icon" class="survey-icon" width="44" height="44"></canvas>
-              
-              <div class="survey-copy">
-                <p id="stratum-name">Loading strata...</p>
-                <p id="stratum-depth">Depth band loading...</p>
-              </div>
-            </div>
-            <div class="ore-groups">
-              <div class="ore-group">
-                <div class="survey-subheading">Core Ores</div>
-                <div id="stratum-core-swatches" class="ore-swatches"></div>
-              </div>
-              <div class="ore-group">
-                <div class="survey-subheading">Bonus Ores</div>
-                <div id="stratum-bonus-swatches" class="ore-swatches"></div>
-              </div>
-            </div>
-          </section>
-          <section class="survey-section">
-            <strong class="survey-heading">Selected Block</strong>
-            <div class="survey-row">
-              <canvas id="block-icon" class="survey-icon" width="44" height="44"></canvas>
-              
-              <div class="survey-copy">
-                <p id="block-name">None</p>
-                <p id="block-type">No target</p>
-              </div>
-            </div>
-            <div class="compact-stats">
-              <div class="compact-stat">
-                <div class="compact-stat-label">HP</div>
-                <div id="block-hp" class="compact-stat-value">--</div>
-              </div>
-              <div class="compact-stat">
-                <div class="compact-stat-label">Value</div>
-                <div id="block-value" class="compact-stat-value">--</div>
-              </div>
-              <div class="compact-stat">
-                <div class="compact-stat-label">Range</div>
-                <div id="block-range" class="compact-stat-value">--</div>
-              </div>
-              <div class="compact-stat">
-                <div class="compact-stat-label">Yield</div>
-                <div id="block-yield" class="compact-stat-value">--</div>
-              </div>
-            </div>
-          </section>
-        </div>
-      </div>
-      <div id="startup-error" class="startup-error" role="alert" hidden>
-        <h1>Pocket Miner could not start</h1>
-        <p id="startup-error-detail"></p>
-        <p>Reload the page to try again.</p>
-      </div>
-      <div id="intro-overlay" class="intro-overlay" data-visible="false" hidden>
-        <section class="intro-screen">
-          <div class="intro-brand">
-            <img id="intro-title-image" class="intro-title-image" alt="Pocket Miner title" hidden>
-            <h1 id="intro-title-text" class="intro-title-text">Pocket Miner</h1>
-            <p class="intro-copy">Dig deeper, bank smarter, and survive the shift.</p>
-            <div id="intro-password-panel" class="screen-password-panel" data-screen-ignore-advance="true" hidden>
-              <div class="screen-password-header-row">
-                <span class="screen-password-label">Password</span>
-              </div>
-              <div id="intro-password-display" class="screen-password-display" hidden>AAAA-AAAA-AAAA</div>
-              <div id="intro-password-entry" class="screen-password-entry" data-visible="false" hidden>
-                <label class="screen-password-entry-label" for="intro-password-input">Restore Progress</label>
-                <div class="screen-password-entry-row">
-                  <input id="intro-password-input" class="screen-password-input" type="text" inputmode="text" autocomplete="off" spellcheck="false" maxlength="17" placeholder="AAAA-AAAA-AAAA-AA">
-                  <button id="intro-password-submit" class="screen-password-submit" type="button">Load</button>
-                </div>
-                <p id="intro-password-status" class="screen-password-status"></p>
-              </div>
-            </div>
-          </div>
-          <div class="intro-action-row">
-            <button id="intro-start-button" class="intro-start-button" type="button">Press Any Button To Start</button>
-            <button
-              id="intro-password-toggle"
-              class="intro-password-action"
-              type="button"
-              data-screen-ignore-advance="true"
-              aria-label="Enter password"
-              title="Enter password"
-            >
-              <svg class="intro-password-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <circle cx="8.5" cy="12" r="4.25"></circle>
-                <path d="M12.75 12h7.5"></path>
-                <path d="M17.5 12v3"></path>
-                <path d="M20.25 12v2"></path>
-              </svg>
-            </button>
-          </div>
-        </section>
-      </div>
-      <div id="pause-overlay" class="intro-overlay pause-overlay" data-visible="false" hidden>
-        <section class="intro-screen pause-screen">
-          <div class="intro-brand">
-            <img id="pause-title-image" class="intro-title-image" alt="Pause screen art" hidden>
-            <h1 id="pause-title-text" class="intro-title-text">Paused</h1>
-            <p class="intro-copy">Game Paused</p>
-            <div class="screen-password-panel" data-screen-ignore-advance="true">
-              <div class="screen-password-header-row">
-                <span class="screen-password-label">Password</span>
-                <button id="pause-password-toggle" class="screen-password-toggle" type="button">Enter Password</button>
-              </div>
-              <div id="pause-password-display" class="screen-password-display">AAAA-AAAA-AAAA</div>
-              <div id="pause-password-entry" class="screen-password-entry" data-visible="false" hidden>
-                <label class="screen-password-entry-label" for="pause-password-input">Restore Progress</label>
-                <div class="screen-password-entry-row">
-                  <input id="pause-password-input" class="screen-password-input" type="text" inputmode="text" autocomplete="off" spellcheck="false" maxlength="17" placeholder="AAAA-AAAA-AAAA-AA">
-                  <button id="pause-password-submit" class="screen-password-submit" type="button">Load</button>
-                </div>
-                <p id="pause-password-status" class="screen-password-status"></p>
-              </div>
-            </div>
-          </div>
-          <button id="pause-continue-button" class="intro-start-button" type="button">Continue</button>
-        </section>
-      </div>
-      <div id="gameover-overlay" class="intro-overlay gameover-overlay" data-visible="false" hidden>
-        <section class="intro-screen gameover-screen" data-ending="bad">
-          <div class="intro-brand gameover-brand">
-            <img id="gameover-title-image" class="intro-title-image" alt="Game over art" hidden>
-            <h1 id="gameover-title-text" class="intro-title-text">Game Over</h1>
-            <p id="gameover-ending-copy" class="intro-copy gameover-ending-copy">The shift is over.</p>
-          </div>
-          <div class="gameover-credits-window" id="gameover-credits-window">
-            <div id="gameover-credits-track" class="gameover-credits-track"></div>
-          </div>
-          <button id="gameover-continue-button" class="intro-start-button" type="button" hidden>Press Any Key To Continue</button>
-        </section>
-      </div>
-      <div id="shift-countdown-overlay" class="shift-countdown-overlay" data-visible="false" hidden>
-        <div id="shift-countdown-value" class="shift-countdown-value">3</div>
-      </div>
-      <div id="round-overlay" class="round-overlay" data-visible="false" hidden>
-        <section class="round-card">
-          <div id="summary-view" class="round-view">
-            <div class="round-header">
-              <h2 id="round-title">Shift Complete</h2>
-              <p id="round-subtitle">Tallying the haul...</p>
-            </div>
-            <div id="summary-grid" class="summary-grid"></div>
-            <div class="summary-total">
-              <span>Shift earnings</span>
-              <strong id="summary-earnings">0€</strong>
-            </div>
-            <div class="summary-total">
-              <span>Debt payment</span>
-              <strong id="summary-auto-payment">0€</strong>
-            </div>
-            <div class="summary-total">
-              <span>Shift profit</span>
-              <strong id="summary-shift-profit">0€</strong>
-            </div>
-            <div class="summary-total summary-total-break">
-              <span>Total debt</span>
-              <strong id="summary-total-goal">15000€</strong>
-            </div>
-            <div class="summary-total">
-              <span>Total bank</span>
-              <strong id="summary-bank">0€</strong>
-            </div>
-            <div class="summary-actions">
-              <button id="open-store-button" class="secondary-button" type="button">Visit Store</button>
-              <button id="summary-amortize-button" class="secondary-button" type="button" disabled>Amortize 0€</button>
-              <button id="next-round-button" type="button">Start Next Shift</button>
-            </div>
-          </div>
-          <div id="store-view" class="round-view" hidden>
-            <div class="store-header">
-              <div>
-                <h2 id="store-title">Mining Store</h2>
-                <p id="store-subtitle">Upgrade your pick before the next shift.</p>
-              </div>
-              <div class="store-bankline">
-                <span class="summary-stat-label">Bank</span>
-                <strong id="store-bank">0€</strong>
-              </div>
-            </div>
-            <div class="store-meta">
-              <div class="store-meta-card">
-                <div class="store-meta-label">Game Mode</div>
-                <div id="store-mode">Standard Shift</div>
-              </div>
-              <div class="store-meta-card">
-                <div class="store-meta-label">Current Tool</div>
-                <div id="store-current-tool">Starter Pickaxe</div>
-              </div>
-            </div>
-            <div id="store-grid-shell" class="store-grid-shell" data-can-pan-x="false" data-can-pan-y="false" data-can-pan-left="false" data-can-pan-right="false" data-can-pan-up="false" data-can-pan-down="false">
-              <div id="store-grid" class="store-grid"></div>
-              <div class="store-grid-overflow-cue store-grid-overflow-cue-left" aria-hidden="true"></div>
-              <div class="store-grid-overflow-cue store-grid-overflow-cue-right" aria-hidden="true"></div>
-              <div class="store-grid-overflow-cue store-grid-overflow-cue-up" aria-hidden="true"></div>
-              <div class="store-grid-overflow-cue store-grid-overflow-cue-down" aria-hidden="true"></div>
-              <div id="store-grid-pan-hint" class="store-grid-pan-hint" aria-hidden="true">Drag to pan • Wheel to zoom</div>
-            </div>
-            <div id="store-tooltip" class="store-tooltip" data-visible="false" hidden>
-              <h3 id="store-tooltip-title">Tool</h3>
-              <div id="store-tooltip-state" class="tooltip-state">State</div>
-              <p id="store-tooltip-copy" class="tooltip-copy"></p>
-              <div id="store-tooltip-stats" class="tooltip-stats"></div>
-            </div>
-            <div class="store-actions">
-              <button id="back-to-summary-button" class="secondary-button" type="button">Back</button>
-              <button id="store-next-round-button" type="button">Start Next Shift</button>
-            </div>
-          </div>
-        </section>
-      </div>
-      <div id="card-overlay" class="card-overlay" data-visible="false" hidden>
-        <section class="card-panel">
-          <div class="card-panel-header">
-            <h2 id="card-title">Treasure Cache</h2>
-            <p id="card-subtitle">Choose one upgrade.</p>
-          </div>
-          <div id="card-choice-grid" class="card-choice-grid"></div>
-          <div id="card-footer" class="card-footer">Choose with 1, 2, 3, WASD, Enter, or mouse.</div>
-        </section>
-      </div>
-    </section>
-  </main>
-  <script type="module" src="./main.js"></script>
-</body>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pocket Miner</title>
+    <link rel="icon" href="assets/sprites/bailiff.png">
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0a12; }
+      canvas { display: block; width: 100vw; height: 100vh; outline: none; image-rendering: pixelated; }
+    </style>
+  </head>
+  <body>
+    <canvas id="game" tabindex="0" aria-label="Pocket Miner, a digging game"></canvas>
+    <script>globalThis.PocketMiner = {};</script>
+    <script src="src/engine/random.js"></script>
+    <script src="src/engine/ecs.js"></script>
+    <script src="src/engine/screen.js"></script>
+    <script src="src/engine/input.js"></script>
+    <script src="src/engine/audio.js"></script>
+    <script src="src/game/blocks.js"></script>
+    <script src="src/game/generate.js"></script>
+    <script src="src/game/mine.js"></script>
+    <script src="src/game/economy.js"></script>
+    <script src="src/game/systems/collision.js"></script>
+    <script src="src/game/systems/lift.js"></script>
+    <script src="src/game/systems/movement.js"></script>
+    <script src="src/game/systems/ladders.js"></script>
+    <script src="src/game/systems/sight.js"></script>
+    <script src="src/game/systems/nuggets.js"></script>
+    <script src="src/game/systems/grubs.js"></script>
+    <script src="src/game/systems/digging.js"></script>
+    <script src="src/game/systems/siren.js"></script>
+    <script src="src/game/shift.js"></script>
+    <script src="src/ai/pathfinding.js"></script>
+    <script src="src/ai/autopilot.js"></script>
+    <script src="src/ai/demo.js"></script>
+    <script src="src/game/menus.js"></script>
+    <script src="src/game/session.js"></script>
+    <script src="src/game/feedback.js"></script>
+    <script src="src/render/art.js"></script>
+    <script src="src/render/ui/font.js"></script>
+    <script src="src/render/ui/panels.js"></script>
+    <script src="src/render/ui/hud.js"></script>
+    <script src="src/render/ui/map.js"></script>
+    <script src="src/render/ui/screens.js"></script>
+    <script src="src/render/terrain.js"></script>
+    <script src="src/render/light.js"></script>
+    <script src="src/render/surface.js"></script>
+    <script src="src/render/characters.js"></script>
+    <script src="src/render/effects.js"></script>
+    <script src="src/render/world.js"></script>
+    <script src="src/main.js"></script>
+  </body>
 </html>

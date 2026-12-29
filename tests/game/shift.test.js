@@ -1,0 +1,307 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { loadGame } from "../helpers/loadGame.js";
+
+const { Mine, QUARTER, NO_CONTROLS, SIREN_SECONDS, STEP, createEconomy, createShift, updateShift, addToBag, bagCount, bagSize, inLift } = loadGame();
+
+function newShift({ levels = {}, open = [] } = {}) {
+  const mine = new Mine({ seed: 4 });
+  // Plain solid topsoil everywhere except the shaft, so every test starts the same.
+  for (let row = 0; row < 40; row += 1) {
+    for (let column = 0; column < mine.columns; column += 1) {
+      if (column < mine.shaft.left || column >= mine.shaft.left + 2) {
+        mine.setBlock(column, row, { rock: 0 });
+      }
+    }
+  }
+  for (const [column, row] of open) {
+    mine.quarters[mine.indexOf(column, row)] = 0;
+  }
+  const economy = createEconomy();
+  Object.assign(economy.levels, levels);
+  return createShift({ mine, economy, seed: 1 });
+}
+
+function run(shift, seconds, controls = {}) {
+  const events = [];
+  for (let step = 0; step < seconds / STEP; step += 1) {
+    events.push(...updateShift(shift, { ...NO_CONTROLS, ...(typeof controls === "function" ? controls(shift, step) : controls) }));
+  }
+  return events;
+}
+
+const place = (shift, column, row) => {
+  shift.miner.position = { x: column * 32 + 8, y: row * 32 + 32 - shift.miner.size.height };
+  shift.miner.velocity = { x: 0, y: 0 };
+};
+
+test("the shift starts in the lift, standing still", () => {
+  const shift = newShift();
+  run(shift, 0.5);
+  assert.equal(inLift(shift, shift.miner), true);
+  assert.equal(shift.miner.contact.grounded, true);
+});
+
+test("digging sideways opens a tunnel the miner can walk straight into", () => {
+  const shift = newShift({ levels: { power: 5 } });
+  const start = shift.miner.position.x;
+  run(shift, 6, { moveX: 1, dig: true });
+  assert.ok(shift.miner.position.x - start > 100, `moved ${shift.miner.position.x - start}px`);
+});
+
+test("digging down goes down, and with gloves he can wall jump back out", () => {
+  const { left } = newShift().mine.shaft;
+  const column = left + 8;
+  const shift = newShift({ levels: { power: 5, gloves: 1, jump: 10 }, open: [[column, 5]] });
+  place(shift, column, 5);
+  const top = shift.miner.position.y;
+  run(shift, 5, { moveY: 1, dig: true });
+  assert.ok(shift.miner.position.y > top + 90, `dug ${shift.miner.position.y - top}px down`);
+  const deep = shift.miner.position.y;
+  run(shift, 8, (_, step) => ({ moveX: 1, jump: step % 20 < 12 }));
+  assert.ok(shift.miner.position.y < deep - 60, `climbed ${deep - shift.miner.position.y}px`);
+});
+
+test("a single leftover quarter is stepped over without jumping", () => {
+  const { left } = newShift().mine.shaft;
+  const open = [];
+  for (let column = left + 5; column < left + 14; column += 1) {
+    open.push([column, 9], [column, 10]);
+  }
+  const shift = newShift({ open });
+  const { mine } = shift;
+  place(shift, left + 6, 10);
+  mine.quarters[mine.indexOf(left + 9, 10)] = 0b0100; // bottom left quarter only
+  run(shift, 2, { moveX: 1 });
+  assert.ok(shift.miner.position.x > (left + 10) * 32, "walked past it");
+});
+
+function jumpHeight(level, hold = 0.6) {
+  const { left } = newShift().mine.shaft;
+  const open = [];
+  for (let row = 6; row <= 10; row += 1) {
+    open.push([left + 6, row], [left + 7, row]);
+  }
+  const shift = newShift({ open, levels: { jump: level } });
+  place(shift, left + 6, 10);
+  run(shift, 0.1);
+  const start = shift.miner.position.y;
+  let highest = start;
+  run(shift, 1, (current, step) => {
+    highest = Math.min(highest, current.miner.position.y);
+    return { jump: step * STEP < hold };
+  });
+  return start - highest;
+}
+
+test("he starts heavy: his hop clears a quarter but not a whole block", () => {
+  const height = jumpHeight(0);
+  assert.ok(height > 16 && height < 28, `hop ${height}`);
+});
+
+test("jump upgrades get him over a whole block, and later much higher", () => {
+  assert.ok(jumpHeight(5) > 34, `level 5: ${jumpHeight(5)}`);
+  assert.ok(jumpHeight(10) > 54, `level 10: ${jumpHeight(10)}`);
+  assert.ok(jumpHeight(10, 0.05) < jumpHeight(10) * 0.7, "a short press is a smaller jump");
+});
+
+test("without gloves he cannot jump off walls", () => {
+  const { left } = newShift().mine.shaft;
+  const open = [];
+  for (let row = 4; row <= 12; row += 1) {
+    open.push([left + 8, row]);
+  }
+  const shift = newShift({ open });
+  place(shift, left + 8, 12);
+  run(shift, 4, (_, step) => ({ moveX: 1, jump: step % 20 < 12 }));
+  assert.ok(shift.miner.position.y > 11 * 32, "still at the bottom");
+});
+
+function pit(depth) {
+  const { left } = newShift().mine.shaft;
+  const open = [];
+  for (let row = 12 - depth; row <= 12; row += 1) {
+    open.push([left + 8, row]);
+  }
+  open.push([left + 9, 12 - depth], [left + 10, 12 - depth]);
+  return { open, column: left + 8, top: 12 - depth };
+}
+
+test("holding the ladder button and up builds a ladder and climbs it", () => {
+  const { open, column, top } = pit(4);
+  const shift = newShift({ open });
+  place(shift, column, 12);
+  const before = shift.ladders;
+  run(shift, 4, { ladder: true, moveY: -1 });
+  assert.ok(shift.miner.position.y + 28 <= (top + 1) * 32, "climbed to the top");
+  assert.ok(shift.ladders < before && shift.ladders >= before - 6, `used ${before - shift.ladders}`);
+  assert.equal(shift.mine.hasLadder(column, 12), true);
+});
+
+test("a ladder can be climbed down, stood on, and used again next shift", () => {
+  const { open, column } = pit(4);
+  const shift = newShift({ open });
+  for (let row = 9; row <= 12; row += 1) {
+    shift.mine.addLadder(column, row);
+  }
+  place(shift, column, 8);
+  run(shift, 0.6);
+  assert.equal(shift.miner.position.y + 28, 9 * 32, "stands on the top of the ladder");
+  run(shift, 2, { moveY: 1 });
+  assert.equal(shift.miner.position.y + 28, 13 * 32, "climbed down");
+  const saved = Mine.fromSave(JSON.parse(JSON.stringify(shift.mine.toSave())));
+  assert.equal(saved.hasLadder(column, 10), true);
+});
+
+test("when his ladders run out the bank supplies more, on the mortgage", () => {
+  const { open, column, top } = pit(5);
+  const shift = newShift({ open });
+  shift.ladders = 2;
+  place(shift, column, 12);
+  const owed = shift.economy.mortgage;
+  const events = run(shift, 5, { ladder: true, moveY: -1 });
+  assert.equal(shift.ladders, 0);
+  assert.ok(shift.miner.position.y + 28 <= (top + 1) * 32, "he is never stuck in a hole");
+  const onCredit = events.filter((event) => event.type === "creditLadder");
+  assert.ok(onCredit.length >= 3);
+  assert.equal(shift.economy.mortgage, owed + onCredit.reduce((sum, event) => sum + event.price, 0));
+});
+
+test("the mine remembers what he has seen", () => {
+  const shift = newShift();
+  const { mine, miner } = shift;
+  run(shift, 0.2);
+  const row = Math.floor(miner.position.y / 32);
+  assert.equal(mine.hasSeen(mine.shaft.left, row), true);
+  assert.equal(mine.hasSeen(mine.shaft.left + 30, row), false);
+  const saved = Mine.fromSave(JSON.parse(JSON.stringify(mine.toSave())));
+  assert.equal(saved.hasSeen(mine.shaft.left, row), true);
+});
+
+test("ore goes into the bag, stops when it is full, and is unloaded in the lift", () => {
+  const shift = newShift();
+  addToBag(shift, shift.miner.bag, "coal", 100);
+  assert.equal(bagCount(shift.miner.bag), bagSize(shift));
+  run(shift, 3);
+  assert.equal(bagCount(shift.miner.bag), 0);
+  assert.equal(shift.delivered.coal, bagSize(shift));
+});
+
+test("the siren sounds with 15 seconds left and wakes the Bailiff", () => {
+  const shift = newShift();
+  run(shift, 60 - SIREN_SECONDS - 0.5);
+  assert.equal(shift.entities.first("bailiff"), null);
+  const events = run(shift, 1);
+  assert.ok(events.some((event) => event.type === "siren"));
+  assert.ok(shift.entities.first("bailiff"));
+});
+
+test("the Bailiff walks through rock and takes half the bag, but not in the lift", () => {
+  const { left } = newShift().mine.shaft;
+  const shift = newShift({ open: [[left + 8, 6]] });
+  place(shift, left + 8, 6);
+  addToBag(shift, shift.miner.bag, "coal", 20);
+  shift.timeLeft = SIREN_SECONDS + 0.05;
+  const events = run(shift, 13);
+  const caught = events.find((event) => event.type === "caught");
+  assert.ok(caught, "he reached the miner");
+  assert.equal(caught.lost, 10);
+
+  const safe = newShift();
+  safe.timeLeft = SIREN_SECONDS + 0.05;
+  assert.ok(!run(safe, 14).some((event) => event.type === "caught"));
+});
+
+test("the lift leaving without you costs half of what you carry", () => {
+  const { left } = newShift().mine.shaft;
+  const shift = newShift({ open: [[left + 8, 6]] });
+  place(shift, left + 8, 6);
+  shift.delivered = { coal: 7 };
+  shift.miner.bag = { copper: 9 };
+  shift.timeLeft = 0.01;
+  run(shift, 0.1);
+  assert.equal(shift.over, true);
+  assert.deepEqual(shift.result, { reason: "missed", lost: 5, haul: { coal: 7, copper: 4 } });
+});
+
+test("you can go home early from the lift with everything", () => {
+  const shift = newShift();
+  shift.miner.bag = { coal: 5 };
+  run(shift, 0.05, { use: true });
+  assert.equal(shift.over, true);
+  assert.deepEqual(shift.result, { reason: "home", lost: 0, haul: { coal: 5 } });
+});
+
+test("the lift carries the miner up and down the shaft", () => {
+  const shift = newShift();
+  run(shift, 0.3);
+  const start = shift.miner.position.y;
+  run(shift, 1, { moveY: -1 });
+  assert.ok(shift.miner.position.y < start - 80);
+  assert.equal(inLift(shift, shift.miner), true);
+});
+
+test("nothing ever ends up inside solid rock", () => {
+  for (let seed = 1; seed <= 6; seed += 1) {
+    const mine = new Mine({ seed });
+    const economy = createEconomy();
+    economy.levels.power = seed * 4;
+    const shift = createShift({ mine, economy, seed });
+    let controls = NO_CONTROLS;
+    for (let step = 0; step < 50 / STEP && !shift.over; step += 1) {
+      if (step % 25 === 0) {
+        const roll = (step * 7919 + seed * 104729) % 97;
+        controls = { ...NO_CONTROLS, moveX: (roll % 3) - 1, moveY: (roll % 5) - 2 > 0 ? 1 : (roll % 5) - 2 < 0 ? -1 : 0, dig: roll % 4 !== 0, jump: roll % 2 === 0 };
+      }
+      updateShift(shift, controls);
+      const { position: { x, y }, size: { width, height } } = shift.miner;
+      for (const px of [x + 0.01, x + width - 0.01]) {
+        for (const py of [y + 0.01, y + height / 2, y + height - 0.01]) {
+          assert.equal(mine.isSolid(Math.floor(px / QUARTER), Math.floor(py / QUARTER)), false, `seed ${seed}, step ${step}`);
+        }
+      }
+    }
+  }
+});
+
+test("the miner pulls himself onto a ledge that is only a quarter too high", () => {
+  const { left } = newShift().mine.shaft;
+  // A pit under a one-block tunnel: jumping towards the tunnel must be enough.
+  const shift = newShift({ open: [[left + 8, 7], [left + 8, 8], [left + 9, 7], [left + 10, 7]] });
+  place(shift, left + 8, 8);
+  run(shift, 1.2, (_, step) => ({ moveX: 1, jump: step < 25 }));
+  assert.ok(shift.miner.position.x > (left + 9) * 32, "reached the tunnel");
+});
+
+test("gloves let him cling to the wall while digging into it, so side tunnels can start anywhere", () => {
+  const { left } = newShift().mine.shaft;
+  const open = [];
+  for (let row = 4; row < 16; row += 1) {
+    open.push([left + 8, row]);
+  }
+  const shift = newShift({ open, levels: { gloves: 1 } });
+  place(shift, left + 8, 6);
+  const start = shift.miner.position.y;
+  run(shift, 1.2, { moveX: 1, dig: true });
+  assert.ok(shift.miner.position.y - start < 32, `slid ${shift.miner.position.y - start}px`);
+});
+
+test("without ladders he can always cut steps upwards by digging diagonally", () => {
+  const { left } = newShift().mine.shaft;
+  const shift = newShift({ open: [[left + 8, 20]], levels: { power: 3 } });
+  shift.ladders = 0;
+  place(shift, left + 8, 20);
+  const start = shift.miner.position.y;
+  run(shift, 10, { moveX: 1, moveY: -1, dig: true });
+  assert.ok(start - shift.miner.position.y > 96, `climbed ${start - shift.miner.position.y}px`);
+});
+
+test("the shaft's ladder ends at the bottom of the shaft", () => {
+  const { left } = newShift().mine.shaft;
+  const bottom = newShift().mine.shaftBottomRow();
+  const shift = newShift({ open: [[left, bottom + 2], [left, bottom + 3], [left, bottom + 4]] });
+  shift.ladders = 0;
+  place(shift, left, bottom + 4);
+  run(shift, 2, { moveY: -1 });
+  assert.equal(shift.miner.position.y + 28, (bottom + 5) * 32, "nothing to climb down there");
+});

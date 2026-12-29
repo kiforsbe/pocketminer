@@ -1,0 +1,119 @@
+"use strict";
+
+(() => {
+  const { BLOCK, GRAVITY, MAX_FALL, QUARTER, STEP, centreOf, inLift, inShaft, loseHalfTheBag } = PocketMiner;
+
+  const SIREN_SECONDS = 15;
+  const COUNTDOWN_SECONDS = 5;
+
+  const BAILIFF_START_DISTANCE = 340;
+  const BAILIFF_SPEED = 48;
+  const BAILIFF_ACCELERATION = 3;
+  const BAILIFF_REACH = 20;
+  const BAILIFF_GLOAT_SECONDS = 2.6;
+  const BAILIFF_WAITS_AT = 74; // how close he comes while you are safe in the lift
+
+  const ROCK_EVERY = 1.1;
+  const ROCK_WARNING = 0.65;
+  const STUN_SECONDS = 0.35;
+
+  const sirenOn = (shift) => shift.timeLeft <= SIREN_SECONDS;
+
+  function clockSystem(shift) {
+    const before = shift.timeLeft;
+    shift.timeLeft -= STEP;
+    if (before > SIREN_SECONDS && sirenOn(shift)) {
+      wakeBailiff(shift);
+      shift.emit("siren");
+    } else if (shift.timeLeft < COUNTDOWN_SECONDS && Math.ceil(shift.timeLeft) < Math.ceil(before)) {
+      shift.emit("tick");
+    }
+  }
+
+  // He comes from the side facing away from the lift, so home is always a way out.
+  function wakeBailiff({ entities, mine, miner }) {
+    const side = miner.position.x < (mine.shaft.left + 1) * BLOCK ? -1 : 1;
+    entities.add({
+      position: { x: miner.position.x + side * BAILIFF_START_DISTANCE, y: miner.position.y - 40 },
+      bailiff: { awake: 0, gloating: 0, facing: -side, waiting: false },
+    });
+  }
+
+  function bailiffSystem(shift) {
+    const { miner } = shift;
+    for (const { position, bailiff } of shift.entities.with("bailiff")) {
+      bailiff.awake += STEP;
+      bailiff.gloating = Math.max(0, bailiff.gloating - STEP);
+      const target = centreOf(miner);
+      const dx = target.x - position.x;
+      const dy = target.y - position.y;
+      const distance = Math.hypot(dx, dy) || 1;
+      bailiff.facing = Math.sign(dx) || bailiff.facing;
+      const safe = inLift(shift, miner);
+      bailiff.waiting = safe && distance < BAILIFF_WAITS_AT;
+      if (bailiff.gloating > 0 || bailiff.waiting) {
+        continue;
+      }
+      const speed = BAILIFF_SPEED + bailiff.awake * BAILIFF_ACCELERATION;
+      position.x += (dx / distance) * speed * STEP;
+      position.y += (dy / distance) * speed * STEP;
+      if (!safe && distance < BAILIFF_REACH) {
+        bailiff.gloating = BAILIFF_GLOAT_SECONDS;
+        miner.walker.stun = STUN_SECONDS;
+        shift.emit("caught", { lost: loseHalfTheBag(miner.bag), x: target.x, y: target.y });
+      }
+    }
+  }
+
+  function looseRockSystem(shift) {
+    if (sirenOn(shift)) {
+      shift.untilRock -= STEP;
+      if (shift.untilRock <= 0) {
+        shift.untilRock = ROCK_EVERY * shift.random.between(0.7, 1.4);
+        loosenRock(shift);
+      }
+    }
+    for (const entity of shift.entities.with("looseRock")) {
+      const { position, velocity, looseRock } = entity;
+      if (looseRock.warning > 0) {
+        looseRock.warning -= STEP;
+        continue;
+      }
+      velocity.y = Math.min(MAX_FALL, velocity.y + GRAVITY * 0.8 * STEP);
+      position.y += velocity.y * STEP;
+      const hurts = hitsMiner(position, shift.miner);
+      if (hurts) {
+        shift.miner.walker.stun = STUN_SECONDS;
+      }
+      if (hurts || shift.mine.isSolid(Math.floor(position.x / QUARTER), Math.floor((position.y + 5) / QUARTER))) {
+        shift.entities.remove(entity);
+        shift.emit("rockfall", { x: position.x, y: position.y, hurts });
+      }
+    }
+  }
+
+  function hitsMiner({ x, y }, { position, size }) {
+    return Math.abs(x - position.x - size.width / 2) < 12 && y > position.y && y < position.y + size.height;
+  }
+
+  // Finds a bit of ceiling above the miner. Dust falls first as a warning.
+  function loosenRock(shift) {
+    const { mine, miner, random, entities } = shift;
+    if (inShaft(shift, miner)) {
+      return;
+    }
+    const qx = Math.floor((miner.position.x + 8 + random.between(-90, 90)) / QUARTER);
+    const start = Math.floor(miner.position.y / QUARTER);
+    let qy = start;
+    while (qy > start - 16 && !mine.isSolid(qx, qy)) {
+      qy -= 1;
+    }
+    if (qy < start && mine.isSolid(qx, qy)) {
+      const position = { x: qx * QUARTER + 8, y: (qy + 1) * QUARTER + 5 };
+      entities.add({ position, velocity: { x: 0, y: 0 }, looseRock: { warning: ROCK_WARNING } });
+      shift.emit("crumble", { ...position });
+    }
+  }
+
+  Object.assign(PocketMiner, { SIREN_SECONDS, sirenOn, clockSystem, bailiffSystem, looseRockSystem });
+})();
