@@ -5,7 +5,7 @@
 // are what make him nimble. Distances are pixels, speeds pixels per second and
 // accelerations pixels per second squared.
 (() => {
-  const { BLOCK, STEP, approach, bagCount, bagSize, effectOf, inLift, inShaft, isBusy, isDrilling, moveSideways, moveVertically, overlapsRock, pressesRock, rideLift } = PocketMiner;
+  const { BLOCK, STEP, approach, bagCount, bagSize, effectOf, inLift, inShaft, isBusy, isDrilling, moveSideways, moveVertically, overlapsRock, pressesRock, relicEffect, rideLift } = PocketMiner;
 
   const GRAVITY = 1150;
   const MAX_FALL = 420; // 7 pixels a step, less than a quarter, see collision.js
@@ -18,6 +18,7 @@
   const WALL_CLING_SPEED = 6; // while digging into the wall he hangs on to
   const WALL_JUMP_PUSH = 105; // away from the wall
   const WALL_JUMP_LOCK = 0.11; // seconds without steering, or he would go straight back
+  const AIR_JUMP = 0.92; // of a normal one
   const LADDER_SPEED = 92;
   const FULL_BAG_SLOWDOWN = 0.12; // a full bag is felt, but is no punishment
   const DRILL_PULL = 1.5; // it drags him along
@@ -149,8 +150,9 @@
     }
   }
 
-  // Jumps from the ground, a ladder or, with gloves, a wall.
-  function tryJump(shift, { walker, contact, velocity }) {
+  // Jumps from the ground, a ladder or, with gloves, a wall; with bouncy boots also
+  // from nothing at all.
+  function tryJump(shift, { walker, contact, velocity, position, size }) {
     if (walker.sinceJumpPress > GRACE_SECONDS) {
       return;
     }
@@ -161,6 +163,10 @@
       velocity.x = -walker.wallSide * WALL_JUMP_PUSH;
       walker.wallLock = WALL_JUMP_LOCK;
       walker.sinceWall = Infinity;
+    } else if (walker.sinceJumpPress === 0 && walker.airJumps < relicEffect(shift.economy, "springs")) {
+      velocity.y = -jumpSpeed(shift) * AIR_JUMP;
+      walker.airJumps += 1;
+      shift.emit("boing", { x: position.x + size.width / 2, y: position.y + size.height });
     } else {
       return;
     }
@@ -179,9 +185,10 @@
       return;
     }
     if (contact.sinceGround > 0.15 && speed > 200) {
-      shift.emit("land", { x: position.x + size.width / 2, y: position.y + size.height });
+      shift.emit("land", { x: position.x + size.width / 2, y: position.y + size.height, speed });
     }
     contact.sinceGround = 0;
+    walker.airJumps = 0;
     walker.walked += walked;
     walker.sinceStep += walked;
     if (walker.sinceStep > STEP_LENGTH) {

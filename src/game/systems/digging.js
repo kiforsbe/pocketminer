@@ -3,7 +3,7 @@
 // Aiming and swinging the pick. The aim follows the right stick, else the
 // walking direction, else the way the miner faces.
 (() => {
-  const { BLOCK, QUARTER, STEP, approach, centreOf, dropNugget, effectOf, hasSkill, hitBoss, hitChest, hitGrub, isBusy, isDrilling, overlapsRock, skillEffect } = PocketMiner;
+  const { BLOCK, QUARTER, STEP, approach, buzzFactor, centreOf, effectOf, hasSkill, hitBoss, hitChest, hitGrub, isBusy, isDrilling, mineOre, overlapsRock, skillEffect } = PocketMiner;
 
   const REACH = 24; // pixels from his body
   const EIGHTH = Math.PI / 4; // of a full turn, in radians
@@ -112,7 +112,8 @@
     const { digger, walker } = entity;
     const { levels } = shift.economy;
     const drilling = isDrilling(entity);
-    digger.cooldown = 1 / (drilling ? Math.max(DRILL_SWINGS, effectOf("speed", levels.speed) * 2) : effectOf("speed", levels.speed));
+    const speed = effectOf("speed", levels.speed) * buzzFactor(shift);
+    digger.cooldown = 1 / (drilling ? Math.max(DRILL_SWINGS, speed * 2) : speed);
     digger.swing = 1;
     if (digger.aim.x) {
       walker.facing = digger.aim.x;
@@ -133,8 +134,8 @@
       const y = target.qy * QUARTER + QUARTER / 2;
       const { broken, leftover, rock, ore } = shift.mine.hit(target.qx, target.qy, power);
       shift.emit(broken ? "break" : "hit", { x, y, rock, ore, order: bite });
-      if (broken && ore) {
-        dropNugget(shift, ore, x, y);
+      if (broken) {
+        mineOre(shift, { ...target, ore, source: "swing" });
       }
       power = leftover;
     }
@@ -150,8 +151,8 @@
         const at = { x: (qx + x) * QUARTER + QUARTER / 2, y: (qy + y) * QUARTER + QUARTER / 2 };
         const { broken, rock, ore } = shift.mine.hit(qx + x, qy + y, power);
         shift.emit(broken ? "break" : "hit", { ...at, rock, ore, order: 1 });
-        if (broken && ore) {
-          dropNugget(shift, ore, at.x, at.y);
+        if (broken) {
+          mineOre(shift, { qx: qx + x, qy: qy + y, ore, source: "swing" });
         }
       }
     }

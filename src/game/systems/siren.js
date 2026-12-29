@@ -3,7 +3,7 @@
 // The end of a shift: the clock, the siren, the Bailiff and falling rocks. It is
 // there to make the way home exciting. It may cost ore, but never the game.
 (() => {
-  const { BLOCK, GRAVITY, MAX_FALL, QUARTER, STEP, centreOf, inLift, inShaft, loseHalfTheBag } = PocketMiner;
+  const { BLOCK, GRAVITY, MAX_FALL, QUARTER, STEP, centreOf, inLift, inShaft, loseHalfTheBag, relicEffect } = PocketMiner;
 
   const SIREN_SECONDS = 15; // before the end, however long the shift is
   const COUNTDOWN_SECONDS = 5; // ticking
@@ -36,12 +36,13 @@
   }
 
   // He comes from the side facing away from the lift, so home is always a way out.
-  // His component: { awake and gloating in seconds, facing, waiting: outside the lift }.
-  function wakeBailiff({ entities, mine, miner }) {
+  // His component: { awake and gloating in seconds, facing, waiting: outside the lift,
+  // fooled: seconds the fake moustache still works }.
+  function wakeBailiff({ economy, entities, mine, miner }) {
     const side = miner.position.x < (mine.shaft.left + 1) * BLOCK ? -1 : 1;
     entities.add({
       position: { x: miner.position.x + side * BAILIFF_START_DISTANCE, y: miner.position.y - 40 },
-      bailiff: { awake: 0, gloating: 0, facing: -side, waiting: false },
+      bailiff: { awake: 0, gloating: 0, facing: -side, waiting: false, fooled: relicEffect(economy, "moustache") },
     });
   }
 
@@ -53,6 +54,16 @@
       bailiff.awake += STEP;
       bailiff.gloating = Math.max(0, bailiff.gloating - STEP);
       const target = centreOf(miner);
+      if (bailiff.fooled > 0) {
+        // He walks up and down and looks for somebody without a moustache.
+        bailiff.fooled -= STEP;
+        bailiff.facing = Math.sin(bailiff.awake * 1.6) > 0 ? 1 : -1;
+        position.x += bailiff.facing * BAILIFF_SPEED * 0.6 * STEP;
+        if (bailiff.fooled <= 0) {
+          shift.emit("bailiffFooled", { ...position });
+        }
+        continue;
+      }
       const dx = target.x - position.x;
       const dy = target.y - position.y;
       const distance = Math.hypot(dx, dy) || 1;

@@ -137,21 +137,27 @@
     ];
   }
 
-  const PRIZE_CARD = Object.freeze({ width: 214, height: 246, gap: 14 });
+  const PRIZE_CARD = Object.freeze({ width: 214, height: 230, gap: 14 });
 
-  // The three cards of a golden chest, side by side.
-  function chestItems({ shift }, width, height) {
-    const { options } = shift.choice;
+  // Where the three cards of a golden chest lie, side by side.
+  function prizeCards(options, width, height) {
     const total = options.length * (PRIZE_CARD.width + PRIZE_CARD.gap) - PRIZE_CARD.gap;
     return options.map((option, index) => ({
       id: `pick:${index}`, prize: option,
       x: Math.round((width - total) / 2) + index * (PRIZE_CARD.width + PRIZE_CARD.gap),
-      y: Math.round((height - PRIZE_CARD.height) / 2) + 26,
+      y: Math.round((height - PRIZE_CARD.height) / 2) + 16,
       width: PRIZE_CARD.width, height: PRIZE_CARD.height,
     }));
   }
 
+  // On a lucky day there is nothing to choose, only one button to enjoy.
+  function chestItems({ shift: { choice } }, width, height) {
+    const cards = prizeCards(choice.options, width, height);
+    const below = cards[0].y + PRIZE_CARD.height + 12;
+    return choice.all ? [{ id: "pick:all", label: "Take them ALL", important: true, x: Math.round(width / 2) - 120, y: below, width: 240, height: 34 }] : cards;
+  }
+
   const menuItems = (session, width, height) => MENUS[session.screen]?.(session, width, height) ?? [];
 
-  Object.assign(PocketMiner, { menuItems, shopLayout });
+  Object.assign(PocketMiner, { menuItems, prizeCards, shopLayout });
 })();

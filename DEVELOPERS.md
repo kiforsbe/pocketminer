@@ -97,6 +97,19 @@ Never rename the key of an upgrade: it is stored in saves.
 5. `WORTH_IT` in `src/ai/autopilot.js`: when the demo miner should use it.
 6. Add a test to `tests/game/skills.test.js`.
 
+### Add a relic
+
+1. `src/game/relics.js`: add an entry at the end of `RELICS` with its words and its strength at level 1, 2 and 3.
+2. `src/game/systems/relics.js`: say what it does. If it answers something that happens, add that event to `ANSWERS`. For a rule elsewhere, ask `relicEffect(economy, "id")` there.
+3. Add its picture at the end of `relics.png` (64 × 64) and `relic-icons.png` (24 × 24).
+4. Add a test to `tests/game/relics.test.js` and a row to the table in `docs/game-design.md`.
+
+### Add or change a tune
+
+1. Put `Name-intro.mp3`, `Name-loop.mp3` and `Name-outro.mp3` into `assets/loops`. The loop must fit to itself.
+2. Add the name to `TUNES` in `tools/audio/pack-music.mjs` and run it.
+3. Use the name in `src/game/feedback.js`, or as the `track` of a layer.
+
 ### Add an ore
 
 1. `src/game/blocks.js`: add it at the end of `ORES`.

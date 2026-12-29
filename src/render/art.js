@@ -32,6 +32,10 @@
     skills: "assets/sprites/skills.png", // 5x1 cells of 64x64 in the order of SKILLS
     skillIcons: "assets/sprites/skill-icons.png", // the same, 24x24
     tooth: "assets/sprites/tooth.png", // 24x24, the rare currency
+    relics: "assets/sprites/relics.png", // 12x1 cells of 64x64 in the order of RELICS
+    relicIcons: "assets/sprites/relic-icons.png", // the same, 24x24
+    chestBig: "assets/sprites/chest-big.png", // 4x1 cells of 160x144: closed, bulging, half open, open
+    kevin: "assets/sprites/kevin.png", // 4x1 cells of 32x32: flying, flying, biting, happy
     boss: "assets/sprites/boss.png", // 6x4 cells of 144x108: walk, walk, crouch, leap, dizzy, asleep; one row per layer
     grub: "assets/sprites/grub.png", // 4x1 cells of 48x32
     chest: "assets/sprites/chest.png", // 4x1 cells of 32x24: wooden closed, wooden open, golden closed, golden open

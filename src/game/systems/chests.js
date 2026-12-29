@@ -4,10 +4,10 @@
 // mine; here they become things in a shift that can be hit open.
 //
 // A wooden chest bursts into ore, much of it from the next layer. A golden chest offers
-// three upgrades for free: it only puts the offer in `shift.choice`, and session.js
-// stops the clock and asks the player.
+// three relics: it only puts the offer in `shift.choice`, and session.js stops the clock
+// and asks the player. Every beaten boss leaves such a chest too, which opens by itself.
 (() => {
-  const { BLOCK, GRAVITY, LAYER_ORES, STEP, UPGRADES, dropNugget, effectOf, isMaxed, moveVertically } = PocketMiner;
+  const { BLOCK, GRAVITY, LAYER_ORES, RELICS, STEP, UPGRADES, dropNugget, effectOf, giveRelic, isMaxed, isRelicMaxed, moveVertically } = PocketMiner;
 
   const SIZE = Object.freeze({ width: 26, height: 18 });
   const HITS_TO_OPEN = 3; // enough to build up a little excitement
@@ -19,6 +19,7 @@
   const JACKPOT_SHARE = 0.15;
   // Free levels from a golden chest: more in deeper layers, where one level means less.
   const FREE_LEVELS = 2;
+  const ALL_THREE = 0.12; // chance that he may keep all three
   const ONE_AT_A_TIME = Object.freeze(["lift", "gloves", "jump"]); // each level of these is a big step
 
   const layerOf = (mine, { column, row }) => mine.rocks[mine.indexOf(column, row)];
@@ -38,12 +39,33 @@
     }
   }
 
+  const BOSS_CHEST_OPENS = 1.4; // seconds after it popped out
+
+  // The golden chest a boss had swallowed, at x, y in pixels.
+  function dropBossChest(shift, x, y) {
+    const chest = { column: Math.floor(x / BLOCK), row: Math.floor(y / BLOCK), kind: "gold", opened: false, room: [] };
+    shift.entities.add({
+      position: { x: x - SIZE.width / 2, y: y - SIZE.height },
+      size: { ...SIZE },
+      velocity: { x: 0, y: -260 },
+      contact: { grounded: false, climbsLedges: false, stepOffset: 0, sinceGround: 0 },
+      treasure: { chest, hitsLeft: HITS_TO_OPEN, flash: 0, opensIn: BOSS_CHEST_OPENS },
+    });
+  }
+
   // Chests are heavy: dig away the ground and they fall.
   function chestSystem(shift) {
     for (const entity of shift.entities.with("treasure")) {
       entity.treasure.flash = Math.max(0, entity.treasure.flash - STEP * 5);
       entity.velocity.y += GRAVITY * STEP;
       moveVertically(shift.mine, entity, entity.velocity.y * STEP);
+      if (entity.treasure.opensIn !== undefined) {
+        entity.treasure.opensIn -= STEP;
+        entity.treasure.flash = Math.max(entity.treasure.flash, 0.5); // it rattles
+        if (entity.treasure.opensIn <= 0) {
+          strikeChest(shift, entity, Infinity);
+        }
+      }
     }
   }
 
@@ -83,7 +105,7 @@
     shift.emit("chestOpen", { ...at, kind: treasure.chest.kind });
     if (treasure.chest.kind === "gold") {
       shift.economy.teeth += 1;
-      shift.choice = { options: freeUpgrades(shift, layerOf(shift.mine, treasure.chest)) };
+      shift.choice = { options: prizes(shift, layerOf(shift.mine, treasure.chest)), all: shift.random.next() < ALL_THREE };
     } else {
       burst(shift, layerOf(shift.mine, treasure.chest), at);
     }
@@ -99,6 +121,18 @@
     }
   }
 
+  // Three relics he does not have at full strength yet. Once he owns nearly everything,
+  // free upgrades fill the gaps.
+  function prizes(shift, layer) {
+    const { economy, random } = shift;
+    const left = Object.keys(RELICS).filter((id) => !isRelicMaxed(economy, id));
+    const options = [];
+    while (options.length < 3 && left.length > 0) {
+      options.push({ relic: left.splice(random.whole(0, left.length - 1), 1)[0] });
+    }
+    return [...options, ...freeUpgrades(shift, layer)].slice(0, 3);
+  }
+
   // Three different upgrades that are not sold out, as [{ id, levels }].
   function freeUpgrades({ economy, random }, layer) {
     const left = Object.keys(UPGRADES).filter((id) => !isMaxed(economy, id));
@@ -111,11 +145,22 @@
     return options;
   }
 
-  // Takes one of the three. More ladders or a longer shift help at once, not only the
-  // next time.
+  // Takes one of the three, or everything with "all" on a lucky day.
   function takeChestPrize(shift, index) {
+    const { options } = shift.choice;
+    (index === "all" ? options : [options[index]]).forEach((option) => {
+      if (option.relic) {
+        giveRelic(shift.economy, option.relic);
+      } else {
+        giveUpgrade(shift, option);
+      }
+    });
+    shift.choice = null;
+  }
+
+  // More ladders or a longer shift help at once, not only the next time.
+  function giveUpgrade(shift, { id, levels }) {
     const { economy } = shift;
-    const { id, levels } = shift.choice.options[index];
     const before = effectOf(id, economy.levels[id]);
     economy.levels[id] += levels;
     const gained = effectOf(id, economy.levels[id]) - before;
@@ -125,8 +170,7 @@
       shift.timeLeft += gained;
       shift.duration += gained;
     }
-    shift.choice = null;
   }
 
-  Object.assign(PocketMiner, { chestSystem, hitChest, spawnChests, strikeChest, takeChestPrize });
+  Object.assign(PocketMiner, { chestSystem, dropBossChest, hitChest, spawnChests, strikeChest, takeChestPrize });
 })();

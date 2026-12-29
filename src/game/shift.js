@@ -14,7 +14,7 @@
 //   ladder        { x, y }              own ladder piece placed
 //   creditLadder  { x, y, price }       ladder piece put on the mortgage
 //   jump, step    {}                    step: one footstep of walking
-//   land          { x, y }              came down hard
+//   land          { x, y, speed }            came down hard
 //   grubHit, grubBite  { x, y }         a grub was hit, or ate a quarter of ore
 //   grubPop       { x, y, count }       a grub burst into count nuggets
 //   chestHit      { x, y }              a chest was struck
@@ -29,13 +29,19 @@
 //   bossBump      { x, y, lost }        it ran into him, lost nuggets fell out
 //   bossDown      { x, y, teeth, name }
 //   bailiffScared { x, y }              by a shout
+//   sneeze, lucky { x, y, ore }         a relic made ore better, or doubled it
+//   fuse, bang    { x, y }              matches: about to explode, exploded
+//   stomp, boing  { x, y }              lead slippers, a jump in mid-air
+//   moreTime      { x, y, seconds }     the broken clock
+//   song          { x, y }              the canary found something
+//   bailiffFooled { x, y }
 //   siren, tick   {}                    tick: once a second at the very end
 //   caught        { lost, x, y }        the Bailiff took lost nuggets
 //   crumble       { x, y }              dust, a rock will fall here soon
 //   rockfall      { x, y, hurts }       a rock landed, hurts if on the miner
 //   over          { reason }            "home" or "missed"
 (() => {
-  const { BLOCK, bailiffSystem, bossSystem, chestSystem, clockSystem, createEntities, createRandom, diggingSystem, effectOf, grubSystem, inLift, ladderSystem, loseHalfTheBag, looseRockSystem, movementSystem, nuggetSystem, sightSystem, spawnBosses, spawnChests, spawnGrubs, stuntSystem, unloadSystem } = PocketMiner;
+  const { BLOCK, bailiffSystem, bossSystem, chestSystem, clockSystem, createEntities, createRandom, createRelicMemory, diggingSystem, effectOf, grubSystem, inLift, ladderSystem, loseHalfTheBag, looseRockSystem, movementSystem, nuggetSystem, relicSystem, sightSystem, spawnBosses, spawnChests, spawnGrubs, stuntSystem, unloadSystem } = PocketMiner;
 
   // What bumps into rock: his body only. The picture is 31 pixels tall and about 20
   // wide; the top of the helmet, its brim, the arms and the pick stick out, so they
@@ -49,7 +55,7 @@
   // The order matters: the clock may wake the Bailiff, then everything moves,
   // and only then is ore handed over.
   // Ladders come before movement, so a new piece can be climbed in the same step.
-  const SYSTEMS = [clockSystem, ladderSystem, stuntSystem, movementSystem, diggingSystem, grubSystem, chestSystem, bossSystem, nuggetSystem, unloadSystem, bailiffSystem, looseRockSystem, sightSystem];
+  const SYSTEMS = [clockSystem, ladderSystem, stuntSystem, movementSystem, diggingSystem, grubSystem, chestSystem, bossSystem, nuggetSystem, unloadSystem, bailiffSystem, looseRockSystem, sightSystem, relicSystem];
 
   // The miner's components. Any entity with `controls`, `walker`, `contact`,
   // `velocity` and a body can walk; add `digger` to dig and `bag` to carry.
@@ -70,7 +76,7 @@
       controls: NO_CONTROLS,
       walker: {
         facing: 1, walked: 0, sinceStep: 0, stun: 0, climbing: false,
-        jumpHeld: false, sinceJumpPress: Infinity, sinceWall: Infinity, wallSide: 0, wallLock: 0,
+        jumpHeld: false, sinceJumpPress: Infinity, sinceWall: Infinity, wallSide: 0, wallLock: 0, airJumps: 0,
       },
       digger: { aim: { x: 1, y: 0 }, target: null, active: false, cooldown: 0, swing: 0 },
       bag: {},
@@ -87,7 +93,9 @@
   //   ladders              own pieces left
   //   delivered            { ore: count } safely in the lift
   //   deepestRow           block row the feet have reached
-  //   choice               what a golden chest offers, { options: [{ id, levels }] }, or null
+  //   choice               what a golden chest offers, or null: { options: three of { relic }
+  //                        or { id, levels } for an upgrade, all: true if he may have them all }
+  //   relics               what the relics remember, see systems/relics.js
   //   recharge             { id: seconds } until each big skill can be used again
   //   over, result         result is { reason, lost, haul } once it is over
   //   emit(type, details)  adds an event
@@ -103,7 +111,7 @@
       lift: { floor, unloading: 0 },
       duration, timeLeft: duration, untilRock: 1, untilLadder: 0,
       ladders: effectOf("ladders", economy.levels.ladders),
-      delivered: {}, deepestRow: 0, choice: null, recharge: {}, over: false, result: null,
+      delivered: {}, deepestRow: 0, choice: null, recharge: {}, relics: createRelicMemory(), over: false, result: null,
       emit: (type, details = {}) => events.push({ type, ...details }),
     };
     spawnGrubs(shift, GRUBS_PER_SHIFT);

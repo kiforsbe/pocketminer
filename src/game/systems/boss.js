@@ -8,7 +8,7 @@
 // for a moment and takes double damage. Being hit by one costs a few nuggets, which
 // lie around and can be picked up again, and never ends anything.
 (() => {
-  const { BLOCK, GRAVITY, LAYERS, LAYER_ORES, STEP, bagCount, centreOf, dropNugget, effectOf, moveSideways, moveVertically } = PocketMiner;
+  const { BLOCK, GRAVITY, LAYERS, LAYER_ORES, STEP, bagCount, centreOf, dropBossChest, dropNugget, effectOf, moveSideways, moveVertically } = PocketMiner;
 
   const NAMES = Object.freeze(["Gary", "Gary's Dad", "Gary's Mum", "Grandma Gary"]);
   const SIZE = Object.freeze({ width: 93, height: 66 }); // about three blocks wide: he should gulp
@@ -177,6 +177,7 @@
     for (let index = 0; index < NUGGETS; index += 1) {
       dropNugget(shift, index % 2 ? good : medium, at.x + shift.random.between(-20, 20), at.y);
     }
+    dropBossChest(shift, at.x, at.y);
     shift.emit("bossDown", { ...at, teeth, name: boss.name });
   }
 

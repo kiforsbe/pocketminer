@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { loadGame } from "../helpers/loadGame.js";
 
-const { LAYERS, LAYER_ORES, LIFT_STOPS, Mine, NO_CONTROLS, STEP, autopilotControls, bagCount, chooseInMenu, createAutopilot, createEconomy, createSession, createShift, menuItems, takeChestPrize, updateSession, updateShift } = loadGame();
+const { CHEST_SHOW, LAYERS, LAYER_ORES, LIFT_STOPS, Mine, NO_CONTROLS, RELICS, STEP, autopilotControls, bagCount, chooseInMenu, createAutopilot, createEconomy, createSession, createShift, menuItems, takeChestPrize, updateSession, updateShift } = loadGame();
 
 const memory = () => {
   const values = new Map();
@@ -123,39 +123,80 @@ test("the AI miner goes for chests", () => {
   assert.ok(opened >= 3, `${opened} chests in 4 shifts`);
 });
 
-test("a golden chest offers three different upgrades, and the chosen one is free", () => {
+test("a golden chest offers three different relics and a gold tooth", () => {
   const { shift, run } = besideChest("gold");
   run(2, { dig: true, aimX: 1 });
   const { options } = shift.choice;
-  assert.equal(new Set(options.map((option) => option.id)).size, 3);
-  const [first] = options;
-  const { levels, money } = shift.economy;
-  const before = levels[first.id];
+  assert.equal(new Set(options.map((option) => option.relic)).size, 3);
+  assert.equal(shift.economy.teeth, 1);
+  const { money } = shift.economy;
   takeChestPrize(shift, 0);
-  assert.equal(levels[first.id], before + first.levels);
+  assert.deepEqual(shift.economy.relics, { [options[0].relic]: 1 });
   assert.equal(shift.economy.money, money);
   assert.equal(shift.choice, null);
 });
 
-test("the game waits while you choose, and a held button does not choose for you", () => {
+test("whoever owns every relic gets free upgrades instead", () => {
+  const { shift, run } = besideChest("gold");
+  Object.keys(RELICS).forEach((id) => { shift.economy.relics[id] = 3; });
+  run(2, { dig: true, aimX: 1 });
+  const { options } = shift.choice;
+  assert.equal(new Set(options.map((option) => option.id)).size, 3);
+  const [{ id, levels }] = options;
+  const before = shift.economy.levels[id];
+  takeChestPrize(shift, 0);
+  assert.equal(shift.economy.levels[id], before + levels);
+});
+
+// A session in which a golden chest has just been opened.
+function chestSession(all = false) {
   const session = createSession({ storage: memory(), seed: 5 });
   chooseInMenu(session, "play");
-  session.shift.choice = { options: [{ id: "power", levels: 2 }, { id: "bag", levels: 2 }, { id: "boots", levels: 2 }] };
-  const step = (menu = {}) => updateSession(session, { controls: NO_CONTROLS, menu: { x: 0, y: 0, ...menu } });
+  session.shift.choice = { options: [{ relic: "cat" }, { relic: "kevin" }, { relic: "echo" }], all };
+  const sounds = [];
+  const step = (menu = {}) => {
+    updateSession(session, { controls: NO_CONTROLS, menu: { x: 0, y: 0, ...menu } });
+    sounds.push(...session.sounds);
+  };
+  const wait = (seconds) => { for (let time = 0; time < seconds; time += STEP) step(); };
   step();
+  return { session, sounds, step, wait };
+}
+
+test("the chest puts on its show while the clock stands still, and then you choose", () => {
+  const { session, sounds, step, wait } = chestSession();
   assert.equal(session.screen, "chest");
-  assert.equal(menuItems(session, 768, 432).length, 3);
+  assert.equal(menuItems(session, 960, 540).length, 3);
   const { timeLeft } = session.shift;
-  step({ confirm: true });
-  assert.equal(session.screen, "chest", "too soon to be meant");
-  for (let time = 0; time < 1; time += STEP) {
-    step();
-  }
+  step({ confirm: true }); // still meant for the pick
+  wait(CHEST_SHOW.seconds + 0.5);
+  assert.deepEqual(sounds, ["chestShow", "chestLid", "reelStop", "reelStop", "reelStop", "reveal"]);
   assert.equal(session.shift.timeLeft, timeLeft);
   step({ x: 1 });
   step({ confirm: true });
   assert.equal(session.screen, "shift");
-  assert.equal(session.economy.levels.bag, 2);
+  assert.deepEqual(session.economy.relics, { kevin: 1 });
+});
+
+test("a press skips the show, but does not choose anything by accident", () => {
+  const { session, sounds, step, wait } = chestSession();
+  wait(0.6);
+  step({ confirm: true });
+  step({ confirm: true });
+  assert.equal(session.screen, "chest");
+  assert.ok(sounds.includes("chestSkip") && sounds.includes("reveal"));
+  wait(0.4);
+  step({ confirm: true });
+  assert.equal(session.screen, "shift");
+});
+
+test("on a lucky day one button takes all three", () => {
+  const { session, sounds, step, wait } = chestSession(true);
+  wait(CHEST_SHOW.seconds + 0.5);
+  assert.ok(sounds.includes("jackpot"));
+  assert.deepEqual(menuItems(session, 768, 432).map((item) => item.id), ["pick:all"]);
+  step({ confirm: true });
+  assert.deepEqual(session.economy.relics, { cat: 1, kevin: 1, echo: 1 });
 });
 
 test("a mine saved before there were chests keeps its holes and gets chests only in unseen rock", () => {

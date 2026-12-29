@@ -3,7 +3,7 @@
 // Puts the picture of the mine together: asks the camera where to look, then draws sky,
 // rock, creatures, darkness and effects from back to front.
 (() => {
-  const { BLOCK, SIREN_SECONDS, centreOf, createBetween, createCamera, createEffects, createLight, createSnap, createTerrain, drawBailiff, drawBosses, drawChestGlints, drawChests, drawDelivered, drawGrass, drawGrubs, drawHeadframe, drawLooseRocks, drawMiner, drawNuggets, drawShaft, drawSky, drawStuntBehind, drawStuntLight, drawYard, lampReach } = PocketMiner;
+  const { BLOCK, SIREN_SECONDS, centreOf, createBetween, createCamera, createEffects, createLight, createSnap, createTerrain, drawBailiff, drawBosses, drawChestGlints, drawChests, drawDelivered, drawGrass, drawGrubs, drawHeadframe, drawKevin, drawLooseRocks, drawMiner, drawNuggets, drawShaft, drawSky, drawStuntBehind, drawStuntLight, drawYard, lampReach } = PocketMiner;
 
   const SKY_HEIGHT = 230; // how far above the grass the camera may look
   const LIFT_LIGHT = 104;
@@ -120,6 +120,7 @@
         drawStuntBehind(context, shift, time);
         drawMiner(context, art, shift);
         drawNuggets(context, art, shift, time);
+        drawKevin(context, art, shift, time);
         effects.drawParticles(context, art);
         const danger = shift.timeLeft < SIREN_SECONDS && !shift.over ? 0.6 + Math.sin(time * 6) * 0.4 : 0;
         light.draw(context, { mine: shift.mine, view, lights: lightsNow(), danger, seconds });

@@ -5,8 +5,8 @@
 // which button to press. It only reads the session and never changes it.
 (() => {
   const {
-    BLOCK, COLOURS, HINT_LINE, LAYERS, ORES, TITLE_STYLE, bagCount, bagSize, centreOf, drawArrow, drawBar, drawHints, drawIcon, drawPlate, drawSkillDisplay, drawText,
-    effectOf, formatMoney, hintLines, inLift, inShaft, layerIndexAtRow, nextPayment, sirenOn, textWidth, usableSkills,
+    BLOCK, COLOURS, HINT_LINE, LAYERS, ORES, RELICS, TITLE_STYLE, bagCount, bagSize, centreOf, drawArrow, drawBar, drawHints, drawIcon, drawPlate, drawSkillDisplay, drawText,
+    effectOf, formatMoney, hintLines, inLift, inShaft, layerIndexAtRow, nextPayment, ownedRelics, sirenOn, textWidth, usableSkills,
   } = PocketMiner;
 
   const EDGE = 6; // space between the display and the edge of the picture
@@ -44,6 +44,7 @@
     if (needsTheLift(shift)) {
       drawWayToLift(context, shift, session.camera, width, height, time);
     }
+    drawRelics(context, art, shift.economy, isDemo);
     drawSkillDisplay(context, art, shift, EDGE - 2, height - EDGE + 2, time);
     drawBossBar(context, shift, width, time);
     if (isDemo) {
@@ -54,6 +55,31 @@
         drawHintPlate(context, hints, device, width, height);
       }
     }
+  }
+
+  const RELIC_ICON = 24;
+  const RELICS_A_ROW = 5;
+
+  // The relics he owns, small, below the bag. Dots below each show its level.
+  function drawRelics(context, art, economy, isDemo) {
+    const ids = Object.keys(RELICS);
+    const top = EDGE + ROW * (isDemo ? 2 : 3) + 24;
+    ownedRelics(economy).forEach(({ id, level }, index) => {
+      const x = EDGE + (index % RELICS_A_ROW) * (RELIC_ICON + 4);
+      const y = top + Math.floor(index / RELICS_A_ROW) * (RELIC_ICON + 9);
+      if (art.ready("relicIcons")) {
+        context.drawImage(art.images.relicIcons, ids.indexOf(id) * RELIC_ICON, 0, RELIC_ICON, RELIC_ICON, x, y, RELIC_ICON, RELIC_ICON);
+      } else {
+        drawPlate(context, x, y, RELIC_ICON, RELIC_ICON, "#7a3fc0");
+        drawText(context, RELICS[id].label[0], x + 12, y + 7, { align: "center", bold: true });
+      }
+      for (let dot = 0; dot < level; dot += 1) {
+        context.fillStyle = COLOURS.ink;
+        context.fillRect(x + 3 + dot * 6, y + RELIC_ICON, 5, 5);
+        context.fillStyle = COLOURS.gold;
+        context.fillRect(x + 4 + dot * 6, y + RELIC_ICON + 1, 3, 3);
+      }
+    });
   }
 
   const BOSS_BAR = 340;

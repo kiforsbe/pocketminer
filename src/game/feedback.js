@@ -25,9 +25,14 @@
     explode: sfx("bomb-explode", 0.3),
     chest: sfx("treasure-chest", 0.4),
     start: sfx("intro-start", 0.4),
+    fanfare: sfx("chest-fanfare", 0.55),
+    reveal: sfx("chest-reveal", 0.55),
+    jackpot: sfx("chest-jackpot", 0.6),
   });
 
   const MUSIC = Object.freeze({ title: "Pocket Miner Theme", options: "Pocket Miner Theme", demo: "Pocket Miner Theme 2", result: "Pickaxe_Waltz", skills: "Underground_Hearth", shop: "Underground_Hearth" });
+  const BOSS_MUSIC = "Grand_Payout";
+  const QUIET_SCREENS = Object.freeze(["pause", "map"]); // the tune goes on, softer
   const SIREN_MUSIC_RATE = 1.22; // the same tune, but now he is in a hurry
   const TRACK_CHANGE_SECONDS = 3; // in a new layer, before its music starts
 
@@ -41,6 +46,7 @@
     let streak = 0;
     let streakLeft = 0;
     let trackLayer = 0;
+    let trackShift = null; // the shift that tune belongs to
     let inNewLayer = 0;
     let untilHeartbeat = 0;
     let spokenAbout = null; // the shop button the shopkeeper last talked about
@@ -105,6 +111,21 @@
         audio.play("miningHit", { rate: 0.5, volume: 2 });
         shake(1, 0.3, 220);
       },
+      bang(_, shake) {
+        audio.play("explode", { rate: 1.3 });
+        shake(0.6, 0.6, 160);
+      },
+      fuse: () => audio.play("tick", { rate: 2, volume: 0.8 }),
+      stomp(_, shake) {
+        audio.play("explode", { rate: 0.9, volume: 0.8 });
+        shake(0.9, 0.2, 180);
+      },
+      boing: () => audio.play("jump", { rate: 1.5, volume: 1.6 }),
+      lucky: () => audio.play("coin", { rate: 1.7 }),
+      sneeze: () => audio.play("orePop", { rate: 1.6 }),
+      song: () => [0, 1, 2].forEach((chirp) => audio.play("tick", { rate: 2.4 + chirp * 0.5, volume: 0.7 })),
+      moreTime: () => audio.play("tick", { rate: 0.8, volume: 2 }),
+      bailiffFooled: () => audio.play("caught", { rate: 1.4, volume: 0.6 }),
       bossWake: () => audio.play("caught", { rate: 0.6 }),
       bossLeap: () => audio.play("jump", { rate: 0.4, volume: 2 }),
       bossLand(_, shake) {
@@ -145,6 +166,12 @@
       choose: () => audio.play("tick"),
       buy: () => audio.play("cashRegister", { rate: varied(0.06) }),
       pay: () => audio.play("coin", { rate: 0.8 }),
+      chestShow: () => audio.play("fanfare"),
+      chestLid: () => audio.play("chest"),
+      reelStop: () => audio.play("cashRegister", { rate: 1.3, volume: 0.8 }),
+      chestSkip: () => audio.stop("fanfare"),
+      reveal: () => audio.play("reveal"),
+      jackpot: () => audio.play("jackpot"),
       refuse: () => audio.play("miningHitSoft", { rate: 0.6 }),
     };
 
@@ -178,18 +205,27 @@
       }
     }
 
+    // Menus change tunes quickly. In the mine the tune follows the layer, but only after he
+    // has been there for a while, so digging along a border does not make it flicker. An
+    // awake boss has a tune of its own.
     function chooseMusic(session, seconds) {
       const { screen, shift } = session;
+      audio.duckMusic(QUIET_SCREENS.includes(screen) ? 0.45 : screen === "chest" ? 0.3 : 1);
       if (MUSIC[screen]) {
+        trackShift = null;
         audio.playMusic(MUSIC[screen]);
         return;
       }
       const layer = LAYERS.indexOf(layerAt(Math.max(0, Math.floor(shift.miner.position.y / 32))));
       inNewLayer = layer === trackLayer ? 0 : inNewLayer + seconds;
-      if (inNewLayer > TRACK_CHANGE_SECONDS || shift.timeLeft === shift.duration) {
+      const begins = trackShift !== shift;
+      if (inNewLayer > TRACK_CHANGE_SECONDS || begins) {
         trackLayer = layer;
+        trackShift = shift;
       }
-      audio.playMusic(LAYERS[trackLayer].track, { rate: shift.timeLeft < SIREN_SECONDS && screen === "shift" ? SIREN_MUSIC_RATE : 1 });
+      const fighting = shift.entities.with("boss").some(({ boss }) => boss.mood !== "asleep");
+      const rate = shift.timeLeft < SIREN_SECONDS && screen !== "demo" ? SIREN_MUSIC_RATE : 1;
+      audio.playMusic(fighting ? BOSS_MUSIC : LAYERS[trackLayer].track, { rate, calm: !begins && !fighting });
     }
 
     return {
@@ -217,5 +253,5 @@
     };
   }
 
-  Object.assign(PocketMiner, { MUSIC, SOUNDS, createFeedback });
+  Object.assign(PocketMiner, { BOSS_MUSIC, MUSIC, SOUNDS, createFeedback });
 })();

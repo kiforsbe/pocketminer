@@ -234,6 +234,25 @@
     }
   }
 
+  function drawKevin(context, art, { entities }, time) {
+    for (const { position, kevin } of entities.with("kevin")) {
+      const x = Math.round(position.x) - 16;
+      const y = Math.round(position.y - 16 + Math.sin(time * 5) * 2);
+      const flutter = Math.floor(time * 16) % 2;
+      const frame = kevin.biting > 0 ? 2 : kevin.wait > 0 && !kevin.target && Math.floor(time / 3) % 3 === 0 ? 3 : flutter;
+      if (art.ready("kevin")) {
+        drawCell(context, art.images.kevin, 32, 32, frame, x, y, kevin.facing < 0);
+      } else {
+        context.fillStyle = "#160d14";
+        context.fillRect(x + 7, y + 11, 18, 12);
+        context.fillStyle = "#ffe9b8";
+        context.fillRect(x + 8, y + 12, 16, 10);
+        context.fillStyle = "#e84a4a";
+        context.fillRect(x + (flutter ? 8 : 12), y + 7, flutter ? 16 : 8, 2);
+      }
+    }
+  }
+
   function drawLooseRocks(context, { entities, mine }) {
     for (const { position, looseRock } of entities.with("looseRock")) {
       const shake = looseRock.warning > 0 ? Math.floor(looseRock.warning * 30) % 2 : 0;
@@ -272,5 +291,5 @@
     }
   }
 
-  Object.assign(PocketMiner, { digFrame, drawMiner, drawShaft, drawDelivered, drawLump, drawNuggets, drawGrubs, drawBosses, drawChests, drawChestGlints, drawLooseRocks, drawBailiff });
+  Object.assign(PocketMiner, { digFrame, drawMiner, drawShaft, drawDelivered, drawLump, drawNuggets, drawGrubs, drawBosses, drawKevin, drawChests, drawChestGlints, drawLooseRocks, drawBailiff });
 })();

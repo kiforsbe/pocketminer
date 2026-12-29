@@ -38,6 +38,9 @@ Sizes are in pixels. Cells are read left to right, then top to bottom.
 | `sprites/boss` | 864x432 | 6x4 of 144x108: walk 1, walk 2, crouch, leap, dizzy, asleep; rows Gary, Dad, Mum, Grandma |
 | `sprites/tooth` | 24x24 | Gold tooth |
 | `sprites/skills`, `skill-icons` | 320x64, 120x24 | 5x1: flop, punch, pick, shout, drill |
+| `sprites/relics`, `relic-icons` | 768x64, 288x24 | 12x1: canary, matches, magnet, echo, springs, cat, moustache, slippers, sneeze, espresso, kevin, clock |
+| `sprites/chest-big` | 640x144 | 4x1 of 160x144: closed, rattling, half open, wide open; the same from row 81 down |
+| `sprites/kevin` | 128x32 | 4x1 of 32x32: fly 1, fly 2, biting, happy |
 | `sprites/nuggets` | 96x48 | 8 ores across, 4 looks down, 12x12 each |
 | `sprites/icons` | 264x24 | 11x1 of 24x24: pick, coffee, bag, haggling, boots, ladder, goat, gloves, clock, lift, coin |
 | `tiles/rock`, `tiles/wall` | 128x512 | Four seamless 128x128 textures: topsoil, shale, basalt, abyss |
@@ -93,6 +96,7 @@ Most pictures are drawn by scripts that always give the same result. They need P
 | `tools/art/make-shop.py` | Chests, goods, `shopkeeper-big`, big lantern and counter |
 | `tools/art/make-people.py` | `shopkeeper-huge`, `agent-big`, `bailiff-stamp-big` |
 | `tools/art/make-skills.py` | Bosses, tooth, skill emblems, the miner's punch, flop, shout and drill sheets |
+| `tools/art/make-relics.py` | Relics and their icons, the big chest, Kevin |
 
 Change the script and run it. A picture edited by hand is overwritten the next time its script runs, so remove its `save` line if you want to keep hand edits. `miner-walk`, `bailiff` and `grub` have no script.
 

@@ -8,7 +8,7 @@
 // still to go, whole: what `left` started at, radius: how far a shout has come }.
 // The flop and the punch move him themselves, so movement.js leaves him alone then.
 (() => {
-  const { BLOCK, QUARTER, SKILLS, STEP, centreOf, dropNugget, effectOf, hasSkill, inShaft, nextSkill, overlapsRock, skillEffect, strikeBoss, strikeChest, strikeGrub } = PocketMiner;
+  const { BLOCK, QUARTER, SKILLS, STEP, centreOf, effectOf, hasSkill, inShaft, mineOre, nextSkill, overlapsRock, skillEffect, strikeBoss, strikeChest, strikeGrub } = PocketMiner;
 
   // Seconds of run-up. Long enough to look forward to, short enough to use in a hurry.
   const WIND_UP = Object.freeze({ flop: 0.3, punch: 0.4, shout: 0.45, drill: 0.25 });
@@ -126,9 +126,7 @@
     const { broken, rock, ore } = mine.hit(qx, qy, power);
     if (broken) {
       shift.emit("break", { x, y, rock, ore, order: 2 }); // order 2 keeps many at once from being deafening
-      if (ore) {
-        dropNugget(shift, ore, x, y);
-      }
+      mineOre(shift, { qx, qy, ore, source: "skill" });
     }
   }
 

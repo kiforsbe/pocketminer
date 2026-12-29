@@ -19,22 +19,24 @@ SOURCE = Path(__file__).resolve().parent / "source"
 CELL = (240, 216)
 
 
-def cells(names, block, left, bottom, purple=False):
+def cells(names, block, left, bottom, purple=False, cell=CELL, change=None):
     """The pictures in real pixels, all cut alike and with the same colours.
 
+    `change(name, picture)` may repair a picture first.
     `block`: pixels of the picture for one of ours. `left`: where the cell begins.
     `bottom`: the first row below the person, who stands on the last row of the cell.
     """
-    wide, high = round(CELL[0] * block), round(CELL[1] * block)
+    wide, high = round(cell[0] * block), round(cell[1] * block)
     parts = []
     for name in names:
         part = Image.new("RGB", (wide, high), (255, 0, 255))
-        part.paste(Image.open(SOURCE / f"{name}.png").convert("RGB"), (-left, high - bottom))
+        picture = Image.open(SOURCE / f"{name}.png").convert("RGB")
+        part.paste(change(name, picture) if change else picture, (-left, high - bottom))
         parts.append(np.array(part))
     strip = np.hstack(parts)
     solid = ~shop.background_mask(np.dstack([strip, np.full(strip.shape[:2], 255, np.uint8)]), (255, 0, 255))
-    result = no_specks(shop.snapped(strip, solid, CELL[0] * len(names), CELL[1], 40, purple))
-    return [result.crop((i * CELL[0], 0, (i + 1) * CELL[0], CELL[1])) for i in range(len(names))]
+    result = no_specks(shop.snapped(strip, solid, cell[0] * len(names), cell[1], 40, purple))
+    return [result.crop((i * cell[0], 0, (i + 1) * cell[0], cell[1])) for i in range(len(names))]
 
 
 def no_specks(image):

@@ -18,14 +18,14 @@ test("the game knows when the browser keeps it quiet, and when that is over", as
     }
     pause() { this.paused = true; }
   };
-  const audio = createAudio({});
+  const audio = createAudio({ boing: { src: "boing.wav", volume: 1 } });
   const settle = () => new Promise((resolve) => setTimeout(resolve));
   assert.equal(audio.blocked, false);
-  audio.playMusic("tune");
+  audio.play("boing");
   await settle();
   assert.equal(audio.blocked, true);
   allowed = true;
-  audio.playMusic("tune");
+  audio.play("boing");
   await settle();
   assert.equal(audio.blocked, false);
   delete globalThis.Audio;

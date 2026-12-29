@@ -71,7 +71,30 @@ The shares are of all blocks in the layer (six mines). A few veins of the layer 
 | Chest | Where | Inside |
 | --- | --- | --- |
 | Wooden | On cave floors, one per 30 × 20 blocks at most, and in a small nook near every lift stop | 10 nuggets plus 3 per layer: 15% jackpot, 35% good, the rest medium |
-| Golden | In closed chambers, one per 48 × 34 blocks | One gold tooth, and one of three free upgrades: 2 levels plus 1 per layer, or 1 level of lift, gloves or knees |
+| Golden | In closed chambers, one per 48 × 34 blocks, and one from every beaten boss | One gold tooth and a choice of three relics. In 12% of them he may keep all three |
+
+### Relics
+
+`src/game/relics.js` and `src/game/systems/relics.js`. They cannot be bought. Finding one again makes it stronger, up to level 3. He keeps them as long as he keeps the mine. Whoever owns all of them gets free upgrade levels instead.
+
+| Relic | What it does | Level 1 | 2 | 3 |
+| --- | --- | ---: | ---: | ---: |
+| Nervous Canary | Puts chests and lairs within so many blocks on the map | 18 | 26 | 40 |
+| Grandma's Matches | One in so many broken pieces explodes: 1.7 blocks around, 6 swings to each quarter | 14 | 10 | 6 |
+| Fridge Magnet | Ore flies to him from so many times as far (normally 92 pixels) | 1.8 | 2.6 | 3.6 |
+| Echo Pick | Breaking ore also breaks so many pieces of the same vein | 8 | 16 | 40 |
+| Bouncy Boots | Extra jumps in mid-air | 1 | 2 | 3 |
+| Lucky Cat | Chance that ore counts twice | 12% | 24% | 40% |
+| Fake Moustache | Seconds before the Bailiff recognises him | 6 | 9 | 14 |
+| Lead Slippers | Blocks of floor smashed after a fall of about a block and a half | 1 | 3 | 5 |
+| Alchemist's Sneeze | Chance that ore turns into the next better kind | 10% | 18% | 30% |
+| Mine Espresso | Faster swings after collecting ore, at most | +60% | +100% | +160% |
+| Kevin | A tame grub fetches a piece of ore every so many seconds | 2.4 | 1.6 | 0.9 |
+| Broken Clock | Seconds for a grub, a chest, a boss (not after the siren) | 2, 4, 10 | 4, 8, 20 | 6, 12, 30 |
+
+They work together on purpose: an explosion can start an echo, and the magnet, the cat and the espresso love what comes out of it. Three rules keep that from running forever: only his own swings and skills count for the matches, an echo never echoes, and the slippers break one block deep.
+
+**The opening** takes 2.7 seconds (`CHEST_SHOW` in `session.js`) while the clock stands still: the lid rattles, three reels stop one by one, then the prizes appear. A press skips it. The jingle in `tools/audio/make-jingles.py` keeps the same time.
 
 ## Upgrades
 
@@ -217,6 +240,7 @@ Advice:
 | `nuggets.test.js` | Ore does not tumble first, or takes more than 1.8 seconds to reach the bag |
 | `grubs.test.js` | Grubs leave their cave, or give back the wrong amount |
 | `treasure.test.js` | A layer lacks one of its four ores, a chest floats, or a chest gives the wrong thing |
+| `relics.test.js` | A relic does not do what its card says |
 | `skills.test.js` | A skill does not do what it says, a lair has a hole, a boss breaks its rules, or a beginner cannot beat Gary |
 | `session.test.js` | Screens, saving, buying by holding the button, or the demo break |
 

@@ -25,7 +25,7 @@ Each part may use what is to its left. There is one exception: `game/session.js`
 | `src/render/` | Draws the current state | Change the rules' data |
 | `src/main.js` | Connects it all to the browser | Contain rules |
 
-`game/feedback.js` is the link to the ears and hands: it turns events into sound, music and rumble.
+`game/feedback.js` is the link to the ears and hands: it turns events into sound, music and rumble. `engine/audio.js` plays sound effects with plain `<audio>` elements. `engine/music.js` plays the tunes with Web Audio, because only that can loop without a gap and let one tune flow into the next: intro, loop, and an outro when he digs into another layer. Web Audio needs the bytes of a file, which a page opened from disk may not read. So `tools/audio/pack-music.mjs` packs every tune into a script (`assets/music`), and scripts may be loaded.
 
 ## The loop
 
@@ -116,6 +116,7 @@ The systems run in this order, once per step (`SYSTEMS` in `game/shift.js`):
 | `bailiffSystem` | `bailiff`, and the miner | Chases and catches |
 | `looseRockSystem` | `looseRock`, and the miner | Loosens rocks and drops them |
 | `sightSystem` | the miner | Puts what the lamp shows on the map |
+| `relicSystem` | the events of this step, `kevin` | Explosions, echoes, Kevin and all that relics do by themselves |
 
 The contents of each component are described where it is made: `createMiner` in `shift.js`, `createGrub` in `grubs.js`, and so on.
 
@@ -165,7 +166,7 @@ The game must start with a double-click on `index.html`, without a server. A pag
 The price is that order matters: a script can only use what was loaded before it. The order in `index.html` is:
 
 1. `engine/`
-2. `game/`: blocks, generate, mine, economy, skills
+2. `game/`: blocks, generate, mine, economy, skills, relics
 3. `game/systems/`: collision first, as it holds `STEP` and the helpers for bodies
 4. `game/shift.js`
 5. `ai/`

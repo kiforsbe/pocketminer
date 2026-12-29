@@ -59,11 +59,13 @@ Grubs are harmless, slow and greedy. They eat ore. Three hits pop one, and you g
 
 ### Treasure
 
-Something sparkles in the dark? Dig there. Wooden chests are full of ore, much of it from deeper down. Golden chests hide in closed rooms: they hold a gold tooth and let you pick one of three free upgrades.
+Something sparkles in the dark? Dig there. Wooden chests are full of ore, much of it from deeper down. Golden chests hide in closed rooms: they hold a gold tooth and let you pick one of three relics. With some luck you may keep all three.
+
+Relics cannot be bought anywhere. Grandma's Matches make the rock explode, the Echo Pick breaks a whole vein at once, Bouncy Boots jump off thin air, and Kevin is a small grub with a propeller hat who fetches ore for you. There are twelve, and each gets better when you find it again. Try them together.
 
 ### Gary
 
-Somewhere in every layer sleeps a very large grub. The first is called Gary. Gary has a family. They walk at you, crouch and leap: jump when they land, and hit them while they are dizzy. Being hit costs a few nuggets, which you can pick up again. Beat one and its gold teeth are yours.
+Somewhere in every layer sleeps a very large grub. The first is called Gary. Gary has a family. They walk at you, crouch and leap: jump when they land, and hit them while they are dizzy. Being hit costs a few nuggets, which you can pick up again. Beat one and its gold teeth are yours, and so is the golden chest it had swallowed.
 
 ### The Bailiff
 

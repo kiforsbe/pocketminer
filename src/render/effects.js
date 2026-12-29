@@ -15,6 +15,7 @@
     coal: "#8fa0b8", copper: "#ff9a4d", tin: "#b8d8d8", iron: "#e08a6a", silver: "#e8f2ff", gold: "#ffdf5a", ruby: "#ff5a6e", sapphire: "#5ab4ff",
   });
 
+  const BANGS = Object.freeze(["BOOM!", "KABLAM!", "Oops.", "Thanks, Grandma!"]);
   // What he yells, by skill.
   const SHOUTS = Object.freeze({ flop: "GERONIMO!", punch: "METEOR... PUNCH!", shout: "GET OFF MY ORE!", drill: "BRRRRRRR!" });
 
@@ -111,6 +112,28 @@
         write(x, y - 24, "CLONK!", "#ffb36a", { loud: true });
         shake = Math.max(shake, 4);
       },
+      fuse: ({ x, y }) => throwBits(x, y, { count: 8, colours: ["#ffffff", "#ffd84a", "#ff7a2e"], speed: 70, size: 2, life: 0.25, gravity: 0 }),
+      bang({ x, y }) {
+        throwBits(x, y, { count: 34, colours: ["#ffffff", "#ffe27a", "#ff9a2e", "#e0451e", "#4a3a44"], speed: 230, size: 5, life: 0.5, gravity: 60, spread: 14 });
+        write(x, y - 20, BANGS[Math.floor(Math.random() * BANGS.length)], "#ff9a2e");
+        shake = Math.max(shake, 4);
+      },
+      stomp({ x, y }) {
+        for (const side of [-1, 1]) {
+          dust(x + side * 20, y, 12);
+        }
+        write(x, y - 40, "THUD!", "#cfd6e6");
+        shake = Math.max(shake, 5);
+      },
+      boing: ({ x, y }) => throwBits(x, y, { count: 7, colours: ["#ffffff", "#9fe8ff"], speed: 70, size: 2, life: 0.35, gravity: 0, up: -20 }),
+      sneeze({ x, y, ore }) {
+        throwBits(x, y, { count: 10, colours: [ORE_COLOURS[ore], "#ffffff", "#c9a8ff"], speed: 90, size: 2, life: 0.6, gravity: -40 });
+        write(x, y - 14, () => "Achoo!", "#c9a8ff", "achoo");
+      },
+      lucky: ({ x, y }) => write(x, y - 40, "Lucky!", "#ffe27a"),
+      moreTime: ({ x, y, seconds: extra }) => write(x, y - 50, `+${extra} seconds`, "#9fe8ff"),
+      song: ({ x, y }) => write(x, y - 34, "Tweet! Look at the map!", "#ffe27a"),
+      bailiffFooled: ({ x, y }) => write(x, y - 40, "Wait a minute...", "#7fe8dc"),
       bossWake: ({ x, y, name }) => write(x, y - 34, `${name} is awake!`, "#ff7a6a", { loud: true }),
       bossLand({ x, y }) {
         for (const side of [-1, 1]) {

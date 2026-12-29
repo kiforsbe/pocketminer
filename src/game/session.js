@@ -24,7 +24,12 @@
   const DEMO_AFTER_SECONDS = 30;
   const DEMO_ENDING_SECONDS = 2.5; // the last picture of a demo shift stays this long
   // Seconds between purchases while the button is held, at first and at the fastest.
-  const CHOICE_PAUSE = 0.6; // seconds before a golden chest accepts an answer
+  // The show of a golden chest, in seconds from its start: when the lid flies open, when
+  // each reel stops and when the prizes are laid out. tools/audio/make-jingles.py keeps
+  // the same time.
+  const CHEST_SHOW = Object.freeze({ opens: 0.7, stops: Object.freeze([1.2, 1.7, 2.2]), seconds: 2.7 });
+  const SKIP_AFTER = 0.4; // a button pressed earlier was meant for the pick
+  const CHOICE_PAUSE = 0.3; // seconds the prizes lie there before one can be taken
   const FIRST_REPEAT = 0.32;
   const FASTEST_REPEAT = 0.035;
 
@@ -201,7 +206,7 @@
   }
 
   // Does what a button does. Besides ACTIONS there are "buy:<upgrade>", "skill:<id>",
-  // "toggle:<setting>" and "pick:<0, 1 or 2>" for a golden chest. Returns false only when a purchase was refused.
+  // "toggle:<setting>" and "pick:<0, 1, 2 or all>" for a golden chest. Returns false only when a purchase was refused.
   function chooseInMenu(session, id) {
     if (id.startsWith("buy:")) {
       const bought = buyUpgrade(session.economy, id.slice(4));
@@ -220,7 +225,7 @@
       return bought;
     }
     if (id.startsWith("pick:")) {
-      takeChestPrize(session.shift, Number(id.slice(5)));
+      takeChestPrize(session.shift, id === "pick:all" ? "all" : Number(id.slice(5)));
       session.sounds.push("buy");
       show(session, "shift"); // saved with the rest when the shift is over
       return true;
@@ -319,13 +324,7 @@
         updateDemo(session, anyPressed);
         break;
       case "chest":
-        // It opens in the middle of the action, so a button pressed just now was meant
-        // for the pick.
-        if (session.time - session.shownAt > CHOICE_PAUSE) {
-          updateMenu(session, menu, mouse);
-        } else {
-          updateMenu(session, { x: menu.x, y: menu.y }, null);
-        }
+        updateChest(session, menu, mouse);
         break;
       default:
         if (BACK[session.screen] && (pause || menu.back)) {
@@ -335,6 +334,31 @@
           waitForDemo(session, anyPressed || menu.x || menu.y || mouse?.moved);
         }
     }
+  }
+
+  // First the show, which any press cuts short, then the choice.
+  function updateChest(session, menu, mouse) {
+    const age = session.time - session.shownAt;
+    const { opens, stops, seconds } = CHEST_SHOW;
+    // Counted in whole steps, because sums of STEP are never quite exact.
+    const stepOf = (moment) => Math.round(moment / STEP);
+    const now = stepOf(age);
+    const reached = (moment) => now === stepOf(moment);
+    const atEnd = session.shift.choice.all ? "jackpot" : "reveal";
+    if (now < stepOf(seconds)) {
+      if (age > SKIP_AFTER && (menu.confirm || mouse?.clicked)) {
+        session.shownAt = session.time - seconds;
+        session.sounds.push("chestSkip", atEnd);
+        return;
+      }
+      session.sounds.push(...(now === 1 ? ["chestShow"] : []), ...(reached(opens) ? ["chestLid"] : []), ...stops.filter(reached).map(() => "reelStop"));
+      return;
+    }
+    if (reached(seconds)) {
+      session.sounds.push(atEnd);
+    }
+    const ready = age > seconds + CHOICE_PAUSE;
+    updateMenu(session, ready ? menu : { x: menu.x, y: menu.y }, ready ? mouse : null);
   }
 
   // Only the title screen waits; every other screen may be left alone safely.
@@ -377,5 +401,5 @@
   // The LAYERS entry for a block row, for its name and music.
   const layerAt = (row) => LAYERS.find((layer) => row < layer.toRow);
 
-  Object.assign(PocketMiner, { DEMO_AFTER_SECONDS, createSession, updateSession, chooseInMenu, layerAt });
+  Object.assign(PocketMiner, { CHEST_SHOW, DEMO_AFTER_SECONDS, createSession, updateSession, chooseInMenu, layerAt });
 })();

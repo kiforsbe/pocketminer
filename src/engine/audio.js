@@ -1,30 +1,30 @@
 "use strict";
 
-// Plays sound effects and one piece of music at a time.
+// Plays sound effects and speech, and passes the music on to music.js.
 //
 // Recorded sounds use plain <audio> elements and never fetch or Web Audio buffers:
 // browsers block those when the page is opened as a file. Mumbled speech is made on the
 // spot with Web Audio, which needs no file. A sound that cannot play is skipped
 // silently, because sound must never stop the game.
 (() => {
+  const { createMusic } = PocketMiner;
+
   // Copies of each sound, so quick repeats overlap instead of cutting each other off.
   const VOICES = 4;
-  const MUSIC_VOLUME = 0.22;
   const SPEECH_VOLUME = 0.85; // the filters take away most of a grunt's strength
 
   // `sounds` maps a name to { src, volume }. Returns:
   //   settings            { sound, music } switches; whoever owns the options sets them
   //   preload()           makes every element now, so the first play is not late
   //   play(name, { rate, volume })   unknown names are ignored; rate also shifts the pitch
-  //   playMusic(name, { rate })      `name` is the start of a file in assets/loops, null for silence
+  //   stop(name)          cuts a long sound short
+  //   playMusic(name, { rate, calm }), duckMusic(level)   see music.js
   //   speak(plan)         mumbles a plan from src/game/speech.js, cutting off the last one
   //   hush()              stops talking
   //   blocked             true while the browser refuses to play, so the game can say so
-  // playMusic is meant to be called every frame: it only acts when something changed,
-  // and that is also how the music starts once the browser allows it.
   function createAudio(sounds) {
     const pools = new Map();
-    const music = { name: null, element: null };
+    const music = createMusic();
     const settings = { sound: true, music: true };
     const speech = createMumbler();
     let blocked = false;
@@ -49,7 +49,7 @@
 
     return {
       settings,
-      get blocked() { return blocked && (settings.sound || settings.music); },
+      get blocked() { return (blocked && settings.sound) || music.blocked; },
       speak: (plan) => settings.sound && speech.speak(plan),
       hush: speech.hush,
       preload: () => Object.keys(sounds).forEach(voicesFor),
@@ -65,27 +65,14 @@
         element.playbackRate = rate;
         start(element); // not allowed before the first key press
       },
-      playMusic(name, { rate = 1 } = {}) {
-        if (music.name !== name) {
-          music.element?.pause();
-          music.name = name;
-          music.element = name ? new Audio(`assets/loops/${name}-loop.mp3`) : null;
-          if (music.element) {
-            music.element.loop = true;
-            music.element.volume = MUSIC_VOLUME;
-            music.element.preservesPitch = false;
-          }
-        }
-        if (!music.element) {
-          return;
-        }
-        music.element.playbackRate = rate;
-        if (settings.music && music.element.paused) {
-          start(music.element);
-        } else if (!settings.music) {
-          music.element.pause();
-        }
+      stop(name) {
+        pools.get(name)?.elements.forEach((element) => element.pause());
       },
+      playMusic(name, options) {
+        music.setOn(settings.music);
+        music.play(name, options);
+      },
+      duckMusic: music.duck,
     };
   }
 
