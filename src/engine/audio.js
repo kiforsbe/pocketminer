@@ -10,7 +10,7 @@
   // Copies of each sound, so quick repeats overlap instead of cutting each other off.
   const VOICES = 4;
   const MUSIC_VOLUME = 0.22;
-  const SPEECH_VOLUME = 0.5;
+  const SPEECH_VOLUME = 0.85; // the filters take away most of a grunt's strength
 
   // `sounds` maps a name to { src, volume }. Returns:
   //   settings            { sound, music } switches; whoever owns the options sets them
@@ -19,6 +19,7 @@
   //   playMusic(name, { rate })      `name` is the start of a file in assets/loops, null for silence
   //   speak(plan)         mumbles a plan from src/game/speech.js, cutting off the last one
   //   hush()              stops talking
+  //   blocked             true while the browser refuses to play, so the game can say so
   // playMusic is meant to be called every frame: it only acts when something changed,
   // and that is also how the music starts once the browser allows it.
   function createAudio(sounds) {
@@ -26,6 +27,12 @@
     const music = { name: null, element: null };
     const settings = { sound: true, music: true };
     const speech = createMumbler();
+    let blocked = false;
+
+    // Browsers refuse all sound until a key press or click; gamepad buttons do not count.
+    function start(element) {
+      element.play().then(() => { blocked = false; }, (error) => { blocked ||= error.name === "NotAllowedError"; });
+    }
 
     function voicesFor(name) {
       if (!pools.has(name)) {
@@ -42,6 +49,7 @@
 
     return {
       settings,
+      get blocked() { return blocked && (settings.sound || settings.music); },
       speak: (plan) => settings.sound && speech.speak(plan),
       hush: speech.hush,
       preload: () => Object.keys(sounds).forEach(voicesFor),
@@ -55,7 +63,7 @@
         element.currentTime = 0;
         element.volume = Math.min(1, sounds[name].volume * volume);
         element.playbackRate = rate;
-        element.play().catch(() => {}); // not allowed before the first key press
+        start(element); // not allowed before the first key press
       },
       playMusic(name, { rate = 1 } = {}) {
         if (music.name !== name) {
@@ -73,7 +81,7 @@
         }
         music.element.playbackRate = rate;
         if (settings.music && music.element.paused) {
-          music.element.play().catch(() => {});
+          start(music.element);
         } else if (!settings.music) {
           music.element.pause();
         }
