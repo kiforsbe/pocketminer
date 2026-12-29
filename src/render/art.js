@@ -58,7 +58,7 @@
     mountains: "assets/tiles/mountains.png", // 256x80, repeats sideways
     cloud: "assets/tiles/cloud.png",
     // Screens.
-    title: "assets/title-pixel.png", // 960x540
+    title: "assets/title-pixel.png", // 768x432
     panel: "assets/ui/panel.png", // 48x48 wooden frame, cut into nine pieces of 16x16
     counter: "assets/ui/counter.png", // 64x32 shop counter, repeats sideways
     counterBig: "assets/ui/counter-big.png", // 128x64, the same counter seen closely, in the shop
