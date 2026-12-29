@@ -145,6 +145,7 @@ function playMine(economy, mine, seed) {
     incomes.push(P.bankHaul(economy, haul).total);
     late += reason === "missed" ? 1 : 0;
     economy.shiftsWorked += 1;
+    economy.shiftsHere += 1;
     economy.depthRecord = Math.max(economy.depthRecord, depth);
     economy.bestDepth = Math.max(economy.bestDepth, depth);
     for (let layer = P.layerIndexAtRow(depth); layer >= 0 && !layerAt[layer]; layer -= 1) {

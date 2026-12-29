@@ -39,7 +39,7 @@ The game is made for a gamepad, but everything also works with keyboard and mous
 | Choose in a menu | `A` | `Enter`, `Space`, `E` or click |
 | Back in a menu | `B` | `Esc` or `Backspace` |
 | Go dig, from the shop | `B` | `Esc` or `Backspace` |
-| Shop, skills, relics, perks: next and previous page | `RB` and `LB` | `R` and `Q` |
+| Shop, skills, bombs, relics, perks: next and previous page | `RB` and `LB` | `R` and `Q` |
 | Full screen | In the options | `F11`, `Alt`+`Enter`, or in the options |
 
 Good to know:

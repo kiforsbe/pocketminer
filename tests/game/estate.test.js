@@ -209,6 +209,19 @@ test("luggage and lift give every new mine a head start, within the last levels"
   assert.equal(economy.levels.speed, UPGRADES.speed.maxLevel);
 });
 
+test("a head start bought before the first shift counts at once, later only in the next mine", () => {
+  const economy = readyToSell();
+  signDeal(economy, mineOffers(economy, 5)[0]);
+  Object.assign(economy, { teeth: 100 });
+  economy.levels.bag = 5;
+  buyPerk(economy, "luggage");
+  buyPerk(economy, "lift");
+  assert.deepEqual([economy.levels.power, economy.levels.bag, economy.levels.lift], [PERKS.luggage.effect(1), 5, 1]);
+  economy.shiftsHere = 1;
+  buyPerk(economy, "luggage");
+  assert.equal(economy.levels.power, PERKS.luggage.effect(1));
+});
+
 test("the lawyer makes the first missed bill free, once in every mine", () => {
   const economy = readyToSell();
   economy.perkLevels.lawyer = 1;

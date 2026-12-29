@@ -250,7 +250,7 @@ For the simulated player all of these take about equally long: 11 to 15 shifts f
 
 ### Perks
 
-`PERKS` in `src/game/estate.js`. L is the level, prices are in gold teeth and rounded up.
+`PERKS` in `src/game/estate.js`. L is the level, prices are in gold teeth and rounded up. Luggage and the lift also count for the mine he has just bought, as long as he has not worked a shift in it.
 
 | Perk | Price of the next level | Effect | Last level |
 | --- | --- | --- | ---: |
@@ -269,10 +269,10 @@ The targets, for the simulated player: 22 to 30 shifts for the first mine, at mo
 
 | Mine | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Shifts | 21.1 | 12.8 | 13.2 | 14.3 | 15.2 | 8.1 | 9.2 | 9.0 |
-| Of the first | 100% | 60% | 62% | 67% | 72% | 38% | 43% | 43% |
+| Shifts | 24.0 | 13.8 | 13.9 | 14.9 | 16.6 | 9.4 | 10.6 | 10.1 |
+| Of the first | 100% | 58% | 58% | 62% | 69% | 39% | 44% | 42% |
 
-Seeds 1 to 16 took 24.1 shifts for the first mine; together that is 22.6. No game got stuck. The AI is weaker than a person, so only the ratios mean something.
+A single mine can differ a lot: the first one took between 17 and 31 shifts. Seeds 1 to 16 took 27.7 shifts for the first mine. No game got stuck. The AI is weaker than a person, so only the ratios mean something.
 
 How the first mine goes: the shale is reached in about shift 6, the basalt in about shift 18, and there is something to buy after nearly every shift until the last three to five, when everything goes to the bank.
 

@@ -74,6 +74,16 @@
   const perkPriceOf = (id, level) => Math.ceil(PERKS[id].basePrice * (PERKS[id].growth ?? 1) ** level);
   const isPerkMaxed = (economy, id) => economy.perkLevels[id] >= (PERKS[id].maxLevel ?? Infinity);
 
+  // A head start bought before the first shift in a new mine still counts for that mine: he
+  // has not carried his things in yet. Nothing he has already bought gets lost.
+  function unpack(economy) {
+    if (economy.minesSold > 0 && economy.shiftsHere === 0) {
+      for (const [id, level] of Object.entries(startingLevels(economy))) {
+        economy.levels[id] = Math.max(economy.levels[id], level);
+      }
+    }
+  }
+
   // Buys one level. Returns false, and changes nothing, if it is sold out or too dear.
   function buyPerk(economy, id) {
     if (!Object.hasOwn(PERKS, id) || isPerkMaxed(economy, id)) {
@@ -85,6 +95,7 @@
     }
     economy.teeth -= price;
     economy.perkLevels[id] += 1;
+    unpack(economy);
     return true;
   }
 

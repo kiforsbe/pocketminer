@@ -94,7 +94,7 @@ stateDiagram-v2
 
 "Leave the shift" sets the clock to zero. The shift then ends itself in the next step. `main.js` also pauses a shift when the window loses focus.
 
-"Cleared" appears once in every mine (`showUnlessCleared`), also when the game was closed before it could. The agent asks for a signature on the same screen: `session.chosenOffer` is the offer he is asked about, or null. The shoulder buttons leaf through shop, skills, relics and, after the first sale, perks (`PAGES`).
+"Cleared" appears once in every mine (`showUnlessCleared`), also when the game was closed before it could. The agent asks for a signature on the same screen: `session.chosenOffer` is the offer he is asked about, or null. The shoulder buttons leaf through shop, skills, bombs, relics and, after the first sale, perks (`PAGES`).
 
 Menus are lists of buttons with a place on the picture (`game/menus.js`). The drawing code and all input devices use the same list, so what you see is what you can press.
 
