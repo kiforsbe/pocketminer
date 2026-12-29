@@ -16,7 +16,7 @@
   // Upgrades get dearer faster than ore, to make up for what the perks gain with every sale.
   // Found with tools/economy-sim.mjs: much lower and later mines are over in no time, much
   // higher and he cannot get going in mine 8.
-  const PRICE_PER_GRADE = 84;
+  const PRICE_PER_GRADE = 88;
   // From the second mine on upgrades are cheaper by this factor: he knows the shop by now.
   // It is given once and not per mine, or later mines would be over in no time.
   const REGULAR_CUSTOMER = 0.33;

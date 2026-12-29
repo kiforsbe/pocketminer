@@ -24,7 +24,7 @@ flowchart LR
   sell --> buy[Buy upgrades]
   sell --> pay[Pay the mortgage]
   buy --> dig
-  pay --> sale[Sell the mine for deeds]
+  pay --> sale[Sell the mine for gold teeth]
   sale --> dig
 ```
 
@@ -73,7 +73,7 @@ The shares are of all blocks in the layer (six mines). A few veins of the layer 
 | Chest | Where | Inside |
 | --- | --- | --- |
 | Wooden | On cave floors, one per 30 × 20 blocks at most, and in a small nook near every lift stop | 10 nuggets plus 3 per layer: 15% jackpot, 35% good, the rest medium |
-| Golden | In closed chambers, one per 48 × 34 blocks, and one from every beaten boss | One gold tooth and a choice of three relics. In 12% of them he may keep all three |
+| Golden | In closed chambers, one per 48 × 34 blocks, and one from every beaten boss | One gold tooth (more in later mines) and a choice of three relics. In 12% of them he may keep all three |
 
 ### Relics
 
@@ -128,16 +128,16 @@ Relics he already owns come up twice as often as new ones, so that a fusion is w
 
 | Upgrade | Price of the next level | Effect | Last level |
 | --- | --- | --- | ---: |
-| Pick power | 8 × 1.15^L | 10 × (1 + 0.25 L) × D | none |
-| Swing speed | 14 × 1.15^L | 3 × (1 + 0.06 L) swings per second | 40 |
-| Bag size | 6 × 1.15^L | (24 + 5 L) × D nuggets | none |
-| Haggling | 25 × 1.15^L | (1 + 0.1 L) × D times the price | none |
-| Boots | 15 × 1.15^L | 92 × (1 + 0.04 L) pixels per second, walking and climbing | 20 |
-| Ladders | 10 × 1.15^L | 12 + 3 L free pieces per shift | 30 |
+| Pick power | 12 × 1.35^L | 10 × (1 + 0.25 L) × D | none |
+| Swing speed | 14 × 1.4^L | 3 × (1 + 0.06 L) swings per second | 40 |
+| Bag size | 6 × 1.4^L | (24 + 5 L) × D nuggets | none |
+| Haggling | 40 × 1.35^L | (1 + 0.1 L) × D times the price | none |
+| Boots | 15 × 1.4^L | 92 × (1 + 0.04 L) pixels per second, walking and climbing | 20 |
+| Ladders | 20 × 1.4^L | 12 + 3 L free pieces per shift | 30 |
 | Strong Legs | 30 × 1.5^L | 22 + 3.6 L pixels of jump. A full bag costs 12% of the walking speed, 1.5 points less per level, nothing from level 8 | 10 |
 | Climbing gloves | 600 × 2.5^L | 1: climb rock walls at 70% of the ladder speed, hang on and dig from there. 2: jump off walls too | 2 |
-| Shift length | 20 × 1.15^L | 60 + 3 L seconds | 20 |
-| Lift depth | 60 × 3.4^L | the next stop | 8 |
+| Shift length | 20 × 1.4^L | 60 + 3 L seconds | 20 |
+| Lift depth | 250 × 6.5^L | the next stop | 8 |
 
 **D** doubles at levels 10, 25 and 50: it is 1, then 2, 4 and 8.
 
@@ -145,30 +145,30 @@ Effect at a level, with the price of the *next* level in brackets:
 
 | Upgrade | 0 | 1 | 5 | 10 |
 | --- | --- | --- | --- | --- |
-| Pick power | 10 (8€) | 12.5 (10€) | 22.5 (17€) | 70 (33€) |
-| Swing speed | 3.0 (14€) | 3.2 (17€) | 3.9 (29€) | 4.8 (57€) |
-| Bag size | 24 (6€) | 29 (7€) | 49 (13€) | 148 (25€) |
-| Haggling | ×1.0 (25€) | ×1.1 (29€) | ×1.5 (51€) | ×4.0 (102€) |
-| Boots | 92 (15€) | 95.7 (18€) | 110.4 (31€) | 128.8 (61€) |
-| Ladders | 12 (10€) | 15 (12€) | 27 (21€) | 42 (41€) |
+| Pick power | 10 (12€) | 12.5 (17€) | 22.5 (54€) | 70 (242€) |
+| Swing speed | 3.0 (14€) | 3.2 (20€) | 3.9 (76€) | 4.8 (405€) |
+| Bag size | 24 (6€) | 29 (9€) | 49 (33€) | 148 (174€) |
+| Haggling | ×1.0 (40€) | ×1.1 (54€) | ×1.5 (180€) | ×4.0 (805€) |
+| Boots | 92 (15€) | 95.7 (21€) | 110.4 (81€) | 128.8 (434€) |
+| Ladders | 12 (20€) | 15 (28€) | 27 (108€) | 42 (579€) |
 | Strong Legs | 22 (30€) | 25.6 (45€) | 40 (228€) | 58 (sold out) |
-| Climbing gloves | no (600€) | climbs (1500€) | jumps too (sold out) | |
-| Shift length | 60 s (20€) | 63 s (23€) | 75 s (41€) | 90 s (81€) |
-| Lift depth | stop 1 (60€) | stop 2 (204€) | stop 6 (27,262€) | |
+| Climbing gloves | no (600€) | climbing (1,500€) | | |
+| Shift length | 60 s (20€) | 63 s (28€) | 75 s (108€) | 90 s (579€) |
+| Lift depth | stop 1 (250€) | stop 2 (1,625€) | stop 6 (2,900,727€) | |
 
 ### The lift and ladders on credit
 
 | Lift level | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Reaches row | 10 | 22 | 36 | 52 | 70 | 90 | 112 | 136 | 162 |
-| Price of the next level, € | 60 | 204 | 694 | 2,359 | 8,019 | 27,262 | 92,689 | 315,141 | |
+| Price of the next level, € | 250 | 1,625 | 10,563 | 68,657 | 446,266 | 2,900,727 | 18,854,723 | 122,555,698 | |
 | One ladder piece on credit, € | 2 | 6 | 18 | 54 | 162 | 486 | 1,458 | 4,374 | 13,122 |
 
 A piece on credit costs 2 × 3^(lift level) and is added to the mortgage. When the mortgage is paid off, it comes out of your money instead, but never below zero.
 
 ## Gold teeth and big skills
 
-`src/game/skills.js` and `src/game/systems/stunts.js`. Teeth are the rare currency: one in every golden chest and 2, 3, 4 and 5 from the bosses of the four layers. They only unlock skills. Money raises a skill's level afterwards: base price × 1.75^(level − 1).
+`src/game/skills.js` and `src/game/systems/stunts.js`. Teeth are the only rare currency: one in every golden chest, 2, 3, 4 and 5 from the bosses of the four layers, and a handful for a sold mine. In every next mine a chest or boss has 5 times as many. They unlock skills and buy [perks](#perks). Money raises a skill's level afterwards: base price × 2.2^(level − 1), and in later mines by the same factor as upgrades.
 
 | Skill | Teeth | Base price | Levels | Effect at level L | Recharge |
 | --- | ---: | ---: | ---: | --- | ---: |
@@ -182,17 +182,19 @@ How hard they hit depends on the pick: flop and punch deal 9 swings to each quar
 
 ## The mortgage
 
-It starts at 15,000€. A payment is due after every 5th shift: 40 × 3^(payments asked before) €, plus what you are behind, and never more than you owe.
+It starts at 500,000€. A payment is due after every 5th shift: 60 × 5^(payments asked before) €, plus what you are behind, and never more than you owe.
 
 | After shift | Payment if you always pay | Still owed | Bill if you never pay | The Bailiff takes |
 | ---: | ---: | ---: | ---: | --- |
-| 5 | 40 | 14,960 | 40 | your lamp |
-| 10 | 120 | 14,840 | 160 | your trousers |
-| 15 | 360 | 14,480 | 520 | nothing |
-| 20 | 1,080 | 13,400 | 1,600 | nothing |
-| 25 | 3,240 | 10,160 | 4,840 | nothing |
-| 30 | 9,720 | 440 | | |
-| 35 | 440 | 0 | | |
+| 5 | 60 | 499,940 | 60 | your lamp |
+| 10 | 300 | 499,640 | 360 | your trousers |
+| 15 | 1,500 | 498,140 | 1,860 | nothing |
+| 20 | 7,500 | 490,640 | 9,360 | nothing |
+| 25 | 37,500 | 453,140 | 46,860 | nothing |
+| 30 | 187,500 | 265,640 | 234,360 | nothing |
+| 35 | 265,640 | 0 | | |
+
+Each bill is about half of what a shift brings at that time. So it hurts whoever spends everything first, and nobody else.
 
 Without the lamp you see 4 blocks far instead of 7. Without trousers you are cold. Both come back as soon as you are no longer behind.
 
@@ -201,8 +203,8 @@ Without the lamp you see 4 blocks far instead of 7. Without trousers you are col
 `src/game/estate.js`. When the mortgage is paid the mine can be sold, now or later.
 
 - **Price**: what the mine has earned × (1 + depth record ÷ 100). It never falls.
-- **Deeds**: the square root of price ÷ 1,000, rounded down, at least 1. A first mine gives about 6 to 15, and each next one about seven times more.
-- **Lost**: money, upgrade levels and the depth record of the mine. What the Bailiff took comes back. **Kept**: deeds and what they bought, the best depth ever.
+- **Paid in gold teeth**: the square root of price ÷ 25,000, rounded down, at least 1. A first mine gives about 8, and each next one about seven times more.
+- **Lost**: money, upgrade levels, relics, fusions, levels of big skills above 1, the sign of the doorknob and the depth record of the mine. What the Bailiff took comes back. **Kept**: teeth, perks, unlocked skills, the best depth ever.
 - **Offers**: three mines, decided by the seed of the mine being sold. Leaving or reloading does not change them. At least two regions, three different twists, and a region he has never owned as long as there is one.
 
 Each next mine is one **grade** better:
@@ -210,28 +212,29 @@ Each next mine is one **grade** better:
 | | Factor per grade | Why |
 | --- | ---: | --- |
 | Ore, loan, bills, ladders on credit | 50 | big enough to feel like a new world |
-| Upgrade prices | 84, and once 0.4 from the second mine on | makes up for the deeds |
+| Prices of upgrades and skill levels | 88, and once 0.33 from the second mine on | makes up for the perks |
+| Teeth in chests and bosses | 5 | a sale pays about 7 times more each time, so they would soon be nothing |
 | Toughness of rock | 1.4 | about what biceps gain per sale; more, and a late mine cannot be started |
 
 ### Twists
 
-For the simulated player all of these take about equally long, within 15% (20 seeds, mines 2 and 3).
+For the simulated player all of these take about equally long: 11 to 15 shifts for mines 2 and 3 (16 seeds). Without a twist it is 14.
 
 | Twist | Effect |
 | --- | --- |
 | Nothing special | none |
 | Pets included | 3 times the grubs |
-| Very solid walls | rock × 1.6, ore pays × 1.4 |
+| Very solid walls | rock × 1.6, ore pays × 1.3 |
 | Open-plan living | twice the caves, so also less ore |
-| A short commute | shifts 10 seconds shorter, ore pays × 1.3 |
+| A short commute | shifts 10 seconds shorter, ore pays × 1.2 |
 | Close to the bank | Bailiff × 1.4 faster, mortgage × 0.75 |
-| Has potential | half the coal veins, twice the silver, gold, ruby and sapphire |
+| Has potential | half the coal veins; twice the veins and clusters of silver, gold, ruby and sapphire |
 
-### Deeds
+### Perks
 
-L is the level, prices are in deeds and rounded up.
+`PERKS` in `src/game/estate.js`. L is the level, prices are in gold teeth and rounded up.
 
-| Deed | Price of the next level | Effect | Last level |
+| Perk | Price of the next level | Effect | Last level |
 | --- | --- | --- | ---: |
 | Family biceps | 2 × 2.5^L | digging power × 1.15^L | none |
 | Natural charm | 2 × 2.5^L | ore price × 1.15^L | none |
@@ -242,14 +245,20 @@ L is the level, prices are in deeds and rounded up.
 
 ### How long a mine takes
 
-`node tools/economy-sim.mjs 8 21-34` plays 14 games of eight mines. Average shifts to pay the mortgage:
+The targets, for the simulated player: 22 to 30 shifts for the first mine, at most 65% of that for the second, 35 to 75% for mines 3 to 5, and no mine up to the eighth that cannot be finished or is over at once.
+
+`node tools/economy-sim.mjs 8 17-32` plays 16 games of eight mines. Average shifts to pay the mortgage:
 
 | Mine | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Shifts | 26.1 | 13.5 | 13.6 | 14.0 | 10.2 | 15.2 | 10.3 | 10.6 |
-| Of the first | 100% | 52% | 52% | 54% | 39% | 58% | 39% | 41% |
+| Shifts | 21.1 | 12.8 | 13.2 | 14.3 | 15.2 | 8.1 | 9.2 | 9.0 |
+| Of the first | 100% | 60% | 62% | 67% | 72% | 38% | 43% | 43% |
 
-The AI is weaker than a person, so only the ratios mean something.
+Seeds 1 to 16 took 24.1 shifts for the first mine; together that is 22.6. No game got stuck. The AI is weaker than a person, so only the ratios mean something.
+
+How the first mine goes: the shale is reached in about shift 6, the basalt in about shift 16, and there is something to buy after nearly every shift until the last three to five, when everything goes to the bank.
+
+**Why the prices are so steep.** The ground is rich: clusters and chests bring about three times what the first version of the game gave, and relics and skills multiply that. With the old prices (15,000€, growth 1.15) the first mine was over in 6 shifts. The ore stayed as it is. Instead each level now costs 35 to 40% more than the last, because a new layer pays about eight times as much, and a stop of the lift 6.5 times more, because the lift is the door to the next layer.
 
 ## Movement
 
@@ -326,7 +335,8 @@ node -e "import('./tests/helpers/loadGame.js').then(({ loadGame }) => { const { 
 Advice:
 
 - **Toughness and ore values belong together.** A layer is about 4.5 times tougher than the one above, and its ore 7 to 8 times more valuable. That is what makes going deeper worth it.
-- **Prices**: change `basePrice` to move an upgrade earlier or later. Change `growth` only for upgrades with few levels.
+- **Prices**: change `basePrice` to move an upgrade earlier or later, and `growth` to make its high levels last longer. Then run the simulator, see [DEVELOPERS.md](../DEVELOPERS.md#tune-the-economy).
+- **The pace of later mines** depends on very little: at `PRICE_PER_GRADE` 84 mines 6 to 8 take 33% of the first, at 95 the fifth takes longer than the first.
 - **Walking and falling** must stay well below 16 pixels per step (960 per second), or bodies can pass through rock.
 - **Layers and caves**: any change moves the rock in saved mines. See [Saves](../DEVELOPERS.md#saves).
 - **Never rename** the keys of `UPGRADES` or `ORES`. Upgrade keys are stored in saves, and ore keys name colours and rows of pictures.
@@ -336,7 +346,7 @@ Advice:
 | Test file in `tests/game/` | Fails when |
 | --- | --- |
 | `autopilot.test.js` | The AI miner gets home in fewer than 10 of 12 first shifts, earns less than 10€ in one of them, or does not earn at least twice as much with upgrades |
-| `economy.test.js` | Prices do not grow by 15%, levels 10, 25 and 50 do not double digging power, or the mortgage does not work as described |
+| `economy.test.js` | Prices do not grow by their factor, levels 10, 25 and 50 do not double digging power, or the mortgage does not work as described |
 | `mine.test.js` | A mine has no big cave (60 blocks), too little or too much ore (5–20%), fewer than 12 coal blocks near the lift, or a blocked shaft; or a save comes back changed |
 | `shift.test.js` | The first hop clears a whole block, or Strong Legs 5 does not; ladders, gloves, lift, siren or Bailiff break their rules; someone ends up inside rock |
 | `nuggets.test.js` | Ore does not tumble first, or takes more than 1.8 seconds to reach the bag |
@@ -344,8 +354,8 @@ Advice:
 | `treasure.test.js` | A layer lacks one of its four ores, a chest floats, or a chest gives the wrong thing |
 | `relics.test.js` | A relic does not do what its card says |
 | `skills.test.js` | A skill does not do what it says, a lair has a hole, a boss breaks its rules, or a beginner cannot beat Gary |
-| `estate.test.js`, `selling.test.js` | A mine can be sold twice or too early, offers change on reload, a twist or deed does nothing, old saves change, or the ore of the first mine moves |
-| `tests/tools/economy-sim.test.js` | The second mine takes more than 65% of the shifts of the first |
+| `estate.test.js`, `selling.test.js` | A mine can be sold twice or too early, offers change on reload, a twist or perk does nothing, old saves change, or the same seed gives another mine |
+| `tests/tools/economy-sim.test.js` | The second mine takes more than 65% of the shifts of the first, there is nothing to buy after the first shift, or a layer is reached too early |
 | `session.test.js` | Screens, saving, buying by holding the button, or the demo break |
 
-In a first shift the AI miner earns about 170€ on average (6 mines), since there are chests and better ore. *Prices and the mortgage still date from before that and will be tuned together with selling the mine.*
+In a first shift the AI miner earns about 170€ on average (6 mines), since there are chests and better ore.

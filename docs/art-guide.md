@@ -44,6 +44,7 @@ Sizes are in pixels. Cells are read left to right, then top to bottom.
 | `sprites/fusions`, `fusion-icons` | 560x80, 168x24 | 7x1: Grandma's Revenge, Black Hole Cat, Meteor Boots, Kevin's Squadron, Midas Flu, the Bailiff's Day Off, Revolving Door |
 | `sprites/agent` | 160x288 | 2x4 of 80x72: mouth closed, mouth open; rows smiling, winking, looking at you, celebrating (coins in his eyes, hand up) |
 | `sprites/bailiff-stamp` | 240x72 | 3x1 of 80x72: stamp raised, coming down, pressed on the paper. Desk included, on the last row |
+| `sprites/perks` | 480x80 | 6x1 of 80x80: biceps, charm, luggage, lift, tube, lawyer |
 | `sprites/perk-icons` | 168x24 | 7x1 of 24x24: biceps, charm, luggage, lift, tube, lawyer, then a deed |
 | `sprites/knob-sign` | 32x40 | One picture on the last row. The post is in columns 13 to 19, so x = 16 is the marked spot |
 | `sprites/revolving-door` | 160x44 | 4x1 of 40x44, one loop, on the last row. The frame never changes; the opening is columns 7 to 32, rows 13 to 38 of a cell |
@@ -131,6 +132,7 @@ Most pictures are drawn by scripts that always give the same result. They need P
 | `tools/art/make-shop.py` | Chests, goods, `shopkeeper-big`, big lantern and counter |
 | `tools/art/make-people.py` | `shopkeeper-huge`, `agent-big`, `bailiff-stamp-big` |
 | `tools/art/make-skills.py` | Bosses, tooth, skill emblems, the miner's punch, flop, shout and drill sheets |
+| `tools/art/make-perks.py` | The emblems of the perks |
 | `tools/art/make-relics.py` | Relics, fusions and their icons, the big chest, Kevin |
 | `tools/art/make-doors.py` | The doorknob's signpost, the turning door |
 | `tools/art/make-life.py` | Critters, bats, cave plants, moss, rails, ruins |

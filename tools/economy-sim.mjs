@@ -177,7 +177,7 @@ export function playMines({ mines, seed, twist = null }) {
 const pad = (text, width) => String(text).padStart(width);
 
 function printSeed(seed, rows) {
-  console.log(`\nSeed ${seed}\nmine  twist      shifts  of first  late  depth  power  lift       price    perks  perk levels*`);
+  console.log(`\nSeed ${seed}\nmine  twist      shifts  of first  late  depth  power  lift       price    teeth  perk levels*`);
   for (const row of rows) {
     const price = row.price === undefined ? "not paid" : P.formatMoney(row.price);
     console.log(`${pad(row.mine, 4)}  ${row.twist.padEnd(9)}${pad(row.shifts, 8)}${pad(`${Math.round((row.shifts / rows[0].shifts) * 100)}%`, 10)}${pad(row.late, 6)}${pad(row.depth, 7)}${pad(row.power, 7)}${pad(row.lift, 6)}${pad(price, 12)}${pad(row.teeth ?? "-", 9)}  ${row.bought ?? ""}`);
@@ -228,7 +228,7 @@ async function main([mines = "3", seeds = "1", twist = null]) {
   const jobs = Array.from({ length: to - from + 1 }, (_, index) => ({ mines: Number(mines), seed: from + index, twist }));
   const results = await playSeeds(jobs);
   results.forEach((rows, index) => printSeed(jobs[index].seed, rows));
-  console.log("\n* biceps/charm/luggage/lift/tube/lawyer, after spending the perks of this sale");
+  console.log("\n* biceps/charm/luggage/lift/tube/lawyer, after spending the teeth of this sale");
   printAverages(results);
 }
 

@@ -32,9 +32,9 @@
   const TWISTS = Object.freeze({
     ordinary: { label: "Nothing special", pitch: "A timeless classic.", truth: "No surprises. We checked twice." },
     grubs: { label: "Pets included", pitch: "Comes with friendly pets.", truth: "3 times the grubs. They eat ore, but pay it back with interest.", grubs: 3 },
-    solid: { label: "Very solid walls", pitch: "They built to last back then.", truth: "Rock is 60% tougher. Ore pays 40% more.", toughness: 1.6, value: 1.4 },
+    solid: { label: "Very solid walls", pitch: "They built to last back then.", truth: "Rock is 60% tougher. Ore pays 30% more.", toughness: 1.6, value: 1.3 },
     airy: { label: "Open-plan living", pitch: "Bright, airy and flowing.", truth: "Twice the caves. Less to dig, but less ore too.", caves: 2 },
-    hurried: { label: "A short commute", pitch: "Be home before you know it.", truth: "Shifts are 10 seconds shorter. Ore pays 30% more.", seconds: -10, value: 1.3 },
+    hurried: { label: "A short commute", pitch: "Be home before you know it.", truth: "Shifts are 10 seconds shorter. Ore pays 20% more.", seconds: -10, value: 1.2 },
     bank: { label: "Close to the bank", pitch: "Handy for all your banking.", truth: "The Bailiff is 40% faster. The mortgage is 25% smaller.", bailiff: 1.4, mortgage: 0.75 },
     fixer: { label: "Has potential", pitch: "Bring your imagination.", truth: "Half the coal. Twice the silver, gold and gems.", ores: { coal: 0.5, silver: 2, gold: 2, ruby: 2, sapphire: 2 } },
   });

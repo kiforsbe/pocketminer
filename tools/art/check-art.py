@@ -29,7 +29,7 @@ EXPECTED = {
     "knob-sign": (32, 40), "revolving-door": (160, 44),
     "moss": (128, 36), "rails": (128, 8), "decor-floor": (128, 256), "decor-ceiling": (128, 160), "ruins": (576, 64), "fusion-icons": (168, 24),
     "miner-drill-side": (128, 64, 64, 64), "miner-drill-up": (128, 64, 64, 64), "miner-drill-down": (128, 64, 64, 64),
-    "agent": (160, 288, 80, 72), "bailiff-stamp": (240, 72, 80, 72), "perk-icons": (168, 24), "for-sale": (34, 42),
+    "agent": (160, 288, 80, 72), "bailiff-stamp": (240, 72, 80, 72), "perk-icons": (168, 24), "perks": (480, 80), "for-sale": (34, 42),
 }
 REGIONS = ("desert", "frozen", "jungle")
 # Every region has its own copy of these, in the same layout as the grasslands.

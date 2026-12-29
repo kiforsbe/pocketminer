@@ -111,6 +111,41 @@ Never rename the key of an upgrade: it is stored in saves.
 2. Add the name to `TUNES` in `tools/audio/pack-music.mjs` and run it.
 3. Use the name in `src/game/feedback.js`, or as the `track` of a layer.
 
+### Add a perk
+
+1. `src/game/estate.js`: add an entry at the end of `PERKS`, with prices in gold teeth. Its effect at level 0 must change nothing.
+2. Give it a level in `perkLevels` in `createEconomy` (`src/game/economy.js`). Old saves get it by themselves.
+3. Use `perkEffect(economy, "id")` where the rule lives.
+4. Add its picture at the end of `perks.png` (80 × 80, `tools/art/make-perks.py`). Six cards fill the page: for a seventh, make `PERK_CARD` in `src/game/menus.js` narrower.
+5. Add it to `tests/game/estate.test.js` and to the table in `docs/game-design.md`.
+
+### Add a twist
+
+Add an entry to `TWISTS` in `src/game/estate.js`: what the agent says, what is true, and its effects from the list above it. Then check that it is neither a gift nor a punishment: `node tools/economy-sim.mjs 3 1-16 yourTwist` should come close to the same line with `ordinary`.
+
+### Add a region
+
+1. `src/game/estate.js`: a label and four layer names in `REGIONS`.
+2. Seven pictures in `assets/tiles/<region>/`, in the layout of the grassland ones, and its name in `REGIONS_WITH_ART` in `src/render/art.js`.
+3. Colours: `REGION_ROCK_COLOURS` in `src/render/terrain.js` and `MAP_ROCK` in `src/render/ui/map.js`.
+4. What the agent says about it: `REGION_WORDS` in `src/render/ui/estate.js`.
+
+### Add somebody who speaks
+
+Give him a voice in `VOICES` in `src/game/speech.js`, and name his screen and the function with his words in `TALKERS` in `src/game/feedback.js`. The bubble, the letters and the breathing are in `src/render/ui/talking.js`.
+
+### Tune the economy
+
+`tools/economy-sim.mjs` plays whole mines with the AI miner and a sensible shopper, who buys upgrades and skills, takes relics and sells the mine:
+
+```powershell
+node tools/economy-sim.mjs            # three mines with seed 1
+node tools/economy-sim.mjs 3 1-8      # the same for eight seeds side by side, and their average
+node tools/economy-sim.mjs 3 1-8 airy # every mine after the first has this twist
+```
+
+Eight seeds are the least that says anything: luck with chests makes one mine twice as long as another. The targets are in [game-design.md](docs/game-design.md#how-long-a-mine-takes).
+
 ### Add an ore
 
 1. `src/game/blocks.js`: add it at the end of `ORES`.

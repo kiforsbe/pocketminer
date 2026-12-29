@@ -121,6 +121,8 @@ Prompts that failed are kept too: they show what not to ask for. The reference p
 | [fusions-2](fusions-2.txt) | assets/sprites/fusions.png 4 to 6 (source/fusions-2.png) | Used. |
 | [fusion-icons](fusion-icons.txt) | assets/sprites/fusion-icons.png (source/fusion-icons.png) | Used. |
 | [kevin-pilot](kevin-pilot.txt) | assets/sprites/kevin-pilot.png (source/kevin-pilot.png) | Used. An edit of the finished sheet, so all four frames fit the old cut. |
+| [perks-1](perks-1.txt) | assets/sprites/perks.png 1 to 3 (source/perks-1.png) | Used. The first try, with a reference in fine blocks. |
+| [perks-2](perks-2.txt) | assets/sprites/perks.png 4 to 6 (source/perks-2.png) | Used. The blocks came out finer than the 62 asked for, so the cells became 80 instead of 64. |
 
 ## Life in the mine
 
