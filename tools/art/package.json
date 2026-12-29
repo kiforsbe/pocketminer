@@ -1,0 +1,8 @@
+{
+  "name": "pocketminer-art-tools",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@xprite/pixelate": "0.2.3"
+  }
+}
