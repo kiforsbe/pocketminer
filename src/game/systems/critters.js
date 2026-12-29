@@ -75,7 +75,25 @@
     });
   }
 
+  const HOT_HOP = 290; // pixels per second
+  // Lava is no danger, but nobody stands still in it.
+  function warmFeet(shift) {
+    const { mine, miner } = shift;
+    if (!miner.contact.grounded) {
+      return;
+    }
+    const at = centreOf(miner);
+    const [column, row] = [Math.floor(at.x / BLOCK), Math.floor((miner.position.y + miner.size.height - 2) / BLOCK)];
+    if (mine.decor[row]?.some((thing) => thing.hot && thing.column === column && PocketMiner.decorHolds(mine, thing))) {
+      miner.velocity.y = -HOT_HOP;
+      miner.contact.grounded = false;
+      miner.walker.blown = true; // no button cuts this jump short
+      shift.emit("hotFeet", { x: at.x, y: miner.position.y + miner.size.height });
+    }
+  }
+
   function critterSystem(shift) {
+    warmFeet(shift);
     const him = centreOf(shift.miner);
     const noise = shift.events.find((event) => LOUD.includes(event.type));
     for (const entity of shift.entities.with("critter")) {

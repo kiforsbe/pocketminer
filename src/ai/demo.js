@@ -19,6 +19,7 @@
     throwDolly: ["Go on, girl. Make me proud.", "Dolly, no. Dolly, YES."],
     blown: ["I meant to do that.", "I believe I can fl-", "Free ride!"],
     wildDolly: ["Why is there a sheep in the box?"],
+    hotFeet: ["That is lava. I checked.", "The floor is lava. Really.", "Warm feet at last."],
     squish: ["Sorry! Sorry. Sorry.", "It winked at me.", "New boots. Were."],
     batWakes: ["Bats! Pretend to be furniture.", "Good evening, ladies and gentlemen."],
     bossWake: ["That is NOT a normal grub.", "Nice grub. Big grub. Leaving now."],
@@ -67,7 +68,7 @@
 
   // Events the miner always comments on, and the group of LINES that fits.
   const REACTIONS = Object.freeze({
-    siren: "siren", caught: "caught", grubPop: "grubPop", chestOpen: "chestOpen", bossWake: "bossWake", squish: "squish", blown: "blown", wildDolly: "wildDolly", teleport: "teleport", walled: "walled", batWakes: "batWakes", creditLadder: "creditLadder",
+    siren: "siren", caught: "caught", grubPop: "grubPop", chestOpen: "chestOpen", bossWake: "bossWake", squish: "squish", hotFeet: "hotFeet", blown: "blown", wildDolly: "wildDolly", teleport: "teleport", walled: "walled", batWakes: "batWakes", creditLadder: "creditLadder",
   });
 
   function reactionTo(event) {

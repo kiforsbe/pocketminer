@@ -19,6 +19,7 @@
   const BOOMS = Object.freeze({ dynamite: "BANG!", dolly: "BAAA-BOOM!", gum: "SPLAT!", melon: "JUICY!", big: "KA-BOOOOM!" });
   const BAAS = Object.freeze(["baa", "baa?", "meh", "baa!"]);
   const KNOCKS = Object.freeze(["Knock knock!", "Wrong floor?", "Excuse me!", "Ta-daa!"]);
+  const HOT = Object.freeze(["Hot!", "Ow!", "Hot hot hot!", "Toes!"]);
   const BLOBS = Object.freeze(["blob", "blop", "splorp", "blob!", "squelch"]);
   const BANGS = Object.freeze(["BOOM!", "KABLAM!", "Oops.", "Thanks, Grandma!"]);
   // What he yells, by skill.
@@ -172,6 +173,10 @@
       },
       unsquish: ({ x, y }) => write(x, y - 16, "...rude.", "#b8f58a"),
       batWakes: ({ x, y }) => dust(x, y, 3),
+      hotFeet({ x, y }) {
+        throwBits(x, y - 2, { count: 7, colours: ["#ffe27a", "#ff9a2e", "#e0481a"], speed: 90, size: 2, life: 0.5, up: 60 });
+        write(x, y - 40, HOT[Math.floor(Math.random() * HOT.length)], "#ffb04a");
+      },
       teleport({ x, y, fromX, fromY, home }) {
         for (const [px, py] of [[fromX, fromY], [x, y]]) {
           throwBits(px, py, { count: 18, colours: ["#c58bff", "#8a5ae0", "#ffe27a", "#ffffff"], speed: 130, size: 2, life: 0.5, up: 20 });

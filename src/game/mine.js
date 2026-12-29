@@ -7,7 +7,7 @@
 // and ladder. Quarters (qx, qy) are 16 pixels and are what gets dug: block
 // (c, r) holds quarters (2c, 2r) to (2c+1, 2r+1). Row 0 is just under the grass.
 (() => {
-  const { LAYERS, LIFT_STOPS, decorate, digGalleries, fitDecor, generateMine, openLair } = PocketMiner;
+  const { LAYERS, LIFT_STOPS, decorate, digGalleries, digHalls, fillPools, fitDecor, fitHalls, generateMine, openLair } = PocketMiner;
 
   const BLOCK = 32; // pixels
   const QUARTER = 16; // pixels
@@ -50,14 +50,17 @@
       this.damage = new Map();
       this.chests = []; // see hideChests in generate.js
       this.lairs = []; // see digLairs in generate.js
-      this.galleries = []; // these two: see decor.js
+      this.galleries = []; // these three: see decor.js
+      this.halls = [];
       this.decor = [];
       this.sign = null; // { column, row } where the Dodgy Doorknob leads, see systems/doorknob.js
       this.liftStop = liftStop;
       this.version = 0; // goes up when the rock changes, so drawings can be reused (ladders and damage do not count)
       generateMine(this);
       digGalleries(this);
+      digHalls(this);
       decorate(this);
+      fillPools(this);
       this.applyLiftStop();
     }
 
@@ -228,13 +231,13 @@
       return {
         seed: this.seed, region: this.region, twist: this.twist, grade: this.grade, columns: this.columns, rows: this.rows, liftStop: this.liftStop, blocks,
         opened: this.chests.flatMap((chest, index) => (chest.opened ? [index] : [])), beaten: this.lairs.flatMap((lair, index) => (lair.beaten ? [index] : [])),
-        decorated: true, sign: this.sign,
+        decorated: true, halls: true, sign: this.sign,
       };
     }
 
     // Rebuilds a mine from toSave(). Blocks of the wrong length are ignored, which
     // gives an undug mine instead of a crash.
-    static fromSave({ blocks, opened, beaten, decorated, sign = null, ...options }) {
+    static fromSave({ blocks, opened, beaten, decorated, halls, sign = null, ...options }) {
       const mine = new Mine(options);
       mine.sign = sign;
       if (blocks?.length === mine.quarters.length) {
@@ -257,6 +260,8 @@
       }
       if (!decorated) {
         fitDecor(mine);
+      } else if (!halls) {
+        fitHalls(mine);
       }
       return mine;
     }

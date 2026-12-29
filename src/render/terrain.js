@@ -48,7 +48,7 @@
     // Everything that can change how a chunk looks, folded into one number.
     // The border of one block matters too, because edges depend on neighbours.
     function checksum(mine, chunkX, chunkY) {
-      let sum = ["rock", "wall", "ore", "ladder"].reduce((bits, name) => bits * 2 + Number(art.ready(regional(name, mine.region))), 1);
+      let sum = ["rock", "wall", "ore", "ladder", "backdrop"].reduce((bits, name) => bits * 2 + Number(art.ready(regional(name, mine.region))), 1);
       for (let row = chunkY * CHUNK_BLOCKS - 1; row <= (chunkY + 1) * CHUNK_BLOCKS; row += 1) {
         for (let column = chunkX * CHUNK_BLOCKS - 1; column <= (chunkX + 1) * CHUNK_BLOCKS; column += 1) {
           if (mine.inside(column, row)) {
@@ -188,6 +188,7 @@
     }
     if (chunk.wall) {
       picture.drawImage(chunk.wall, left, top);
+      paintBackdrops(picture, art, mine, left, top);
     }
     const source = { image: chunk.rock, left, top, region: mine.region };
     for (let qy = firstRow * 2; qy < Math.min(mine.rows, firstRow + CHUNK_BLOCKS) * 2; qy += 1) {
@@ -211,6 +212,42 @@
         }
       }
     }
+  }
+
+  const FADE = 14; // pixels over which the view into the distance turns into rock
+
+  // The hall of a landmark has no back wall: one looks into the distance there.
+  function paintBackdrops(context, art, mine, left, top) {
+    const name = regional("backdrop", mine.region);
+    for (const { column, row, length, height } of art.ready(name) ? mine.halls : []) {
+      const [x, y] = [column * BLOCK, (row - height + 1) * BLOCK];
+      if (x < left + CHUNK && x + length * BLOCK > left && y < top + CHUNK && y + height * BLOCK > top) {
+        context.drawImage(fadedBackdrop(art, name, length * BLOCK, height * BLOCK), x, y);
+      }
+    }
+  }
+
+  // The backdrop with ragged sides, for the day somebody digs away the rock beside it. There
+  // is no half transparency in this game, so more and more pixels are left out instead.
+  const backdrops = new Map();
+
+  function fadedBackdrop(art, name, width, height) {
+    if (!backdrops.has(name)) {
+      const canvas = document.createElement("canvas");
+      [canvas.width, canvas.height] = [width, height];
+      const context = canvas.getContext("2d");
+      context.drawImage(art.images[name], 0, 0);
+      for (let y = 0; y < height; y += 1) {
+        for (let x = 0; x < width; x += 1) {
+          const inside = Math.min(x, width - 1 - x, y, height - 1 - y);
+          if (inside < FADE && inside < ((x * 5 + y * 3 + (x ^ y)) % 8) * (FADE / 8)) {
+            context.clearRect(x, y, 1, 1);
+          }
+        }
+      }
+      backdrops.set(name, canvas);
+    }
+    return backdrops.get(name);
   }
 
   function copyRock(context, { image, left, top, region }, rock, x, y, width, height) {
