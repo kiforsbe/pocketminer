@@ -41,7 +41,7 @@
   const FIRST_REPEAT = 0.32;
   const FASTEST_REPEAT = 0.035;
 
-  const DEFAULT_SETTINGS = Object.freeze({ music: USUAL_VOLUME, sound: MOST_VOLUME, vibration: true, shake: true });
+  const DEFAULT_SETTINGS = Object.freeze({ music: 6, sound: USUAL_VOLUME, vibration: true, shake: true });
 
   // `storage` is localStorage or anything with getItem and setItem. The session:
   //   screen, selected     the screen showing and the id of the chosen button

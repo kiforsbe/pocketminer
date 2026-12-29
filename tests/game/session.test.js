@@ -133,7 +133,7 @@ test("changing a setting never saves a half-finished shift, and works before the
   const storage = memoryStorage();
   const session = createSession({ storage, seed: 5 });
   chooseInMenu(session, "volume:music");
-  assert.equal(createSession({ storage }).settings.music, 9);
+  assert.equal(createSession({ storage }).settings.music, 7);
   chooseInMenu(session, "play");
   step(session, { pause: true });
   chooseInMenu(session, "toggle:shake");

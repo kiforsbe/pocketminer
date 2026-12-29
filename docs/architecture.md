@@ -113,7 +113,7 @@ stateDiagram-v2
 
 **Passwords.** `game/password.js` turns an economy into 16 letters and back. `FIELDS` lists what is in it, each a number of so many steps; together they make one large number. A check is added, and the whole is scrambled so that one more level changes every letter. About 1 wrong password in 200 is still accepted. What is not in it, `complete` derives. The mine is dug from the password as its seed. `session.password` holds what the three screens need, and `ui/password.js` draws them. While he enters one, `updateLetters` takes the typed letters from `input.poll` (`written`, `writing`, `pasted`), and mute, cheats and steering by letters are off.
 
-**Volume.** `settings.music` and `settings.sound` go from 0 to 10, and 8 is as loud as the files were made. Music starts at 8 and sounds at 10. A menu item with a `level` is a slider. `session.muted` silences both without moving the sliders and is not saved. `feedback.js` turns all of it into a loudness for `audio.settings`.
+**Volume.** `settings.music` and `settings.sound` go from 0 to 10, and 8 is as loud as the files were made. Music starts at 6 and sounds at 8. A menu item with a `level` is a slider. `session.muted` silences both without moving the sliders and is not saved. `feedback.js` turns all of it into a loudness for `audio.settings`.
 
 **Poking.** `game/tickle.js` lets the player poke whoever stands behind a counter. It has no effect on the game.
 

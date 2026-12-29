@@ -22,7 +22,7 @@ test("left and right turn a slider, not further than its ends, and it is kept", 
     step(session, { menu: { x: -1 } });
   }
   assert.equal(session.settings.music, 0);
-  assert.equal(session.settings.sound, MOST_VOLUME, "the other one stays");
+  assert.equal(session.settings.sound, USUAL_VOLUME, "the other one stays");
   assert.equal(session.selected, "volume:music");
   step(session, { menu: { x: 1 } });
   assert.equal(createSession({ storage }).settings.music, 1);
@@ -42,28 +42,30 @@ test("a slider can be dragged with the mouse", () => {
   assert.equal(session.settings.sound, 0);
 });
 
-test("a new game starts with music as loud as it was made, and sounds a little above it", () => {
+test("a new game starts with sounds as loud as they were made, and quieter music", () => {
   const session = atOptions();
-  assert.deepEqual([session.settings.music, session.settings.sound], [USUAL_VOLUME, MOST_VOLUME]);
+  assert.deepEqual([session.settings.music, session.settings.sound], [6, USUAL_VOLUME]);
   const { music, sound } = heardIn(session);
-  assert.equal(music, 1);
-  assert.ok(sound > 1 && Object.values(SOUNDS).every(({ volume }) => volume * sound <= 1), "no sound hits the ceiling");
+  assert.equal(sound, 1);
+  assert.ok(music > 0.5 && music < 0.8, `${music}`);
+  session.settings.sound = MOST_VOLUME;
+  assert.ok(Object.values(SOUNDS).every(({ volume }) => volume * heardIn(session).sound <= 1), "even at the top no sound hits the ceiling");
 });
 
 test("the old on and off become the starting volume and silence", () => {
   const storage = memoryStorage();
   storage.setItem("pocket-miner-settings", JSON.stringify({ music: true, sound: false }));
   const { settings } = createSession({ storage });
-  assert.deepEqual([settings.music, settings.sound], [USUAL_VOLUME, 0]);
+  assert.deepEqual([settings.music, settings.sound], [6, 0]);
   storage.setItem("pocket-miner-settings", JSON.stringify({ sound: true }));
-  assert.equal(createSession({ storage }).settings.sound, MOST_VOLUME);
+  assert.equal(createSession({ storage }).settings.sound, USUAL_VOLUME);
 });
 
 test("one key silences everything, leaves the sliders alone, and turning one brings sound back", () => {
   const session = atOptions();
   step(session, { mute: true });
   assert.deepEqual(heardIn(session), { sound: 0, music: 0 });
-  assert.equal(session.settings.music, USUAL_VOLUME);
+  assert.equal(session.settings.music, 6);
   step(session, { mute: true });
   assert.ok(heardIn(session).music > 0);
   step(session, { mute: true });
