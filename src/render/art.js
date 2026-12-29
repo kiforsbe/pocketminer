@@ -23,7 +23,7 @@
     minerJumpBare: "assets/sprites/miner-jump-bare.png",
     bailiff: "assets/sprites/bailiff.png", // one picture of 40x56
     grub: "assets/sprites/grub.png", // 4x1 cells of 48x32
-    shopkeeper: "assets/sprites/shopkeeper.png", // 2x1 cells of 80x72: mouth closed, mouth open
+    shopkeeper: "assets/sprites/shopkeeper.png", // 2x4 cells of 80x72: mouth closed, open; rows smiling, nose twitch, eyes open, hand up
     nuggets: "assets/sprites/nuggets.png", // 8 ores across, 4 looks down, cells of 12x12
     icons: "assets/sprites/icons.png", // 11x1 cells of 24x24: the ten upgrades in shop order, then a coin
     // The mine.

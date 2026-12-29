@@ -6,6 +6,18 @@ How to run, test, change and publish the game. The bigger picture is in [docs/ar
 
 Double-click `index.html`. After a change, reload the page. There is no build step.
 
+To let someone play while you keep working, start the test server instead:
+
+```powershell
+node tools/play.mjs
+```
+
+It serves a copy of the game at <http://127.0.0.1:8123>, so your unfinished edits do not show. When a change is ready, announce it. The open game then shows a notice, waits for the shift to end, counts down and reloads:
+
+```powershell
+node tools/play.mjs update "A calmer camera"
+```
+
 ## Test
 
 You need [Node](https://nodejs.org) 20 or newer. There is nothing to install.
@@ -251,7 +263,7 @@ Keep lines short enough to read in under three seconds.
 
    `ready` matters: pictures load while the game already runs.
 
-Never edit or regenerate `assets/tiles/terrain-atlas.png` and `terrain-atlas.af`. They are made by hand.
+The art of the old game is on the `main` branch.
 
 ## Saves
 

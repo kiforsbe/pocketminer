@@ -40,7 +40,7 @@ Nothing needs to be installed or built. Open `index.html` to play.
 **Art**
 
 - Strict pixel grid: one art pixel is one picture pixel, solid or fully transparent. Never scale or rotate by uneven amounts.
-- Never edit or regenerate `assets/tiles/terrain-atlas.png` or `terrain-atlas.af`. They are the owner's hand-made art.
+- Art follows `docs/art-guide.md`. The scripts in `tools/art` redraw most pictures and overwrite hand edits, so ask before running them on a picture the owner has changed.
 
 **Work**
 

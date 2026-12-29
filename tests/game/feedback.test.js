@@ -8,7 +8,7 @@ const NOTHING = { controls: { moveX: 0, moveY: 0, aimX: 0, aimY: 0 }, menu: { x:
 // Writes down what would have been heard.
 function fakeAudio() {
   const heard = [];
-  const audio = { settings: {}, heard, music: null, play: (name, options = {}) => heard.push({ name, ...options }), playMusic: (name, options = {}) => { audio.music = { name, rate: 1, ...options }; } };
+  const audio = { settings: {}, heard, music: null, spoken: 0, quiet: 0, speak: () => { audio.spoken += 1; }, hush: () => { audio.quiet += 1; }, play: (name, options = {}) => heard.push({ name, ...options }), playMusic: (name, options = {}) => { audio.music = { name, rate: 1, ...options }; } };
   return audio;
 }
 
@@ -60,4 +60,22 @@ test("the controller stays still when vibration is off", () => {
   session.settings.vibration = true;
   feedback.update(session, gamepad, STEP);
   assert.equal(shakes, 1);
+});
+
+test("the shopkeeper talks once per choice and stops when you leave", () => {
+  const audio = fakeAudio();
+  const feedback = createFeedback(audio);
+  const session = shiftSession();
+  session.events = [];
+  const look = (screen, selected) => {
+    Object.assign(session, { screen, selected });
+    feedback.update(session, null, STEP);
+    feedback.update(session, null, STEP);
+  };
+  look("shop", "buy:power");
+  assert.equal(audio.spoken, 1);
+  look("shop", "buy:bag");
+  assert.equal(audio.spoken, 2);
+  look("title", "play");
+  assert.equal(audio.quiet, 1);
 });

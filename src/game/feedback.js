@@ -5,7 +5,7 @@
 // The rules of the game only leave events behind; this file decides how they
 // sound and feel. Pictures are the business of src/render/effects.js.
 (() => {
-  const { LAYERS, SIREN_SECONDS, centreOf, layerAt, rumble } = PocketMiner;
+  const { LAYERS, SIREN_SECONDS, centreOf, layerAt, rumble, speechPlan } = PocketMiner;
 
   const sfx = (file, volume) => Object.freeze({ src: `assets/sfx/${file}.wav`, volume });
   const SOUNDS = Object.freeze({
@@ -43,6 +43,7 @@
     let trackLayer = 0;
     let inNewLayer = 0;
     let untilHeartbeat = 0;
+    let spokenAbout = null; // the shop button the shopkeeper last talked about
 
     // Small changes in pitch keep the hundredth hit from sounding like the first.
     const varied = (spread = 0.12) => 1 - spread + Math.random() * spread * 2;
@@ -127,6 +128,21 @@
       }
     }
 
+    // The shopkeeper mumbles about whatever is chosen. He starts over when the selection
+    // moves, but not after every purchase, or holding the button would make him stutter.
+    function letShopkeeperTalk(session) {
+      const about = session.screen === "shop" ? session.selected : null;
+      if (about === spokenAbout) {
+        return;
+      }
+      spokenAbout = about;
+      if (about) {
+        audio.speak(speechPlan(PocketMiner.keeperWords(session))); // his lines live with the shop screen, which loads later
+      } else {
+        audio.hush();
+      }
+    }
+
     function chooseMusic(session, seconds) {
       const { screen, shift } = session;
       if (MUSIC[screen]) {
@@ -160,6 +176,7 @@
         if (session.screen === "shift") {
           heartbeat(session.shift, shake, seconds);
         }
+        letShopkeeperTalk(session);
         chooseMusic(session, seconds);
       },
     };

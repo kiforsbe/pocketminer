@@ -37,15 +37,54 @@ def icons():
 
 
 def shopkeeper():
-    """Mouth closed, mouth open. Only the mouth differs, so he never jitters."""
+    """Columns: mouth closed, mouth open. Rows: smiling, nose twitch, eyes open, hand up.
+
+    Every cell is the same picture with one small part changed, so he never jitters.
+    """
     closed, opened = source("shopkeeper-closed"), source("shopkeeper-open")
     mouth = (22, 28, 43, 38)
     talking = closed.copy()
     talking.paste(opened.crop(mouth), mouth[:2])
-    sheet = blank(160, 72)
-    for i, frame in enumerate((closed, talking)):
-        sheet.alpha_composite(frame, (i * 80 + (80 - frame.width) // 2, 72 - frame.height))
+    sheet = blank(160, 288)
+    for column, frame in enumerate((closed, talking)):
+        smiling = blank(80, 72)
+        smiling.alpha_composite(frame, ((80 - frame.width) // 2, 72 - frame.height))
+        for row, change in enumerate((None, twitch_nose, open_eyes, raise_hand)):
+            cell = smiling.copy()
+            if change:
+                change(cell)
+            sheet.alpha_composite(cell, (column * 80, row * 72))
     return sheet
+
+
+def move_up(cell, box, pixels):
+    """Moves a part up; what it leaves behind stays, so no hole appears."""
+    part = cell.crop(box)
+    cell.alpha_composite(part, (box[0], box[1] - pixels))
+
+
+def twitch_nose(cell):
+    move_up(cell, (45, 34, 57, 42), 1)
+
+
+def open_eyes(cell):
+    skin = cell.getpixel((29, 41))
+    for x, y, width in ((31, 34, 7), (42, 33, 4)):
+        for dy in range(6):
+            for dx in range(width):
+                if sum(cell.getpixel((x + dx, y + dy))[:3]) < 150:  # only the dark lines of the smile
+                    cell.putpixel((x + dx, y + dy), skin)
+    for x, y in ((33, 35), (43, 34)):
+        rect(cell, x, y, 3, 4, "140a12")
+        dot(cell, x + 1, y, "fff4d6")
+
+
+def raise_hand(cell):
+    """Lifts hand and sleeve; the lowest rows stay, so the arm still reaches the counter."""
+    arm = cell.crop((58, 43, 74, 72))
+    cell.paste(blank(16, 26), (58, 43))
+    cell.alpha_composite(arm.crop((0, 0, 16, 26)), (58, 40))
+    cell.paste(arm.crop((0, 23, 9, 29)), (58, 66))
 
 
 def lantern():
@@ -222,7 +261,7 @@ def title():
     The original has no even grid (its steps are 3 to 6 pixels), so an average
     would blur it. Counting colours keeps every outline hard.
     """
-    picture = Image.open(ASSETS / "title.png").convert("RGB").crop((0, 0, 1536, 1023))
+    picture = Image.open(SOURCE / "title.png").convert("RGB").crop((0, 0, 1536, 1023))
     flat = picture.quantize(96, Image.Quantize.MAXCOVERAGE, kmeans=4, dither=Image.Dither.NONE)
     numbers = np.array(flat).reshape(341, 3, 512, 3).transpose(0, 2, 1, 3).reshape(-1, 9)
     votes = (numbers[:, :, None] == numbers[:, None, :]).sum(2) * 10

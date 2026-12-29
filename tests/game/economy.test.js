@@ -86,6 +86,21 @@ test("you never pay more than you have or owe", () => {
   assert.equal(settlePayment(economy).due, false);
 });
 
+test("paying the next bill brings the belongings back, and says which", () => {
+  const economy = createEconomy();
+  const bill = () => {
+    let result;
+    for (let shift = 0; shift < PAYMENT_EVERY; shift += 1) {
+      result = settlePayment(economy);
+    }
+    return result;
+  };
+  bill(); // no money: the lamp goes
+  economy.money = 5000;
+  assert.deepEqual(bill().returned, ["lamp"]);
+  assert.deepEqual(economy.repossessed, []);
+});
+
 test("money paid ahead counts towards the bills to come", () => {
   const economy = createEconomy();
   economy.money = 100;

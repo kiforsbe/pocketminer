@@ -1,1 +1,207 @@
 "use strict";
+
+// Everything shown on top of the mine while digging: the clock, money, bag,
+// ladders, mortgage, small map, the arrow back to the lift, and hints about
+// which button to press. It only reads the session and never changes it.
+(() => {
+  const {
+    BLOCK, COLOURS, LAYERS, ORES, TITLE_STYLE, bagCount, bagSize, drawArrow, drawBar, drawHints, drawIcon, drawPlate, drawText,
+    effectOf, formatMoney, hintLines, inLift, inShaft, layerIndexAtRow, nextPayment, sirenOn, textWidth,
+  } = PocketMiner;
+
+  const EDGE = 6; // space between the display and the edge of the picture
+  const PLATE_WIDTH = 132;
+  const WIDE = 900; // from this width there is room for a larger small map
+  const LEARNING_SHIFTS = 3; // a new player gets hints for this many shifts
+
+  // m:ss, counting the second that has begun, so it never shows 0:00 too early.
+  function formatClock(seconds) {
+    const whole = Math.max(0, Math.ceil(seconds));
+    return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
+  }
+
+  // What this shift would pay if the lift came up now.
+  function haulValue(shift) {
+    const haggling = effectOf("value", shift.economy.levels.value);
+    let value = 0;
+    for (const ore of Object.keys(ORES)) {
+      value += Math.round(((shift.delivered[ore] ?? 0) + (shift.miner.bag[ore] ?? 0)) * ORES[ore].value * haggling);
+    }
+    return value;
+  }
+
+  function drawHud(context, { session, art, device, time }) {
+    const { shift } = session;
+    if (!shift) {
+      return;
+    }
+    const isDemo = session.screen === "demo";
+    const { width, height } = context.canvas;
+    drawClock(context, shift, width, time);
+    drawPurse(context, art, shift, isDemo, time);
+    drawPlace(context, shift, width, time);
+    if (needsTheLift(shift)) {
+      drawWayToLift(context, shift, session.camera, width, height, time);
+    }
+    if (isDemo) {
+      drawDemoSign(context, session, width, height, time);
+    } else {
+      const hints = hudHints(shift);
+      if (hints.length) {
+        drawHintPlate(context, hints, device, width, height);
+      }
+    }
+  }
+
+  // The siren turns the clock red, makes it beat and adds words, so nobody has
+  // to notice the colour alone.
+  function drawClock(context, shift, width, time) {
+    const last = sirenOn(shift);
+    const beat = last && time % 0.5 < 0.25 ? 1 : 0;
+    const text = formatClock(shift.timeLeft);
+    const plateWidth = textWidth("0:00", { scale: 3, bold: true }) + 24 + beat * 4 + (text.length - 4) * 18;
+    const x = Math.round((width - plateWidth) / 2);
+    drawPlate(context, x, EDGE - 2 - beat, plateWidth, 33 + beat * 2, last ? (beat ? "#e02a2a" : "#8e1420") : undefined);
+    drawText(context, text, width / 2, EDGE + 4, { scale: 3, bold: true, align: "center", color: last ? "#ffffff" : COLOURS.text });
+    if (last) {
+      const shake = beat ? 1 : -1;
+      drawText(context, "LAST CALL!", width / 2 + shake, EDGE + 38, { ...TITLE_STYLE, scale: 2, align: "center" });
+    }
+  }
+
+  // Top left: money, the bag, ladders and what this shift has earned so far. The
+  // mortgage is left to the shop, except for a bill that is due after this shift.
+  // The demonstration plays with made-up money, so there money is left out.
+  function drawPurse(context, art, shift, isDemo, time) {
+    const { economy } = shift;
+    const x = EDGE;
+    const bill = !isDemo && economy.mortgage > 0 && economy.shiftsUntilPayment <= 1 ? nextPayment(economy) : 0;
+    let y = EDGE;
+    drawPlate(context, x - 2, y - 2, PLATE_WIDTH, (isDemo ? 46 : 70) + (bill > 0 ? 13 : 0));
+    if (!isDemo) {
+      drawIcon(context, art, "coin", x + 1, y);
+      drawText(context, formatMoney(economy.money), x + 28, y + 5, { ...TITLE_STYLE, scale: 2 });
+      drawText(context, `+${formatMoney(haulValue(shift))}`, x + PLATE_WIDTH - 9, y + 53, { bold: true, align: "right", color: COLOURS.good });
+      y += 25;
+    }
+    drawBag(context, art, shift, x, y, time);
+    drawIcon(context, art, "ladders", x + 1, y + 19);
+    const none = shift.ladders <= 0;
+    drawText(context, none ? "on credit" : `×${shift.ladders}`, x + 28, y + 28, { color: none ? COLOURS.bad : COLOURS.text });
+    if (bill > 0) {
+      drawText(context, `${formatMoney(bill)} due today`, x + 5, y + 45, { color: COLOURS.bad, bold: true });
+    }
+  }
+
+  function drawBag(context, art, shift, x, y, time) {
+    const count = bagCount(shift.miner.bag);
+    const size = bagSize(shift);
+    const full = count >= size;
+    const blink = full && time % 0.6 < 0.3;
+    drawIcon(context, art, "bag", x + 1, y - 3);
+    const barWidth = PLATE_WIDTH - 40;
+    drawBar(context, x + 28, y + 2, barWidth, 14, count / size, full ? (blink ? "#ff8a3a" : COLOURS.alarm) : "#e08a22", full ? "#ffb08a" : "#ffc65a");
+    drawText(context, full ? "BAG FULL" : `${count}/${size}`, x + 28 + barWidth / 2, y + 5, { align: "center", bold: true });
+  }
+
+  // Top right: the small map, how deep he is and what that place is called.
+  function drawPlace(context, shift, width, time) {
+    const { drawMiniMap, miniMapSize } = PocketMiner; // read late: map.js is loaded after this file
+    const zoom = width >= WIDE ? 3 : 2;
+    const size = miniMapSize(zoom);
+    const x = width - EDGE - size.width + 2;
+    drawMiniMap(context, shift, x, EDGE - 2, zoom, time);
+    const { miner } = shift;
+    const depth = Math.max(0, Math.floor((miner.position.y + miner.size.height) / BLOCK));
+    const top = EDGE + size.height;
+    drawPlate(context, x, top, size.width, 25);
+    const middle = x + size.width / 2;
+    drawText(context, `${depth} m`, middle, top + 3, { align: "center", bold: true, color: COLOURS.gold });
+    drawText(context, depth === 0 ? "Fresh air" : LAYERS[layerIndexAtRow(depth)].name, middle, top + 14, { align: "center" });
+  }
+
+  // --- The way back -----------------------------------------------------------
+
+  const needsTheLift = (shift) => !inShaft(shift, shift.miner) && (sirenOn(shift) || bagCount(shift.miner.bag) >= bagSize(shift));
+
+  // Where the arrow goes: on the line from the middle of the view to the lift,
+  // just inside the picture and clear of the display in the top corners. Null
+  // while the lift itself can be seen.
+  function liftPointer(target, camera, width, height) {
+    const dx = target.x - camera.x - width / 2;
+    const dy = target.y - camera.y - height / 2;
+    if (Math.abs(dx) < width / 2 - 8 && Math.abs(dy) < height / 2 - 8) {
+      return null;
+    }
+    const length = Math.hypot(dx, dy);
+    const [roomX, roomY] = [width / 2 - 34, height / 2 - (dy < 0 ? 76 : 62)];
+    const reach = Math.min(roomX / Math.max(1, Math.abs(dx)), roomY / Math.max(1, Math.abs(dy)));
+    const x = Math.round(width / 2 + dx * reach);
+    const inCorner = x < PLATE_WIDTH + 40 || x > width - (width >= WIDE ? 190 : 140);
+    const y = Math.round(height / 2 + dy * reach);
+    return { x, y: inCorner ? Math.max(y, width >= WIDE ? 150 : 120) : y, dx: dx / length, dy: dy / length };
+  }
+
+  function drawWayToLift(context, { mine, miner, lift }, camera, width, height, time) {
+    if (!camera) {
+      return;
+    }
+    const target = { x: (mine.shaft.left + 1) * BLOCK, y: lift.floor - BLOCK };
+    const pointer = liftPointer(target, camera, width, height);
+    if (!pointer) {
+      return;
+    }
+    const metres = Math.round(Math.hypot(target.x - miner.position.x, target.y - miner.position.y) / BLOCK);
+    const push = time % 0.5 < 0.25 ? 0 : 2; // nudges towards the lift
+    drawArrow(context, pointer.x + Math.round(pointer.dx * push), pointer.y + Math.round(pointer.dy * push), pointer.dx, pointer.dy, COLOURS.gold);
+    // The writing goes on the side of the arrow where there is room for it.
+    const middle = Math.max(28, Math.min(width - 28, pointer.x));
+    drawText(context, `Lift ${metres} m`, middle, pointer.y + 14, { align: "center", bold: true });
+  }
+
+  // --- Hints ------------------------------------------------------------------
+
+  // Which hints are useful now. A new player is told one thing at a time, and
+  // each hint goes away as soon as the player has done it.
+  function hudHints(shift) {
+    const { miner, economy } = shift;
+    const carrying = bagCount(miner.bag);
+    const delivered = bagCount(shift.delivered);
+    const home = inLift(shift, miner);
+    if (home && carrying === 0 && delivered > 0) {
+      return [{ action: "use", text: "end the shift" }];
+    }
+    if (economy.shiftsWorked >= LEARNING_SHIFTS) {
+      return [];
+    }
+    if (carrying === 0 && delivered === 0) {
+      const dig = { action: "dig", text: "hold to dig" };
+      return home ? [{ action: "ride", text: "ride the lift" }, { action: "move", text: "walk out" }, dig] : [dig, { action: "jump", text: "jump" }];
+    }
+    if (carrying >= bagSize(shift)) {
+      return [{ action: "map", text: "find the lift" }];
+    }
+    if (!inShaft(shift, miner) && shift.ladders === effectOf("ladders", economy.levels.ladders)) {
+      return [{ action: "ladder", text: "put up a ladder" }];
+    }
+    return [];
+  }
+
+  function drawHintPlate(context, hints, device, width, height) {
+    const lines = hintLines(hints, device, width - 40);
+    const plateWidth = Math.max(...lines.map((line) => line.width)) + 20;
+    const plateHeight = lines.length * 18 + 6;
+    const y = height - plateHeight - EDGE;
+    drawPlate(context, Math.round((width - plateWidth) / 2), y, plateWidth, plateHeight);
+    drawHints(context, hints, device, width / 2, y + 5, width - 40);
+  }
+
+  function drawDemoSign(context, session, width, height, time) {
+    drawText(context, `Demonstration: ${session.demo.stage.name}`, width / 2, height - 22, { align: "center", bold: true });
+    if (time % 1.2 < 0.8) {
+      drawText(context, "Press any button", width / 2, height - 46, { ...TITLE_STYLE, scale: 2, align: "center" });
+    }
+  }
+
+  Object.assign(PocketMiner, { drawHud, formatClock, haulValue, hudHints, liftPointer });
+})();

@@ -1,0 +1,257 @@
+// Checks the parts of the display that can be checked without a picture: the
+// letters, the words, the map's colours and where the buttons are.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { loadGame } from "../helpers/loadGame.js";
+
+const {
+  keeperPose,
+  LAYERS, MAP_COLOURS, Mine, ORES, UPGRADES, chooseInMenu, countedMoney, createSession, formatClock, formatFullMoney, formatMoney, fullMapLayout, hasLetter, haulValue, hintLines, hudHints,
+  keeperWords, liftPointer, mapMark, menuItems, miniMapView, nextMilestone, paymentLines, placeBubble, saidLines, shopLayout, textHeight, textWidth, upgradeFacts, wrapText,
+} = loadGame();
+
+// Full screen on most screens, the smallest picture, a laptop, ultrawide, tall and large.
+const PICTURES = [[640, 360], [600, 300], [683, 384], [853, 360], [600, 700], [1100, 650]];
+const newSession = () => createSession({ storage: { getItem: () => null, setItem() {} }, seed: 5 });
+
+test("the font has every letter the game may write", () => {
+  const ascii = Array.from({ length: 95 }, (_, index) => String.fromCharCode(32 + index));
+  const missing = [...ascii, ..."€×→←↑↓•…ÅÄÖåäö"].filter((letter) => !hasLetter(letter));
+  assert.deepEqual(missing, []);
+});
+
+test("text is measured with its size and weight, without a gap at the end", () => {
+  assert.equal(textWidth(""), 0);
+  assert.equal(textWidth("A"), 5);
+  assert.equal(textWidth("AB"), 11);
+  assert.equal(textWidth("AB", { scale: 3 }), 33);
+  assert.ok(textWidth("AB", { bold: true }) > textWidth("AB"));
+  assert.equal(textHeight(2), 14);
+});
+
+test("wrapped lines fit and keep every word in order", () => {
+  const text = "The Bailiff found nothing left to take, which hurt his feelings.";
+  const lines = wrapText(text, 100);
+  assert.ok(lines.length > 1);
+  assert.ok(lines.every((line) => textWidth(line) <= 100));
+  assert.equal(lines.join(" "), text);
+  assert.deepEqual(wrapText("one\ntwo", 500), ["one", "two"]);
+  assert.deepEqual(wrapText("unbelievable", 5), ["unbelievable"]);
+});
+
+test("money is short and never rounded up", () => {
+  const cases = { 0: "0€", 950: "950€", 9999: "9999€", 12300: "12.3k€", 12399: "12.3k€", 999999: "999k€", 1150000: "1.15M€", 4560000: "4.56M€", 7e9: "7B€" };
+  for (const [euros, text] of Object.entries(cases)) {
+    assert.equal(formatMoney(Number(euros)), text);
+  }
+  assert.equal(formatFullMoney(14992), "14 992€");
+});
+
+test("the clock counts the second that has begun", () => {
+  assert.equal(formatClock(60), "1:00");
+  assert.equal(formatClock(59.2), "1:00");
+  assert.equal(formatClock(0.1), "0:01");
+  assert.equal(formatClock(-1), "0:00");
+});
+
+test("the map shows unseen rock, rock, ore, tunnels, ladders and the shaft", () => {
+  const mine = new Mine({ seed: 3 });
+  const [column, row] = [mine.shaft.left - 3, 5];
+  assert.equal(mapMark(mine, mine.shaft.left, 2), "shaft");
+  mine.setBlock(column, row, { rock: 0 });
+  assert.equal(mapMark(mine, column, row), "unseen");
+  mine.look(column, row);
+  assert.equal(mapMark(mine, column, row), "rock0");
+  mine.setBlock(column, row, { rock: 0, ore: "copper" });
+  assert.equal(mapMark(mine, column, row), "copper");
+  mine.quarters[mine.indexOf(column, row)] = 0b1100;
+  assert.equal(mapMark(mine, column, row), "open");
+  mine.addLadder(column, row);
+  assert.equal(mapMark(mine, column, row), "ladder");
+});
+
+test("every ore and every layer has its own colour on the map", () => {
+  const names = ["unseen", "open", "ladder", "shaft", ...LAYERS.map((_, index) => `rock${index}`), ...Object.keys(ORES)];
+  assert.equal(new Set(names.map((name) => MAP_COLOURS[name])).size, names.length);
+  assert.ok(names.every((name) => /^#[0-9a-f]{6}$/.test(MAP_COLOURS[name])));
+});
+
+test("the small map stays inside the mine", () => {
+  const mine = new Mine({ seed: 3 });
+  for (const [x, y] of [[0, 0], [mine.width - 20, mine.height - 40], [mine.width / 2, 900]]) {
+    const view = miniMapView({ mine, miner: { position: { x, y } } });
+    assert.ok(view.column >= 0 && view.column + view.columns <= mine.columns);
+    assert.ok(view.row + view.rows <= mine.rows);
+  }
+});
+
+test("the full map fits every picture, twice as large or more", () => {
+  const mine = new Mine({ seed: 3 });
+  for (const [width, height] of PICTURES) {
+    const map = fullMapLayout(mine, width, height, 90);
+    assert.ok(map.row <= 90 && map.row + map.rows > 90, "the miner is in view");
+    assert.ok(map.zoom >= 2, `${width}x${height}`);
+    assert.ok(map.x > 0 && map.y > 0 && map.x + map.width < width && map.y + map.height < height);
+  }
+});
+
+// Each menu in the states that change its buttons.
+const MENU_STATES = {
+  title() {}, options() {}, pause() {}, result() {}, shop() {},
+  "title with a save": (session) => { session.screen = "title"; session.hasSave = true; },
+  "new game question": (session) => { session.screen = "title"; session.confirmingNewGame = true; },
+  "shop without a mortgage": (session) => { session.screen = "shop"; session.economy.mortgage = 0; },
+  "shop with the bill paid": (session) => { session.screen = "shop"; session.economy.paidAhead = 1000; },
+  "rich shop": (session) => { session.screen = "shop"; session.economy.money = 1e9; },
+};
+
+test("buttons stay inside the picture and never overlap", () => {
+  for (const [state, prepare] of Object.entries(MENU_STATES)) {
+    for (const [width, height] of PICTURES) {
+      const session = newSession();
+      session.screen = state;
+      prepare(session);
+      const items = menuItems(session, width, height);
+      const where = `${state} at ${width}x${height}`;
+      assert.ok(items.length > 0, where);
+      items.forEach((item, index) => {
+        assert.ok([item.x, item.y, item.width, item.height].every(Number.isInteger), `${where}: ${item.id}`);
+        assert.ok(item.x >= 0 && item.y >= 0 && item.x + item.width <= width && item.y + item.height <= height, `${where}: ${item.id} sticks out`);
+        for (const other of items.slice(index + 1)) {
+          const apart = item.x + item.width <= other.x || other.x + other.width <= item.x || item.y + item.height <= other.y || other.y + other.height <= item.y;
+          assert.ok(apart, `${where}: ${item.id} lies on ${other.id}`);
+        }
+      });
+    }
+  }
+});
+
+test("labels and upgrade texts fit on their buttons and cards", () => {
+  for (const [width, height] of PICTURES) {
+    const session = newSession();
+    session.screen = "shop";
+    for (const item of menuItems(session, width, height).filter((each) => each.label)) {
+      const scale = item.important && item.height >= 28 ? 2 : 1;
+      assert.ok(textWidth(item.label, { bold: true, scale }) <= item.width - 8, item.label);
+    }
+    const { cardWidth, ledger, left } = shopLayout(width, height);
+    const bubbleRoom = ledger.x - left - 170; // beside the shopkeeper
+    for (const [id, { label, maxLevel = 60 }] of Object.entries(UPGRADES)) {
+      assert.ok(textWidth(label, { bold: true }) <= cardWidth - 6, label);
+      for (let level = 0; level <= maxLevel; level += 1) {
+        const facts = upgradeFacts({ selected: `buy:${id}`, economy: { levels: { [id]: level } } });
+        assert.equal(facts.length, level === UPGRADES[id].maxLevel ? 1 : 2);
+        assert.ok(facts.every((fact) => textWidth(fact, { bold: true }) <= bubbleRoom), `${facts} at ${width}`);
+      }
+    }
+  }
+});
+
+test("milestones are found in the numbers, and only real ones", () => {
+  assert.equal(nextMilestone("power", 0), 10);
+  assert.equal(nextMilestone("power", 10), 25);
+  assert.equal(nextMilestone("bag", 26), 50);
+  assert.equal(nextMilestone("power", 50), null);
+  for (const id of ["speed", "boots", "ladders", "jump", "gloves", "time", "lift"]) {
+    assert.equal(nextMilestone(id, 0), null, id);
+  }
+});
+
+test("the shopkeeper says how much is missing", () => {
+  const session = newSession();
+  session.selected = "buy:power";
+  session.economy.money = 3;
+  assert.match(keeperWords(session), /You are 5€ short/);
+  session.economy.money = 300;
+  assert.equal(keeperWords(session), UPGRADES.power.joke);
+  session.economy.levels.gloves = 1;
+  session.selected = "buy:gloves";
+  assert.match(keeperWords(session), /all/);
+});
+
+test("the shopkeeper's words appear letter by letter over his lines", () => {
+  const words = "Deeper pockets, literally.\nYou are 1€ short.";
+  const lines = wrapText(words, 90);
+  assert.ok(lines.length > 2);
+  assert.deepEqual(saidLines(lines, 0), lines.map(() => ""));
+  assert.equal(saidLines(lines, 3).join(""), "Dee");
+  for (let letters = 0; letters <= words.length; letters += 1) {
+    const said = saidLines(lines, letters).join("");
+    assert.ok(words.replace(/\s/g, "").startsWith(said.replace(/\s/g, "")));
+  }
+  assert.deepEqual(saidLines(lines, words.length), lines);
+});
+
+test("the pay slip counts up line by line to the exact total", () => {
+  const lines = [{ money: 41 }, { money: 44 }];
+  assert.equal(countedMoney(lines, 0), 0);
+  assert.equal(countedMoney(lines, 0.35), 41);
+  assert.equal(countedMoney(lines, 60), 85);
+});
+
+test("the pay slip tells what the Bailiff took and brought back", () => {
+  const { economy } = newSession();
+  const words = (payment) => paymentLines(payment, economy).map((line) => line.text).join(" ");
+  assert.match(words({ due: true, missed: true, amount: 40, taken: "lamp" }), /40€.*took your lamp/);
+  assert.match(words({ due: true, missed: true, amount: 40, taken: null }), /nothing left/);
+  assert.match(words({ due: true, missed: false, paid: 40, returned: ["lamp", "trousers"] }), /-40€.*lamp and trousers back/);
+  assert.match(words({ due: false }), /in 5 shifts/);
+});
+
+test("hints teach digging, then ladders, then how to end the shift", () => {
+  const session = newSession();
+  chooseInMenu(session, "play");
+  const { shift } = session;
+  const actions = () => hudHints(shift).map((hint) => hint.action);
+  assert.ok(actions().includes("dig") && actions().includes("ride"));
+  shift.delivered = { coal: 3 };
+  assert.deepEqual(actions(), ["use"]);
+  shift.miner.position.x -= 200;
+  shift.miner.bag = { coal: 2 };
+  assert.deepEqual(actions(), ["ladder"]);
+  assert.equal(haulValue(shift), 5);
+  shift.economy.shiftsWorked = 3;
+  assert.deepEqual(actions(), []);
+});
+
+test("hints are divided over lines that fit", () => {
+  const hints = ["move", "jump", "dig", "ladder", "use"].map((action) => ({ action, text: action }));
+  for (const device of ["gamepad", "keyboard"]) {
+    const lines = hintLines(hints, device, 200);
+    assert.ok(lines.length > 1 && lines.every((line) => line.width <= 200));
+    assert.equal(lines.flatMap((line) => line.hints).length, hints.length);
+  }
+});
+
+test("the arrow to the lift shows only when the lift is out of sight, and points at it", () => {
+  const camera = { x: 1000, y: 1000 }; // the view is 640x360
+  assert.equal(liftPointer({ x: 1400, y: 1200 }, camera, 640, 360), null);
+  const pointer = liftPointer({ x: 100, y: 1180 }, camera, 640, 360);
+  assert.ok(pointer.dx < -0.99 && pointer.x > 0 && pointer.x < 100);
+  for (const [x, y] of [[1320, 0], [9000, 9000], [0, 0], [1320, 9000]]) {
+    const spot = liftPointer({ x, y }, camera, 640, 360);
+    assert.ok(spot.x > 0 && spot.x < 640 && spot.y > 70 && spot.y < 330, `${x},${y}`);
+  }
+});
+
+test("speech bubbles stay inside the picture", () => {
+  const picture = { width: 600, height: 300 };
+  for (const [x, y] of [[0, 0], [599, 5], [300, 150], [599, 299]]) {
+    const bubble = placeBubble("The siren will be on your invoice, and so will the invoice.", x, y, picture);
+    assert.ok(bubble.lines.length > 1);
+    assert.ok(bubble.x >= 0 && bubble.y >= 0 && bubble.x + bubble.width <= 600 && bubble.y + bubble.height <= 300);
+  }
+});
+
+test("the shopkeeper breathes, looks up, twitches and cheers after a sale", () => {
+  const rows = new Set();
+  const breaths = new Set();
+  for (let time = 0; time < 60; time += 1 / 60) {
+    const { row, breath } = keeperPose(time, Infinity);
+    rows.add(row);
+    breaths.add(breath);
+  }
+  assert.deepEqual([...rows].sort(), [0, 1, 2]);
+  assert.equal(breaths.size, 2);
+  assert.equal(keeperPose(3, 0.1).row, 3);
+});

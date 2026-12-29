@@ -15,7 +15,7 @@ from pixels import ASSETS
 EXPECTED = {
     "miner-walk": (96, 80, 32, 40), "miner-dig-side": (256, 64, 64, 64), "miner-dig-up": (256, 64, 64, 64),
     "miner-dig-down": (256, 64, 64, 64), "miner-climb": (128, 40, 32, 40), "miner-jump": (64, 40, 32, 40),
-    "bailiff": (40, 56), "grub": (192, 32), "shopkeeper": (160, 72, 80, 72), "nuggets": (96, 48), "icons": (264, 24),
+    "bailiff": (40, 56), "grub": (192, 32), "shopkeeper": (160, 288, 80, 72), "nuggets": (96, 48), "icons": (264, 24),
     "rock": (128, 512), "wall": (128, 512), "ore": (128, 128), "cracks": (48, 16), "ladder": (32, 32),
     "shaft": (64, 64), "lift": (64, 64), "headframe": (128, 112), "grass": (64, 16), "mountains": (256, 80),
     "cloud": (80, 32), "title-pixel": (512, 341), "panel": (48, 48), "counter": (64, 32), "lantern": (16, 32),

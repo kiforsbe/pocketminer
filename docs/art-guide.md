@@ -11,7 +11,6 @@ How the pictures in Pocket Miner are made, and how to add one. The list of pictu
 - Characters, props and ore have a dark outline. Rock, clouds and mountains do not.
 - Rock must stay calm, so that the miner and the ore stand out.
 - Anything that repeats must join up without a seam. Avoid single striking details in it, because they show up as a grid.
-- `assets/tiles/terrain-atlas.png` and `.af` are drawn by hand. Never overwrite them, and don't copy props from them: they have white edges.
 
 ## Sizes
 
@@ -26,7 +25,7 @@ Sizes are in pixels. Cells are read left to right, then top to bottom.
 | `sprites/miner-*-bare` | same | The same frames without trousers |
 | `sprites/bailiff` | 40x56 | One picture |
 | `sprites/grub` | 192x32 | 4x1 of 48x32 |
-| `sprites/shopkeeper` | 160x72 | 2x1 of 80x72: mouth closed, mouth open |
+| `sprites/shopkeeper` | 160x288 | 2x4 of 80x72: mouth closed, mouth open; rows smiling, nose twitch, eyes open, hand up |
 | `sprites/nuggets` | 96x48 | 8 ores across, 4 looks down, 12x12 each |
 | `sprites/icons` | 264x24 | 11x1 of 24x24: pick, coffee, bag, haggling, boots, ladder, goat, gloves, clock, lift, coin |
 | `tiles/rock`, `tiles/wall` | 128x512 | Four seamless 128x128 textures: topsoil, shale, basalt, abyss |
@@ -40,7 +39,7 @@ Sizes are in pixels. Cells are read left to right, then top to bottom.
 | `tiles/tree`, `pine`, `bush`, `hut` | 52x60, 35x62, 35x18, 83x63 | No empty margin, they stand on their last row |
 | `tiles/mountains` | 256x80 | Repeats sideways |
 | `tiles/cloud` | 80x32 | |
-| `title-pixel` | 512x341 | Made from `title.png` |
+| `title-pixel` | 512x341 | Made from `tools/art/source/title.png` |
 | `ui/panel` | 48x48 | Nine pieces of 16x16; the middle pieces repeat |
 | `ui/counter` | 64x32 | Repeats sideways |
 | `ui/lantern` | 16x32 | Hangs from row 0 |

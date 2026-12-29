@@ -1,6 +1,6 @@
 # Pocket Miner
 
-![Pocket Miner](assets/title.png)
+![Pocket Miner](assets/title-pixel.png)
 
 You bought a mine. The bank would like its money back.
 

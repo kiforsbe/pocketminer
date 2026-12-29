@@ -113,7 +113,7 @@
 
   // Runs once after every shift. Missing a payment never ends the game: the
   // Bailiff takes a belonging instead, and brings it back once you catch up.
-  // Returns { due: false }, { due, missed: false, paid } or { due, missed: true,
+  // Returns { due: false }, { due, missed: false, paid, returned } or { due, missed: true,
   // amount, taken }; `taken` is null when there is nothing left to take.
   function settlePayment(economy) {
     if (economy.mortgage <= 0) {
@@ -128,9 +128,10 @@
     const stillAhead = Math.max(0, economy.paidAhead - regularPayment(economy));
     economy.paymentsAsked += 1;
     if (economy.money >= amount) {
+      const returned = [...economy.repossessed]; // paying the bill brings these back
       const paid = payMortgage(economy, amount);
       economy.paidAhead = stillAhead; // this was the bill itself, nothing extra
-      return { due: true, missed: false, paid };
+      return { due: true, missed: false, paid, returned };
     }
     economy.paidAhead = stillAhead;
     economy.arrears = amount; // already includes the old arrears, see nextPayment
