@@ -4,7 +4,7 @@
 // enter another one, and the question before a game is replaced. Where the buttons are is
 // decided in src/game/menus.js, what a password means in src/game/password.js.
 (() => {
-  const { COLOURS, PASSWORD_LENGTH, REGIONS, TITLE_STYLE, box, drawButton, drawHints, drawPaper, drawText, formatMoney, inGroups } = PocketMiner;
+  const { COLOURS, PASSWORD_LENGTH, REGIONS, TITLE_STYLE, box, drawButton, drawHints, drawPaper, drawText, formatMoney, inGroups, passwordPaper } = PocketMiner;
 
   const CELL = Object.freeze({ width: 24, height: 32, gap: 3, between: 14, top: 74 }); // one letter; `between` groups of four
 
@@ -27,14 +27,17 @@
     const { device, session, width, height, items } = view;
     const { own, visiting } = session.password;
     drawRoom(context, view, "Password");
-    const paper = { x: width / 2 - 270, y: 76, width: 540, height: items[0].y - 76 - 26 };
+    const paper = passwordPaper(items, width);
     drawPaper(context, paper);
     const line = (text, y, style = {}) => drawText(context, text, width / 2, paper.y + y, { ...onPaper, ...style });
     if (own) {
       line("Your game in sixteen letters", 16, { bold: true });
-      line(inGroups(own), Math.round(paper.height / 2) - 22, { bold: true, scale: 3 });
-      line("It remembers what you own and owe, more or less.", paper.height - 52);
-      line("It does not remember your holes. Nobody could.", paper.height - 34);
+      line(inGroups(own), Math.round(paper.height / 2) - 28, { bold: true, scale: 3 });
+      if (device === "keyboard") {
+        line("Click it or press Ctrl+C to copy it", Math.round(paper.height / 2) + 14, { color: COLOURS.woodDark });
+      }
+      line("It remembers what you own and owe, more or less.", paper.height - 42);
+      line("It does not remember your holes. Nobody could.", paper.height - 26);
     } else {
       line(visiting ? "This hole is sold. Its password went with it." : "No game, no password.", Math.round(paper.height / 2) - 24, { bold: true, scale: 1 });
       line(visiting ? "Go back to the mine you own first." : "Dig a little first, or enter one you were given.", Math.round(paper.height / 2));

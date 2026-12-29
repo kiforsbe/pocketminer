@@ -16,7 +16,7 @@
 // there is a mine to save. The mines he has left are under ALBUM_KEY, as [{ here (see
 // leaveBehind), mine }], because they are large and seldom change.
 (() => {
-  const { LAYERS, LIFT_STOPS, Mine, REGIONS, STEP, TWISTS, MOST_VOLUME, USUAL_VOLUME, volumeAt, autopilotControls, bankHaul, buyBomb, buyPerk, buySkill, buyUpgrade, canSell, createCodeListener, createDemo, createEconomy, createShift, demoSpeech, fairArrears, hearKeys, isOnTalker, leaveBehind, menuItems, mineOffers, moveInto, moveSelection, nextPayment, payMortgage, poke, PASSWORD_LENGTH, cleanPassword, readPassword, writePassword, rollCredits, settlePayment, signDeal, startCredits, takeChestPrize, updateShift, withoutPresses } = PocketMiner;
+  const { LAYERS, LIFT_STOPS, Mine, REGIONS, STEP, TWISTS, MOST_VOLUME, USUAL_VOLUME, volumeAt, autopilotControls, bankHaul, buyBomb, buyPerk, buySkill, buyUpgrade, canSell, createCodeListener, createDemo, createEconomy, createShift, demoSpeech, fairArrears, hearKeys, isOnTalker, leaveBehind, menuItems, passwordPaper, mineOffers, moveInto, moveSelection, nextPayment, payMortgage, poke, PASSWORD_LENGTH, cleanPassword, readPassword, writePassword, rollCredits, settlePayment, signDeal, startCredits, takeChestPrize, updateShift, withoutPresses } = PocketMiner;
 
   const SAVE_KEY = "pocket-miner";
   const ALBUM_KEY = "pocket-miner-mines";
@@ -214,6 +214,16 @@
   }
 
   // --- Passwords ----------------------------------------------------------------------
+
+  // Besides its button, Ctrl+C and a click on the paper copy the password.
+  function wantsCopy(session, { copy = false, mouse }) {
+    if (session.screen !== "password" || !session.password.own) {
+      return false;
+    }
+    const { picture } = session;
+    const { x, y, width, height } = passwordPaper(menuItems(session, picture.width, picture.height), picture.width);
+    return copy || Boolean(mouse?.clicked && mouse.x >= x && mouse.x < x + width && mouse.y >= y && mouse.y < y + height);
+  }
 
   // The password of the mine he owns. While he visits a sold one there is none: it would
   // give that mine back to him.
@@ -762,6 +772,8 @@
           chooseInMenu(session, BACK[session.screen](session));
         } else if (menu.page && pagesAround(session)) {
           turnPage(session, menu.page);
+        } else if (wantsCopy(session, { copy: letters.copy, mouse })) {
+          chooseInMenu(session, "copyPassword");
         } else {
           if (menu.poke || (mouse?.clicked && isOnTalker(session, mouse))) {
             poke(session);

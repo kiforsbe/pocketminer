@@ -341,7 +341,12 @@
     ].map((button, index) => ({ ...button, x: left + index * (wide + LETTER.gap), y, width: wide, height: 34 }))];
   }
 
+  // The piece of paper with his own password, above the buttons. A click on it copies.
+  function passwordPaper([first], width) {
+    return { x: Math.round(width / 2) - 270, y: 76, width: 540, height: first.y - 76 - 26 };
+  }
+
   const menuItems = (session, width, height) => MENUS[session.screen]?.(session, width, height) ?? [];
 
-  Object.assign(PocketMiner, { MOST_VOLUME, SLIDER, USUAL_VOLUME, volumeAt, estateLayout, menuItems, minesLayout, prizeCards, shopLayout });
+  Object.assign(PocketMiner, { MOST_VOLUME, SLIDER, USUAL_VOLUME, volumeAt, estateLayout, menuItems, minesLayout, passwordPaper, prizeCards, shopLayout });
 })();

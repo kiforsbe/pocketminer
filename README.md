@@ -224,7 +224,7 @@ The browser plays no sound until you have clicked or pressed a key once. Gamepad
 
 ## Passwords
 
-*Options*, then *Password*, shows your game as sixteen letters, such as `EFFG-YU8T-27MX-6AUA`. Write them down, take them to another computer, or give them to a friend. The normal save goes on as before; a password is something extra.
+*Options*, then *Password*, shows your game as sixteen letters, such as `EFFG-YU8T-27MX-6AUA`. Click them, press `Ctrl`+`C` or choose *Copy it*. Take them to another computer, write them down, or give them to a friend. The normal save goes on as before; a password is something extra.
 
 | It remembers | It does not remember |
 | --- | --- |

@@ -185,6 +185,7 @@
     let typed = []; // see typedKey
     let written = []; // see writtenKey
     let pasted = null;
+    let copy = false; // Ctrl+C
     let padBefore = []; // what typedOnPad said in the last poll
     const mouse = { x: 0, y: 0, left: false, right: false, clicked: false, moved: false };
     const repeats = { up: createMenuRepeat(), down: createMenuRepeat(), left: createMenuRepeat(), right: createMenuRepeat() };
@@ -210,6 +211,7 @@
       if (!event.altKey && !event.ctrlKey && !event.metaKey && writtenKey(event)) {
         written.push(writtenKey(event));
       }
+      copy ||= event.code === "KeyC" && (event.ctrlKey || event.metaKey);
       if (!event.repeat && !event.altKey) {
         keys.add(event.code);
         tapped.add(event.code);
@@ -302,7 +304,7 @@
           pause: pressed("pause"),
           anyPressed: pressed("any"),
           typed,
-          written, writing: [...keys].some((code) => /^(Key|Digit)/.test(code)), pasted,
+          written, writing: [...keys].some((code) => /^(Key|Digit)/.test(code)), pasted, copy,
           mouse: { x: mouse.x, y: mouse.y, down: mouse.left, clicked: mouse.clicked, moved: mouse.moved },
           usesMouse: device === "keyboard",
           gamepad,
@@ -313,6 +315,7 @@
         typed = [];
         written = [];
         pasted = null;
+        copy = false;
         previous = now;
         return result;
       },

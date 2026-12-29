@@ -110,7 +110,10 @@ test("typed letters and pasted text arrive once, and N asks for silence", () => 
   send("paste", { clipboardData: { getData: () => "ABCD" } });
   const pasting = input.poll(1 / 60);
   assert.deepEqual([pasting.written, pasting.pasted, pasting.mute], [[], "ABCD", false]);
-  assert.equal(input.poll(1 / 60).pasted, null);
+  send("keydown", { code: "KeyC", key: "c", ctrlKey: true });
+  const after = input.poll(1 / 60);
+  assert.deepEqual([after.pasted, after.copy, after.written], [null, true, []]);
+  assert.equal(input.poll(1 / 60).copy, false);
   delete globalThis.window;
 });
 

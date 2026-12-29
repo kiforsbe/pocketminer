@@ -201,6 +201,12 @@ test("his own password is shown, but not that of a mine he has sold", () => {
   endShiftWith(session, { coal: 3 });
   chooseInMenu(session, "toPassword");
   assert.equal(session.password.own, writePassword(session.economy));
+  step(session);
+  const copies = (input) => { step(session, input); return session.sounds.includes("copyPassword"); };
+  const at = (x, y) => ({ mouse: { x, y, clicked: true, down: true, moved: true } });
+  assert.ok(copies({ copy: true }), "Ctrl+C");
+  assert.ok(copies(at(session.picture.width / 2, 150)), "a click on the letters");
+  assert.ok(!copies(at(5, 5)));
   session.economy.sold = true;
   chooseInMenu(session, "toPassword");
   assert.deepEqual([session.password.own, session.password.visiting], [null, true]);
