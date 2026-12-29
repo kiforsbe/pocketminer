@@ -82,7 +82,7 @@ Sizes are in pixels. Cells are read left to right, then top to bottom.
 | `sprites/things/nuggets` | 96x48 | 8 ores across, 4 looks down, 12x12 each |
 | `sprites/shop/icons` | 288x24 | 12x1 of 24x24: pick, coffee, bag, haggling, boots, ladder, goat, gloves, clock, lift, heart, then the coin |
 | `tiles/grasslands/rock`, `tiles/grasslands/wall` | 128x512 | Four seamless 128x128 textures: topsoil, shale, basalt, abyss |
-| `tiles/ore` | 128x128 | 8 columns of 16x16, 8 ores down (see below) |
+| `tiles/ore` | 252x144 | 14 columns of 18x18, 8 ores down (see below) |
 | `tiles/cracks` | 48x16 | 3x1 of 16x16, light to heavy |
 | `tiles/ladder` | 32x32 | Repeats downwards |
 | `tiles/shaft` | 64x64 | Repeats downwards, posts are 8 wide |
@@ -129,7 +129,9 @@ Sizes are in pixels. Cells are read left to right, then top to bottom.
 | `ui/lantern` | 16x32 | Hangs from row 0 |
 | `ui/counter-big`, `ui/lantern-big` | 128x64, 32x64 | The same two, drawn larger |
 
-Ore rows are coal, copper, tin, iron, silver, gold, ruby, sapphire. Columns 0 to 3 are four full looks that can be mixed freely. Columns 4 to 7 are the rounded outer corners of a vein: top left, top right, bottom left, bottom right. A 32x32 block is made of four such 16x16 quarters.
+Ore rows are coal, copper, tin, iron, silver, gold, ruby, sapphire. Each cell holds one lump in its middle: four big ones, four middling, four small and two crumbs. The game lays them close together behind the wall and shows them where stones are missing (`openStones` and `oreLumps` in `src/render/edges.js`). It gives them 20% of the colour of the rock, all but coal, and lets the wall throw a shadow on them.
+
+`tiles/grasslands/stones` and those of the other regions hold the shape of every single stone in `rock`, and `src/render/stones.js` tells where each one is. `make-tiles.py` writes both. **They must fit `rock.png`:** whoever changes a rock texture by hand has to keep its stones where they are.
 
 ## Regions
 

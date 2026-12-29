@@ -169,9 +169,9 @@ A piece on credit costs 2 × 3^(lift level) and is added to the mortgage. When t
 
 ## Gold teeth and big skills
 
-`src/game/skills.js` and `src/game/systems/stunts.js`. Teeth are the only rare currency: one in every golden chest, 2, 3, 4 and 5 from the bosses of the four layers, and a handful for a sold mine. In every next mine a chest or boss has 5 times as many. They unlock skills and buy [perks](#perks). Money raises a skill's level afterwards: base price × 2.2^(level − 1), and in later mines by the same factor as upgrades.
+`src/game/skills.js` and `src/game/systems/stunts.js`. Teeth are the only rare currency: one in every golden chest, 2, 3, 4 and 5 from the bosses of the four layers, and a handful for a sold mine. In every next mine a chest or boss has 5 times as many. They unlock skills and buy [perks](#perks). **A skill he does not have yet costs 5 times as many teeth with every mine sold**, the same factor as for the teeth in chests and bosses. All five cost 15 in the first mine, 75 in the second and 375 in the third. A sale pays about 8, 75 and 450. With fixed prices the second sale would have paid for every skill five times over; now skills and perks compete for the same teeth in every mine. Money raises a skill's level afterwards: base price × 2.2^(level − 1), and in later mines by the same factor as upgrades.
 
-| Skill | Teeth | Base price | Levels | Effect at level L | Recharge |
+| Skill | Teeth in the first mine | Base price | Levels | Effect at level L | Recharge |
 | --- | ---: | ---: | ---: | --- | ---: |
 | Belly Flop | 1 | 40€ | 12 | digs 3 + L blocks straight down | 9 s |
 | Meteor Punch | 2 | 60€ | 12 | flies through 4 + L blocks: left, right, up or down. The direction can still change in the 0.4 s before he takes off | 10 s |
@@ -278,10 +278,10 @@ The targets, for the simulated player: 22 to 30 shifts for the first mine, at mo
 
 | Mine | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Shifts | 26.9 | 14.1 | 13.6 | 12.6 | 11.1 | 8.3 | 10.6 | 10.3 |
-| Of the first | 100% | 52% | 50% | 47% | 41% | 31% | 39% | 38% |
+| Shifts | 25.9 | 13.9 | 13.2 | 12.8 | 10.6 | 9.0 | 10.8 | 10.6 |
+| Of the first | 100% | 54% | 51% | 49% | 41% | 35% | 41% | 41% |
 
-A single mine can differ a lot: the first one took between 17 and 38 shifts. No game got stuck. Before there were hearts, monsters and traps the first mine took 24.0 shifts with the same seeds. The AI is weaker than a person, so only the ratios mean something.
+A single mine can differ a lot: the first one took between 18 and 36 shifts. No game got stuck. Before there were hearts, monsters and traps the first mine took 24.0 shifts with the same seeds. The AI is weaker than a person, so only the ratios mean something.
 
 How the first mine goes: the shale is reached in about shift 6, the basalt in about shift 18, and there is something to buy after nearly every shift until the last three to five, when everything goes to the bank.
 
@@ -408,6 +408,16 @@ The shopkeeper stands beside every page of the shop. He says what a thing does n
 After 15 seconds without a choice he, the agent and the Bailiff start to make remarks, six each, and then give up.
 
 He is ticklish (`src/game/tickle.js`). So is the Bailiff, who denies it, while the agent sends a bill. Each poke gets the next line; after 9 seconds of peace they start over. The last line comes with a show of 5.6 seconds: the Mole laughs himself off his chair (7 pokes), the agent loses his gold tooth and the Bailiff his hat (6 each). It costs and earns nothing.
+
+## Music
+
+Every layer of every region has its own list of tunes, `TUNES` in `src/game/estate.js`. It may hold any number. `src/game/playlist.js` decides when a tune gives way to the next, by how long it has been **heard**, over all shifts:
+
+- **At the start of a shift or on entering a layer** it gives way once it has been heard for 2 minutes, which is every second or third shift at first.
+- **In the middle of a long shift** it may stay for 3.5 minutes. Then it plays its loop to the end, then its outro, and the next one begins. Never while the siren sounds.
+- **Otherwise it goes on where it was left**, after the shop, a boss or another layer, instead of starting from the top every shift.
+- **What comes next** is by chance, but never the same one again, and nothing twice before all have been heard once.
+- **A layer with one tune** just goes on.
 
 ## Tuning
 

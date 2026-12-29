@@ -8,7 +8,7 @@
 (() => {
   const PRICE_GROWTH = 2.2; // steeper than ordinary upgrades: each level is felt
 
-  // teeth: price to unlock. basePrice: euros from level 1 to 2 in the first mine. recharge: seconds until it
+  // teeth: price to unlock in the first mine. basePrice: euros from level 1 to 2 in the first mine. recharge: seconds until it
   // can be used again. effect(level) starts at level 1; show turns it into words.
   // `always` marks a skill that works by itself and is never put on the button.
   const SKILLS = Object.freeze({
@@ -24,12 +24,17 @@
   const skillEffect = (economy, id) => SKILLS[id].effect(skillLevel(economy, id));
   const isSkillMaxed = (economy, id) => skillLevel(economy, id) >= SKILLS[id].maxLevel;
 
+  // Unlocking costs more with every mine he has sold, at the pace at which chests and bosses
+  // give more teeth. Otherwise one sale would pay for all skills at once. It goes by the
+  // mines sold and not by the one he is in, or he would go back to the first one to buy.
+  const teethToUnlock = ({ minesSold }, id) => PocketMiner.teethFound({ grade: minesSold }, SKILLS[id].teeth); // read late: estate.js comes after this file
+
   // What the next step costs: { teeth } to unlock, { money } for a level, or null when
   // there is nothing left to buy.
   function skillPrice(economy, id) {
     const level = skillLevel(economy, id);
     if (level === 0) {
-      return { teeth: SKILLS[id].teeth };
+      return { teeth: teethToUnlock(economy, id) };
     }
     return isSkillMaxed(economy, id) ? null : { money: Math.ceil(SKILLS[id].basePrice * PRICE_GROWTH ** (level - 1) * PocketMiner.priceScale(economy.grade)) };
   }

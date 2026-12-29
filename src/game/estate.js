@@ -7,8 +7,8 @@
 (() => {
   const { LAYERS, LIFT_STOPS, STARTING_MORTGAGE, UPGRADES, createEconomy, createRandom, fairArrears, gradeScale } = PocketMiner;
 
-  // The music of each layer from top to bottom, as names in assets/music. A layer with several
-  // tunes plays another one every shift.
+  // The music of each layer from top to bottom, as names in assets/music. A layer may have
+  // any number of them; playlist.js decides when it is time for another one.
   const TUNES = Object.freeze({
     grassland: [["Topsoil_Vein"], ["Shale_Shelf"], ["Basalt_Forge"], ["Abyssal_Crown"]],
     desert: [["Sand_Mostly"], ["Sandwich_Stone"], ["Mummys_Cellar"], ["The_Hot_Bit"]],
@@ -222,13 +222,7 @@
     return { price, teeth };
   }
 
-  // The tune of a layer in this shift. They take turns, so none comes twice in a row.
-  function tuneFor(economy, layer) {
-    const tunes = regionOf(economy).tunes[layer];
-    return tunes[economy.shiftsWorked % tunes.length];
-  }
-
   Object.assign(PocketMiner, {
-    PERKS, MINE_NAMES, REGIONS, TWISTS, buyPerk, canSell, leaveBehind, moveInto, perkEffect, perkPriceOf, teethFor, teethFound, isPerkMaxed, mineOffers, mortgageFor, regionOf, salePrice, signDeal, tuneFor, twistOf,
+    PERKS, MINE_NAMES, REGIONS, TWISTS, buyPerk, canSell, leaveBehind, moveInto, perkEffect, perkPriceOf, teethFor, teethFound, isPerkMaxed, mineOffers, mortgageFor, regionOf, salePrice, signDeal, twistOf,
   });
 })();

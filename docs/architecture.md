@@ -25,7 +25,7 @@ Each part may use what is to its left. There is one exception: `game/session.js`
 | `src/render/` | Draws the current state | Change the rules' data |
 | `src/main.js` | Connects it all to the browser | Contain rules |
 
-`game/feedback.js` is the link to the ears and hands: it turns events into sound, music and rumble. `engine/audio.js` plays sound effects with plain `<audio>` elements. `engine/music.js` plays the tunes with Web Audio, because only that can loop without a gap and let one tune flow into the next: intro, loop, and an outro when he digs into another layer. That happens only once he is 5 blocks inside it and has stayed for 3 seconds, in both directions, so working along a border changes nothing. Web Audio needs the bytes of a file, which a page opened from disk may not read. So `tools/audio/pack-music.mjs` packs every tune into a script (`assets/music`), and scripts may be loaded.
+`game/feedback.js` is the link to the ears and hands: it turns events into sound, music and rumble. `engine/audio.js` plays sound effects with plain `<audio>` elements. `engine/music.js` plays the tunes with Web Audio, because only that can loop without a gap and let one tune flow into the next: intro, loop, and an outro when he digs into another layer. That happens only once he is 5 blocks inside it and has stayed for 3 seconds, in both directions, so working along a border changes nothing. Which tune a layer plays is up to `game/playlist.js`, see [game-design.md](game-design.md#music). Web Audio needs the bytes of a file, which a page opened from disk may not read. So `tools/audio/pack-music.mjs` packs every tune into a script (`assets/music`), and scripts may be loaded.
 
 ## The loop
 
@@ -218,7 +218,7 @@ The price is that order matters: a script can only use what was loaded before it
 3. `game/systems/`: collision first, as it holds `STEP` and the helpers for bodies
 4. `game/shift.js`
 5. `ai/`
-6. `game/credits.js`, `game/cheats.js`, `game/menus.js`, `game/session.js`, `game/feedback.js`
+6. `game/credits.js`, `game/cheats.js`, `game/menus.js`, `game/session.js`, `game/playlist.js`, `game/feedback.js`
 7. `render/`: art, then `ui/`, then the parts of the world, then `world.js`
 8. `main.js`
 
@@ -228,6 +228,7 @@ The price is that order matters: a script can only use what was loaded before it
 | --- | --- |
 | `art.js` | Nothing; loads the pictures and lists them |
 | `edges.js` | The shapes of rock edges and borders, as plain calculation without drawing |
+| `stones.js` | Nothing; where every stone of every rock texture lies. Made by `tools/art/make-tiles.py` |
 | `terrain.js` | Rock, ore, ladders and cracks, kept in painted chunks |
 | `light.js` | Darkness and lamps |
 | `surface.js` | Sky, trees, grass, the tower over the shaft |
@@ -265,9 +266,10 @@ The tests play the game: they build a small mine, hold some buttons for some sec
 
 ## How rock is drawn
 
-A mine block is 32 × 32 pixels and breaks into four quarters of 16 × 16. Two rules in `src/render/edges.js` make that look natural:
+A mine block is 32 × 32 pixels and breaks into four quarters of 16 × 16. Three rules in `src/render/edges.js` make that look natural:
 
-- **Rock against air.** This is the idea of a "blob 47" tile set, worked out per quarter. Each quarter looks at its own neighbours and gets an edge, a rounded outer corner or a filled inner corner. Four quarters together give all 47 blob tiles, plus every half-broken block, which a set of whole tiles cannot show. Ore veins use the same rule for their rounded ends (`oreLook`).
+- **Rock against air.** This is the idea of a "blob 47" tile set, worked out per quarter. Each quarter looks at its own neighbours and gets an edge, a rounded outer corner or a filled inner corner. Four quarters together give all 47 blob tiles, plus every half-broken block, which a set of whole tiles cannot show.
 - **Rock against other rock.** The border is not stored in tiles at all. `layerCoverage` blends the four nearest block centres and adds a little noise, so steps of whole blocks become an uneven slope. Any two rock types fit together without extra art.
+- **Ore behind rock.** Inside a vein stones are missing from the wall (`openStones`), most in its middle and fewer towards its border, and the ore shows behind them. The shapes come from `stones.png` and `stones.js`, one for every stone of every texture. This is painted into the undug rock once, so digging cuts through it like through stone.
 
 Only the picture is rounded. Collisions still use the square quarters, and floors are kept almost flat so nobody seems to float.

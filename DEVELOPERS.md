@@ -119,7 +119,7 @@ Never rename the key of an upgrade: it is stored in saves.
 
 1. Put `Name-intro.mp3`, `Name-loop.mp3` and `Name-outro.mp3` into `tools/audio/loops`. The loop must fit to itself.
 2. Add the name to `TUNES` in `tools/audio/pack-music.mjs` and run it.
-3. Use the name in `MUSIC` in `src/game/feedback.js` for a screen, or in `tunes` of a region in `src/game/estate.js` for a layer. A layer with several tunes plays another one every shift.
+3. Use the name in `MUSIC` in `src/game/feedback.js` for a screen, or in `tunes` of a region in `src/game/estate.js` for a layer. A layer may have any number; [when they change](docs/game-design.md#music) is decided in `src/game/playlist.js`.
 
 ### Add a perk
 

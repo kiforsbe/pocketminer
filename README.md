@@ -79,6 +79,8 @@ You are not alone down there. Mushrooms glow, water drips, bats sleep in rows an
 
 ### Watch your step
 
+![Things to pick up, traps and monsters in one tunnel](docs/screenshots/dangers.png)
+
 You have three hearts, and the shop sells more. Some things down there would like one: a flower that spits, a chest that is not a chest, a ghost that only moves when you look away. Slugs drop onto your head, and rats go for your bag. Every one of them warns you first.
 
 People have left things behind as well. Rotten boards lie over old shafts, loose stones hold up the ceiling, some mushrooms are full of spores, and somebody set bear traps. Look at the floor, and jump.
@@ -119,13 +121,35 @@ You get a number of free ladder pieces every shift. When they are gone, the bank
 
 ## Selling the mine
 
-Paid it all? The Bailiff has to stamp the papers, and he hates it. From then on a sign stands at the entrance, and the shop has a new button: *Sell the mine*. There is no hurry. The more you have dug up and the deeper you have been, the more the mine is worth.
+Paying off the mortgage is how you win a mine, and selling it is how you get a better one.
 
-The estate agent is a weasel. He offers three mines in the grasslands, the desert, the frozen peaks or the fungal jungle. Every region has its own rock, plants, animals and sights: look for the mammoth, the pharaoh and the golden miner. Each mine also has something odd about it, such as three times the grubs or a Bailiff who runs. He tells you his way, and below it stands what it really means.
+**1. Pay it off.** The bills alone take for ever. When you have saved enough, choose *Pay all I have* in the shop. Whatever is left over stays yours.
+
+![The shop, with the button Pay all I have](docs/screenshots/sell-1-pay.png)
+
+**2. Get the stamp.** The Bailiff has to stamp the papers, and he hates it. Go straight to the agent, or keep digging. There is no hurry: the more you dig up and the deeper you go, the more the mine is worth. From now on a sign stands at the entrance, and the shop has a green button, *Sell the mine*, where the bills used to be.
+
+![The Bailiff stamps the mortgage as paid](docs/screenshots/sell-2-paid.png)
+
+**3. Pick a new mine.** The estate agent is a weasel. At the top he shows what he gives you for yours, in gold teeth. Below are three mines in the grasslands, the desert, the frozen peaks or the fungal jungle. Every region has its own rock, plants, animals, music and sights: look for the mammoth, the pharaoh and the golden miner. Each mine also has something odd about it, such as three times the grubs or a Bailiff who runs. He tells you his way, and below it stands what it really means. The offers stay the same until you sell, so waiting for better ones does not help.
+
+![The estate agent with three mines to choose from](docs/screenshots/sell-3-offers.png)
+
+**4. Read before you sign.** The contract lists what stays here and what you keep. *Let me think* takes you back, and nothing has happened.
+
+![The contract, with what stays and what you keep](docs/screenshots/sell-4-contract.png)
+
+**5. Spend your teeth.** The agent pays in **gold teeth**. Do not ask whose. They buy perks, which stay with you in every mine. Two of them, the luggage and the heirloom, only help before the first shift in a new mine, so look here before you go down.
+
+![The six perks and their prices in gold teeth](docs/screenshots/sell-5-perks.png)
+
+### What changes in a new mine
+
+A new mine starts over: the money, the upgrades, the bombs, the relics and the higher levels of your skills stay behind in the old one. The new mortgage is fifty times as big. But so is the price of ore, and your perks and teeth come along, so it goes faster than the first time.
 
 *Mines* on the title screen shows every region, and the agent lets you look at the next three mines before you can afford one. The mines you have sold are there too. The new owner is never in, so go back and dig whenever you like: everything is as you left it. What you earn there stays there, and you cannot sell a mine twice.
 
-A new mine starts over: the money, the upgrades, the bombs, the relics and the higher levels of your skills stay behind in the old one. But its ore is worth fifty times as much. And the agent pays in **gold teeth**. Do not ask whose. Teeth buy perks, which stay with you in every mine:
+### Perks
 
 | Perk | What it does |
 | --- | --- |
@@ -158,7 +182,7 @@ Levels 10, 25 and 50 double the effect of pick power, bag size and haggling. Hol
 
 ## Big skills
 
-Gold teeth buy the really good stuff, on the page *Skills* in the shop. After that, money makes each one stronger.
+Gold teeth buy the really good stuff, on the page *Skills* in the shop. After that, money makes each one stronger. A skill you have stays yours in every mine. One you do not have yet costs five times as many teeth in each next mine, so buy what you can before you sell.
 
 | Skill | What it does |
 | --- | --- |

@@ -8,7 +8,7 @@ import { loadGame } from "../helpers/loadGame.js";
 
 const {
   PERKS, LAYERS, LIFT_STOPS, Mine, ORES, REGIONS, STARTING_MORTGAGE, TWISTS, UPGRADES, bankHaul, buyPerk, buyUpgrade, canSell, chargeLadder, createEconomy, perkEffect, perkPriceOf, teethFor,
-  digPower, isPerkMaxed, mineOffers, nextPayment, oreValue, payMortgage, priceOf, salePrice, priceScale, skillPrice, teethFound, createShift, settlePayment, signDeal, upgradePrice,
+  digPower, isPerkMaxed, mineOffers, nextPayment, oreValue, payMortgage, priceOf, salePrice, priceScale, skillPrice, teethFound, createShift, settlePayment, signDeal, upgradePrice, buySkill, leaveBehind, moveInto
 } = loadGame();
 
 // An economy that has paid for its mine and may sell it.
@@ -348,4 +348,17 @@ test("money stays a number you can count with in the eighth mine and beyond", ()
     }
     assert.ok(LIFT_STOPS[economy.levels.lift]);
   }
+});
+
+test("a skill he does not have costs more after every sale, also in his first mine, and one he has stays his", () => {
+  const economy = readyToSell();
+  economy.teeth = 1;
+  assert.equal(buySkill(economy, "flop"), true);
+  assert.deepEqual(skillPrice(economy, "drill"), { teeth: 6 });
+  const first = leaveBehind(economy);
+  signDeal(economy, mineOffers(economy, 5)[0]);
+  assert.deepEqual(skillPrice(economy, "drill"), { teeth: 30 });
+  assert.ok(skillPrice(economy, "flop").money > 0);
+  moveInto(economy, first);
+  assert.deepEqual(skillPrice(economy, "drill"), { teeth: 30 });
 });
