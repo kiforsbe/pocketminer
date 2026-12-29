@@ -27,4 +27,11 @@ uv tool install pymusiclooper --python 3.12
 
 **Why RAM needed care.** ACE-Step loads its models into RAM first, some of them twice as large as needed, and moves them to the card afterwards. `straight_to_the_card` in `music.py` makes them go there at once. Never run two renders at the same time: together they do not fit.
 
+**The tinny sound.** The owner finds everything from this model tinny. Checked on 29 December 2026, one tune and one seed each time:
+
+- Models and settings are those of the makers' demo: turbo with 8 steps and shift 3, planner 1.7B, the official VAE.
+- Loading straight to the card changes nothing: all weights and buffers are equal to a normal load.
+- Sound in full precision was "maybe 1% better" and is now the default. Without the correction step, with shift 1, without the planner or with 16 steps it was worse.
+- What is left is the model itself. For a 16 GB card the makers recommend `acestep-v15-sft` or `acestep-v15-xl-turbo` instead. In the listening test in `docs/plan.md` ACE-Step 1.5 had the lower instrumental score of the two local models tested (2.42, Stable Audio 3 Medium 3.02).
+
 **The larger model.** `acestep-v15-xl-turbo` is said to sound better, but it is a download of 20 GB and takes about 10 GB of the card. It would only fit if the planner left the card first, which `music.py` does not do yet.

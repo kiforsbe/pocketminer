@@ -2,6 +2,36 @@
 
 > A copy of the shared plan, exported on 29 December 2026. The original, with pictures and diagrams, is at <https://claude.ai/artifact/Fezy5kbbmDhXzyjq46eJ5u> (private to the owner). It describes where the game is going; for what is built today, see [architecture.md](architecture.md) and [game-design.md](game-design.md).
 
+## Where the game stands
+
+Most of phases 1 to 7 can be played, from the first shift to selling the mine and moving to another region. The rest of this page is the original plan. Where the two differ, this section is right.
+
+**Built**
+
+- **The shift:** lift, bag, siren, Bailiff, quarters, ladders, mini-map, map and the self-playing demo.
+- **Things to find:** ore in veins and clusters, wooden and golden chests, 14 relics, and 7 fusions of two relics each.
+- **Power:** ten upgrades, five big skills and five bombs. Dolly is one of them and goes where she likes.
+- **Creatures:** ore grubs, a family of four giant grubs, and small animals that only live there.
+- **Selling the mine:** the Bailiff has to stamp the papers, a weasel offers three mines with odd twists, and six perks last for ever.
+- **Four regions:** grasslands, desert, frozen peaks and fungal jungle. Each has its own rock, plants, ruins, animals, pools, falls and three large landmarks.
+- **The shop:** the Mole stands beside every page and explains what he sells. He is ticklish.
+
+**Changed from the plan**
+
+- **Gold teeth replace deeds.** There is one rare currency. Bosses, golden chests and the estate agent pay in it, and it buys skills and perks.
+- **The first mortgage is 500,000€**, not 15,000€. Chests and relics made the ground much richer, and the simulated player was done after 6 shifts. Now it takes about 24.
+- **Upgrade prices grow by 35 to 40% a level**, not 15%, for the same reason.
+- **There is no helmet health.** Hits cost ore or time, never the shift.
+- **The regions differ in looks and twists only.** Pouring sand, slippery ice and bouncing mushrooms are not built yet.
+
+**Still to do**
+
+- Crews that earn while you are away.
+- A rule of its own for each region.
+- The ending at the bank, achievements and collections.
+- New music. The first tracks made with ACE-Step 1.5 were rejected: they sound tinny.
+- Playtests by people. The pace has only been measured with a simulated player.
+
 ## Verdict: a solid base, but not fun yet
 
 Pocket Miner has a good premise, tidy controls and real charm in places, but almost nothing happens during a shift. You dig, a number goes up, and the clock stops. The fix is to make it a proper incremental game, where every shift makes the next one bigger, and to give each shift danger, discovery and a trip home.

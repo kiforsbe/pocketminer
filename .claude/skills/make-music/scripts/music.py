@@ -93,6 +93,7 @@ def load_models():
     message, good = dit.initialize_service(project_root=str(ACE), config_path="acestep-v15-turbo", device="cuda", offload_to_cpu=False, offload_dit_to_cpu=False)
     if not good:
         sys.exit(message)
+    dit.vae.to(torch.float32)  # writes the sound in full precision; costs little and sounds a trace better
     message, good = planner.initialize(checkpoint_dir=str(ACE / "checkpoints"), lm_model_path="acestep-5Hz-lm-1.7B", backend="pt", device="cuda", offload_to_cpu=False)
     if not good:
         sys.exit(message)

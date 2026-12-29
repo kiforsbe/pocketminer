@@ -62,7 +62,7 @@ Comic, warm, a little shabby, and nostalgic like the 16-bit days, but played by 
 | Tune | What was asked | What came |
 | --- | --- | --- |
 | Gary_Stomp | A list of keywords: villain march, stomping tuba, frantic xylophone, clown horns, silly but menacing, 132 bpm | Three takes, all thrown out by the user. Too much at once, and not written as prose |
-| Round_2 | Three directions as prose: bluegrass, 16-bit rock, sneaking clarinet | Waiting for the votes |
+| Round_2 | Three directions as prose: bluegrass, 16-bit rock, sneaking clarinet | All thrown out by the user: "tinny", "the audio is messed up" |
 
 ## Sources
 
