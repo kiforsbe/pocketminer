@@ -1,5 +1,5 @@
-# Result: none; model for mouse and worm in assets/sprites/critters.png
-# Image 1: assets/sprites/icons.png on magenta, enlarged 10 times
+# Result: none; model for mouse and worm in assets/tiles/grasslands/critters.png
+# Image 1: assets/sprites/shop/icons.png on magenta, enlarged 10 times
 # Model: gpt-6.3-astra
 # Afterwards: make-life.py critters
 # Outcome: As critters-1.

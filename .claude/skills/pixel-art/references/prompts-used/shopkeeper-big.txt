@@ -1,4 +1,4 @@
-# Result: assets/sprites/shopkeeper-big.png (source/shop-keeper.png)
+# Result: assets/sprites/people/shopkeeper-big.png (source/shop-keeper.png)
 # Image 1: one small shopkeeper cell on magenta, enlarged 14 times
 # Image 2: the stall from title-pixel, enlarged 6 times
 # Model: gpt-6.3-astra

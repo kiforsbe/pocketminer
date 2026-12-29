@@ -1,4 +1,4 @@
-# Result: assets/sprites/grub.png
+# Result: assets/sprites/creatures/grub.png
 # Image 1: tools/art/pixel-reference.png
 # Model: gpt-6.3-astra
 # Afterwards: import-sheet.mjs, 4x1 cells of 48x32

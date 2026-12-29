@@ -1,4 +1,4 @@
-# Result: assets/tiles/ruins.png 5 (source/skeleton.png)
+# Result: assets/tiles/grasslands/ruins.png 5 (source/skeleton.png)
 # Image 1: the standing miner of miner-walk.png three times, enlarged 16 times
 # Image 2: the skeleton of ruins-2.txt, reduced
 # Model: gpt-6.3-astra

@@ -1,4 +1,4 @@
-# Result: assets/sprites/icons.png, the lamp in ui/lantern.png (source/icon-*.png)
+# Result: assets/sprites/shop/icons.png, the lamp in ui/lantern.png (source/icon-*.png)
 # Image 1: tools/art/pixel-reference.png
 # Model: gpt-6.3-astra
 # Afterwards: snap-figures.py, then icons() in make-props.py

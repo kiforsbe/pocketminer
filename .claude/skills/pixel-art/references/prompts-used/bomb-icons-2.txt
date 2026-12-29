@@ -1,4 +1,4 @@
-# Result: the design of assets/sprites/dolly.png and dolly-big.png (source/dolly.png)
+# Result: the design of assets/sprites/creatures/dolly.png and dolly-big.png (source/dolly.png)
 # Image 1: relic icons canary to cat, enlarged 14 times
 # Image 2: the picture made with bombs-big-2
 # Model: gpt-6.3-astra

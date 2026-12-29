@@ -413,11 +413,11 @@ def painting(name):
 
 
 if __name__ == "__main__":
-    save(icons(), "sprites/icons.png")
-    save(shopkeeper(), "sprites/shopkeeper.png")
-    save(agent(), "sprites/agent.png")
-    save(bailiff_stamp(), "sprites/bailiff-stamp.png")
-    save(deed_icons(), "sprites/perk-icons.png")
+    save(icons(), "sprites/shop/icons.png")
+    save(shopkeeper(), "sprites/people/shopkeeper-small.png")
+    save(agent(), "sprites/people/agent-small.png")
+    save(bailiff_stamp(), "sprites/people/bailiff-stamp-small.png")
+    save(deed_icons(), "sprites/shop/perk-icons.png")
     save(for_sale(), "tiles/for-sale.png")
     for region, horizon in horizons.HORIZONS.items():
         for name in ("tree", "pine", "bush"):
@@ -427,10 +427,11 @@ if __name__ == "__main__":
     save(panel(), "ui/panel.png")
     save(counter(), "ui/counter.png")
     save(headframe(), "tiles/headframe.png")
-    for name in ("hut", "tree", "pine", "bush"):
-        save(source(name), f"tiles/{name}.png")
-    save(horizons.grassland(), "tiles/mountains.png")
+    save(source("hut"), "tiles/hut.png")
+    for name in ("tree", "pine", "bush"):
+        save(source(name), f"tiles/grasslands/{name}.png")
+    save(horizons.grassland(), "tiles/grasslands/mountains.png")
     save(cloud(), "tiles/cloud.png")
-    save(painting("title"), "title-pixel.png")
+    save(painting("title"), "ui/title.png")
     main_art = painting("main-art")  # for the README, twice as big so browsers do not blur it
     main_art.resize((1280, 720), Image.Resampling.NEAREST).save(ASSETS.parent / "docs" / "main-art.png")

@@ -1,4 +1,4 @@
-# Result: assets/sprites/bailiff.png (figure 6, cut out by hand and reduced to 56 high)
+# Result: assets/sprites/people/bailiff.png (figure 6, cut out by hand and reduced to 56 high)
 # Image 1: the picture of concept-mine.txt
 # Image 2: the title picture of that time (old assets/title.png)
 # Model: gpt-6.3-astra

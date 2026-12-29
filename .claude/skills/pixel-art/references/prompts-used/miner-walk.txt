@@ -1,4 +1,4 @@
-# Result: assets/sprites/miner-walk.png
+# Result: assets/sprites/miner/walk.png
 # Image 1: layout guide 3x2 boxes of 32x32 (guide-frames.mjs)
 # Image 2: tools/art/pixel-reference.png
 # Model: gpt-6.3-astra

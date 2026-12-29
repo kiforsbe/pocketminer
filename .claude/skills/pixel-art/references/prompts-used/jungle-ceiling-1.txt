@@ -1,5 +1,5 @@
 # Result: assets/tiles/jungle/decor-ceiling.png rows 1 and 2 (source/jungle-ceiling-1.png)
-# Image 1: assets/sprites/icons.png on magenta, enlarged 10 times
+# Image 1: assets/sprites/shop/icons.png on magenta, enlarged 10 times
 # Model: gpt-6.3-astra
 # Afterwards: make-region-jungle.py ceiling
 # Outcome: Used, at the first try.

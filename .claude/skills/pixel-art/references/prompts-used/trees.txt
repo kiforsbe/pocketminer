@@ -1,4 +1,4 @@
-# Result: assets/tiles/tree.png, pine.png, bush.png
+# Result: assets/tiles/grasslands/tree.png, pine.png, bush.png
 # Image 1: a crop of concept-mine in real pixels, enlarged 8 times
 # Model: gpt-6.3-astra
 # Afterwards: snap-figures.py --colours 24, then make-props.py

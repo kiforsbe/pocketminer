@@ -1,4 +1,4 @@
-# Result: assets/sprites/bailiff-stamp-big.png frame 1 (source/big-bailiff.png)
+# Result: assets/sprites/people/bailiff-stamp.png frame 1 (source/big-bailiff.png)
 # Image 1: the first small Bailiff cell on magenta, enlarged 14 times
 # Image 2: the picture of shopkeeper-big.txt
 # Model: gpt-6.3-astra

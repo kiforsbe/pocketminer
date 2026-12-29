@@ -198,6 +198,6 @@ def axis(image):
 if __name__ == "__main__":
     wanted = sys.argv[1:] or ["sign", "door"]
     if "sign" in wanted:
-        save(knob_sign(), "sprites/knob-sign.png")
+        save(knob_sign(), "sprites/things/knob-sign.png")
     if "door" in wanted:
-        save(revolving_door(), "sprites/revolving-door.png")
+        save(revolving_door(), "sprites/things/revolving-door.png")

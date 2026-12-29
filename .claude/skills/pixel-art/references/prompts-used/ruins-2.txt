@@ -1,5 +1,5 @@
-# Result: assets/tiles/ruins.png 4 and 6 (source/ruins-2.png)
-# Image 1: a crop of assets/title-pixel.png, enlarged 4 times
+# Result: assets/tiles/grasslands/ruins.png 4 and 6 (source/ruins-2.png)
+# Image 1: a crop of assets/ui/title.png, enlarged 4 times
 # Model: gpt-6.3-astra
 # Afterwards: make-life.py ruins
 # Outcome: Minecart and sign used. The skeleton was twice as big as the miner; see skeleton-small.

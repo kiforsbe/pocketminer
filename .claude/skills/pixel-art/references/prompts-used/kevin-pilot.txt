@@ -1,4 +1,4 @@
-# Result: assets/sprites/kevin-pilot.png (source/kevin-pilot.png)
+# Result: assets/sprites/creatures/kevin-pilot.png (source/kevin-pilot.png)
 # Image 1: the picture of kevin.txt
 # Model: gpt-6.3-astra
 # Afterwards: make-relics.py kevin

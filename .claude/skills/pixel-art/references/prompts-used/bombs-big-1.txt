@@ -1,4 +1,4 @@
-# Result: assets/sprites/bombs-big.png 1, 4 and 5 (source/bombs-big-1.png)
+# Result: assets/sprites/shop/bombs-big.png 1, 4 and 5 (source/bombs-big-1.png)
 # Image 1: backpack, coins and winged boots from goods-big.png, enlarged 6 times
 # Model: gpt-6.3-astra
 # Afterwards: make-bombs.py big

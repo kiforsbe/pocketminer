@@ -19,71 +19,71 @@
 
   const PICTURES = Object.freeze({
     // Characters. Cells are read left to right, then top to bottom.
-    minerWalk: "assets/sprites/miner-walk.png", // 3x2 cells of 32x40, frame 2 also stands still
-    minerDigSide: "assets/sprites/miner-dig-side.png", // 4x1 cells of 64x64: raised, coming down, hit, pulling back
-    minerDigUp: "assets/sprites/miner-dig-up.png", // same cells and frames, striking upwards
-    minerDigDown: "assets/sprites/miner-dig-down.png", // same cells and frames, striking downwards
-    minerClimb: "assets/sprites/miner-climb.png", // 4x1 cells of 32x40, seen from behind
-    minerJump: "assets/sprites/miner-jump.png", // 2x1 cells of 32x40: rising, falling
+    minerWalk: "assets/sprites/miner/walk.png", // 3x2 cells of 32x40, frame 2 also stands still
+    minerDigSide: "assets/sprites/miner/dig-side.png", // 4x1 cells of 64x64: raised, coming down, hit, pulling back
+    minerDigUp: "assets/sprites/miner/dig-up.png", // same cells and frames, striking upwards
+    minerDigDown: "assets/sprites/miner/dig-down.png", // same cells and frames, striking downwards
+    minerClimb: "assets/sprites/miner/climb.png", // 4x1 cells of 32x40, seen from behind
+    minerJump: "assets/sprites/miner/jump.png", // 2x1 cells of 32x40: rising, falling
     // The same miner after the Bailiff has taken his trousers.
-    minerWalkBare: "assets/sprites/miner-walk-bare.png",
-    minerDigSideBare: "assets/sprites/miner-dig-side-bare.png",
-    minerDigUpBare: "assets/sprites/miner-dig-up-bare.png",
-    minerDigDownBare: "assets/sprites/miner-dig-down-bare.png",
-    minerClimbBare: "assets/sprites/miner-climb-bare.png",
-    minerJumpBare: "assets/sprites/miner-jump-bare.png",
-    bailiff: "assets/sprites/bailiff.png", // one picture of 40x56
+    minerWalkBare: "assets/sprites/miner/walk-bare.png",
+    minerDigSideBare: "assets/sprites/miner/dig-side-bare.png",
+    minerDigUpBare: "assets/sprites/miner/dig-up-bare.png",
+    minerDigDownBare: "assets/sprites/miner/dig-down-bare.png",
+    minerClimbBare: "assets/sprites/miner/climb-bare.png",
+    minerJumpBare: "assets/sprites/miner/jump-bare.png",
+    bailiff: "assets/sprites/people/bailiff.png", // one picture of 40x56
     // The big skills, cells of 64x64 like the dig sheets.
-    minerPunch: "assets/sprites/miner-punch.png", // 4x1: fist back, further back, flying, flying
-    minerFlop: "assets/sprites/miner-flop.png", // 3x1: top of the hop, falling, falling
-    minerShout: "assets/sprites/miner-shout.png", // 3x1: deep breath, shouting, shouting
-    minerDrillSide: "assets/sprites/miner-drill-side.png", // 2x1: the bit turns
-    minerDrillUp: "assets/sprites/miner-drill-up.png",
-    minerDrillDown: "assets/sprites/miner-drill-down.png",
-    skills: "assets/sprites/skills.png", // 5x1 cells of 64x64 in the order of SKILLS
-    skillIcons: "assets/sprites/skill-icons.png", // the same, 24x24
-    tooth: "assets/sprites/tooth.png", // 24x24, the rare currency
-    relics: "assets/sprites/relics.png", // 14x1 cells of 64x64 in the order of RELICS
-    relicIcons: "assets/sprites/relic-icons.png", // the same, 24x24
-    fusions: "assets/sprites/fusions.png", // 7x1 cells of 80x80 in the order of FUSIONS
-    fusionIcons: "assets/sprites/fusion-icons.png", // the same, 24x24
-    kevinPilot: "assets/sprites/kevin-pilot.png", // like kevin, with goggles, for the squadron
-    chestBig: "assets/sprites/chest-big.png", // 4x1 cells of 160x144: closed, bulging, half open, open
-    kevin: "assets/sprites/kevin.png", // 4x1 cells of 32x32: flying, flying, biting, happy
-    boss: "assets/sprites/boss.png", // 6x4 cells of 144x108: walk, walk, crouch, leap, dizzy, asleep; one row per layer
-    critters: "assets/sprites/critters.png", // 4x6 cells of 24x16: blob, beetle, mouse, worm, salamander, jelly
-    bat: "assets/sprites/bat.png", // 6x2 cells of 32x24: asleep, one eye open, three of flying, startled; brown, violet
-    bombsBig: "assets/sprites/bombs-big.png", // 5x1 cells of 96x96 in the order of BOMBS
-    bombIcons: "assets/sprites/bomb-icons.png", // the same, 24x24
-    bombs: "assets/sprites/bombs.png", // 4x5 cells of 24x24: three of a burning fuse, flashing; Dolly's row is empty
-    melonSlice: "assets/sprites/melon-slice.png", // 4x1 cells of 12x12
-    dolly: "assets/sprites/dolly.png", // 10x2 cells of 48x40: walk 4, crouch, up, down, graze, bleat, puffed; below red-hot
-    blast: "assets/sprites/blast.png", // 6x1 cells of 64x64
-    knobSign: "assets/sprites/knob-sign.png", // 32x40, stands on its last row
-    revolvingDoor: "assets/sprites/revolving-door.png", // 4x1 cells of 40x44, one turn
-    grub: "assets/sprites/grub.png", // 4x1 cells of 48x32
-    chest: "assets/sprites/chest.png", // 4x1 cells of 32x24: wooden closed, wooden open, golden closed, golden open
-    goodsBig: "assets/sprites/goods-big.png", // 10x1 cells of 96x96: the ten upgrades in shop order, standing on the last row
-    goods: "assets/sprites/goods.png", // 10x1 cells of 48x48: the ten upgrades in shop order, shown until the big ones have loaded
-    shopkeeperHuge: "assets/sprites/shopkeeper-huge.png", // the same cells as shopkeeperBig at 240x216
-    shopkeeperBig: "assets/sprites/shopkeeper-big.png", // 2x4 cells of 160x144: mouth closed, open; rows smiling, nose twitch, eyes open, hand up
-    agent: "assets/sprites/agent-big.png", // 2x4 cells of 240x216 like the shopkeeper: mouth closed, open; rows smiling, winking, looking at you, coins in his eyes
-    bailiffStamp: "assets/sprites/bailiff-stamp-big.png", // 3x1 cells of 240x216: stamp raised, coming down, pressed
-    perks: "assets/sprites/perks.png", // 6x1 cells of 80x80 in the order of PERKS
-    perkIcons: "assets/sprites/perk-icons.png", // 7x1 cells of 24x24: the six perks in the order of PERKS, then a perk itself
-    nuggets: "assets/sprites/nuggets.png", // 8 ores across, 4 looks down, cells of 12x12
-    icons: "assets/sprites/icons.png", // 11x1 cells of 24x24: the ten upgrades in shop order, then a coin
+    minerPunch: "assets/sprites/miner/punch.png", // 4x1: fist back, further back, flying, flying
+    minerFlop: "assets/sprites/miner/flop.png", // 3x1: top of the hop, falling, falling
+    minerShout: "assets/sprites/miner/shout.png", // 3x1: deep breath, shouting, shouting
+    minerDrillSide: "assets/sprites/miner/drill-side.png", // 2x1: the bit turns
+    minerDrillUp: "assets/sprites/miner/drill-up.png",
+    minerDrillDown: "assets/sprites/miner/drill-down.png",
+    skills: "assets/sprites/shop/skills.png", // 5x1 cells of 64x64 in the order of SKILLS
+    skillIcons: "assets/sprites/shop/skill-icons.png", // the same, 24x24
+    tooth: "assets/sprites/things/tooth.png", // 24x24, the rare currency
+    relics: "assets/sprites/shop/relics.png", // 14x1 cells of 64x64 in the order of RELICS
+    relicIcons: "assets/sprites/shop/relic-icons.png", // the same, 24x24
+    fusions: "assets/sprites/shop/fusions.png", // 7x1 cells of 80x80 in the order of FUSIONS
+    fusionIcons: "assets/sprites/shop/fusion-icons.png", // the same, 24x24
+    kevinPilot: "assets/sprites/creatures/kevin-pilot.png", // like kevin, with goggles, for the squadron
+    chestBig: "assets/sprites/shop/chest-big.png", // 4x1 cells of 160x144: closed, bulging, half open, open
+    kevin: "assets/sprites/creatures/kevin.png", // 4x1 cells of 32x32: flying, flying, biting, happy
+    boss: "assets/sprites/creatures/boss.png", // 6x4 cells of 144x108: walk, walk, crouch, leap, dizzy, asleep; one row per layer
+    critters: "assets/tiles/grasslands/critters.png", // 4x6 cells of 24x16: blob, beetle, mouse, worm, salamander, jelly
+    bat: "assets/sprites/creatures/bat.png", // 6x2 cells of 32x24: asleep, one eye open, three of flying, startled; brown, violet
+    bombsBig: "assets/sprites/shop/bombs-big.png", // 5x1 cells of 96x96 in the order of BOMBS
+    bombIcons: "assets/sprites/shop/bomb-icons.png", // the same, 24x24
+    bombs: "assets/sprites/things/bombs.png", // 4x5 cells of 24x24: three of a burning fuse, flashing; Dolly's row is empty
+    melonSlice: "assets/sprites/things/melon-slice.png", // 4x1 cells of 12x12
+    dolly: "assets/sprites/creatures/dolly.png", // 10x2 cells of 48x40: walk 4, crouch, up, down, graze, bleat, puffed; below red-hot
+    blast: "assets/sprites/things/blast.png", // 6x1 cells of 64x64
+    knobSign: "assets/sprites/things/knob-sign.png", // 32x40, stands on its last row
+    revolvingDoor: "assets/sprites/things/revolving-door.png", // 4x1 cells of 40x44, one turn
+    grub: "assets/sprites/creatures/grub.png", // 4x1 cells of 48x32
+    chest: "assets/sprites/things/chest.png", // 4x1 cells of 32x24: wooden closed, wooden open, golden closed, golden open
+    goodsBig: "assets/sprites/shop/goods-big.png", // 10x1 cells of 96x96: the ten upgrades in shop order, standing on the last row
+    goods: "assets/sprites/shop/goods.png", // 10x1 cells of 48x48: the ten upgrades in shop order, shown until the big ones have loaded
+    shopkeeperHuge: "assets/sprites/people/shopkeeper-huge.png", // the same cells as shopkeeperBig at 240x216
+    shopkeeperBig: "assets/sprites/people/shopkeeper-big.png", // 2x4 cells of 160x144: mouth closed, open; rows smiling, nose twitch, eyes open, hand up
+    agent: "assets/sprites/people/agent.png", // 2x4 cells of 240x216 like the shopkeeper: mouth closed, open; rows smiling, winking, looking at you, coins in his eyes
+    bailiffStamp: "assets/sprites/people/bailiff-stamp.png", // 3x1 cells of 240x216: stamp raised, coming down, pressed
+    perks: "assets/sprites/shop/perks.png", // 6x1 cells of 80x80 in the order of PERKS
+    perkIcons: "assets/sprites/shop/perk-icons.png", // 7x1 cells of 24x24: the six perks in the order of PERKS, then a perk itself
+    nuggets: "assets/sprites/things/nuggets.png", // 8 ores across, 4 looks down, cells of 12x12
+    icons: "assets/sprites/shop/icons.png", // 11x1 cells of 24x24: the ten upgrades in shop order, then a coin
     // The mine.
-    rock: "assets/tiles/rock.png", // four seamless 128x128 textures, one layer below the other
-    wall: "assets/tiles/wall.png", // the dark rock behind them, same layout
+    rock: "assets/tiles/grasslands/rock.png", // four seamless 128x128 textures, one layer below the other
+    wall: "assets/tiles/grasslands/wall.png", // the dark rock behind them, same layout
     ore: "assets/tiles/ore.png", // 8 ores down, cells of 16x16 laid over rock: 4 full looks, then the vein's top left, top right, bottom left and bottom right corner
     cracks: "assets/tiles/cracks.png", // 3x1 cells of 16x16, from hairline to nearly broken
     ladder: "assets/tiles/ladder.png", // 32x32, repeats downwards
     shaft: "assets/tiles/shaft.png", // 64x64, repeats downwards
-    decorFloor: "assets/tiles/decor-floor.png", // 4 looks across, 8 kinds down (FLOOR_KINDS), cells of 32x32
-    decorCeiling: "assets/tiles/decor-ceiling.png", // 4 looks across, 5 kinds down (CEILING_KINDS), hanging from the first row
-    moss: "assets/tiles/moss.png", // 4 looks of 32x12, rows green, grey-blue, violet; row 4 lies on the floor line
-    ruins: "assets/tiles/ruins.png", // 6x1 cells of 96x64 (RUIN_KINDS)
+    decorFloor: "assets/tiles/grasslands/decor-floor.png", // 4 looks across, 8 kinds down (FLOOR_KINDS), cells of 32x32
+    decorCeiling: "assets/tiles/grasslands/decor-ceiling.png", // 4 looks across, 5 kinds down (CEILING_KINDS), hanging from the first row
+    moss: "assets/tiles/grasslands/moss.png", // 4 looks of 32x12, rows green, grey-blue, violet; row 4 lies on the floor line
+    ruins: "assets/tiles/grasslands/ruins.png", // 6x1 cells of 96x64 (RUIN_KINDS)
     landmarks: "assets/tiles/grasslands/landmarks.png", // 3x1 cells of 224x128, one for each layer, standing on the last row
     backdrop: "assets/tiles/grasslands/backdrop.png", // 384x192, solid, far away behind a landmark
     flow: "assets/tiles/grasslands/flow.png", // 4x1 frames of 32x64, repeats downwards; each frame is 16 rows further down
@@ -91,17 +91,17 @@
     rails: "assets/tiles/rails.png", // 4 looks of 32x8
     lift: "assets/tiles/lift.png", // 64x64 cage, see-through middle, floor on the bottom rows
     headframe: "assets/tiles/headframe.png", // 128x112 tower over the shaft
-    grass: "assets/tiles/grass.png", // 64x16, repeats sideways, hangs over the top of the rock
-    tree: "assets/tiles/tree.png",
-    pine: "assets/tiles/pine.png",
-    bush: "assets/tiles/bush.png",
+    grass: "assets/tiles/grasslands/grass.png", // 64x16, repeats sideways, hangs over the top of the rock
+    tree: "assets/tiles/grasslands/tree.png",
+    pine: "assets/tiles/grasslands/pine.png",
+    bush: "assets/tiles/grasslands/bush.png",
     hut: "assets/tiles/hut.png",
-    mountains: "assets/tiles/mountains.png", // 256x80, repeats sideways
+    mountains: "assets/tiles/grasslands/mountains.png", // 256x80, repeats sideways
     cloud: "assets/tiles/cloud.png",
     forSale: "assets/tiles/for-sale.png", // a sign, stands on its last row
     ...regionPictures,
     // Screens.
-    title: "assets/title-pixel.png", // 768x432
+    title: "assets/ui/title.png", // 768x432
     panel: "assets/ui/panel.png", // 48x48 wooden frame, cut into nine pieces of 16x16
     counter: "assets/ui/counter.png", // 64x32 shop counter, repeats sideways
     counterBig: "assets/ui/counter-big.png", // 128x64, the same counter seen closely, in the shop

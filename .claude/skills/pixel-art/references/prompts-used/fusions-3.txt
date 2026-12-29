@@ -1,4 +1,4 @@
-# Result: assets/sprites/fusions.png 7 (source/fusions-3.png)
+# Result: assets/sprites/shop/fusions.png 7 (source/fusions-3.png)
 # Image 1: fusions Black Hole Cat and Midas Flu on green, enlarged 8 times
 # Model: gpt-6.3-astra
 # Afterwards: make-relics.py fusions

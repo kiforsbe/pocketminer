@@ -1,4 +1,4 @@
-# Result: assets/sprites/blast.png (source/blast.png)
+# Result: assets/sprites/things/blast.png (source/blast.png)
 # Image 1: the picture made with blast-too-coarse
 # Image 2: winged boots and ladder from goods-big.png, enlarged 7 times
 # Model: gpt-6.3-astra

@@ -1,5 +1,5 @@
-# Result: none; model for blob and beetle in assets/sprites/critters.png
-# Image 1: assets/sprites/icons.png on magenta, enlarged 10 times
+# Result: none; model for blob and beetle in assets/tiles/grasslands/critters.png
+# Image 1: assets/sprites/shop/icons.png on magenta, enlarged 10 times
 # Model: gpt-6.3-astra
 # Afterwards: make-life.py critters
 # Outcome: About 30 blocks wide instead of 18: mush at 24x16. Drawn anew as text rows with these as models.

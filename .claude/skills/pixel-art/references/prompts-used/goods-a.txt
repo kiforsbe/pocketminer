@@ -1,4 +1,4 @@
-# Result: assets/sprites/goods.png 1 to 5 (source/shop-goods-a.png)
+# Result: assets/sprites/shop/goods.png 1 to 5 (source/shop-goods-a.png)
 # Image 1: the ten icons on magenta, enlarged 10 times
 # Image 2: props from title-pixel, enlarged 4 times
 # Model: gpt-6.3-astra

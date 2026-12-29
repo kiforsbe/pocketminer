@@ -1,4 +1,4 @@
-# Result: assets/sprites/agent.png (source/agent-closed.png, agent-open.png)
+# Result: assets/sprites/people/agent-small.png (source/agent-closed.png, agent-open.png)
 # Image 1: the small shopkeeper sheet, enlarged 9 times
 # Model: gpt-6.3-astra
 # Afterwards: snap-figures.py --colours 24, then agent() in make-props.py

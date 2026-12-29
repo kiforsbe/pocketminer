@@ -1,4 +1,4 @@
-# Result: assets/sprites/bombs-big.png 2 (source/dolly-big.png)
+# Result: assets/sprites/shop/bombs-big.png 2 (source/dolly-big.png)
 # Image 1: the sheep of the picture made with bomb-icons-2
 # Image 2: backpack, coins and winged boots from goods-big.png, enlarged 6 times
 # Model: gpt-6.3-astra

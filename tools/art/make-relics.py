@@ -347,14 +347,14 @@ def kevin(name="kevin"):
 if __name__ == "__main__":
     wanted = sys.argv[1:] or ["relics", "icons", "fusions", "chest", "kevin"]
     if "relics" in wanted:
-        save(relics(), "sprites/relics.png")
+        save(relics(), "sprites/shop/relics.png")
     if "icons" in wanted:
-        save(icons(), "sprites/relic-icons.png")
+        save(icons(), "sprites/shop/relic-icons.png")
     if "fusions" in wanted:
-        save(fusions(), "sprites/fusions.png")
-        save(fusion_icons(), "sprites/fusion-icons.png")
+        save(fusions(), "sprites/shop/fusions.png")
+        save(fusion_icons(), "sprites/shop/fusion-icons.png")
     if "chest" in wanted:
-        save(big_chest(), "sprites/chest-big.png")
+        save(big_chest(), "sprites/shop/chest-big.png")
     if "kevin" in wanted:
-        save(kevin(), "sprites/kevin.png")
-        save(kevin("kevin-pilot"), "sprites/kevin-pilot.png")
+        save(kevin(), "sprites/creatures/kevin.png")
+        save(kevin("kevin-pilot"), "sprites/creatures/kevin-pilot.png")

@@ -1,4 +1,4 @@
-# Result: assets/sprites/perks.png 1 to 3 (source/perks-1.png)
+# Result: assets/sprites/shop/perks.png 1 to 3 (source/perks-1.png)
 # Image 1: source/shop-goods-a.png
 # Model: gpt-6.3-astra
 # Afterwards: make-perks.py

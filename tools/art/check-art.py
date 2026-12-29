@@ -19,10 +19,10 @@ EXPECTED = {
     "bailiff": (40, 56), "grub": (192, 32), "shopkeeper": (160, 288, 80, 72), "nuggets": (96, 48), "icons": (264, 24),
     "rock": (128, 512), "wall": (128, 512), "ore": (128, 128), "cracks": (48, 16), "ladder": (32, 32),
     "shaft": (64, 64), "lift": (64, 64), "headframe": (128, 112), "grass": (64, 16), "mountains": (256, 80),
-    "cloud": (80, 32), "title-pixel": (768, 432), "panel": (48, 48), "counter": (64, 32), "lantern": (16, 32),
+    "cloud": (80, 32), "title": (768, 432), "panel": (48, 48), "counter": (64, 32), "lantern": (16, 32),
     "goods": (480, 48), "goods-big": (960, 96), "chest": (128, 24), "tooth": (24, 24), "skills": (320, 64), "skill-icons": (120, 24),
-    "shopkeeper-big": (320, 576, 160, 144), "shopkeeper-huge": (480, 864, 240, 216), "agent-big": (480, 864, 240, 216),
-    "bailiff-stamp-big": (720, 216, 240, 216), "boss": (864, 432, 144, 108), "counter-big": (128, 64), "lantern-big": (32, 64),
+    "shopkeeper-big": (320, 576, 160, 144), "shopkeeper-huge": (480, 864, 240, 216), "agent": (480, 864, 240, 216),
+    "bailiff-stamp": (720, 216, 240, 216), "boss": (864, 432, 144, 108), "counter-big": (128, 64), "lantern-big": (32, 64),
     "miner-punch": (256, 64, 64, 64), "miner-flop": (192, 64, 64, 64), "miner-shout": (192, 64, 64, 64),
     "relics": (896, 64, 64, 64), "relic-icons": (336, 24), "chest-big": (640, 144, 160, 144), "kevin": (128, 32, 32, 32),
     "kevin-pilot": (128, 32, 32, 32), "critters": (96, 96, 24, 16), "bat": (192, 48), "fusions": (560, 80),
@@ -32,7 +32,7 @@ EXPECTED = {
     "dolly": (480, 80, 48, 40), "blast": (384, 64, 64, 64),
     "landmarks": (672, 128), "flow": (128, 64), "pool": (128, 32), "backdrop": (384, 192),  # for each region
     "miner-drill-side": (128, 64, 64, 64), "miner-drill-up": (128, 64, 64, 64), "miner-drill-down": (128, 64, 64, 64),
-    "agent": (160, 288, 80, 72), "bailiff-stamp": (240, 72, 80, 72), "perk-icons": (168, 24), "perks": (480, 80), "for-sale": (34, 42),
+    "agent-small": (160, 288, 80, 72), "bailiff-stamp-small": (240, 72, 80, 72), "perk-icons": (168, 24), "perks": (480, 80), "for-sale": (34, 42),
 }
 REGIONS = ("desert", "frozen", "jungle")
 # Every region has its own copy of these, in the same layout as the grasslands.
@@ -110,7 +110,7 @@ def main():
         if file.exists():
             image = Image.open(file).convert("RGBA")
             pictures.append(image)
-            found = list(problems(file.stem, np.array(image)))
+            found = list(problems(f"miner-{file.stem}" if file.parent.name == "miner" else file.stem, np.array(image)))
             print(f"{path}: {image.width}x{image.height}, {len(image.getcolors(99999))} colours")
         for problem in found:
             failed = True

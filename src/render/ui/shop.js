@@ -7,7 +7,7 @@
 // src/game/menus.js and what he says in keeper.js; nothing here changes the game.
 (() => {
   const {
-    BOMBS, COLOURS, GOODS_SIZE, PERKS, SKILLS, TITLE_STYLE, UPGRADES, aboutWare, bombLevel, bombPrice, box, bubbleRoom, counterPlace, drawBar, drawBeam, drawBolt, drawBomb, drawBrackets, drawButton, drawCounter, drawEmblemCard, drawGoods, drawHint, drawIcon, drawPageTurns,
+    BOMBS, COLOURS, GOODS_SIZE, PERKS, SKILLS, TITLE_STYLE, UPGRADES, aboutWare, bombLevel, bombPrice, box, bubbleRoom, counterPlace, drawBar, drawBeam, drawBolt, drawBomb, drawBrackets, drawButton, drawCounter, drawEmblemCard, drawGoods, drawHint, drawIcon, drawPageTurns, drawPlaceName,
     drawPanel, drawPlate, drawRecipes, drawSkill, drawTalkBubble, drawTalker, drawText, drawTooth, formatCount, formatFullMoney, formatMoney, isMaxed, isPerkMaxed, keeperPose, keeperWords, lettersSaid, mouthOpen, nextPayment, paintCaveWall, perkPriceOf,
     salePrice, shopLayout, skillLevel, skillPrice, speechTopic, squirm, teethFor, tickled, textWidth, upgradePrice, wareFacts,
   } = PocketMiner;
@@ -171,7 +171,7 @@
   const PURSE_ROOM = 178; // pixels right of the tabs
 
   function drawShopHeader(context, art, economy, layout) {
-    drawText(context, "Mole & Sons", 14, 16, { ...TITLE_STYLE, scale: 3 });
+    drawPlaceName(context, "Mole & Sons");
     const money = formatMoney(economy.money);
     const teeth = formatCount(economy.teeth);
     const right = layout.left + layout.inside - 8;

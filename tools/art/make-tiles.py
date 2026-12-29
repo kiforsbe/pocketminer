@@ -427,15 +427,15 @@ GROUNDS = {"desert": desert_ground, "frozen": frozen_ground, "jungle": jungle_gr
 
 
 if __name__ == "__main__":
-    save(stack([rock(layer) for layer in LAYERS]), "tiles/rock.png")
-    save(stack([rock(wall_layer(layer)) for layer in LAYERS]), "tiles/wall.png")
+    save(stack([rock(layer) for layer in LAYERS]), "tiles/grasslands/rock.png")
+    save(stack([rock(wall_layer(layer)) for layer in LAYERS]), "tiles/grasslands/wall.png")
     save(ore_sheet(), "tiles/ore.png")
-    save(nugget_sheet(), "sprites/nuggets.png")
+    save(nugget_sheet(), "sprites/things/nuggets.png")
     save(cracks(), "tiles/cracks.png")
     save(ladder(), "tiles/ladder.png")
     save(shaft(), "tiles/shaft.png")
     save(lift(), "tiles/lift.png")
-    save(grass(), "tiles/grass.png")
+    save(grass(), "tiles/grasslands/grass.png")
     for region, layers in REGIONS.items():
         save(stack([rock(layer) for layer in layers]), f"tiles/{region}/rock.png")
         save(stack([rock(wall_layer(layer)) for layer in layers]), f"tiles/{region}/wall.png")

@@ -1,4 +1,4 @@
-# Result: assets/sprites/goods.png 6 to 10 (source/shop-goods-b.png)
+# Result: assets/sprites/shop/goods.png 6 to 10 (source/shop-goods-b.png)
 # Image 1: as goods-a
 # Image 2: as goods-a
 # Model: gpt-6.3-astra

@@ -1,4 +1,4 @@
-# Result: assets/title-pixel.png (source/title.png)
+# Result: assets/ui/title.png (source/title.png)
 # Image 1: the title picture of that time (old assets/title.png)
 # Image 2: the cast: miner, Bailiff, grub and mole in real pixels, enlarged 6 to 8 times
 # Model: gpt-6.3-astra

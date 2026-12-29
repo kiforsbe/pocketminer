@@ -118,7 +118,7 @@ They work together on purpose: an explosion can start an echo, and the magnet, t
 | The Bailiff's Day Off | Moustache + Clock | The Bailiff never catches him, and after the siren the clock runs at 60% |
 | Revolving Door | Doorknob + Lunchbox | The sign becomes a door: walking into it leads to the lift, the knob leads back, without any rest. Loose ore within 5 blocks of it goes through by itself, and beside it the bag empties as in the lift |
 
-Relics he already owns come up twice as often as new ones, so that a fusion is within reach. The page *Relics* (in the pause menu and on the skills page) shows the pairs, and what is missing.
+Relics he already owns come up twice as often as new ones, so that a fusion is within reach. The page *Relics* (in the pause menu and in the shop) shows every pair as a recipe, and what is missing.
 
 **The opening** takes 2.7 seconds (`CHEST_SHOW` in `session.js`) while the clock stands still: the lid rattles, three reels stop one by one, then the prizes appear. A press skips it. The jingle in `tools/audio/make-jingles.py` keeps the same time.
 
@@ -212,6 +212,8 @@ It starts at 500,000€. A payment is due after every 5th shift: 60 × 5^(paymen
 | 30 | 187,500 | 265,640 | 234,360 | nothing |
 | 35 | 265,640 | 0 | | |
 
+A first bill is never below 60€, also for the small loans in old saves.
+
 Each bill is about half of what a shift brings at that time. So it hurts whoever spends everything first, and nobody else.
 
 Without the lamp you see 4 blocks far instead of 7. Without trousers you are cold. Both come back as soon as you are no longer behind.
@@ -233,6 +235,8 @@ Each next mine is one **grade** better:
 | Prices of upgrades, bombs and skill levels | 88, and once 0.33 from the second mine on | makes up for the perks |
 | Teeth in chests and bosses | 5 | a sale pays about 7 times more each time, so they would soon be nothing |
 | Toughness of rock | 1.4 | about what biceps gain per sale; more, and a late mine cannot be started |
+
+Right after signing he lands on the page with the perks, because two of them only count before the first shift. Whoever stops there comes back to it. A second press on *Sign here* does nothing for 0.6 seconds.
 
 ### Twists
 
@@ -318,11 +322,22 @@ Top walking speed: 92 pixels (2.9 blocks) per second at boots 0, 129 (4.0) at le
 
 ## Life in the mine
 
-Harmless, there to look at and to startle.
+Harmless, there to look at and to startle. Every region has its own plants, ruins, animals and landmarks. They stand in the same places and follow the same rules.
 
-**Old tunnels** (`src/game/decor.js`). Three in every layer, 10 to 20 blocks long and two high, with timber frames, rails, minecarts, signs and a skeleton who never clocked out. One or two places have caved in, and there may be ore in the rubble.
+**Halls** (`digHalls` in `src/game/decor.js`). One in every layer, closed, 11 blocks long and 6 high, never near the shaft. In it stands one of the three landmarks of the region. There is good ore of the layer overhead (40% of the ceiling) and in the floor at both ends (60%), and none under the landmark, so nobody digs it away.
 
-**Plants and stones** grow by layer: grass, ferns, mushrooms, roots and vines at the top; pale moss, glowing mushrooms and cobwebs below; crystals, stalactites and glow-worms at the bottom. They take 30% of the free places on floors and 26% on ceilings. Whatever loses the rock it stands on or hangs from is gone. Glowing ones give a little light, at most 9 at a time.
+| Region | Landmarks | Pools and falls |
+| --- | --- | --- |
+| Grasslands | Giant geode, derailed train, dwarf workshop | Lava, from the basalt down |
+| Desert | Tomb door, amber treasure, startled pharaoh | Quicksand and falling sand |
+| Frozen peaks | Mammoth in ice, hot spring with bathers, gate of ice | Warm springs, from the second layer down |
+| Fungal jungle | Shrine of the golden miner, giant mushroom, root with eyes | Green water |
+
+**Pools** lie in level floors without ore, 3 to 5 blocks long; there are about 7 to 10 in the grasslands and 10 to 20 elsewhere. If the ceiling is at most 9 blocks up, something pours down in the middle, until somebody digs away the rock it comes from. He wades through all of them. Lava is hot: he hops (290 pixels per second upwards) and complains, and loses nothing.
+
+**Old tunnels** (`src/game/decor.js`). Three in every layer, 10 to 20 blocks long and two high, with timber frames, rails, minecarts, signs and a skeleton who never clocked out. In the desert there are columns and a mummy instead, in the ice sledges and an explorer, in the jungle pillars and a hammock. One or two places have caved in, and there may be ore in the rubble.
+
+**Plants and stones** grow by layer in the grasslands; elsewhere everything grows everywhere: grass, ferns, mushrooms, roots and vines at the top; pale moss, glowing mushrooms and cobwebs below; crystals, stalactites and glow-worms at the bottom. They take 30% of the free places on floors and 26% on ceilings. Whatever loses the rock it stands on or hangs from is gone. Glowing ones give a little light, at most 9 at a time.
 
 **Small creatures** (`src/game/systems/critters.js`), at most 170 a shift:
 
@@ -336,6 +351,12 @@ Harmless, there to look at and to startle.
 | Bat | Everywhere | Sleeps in groups of up to three. Opens one eye when he comes near, flies up when he comes nearer or something bangs |
 
 Nothing can hurt them and they hurt nobody. Every tenth blob of a shift pays a good ore of the layer. They have their own dice, `shift.critterRandom`, so they never change what the rules throw.
+
+## The people behind the counters
+
+The shopkeeper stands beside every page of the shop. He says what a thing does now, what it would do next, and what he thinks of it. After 15 seconds without a choice he starts to make remarks, six in all, and then gives up. A mouse visits the counter every 23 seconds.
+
+He is ticklish (`src/game/tickle.js`). So is the Bailiff, who denies it, while the agent sends a bill. Each poke gets the next line; after 9 seconds of peace they start over. It costs and earns nothing.
 
 ## Tuning
 

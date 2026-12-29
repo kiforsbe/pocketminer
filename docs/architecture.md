@@ -96,6 +96,10 @@ stateDiagram-v2
 
 "Cleared" appears once in every mine (`showUnlessCleared`), also when the game was closed before it could. The agent asks for a signature on the same screen: `session.chosenOffer` is the offer he is asked about, or null. The shoulder buttons leaf through shop, skills, bombs, relics and, after the first sale, perks (`PAGES`).
 
+**One shop.** Its five pages share a room: the shopkeeper on the left, tabs and purse at the top, the ways out below. Only the goods on the right change, so nothing jumps when leafing. What a thing does is said by him and not printed on the card. `wareOf` in `keeper.js` knows the words for every kind of thing. `speechTopic` changes whenever anybody begins to say something new; both his voice (`feedback.js`) and the letters in the bubble start again when it does.
+
+**Poking.** `game/tickle.js` lets the player poke whoever stands behind a counter. It has no effect on the game.
+
 Menus are lists of buttons with a place on the picture (`game/menus.js`). The drawing code and all input devices use the same list, so what you see is what you can press.
 
 ## Mines, regions and twists
@@ -210,7 +214,7 @@ The price is that order matters: a script can only use what was loaded before it
 | `light.js` | Darkness and lamps |
 | `surface.js` | Sky, trees, grass, the tower over the shaft |
 | `characters.js` | Miner, Bailiff, grubs, bosses, chests, nuggets, lift |
-| `nature.js` | Plants, old timber, small creatures, fireflies, drops of water and eyes in the dark |
+| `nature.js` | Landmarks, pools and what pours into them, plants, ruins, small creatures, fireflies, drops of water and eyes in the dark |
 | `stunts.js` | Fire, rings and sparks of the big skills |
 | `bombs.js` | Lit bombs and Dolly |
 | `effects.js` | Explosions, particles, floating words, screen shake |
@@ -218,11 +222,14 @@ The price is that order matters: a script can only use what was loaded before it
 | `world.js` | Puts all of the above together |
 | `ui/font.js`, `ui/panels.js` | Letters, panels, buttons |
 | `ui/talking.js` | People behind a counter and their speech bubbles: the mole, the agent, the Bailiff |
-| `ui/estate.js` | The paid mortgage, the estate agent with his offers and contract, the page with the perks |
+| `ui/keeper.js` | Nothing; what the shopkeeper says about everything on his shelves, and when nobody buys anything |
+| `ui/shop.js` | The shop: one room for all five pages, the shopkeeper, his wall and his visitors |
+| `ui/estate.js` | The paid mortgage, the estate agent with his offers and contract |
 | `ui/hud.js`, `ui/map.js` | The display during a shift, the map |
-| `ui/chest.js`, `ui/relics.js`, `ui/skills.js`, `ui/bombs.js`, `ui/screens.js` | The opening of a golden chest, the page with the relics, the pages with the big skills and the bombs (they share their cards and heading), all other screens |
+| `ui/skills.js`, `ui/bombs.js`, `ui/relics.js` | The pictures and cards on the special shelves, and the small displays during a shift |
+| `ui/chest.js`, `ui/screens.js` | The opening of a golden chest; title, options, pause and pay slip |
 
-Pictures of a region are asked for with `regional(name, region)`: "rock" becomes "rock:desert", and what has no version of its own keeps its name. The same goes for the colours of flying bits (`rockColours`) and of rock on the map (`rockOnMap`).
+Pictures of a region are asked for with `regional(name, region)`: "rock" becomes "rock:desert", and what has no version of its own keeps its name. The plain names are those of the grasslands. `decor.js` decides what grows, stands and flows where, by names from the grasslands ("frame", "crystals"); in another region the same place in the sheet shows something else. The same goes for the colours of flying bits (`rockColours`) and of rock on the map (`rockOnMap`).
 
 Pictures load while the game already runs, so drawing code asks `art.ready(name)` first.
 

@@ -1,4 +1,4 @@
-# Result: assets/sprites/skills.png (source/skills.png)
+# Result: assets/sprites/shop/skills.png (source/skills.png)
 # Image 1: the walk sheet on magenta, enlarged 12 times
 # Image 2: props from title-pixel, enlarged 4 times
 # Model: gpt-6.3-astra

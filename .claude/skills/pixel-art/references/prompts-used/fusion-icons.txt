@@ -1,5 +1,5 @@
-# Result: assets/sprites/fusion-icons.png (source/fusion-icons.png)
-# Image 1: assets/sprites/icons.png on magenta, enlarged 10 times
+# Result: assets/sprites/shop/fusion-icons.png (source/fusion-icons.png)
+# Image 1: assets/sprites/shop/icons.png on magenta, enlarged 10 times
 # Image 2: the pictures of fusions-1.txt and fusions-2.txt side by side
 # Model: gpt-6.3-astra
 # Afterwards: make-relics.py fusions

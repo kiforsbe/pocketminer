@@ -1,4 +1,4 @@
-# Result: assets/sprites/relics.png 13 and 14 (source/relics-4.png)
+# Result: assets/sprites/shop/relics.png 13 and 14 (source/relics-4.png)
 # Image 1: relics canary, espresso and clock on green, enlarged 8 times
 # Model: gpt-6.3-astra
 # Afterwards: make-relics.py relics

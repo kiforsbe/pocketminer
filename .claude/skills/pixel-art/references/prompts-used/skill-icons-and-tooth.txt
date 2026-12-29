@@ -1,4 +1,4 @@
-# Result: assets/sprites/skill-icons.png, tooth.png (source/icons-small.png)
+# Result: assets/sprites/shop/skill-icons.png, tooth.png (source/icons-small.png)
 # Image 1: the 11 icons on magenta, enlarged 10 times
 # Image 2: the picture of skills.txt
 # Model: gpt-6.3-astra

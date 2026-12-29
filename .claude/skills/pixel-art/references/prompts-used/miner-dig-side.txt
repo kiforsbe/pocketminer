@@ -1,4 +1,4 @@
-# Result: none directly; assets/sprites/miner-dig-side.png is built by make-miner.py
+# Result: none directly; assets/sprites/miner/dig-side.png is built by make-miner.py
 # Image 1: tools/art/pixel-reference.png
 # Model: gpt-6.3-astra
 # Afterwards: frames built in make-miner.py from the walk head, written bodies and a drawn pick

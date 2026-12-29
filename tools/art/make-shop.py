@@ -458,12 +458,12 @@ def counter():
 if __name__ == "__main__":
     wanted = sys.argv[1:] or ["chest", "goods", "keeper", "lantern", "counter"]
     if "chest" in wanted:
-        save(chests(), "sprites/chest.png")
+        save(chests(), "sprites/things/chest.png")
     if "goods" in wanted:
-        save(goods(), "sprites/goods.png")
-        save(goods_big(), "sprites/goods-big.png")
+        save(goods(), "sprites/shop/goods.png")
+        save(goods_big(), "sprites/shop/goods-big.png")
     if "keeper" in wanted:
-        save(shopkeeper(), "sprites/shopkeeper-big.png")
+        save(shopkeeper(), "sprites/people/shopkeeper-big.png")
     if "lantern" in wanted:
         save(lantern(), "ui/lantern-big.png")
     if "counter" in wanted:

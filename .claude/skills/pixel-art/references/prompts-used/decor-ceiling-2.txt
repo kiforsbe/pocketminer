@@ -1,5 +1,5 @@
-# Result: assets/tiles/decor-ceiling.png row 3 (source/decor-ceiling-2.png)
-# Image 1: assets/sprites/icons.png on magenta, enlarged 10 times
+# Result: assets/tiles/grasslands/decor-ceiling.png row 3 (source/decor-ceiling-2.png)
+# Image 1: assets/sprites/shop/icons.png on magenta, enlarged 10 times
 # Model: gpt-6.3-astra
 # Afterwards: make-life.py ceiling
 # Outcome: Stalactites used. The cobwebs are drawn by script, because they must fit into corners.

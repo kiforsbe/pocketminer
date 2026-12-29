@@ -1,4 +1,4 @@
-# Result: assets/sprites/chest-big.png frame 1 (source/big-chest.png)
+# Result: assets/sprites/shop/chest-big.png frame 1 (source/big-chest.png)
 # Image 1: the golden chests of chests-not-used.txt
 # Image 2: fineness reference: Grandma's first two boss cells in real pixels, enlarged 6 times
 # Model: gpt-6.3-astra

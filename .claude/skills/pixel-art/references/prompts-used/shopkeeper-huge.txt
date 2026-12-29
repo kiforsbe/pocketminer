@@ -1,4 +1,4 @@
-# Result: assets/sprites/shopkeeper-huge.png (source/big-keeper.png)
+# Result: assets/sprites/people/shopkeeper-huge.png (source/big-keeper.png)
 # Image 1: the picture of shopkeeper-big.txt
 # Image 2: fineness reference: Grandma's first two boss cells in real pixels, enlarged 6 times
 # Model: gpt-6.3-astra

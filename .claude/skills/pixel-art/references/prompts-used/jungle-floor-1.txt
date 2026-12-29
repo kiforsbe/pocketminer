@@ -1,5 +1,5 @@
 # Result: assets/tiles/jungle/decor-floor.png rows 1 and 2 (source/jungle-floor-1.png)
-# Image 1: assets/sprites/icons.png on magenta, enlarged 10 times
+# Image 1: assets/sprites/shop/icons.png on magenta, enlarged 10 times
 # Model: gpt-6.3-astra
 # Afterwards: make-region-jungle.py floor
 # Outcome: Used. Gaps of only 2 or 3 blocks: figures() must join parts by 6 pixels, not 14.

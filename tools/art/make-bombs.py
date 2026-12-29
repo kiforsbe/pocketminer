@@ -556,9 +556,9 @@ def blast():
     return sheet
 
 
-DRAW = {"big": (bombs_big, "sprites/bombs-big.png"), "icons": (icons, "sprites/bomb-icons.png"), "small": (bombs, "sprites/bombs.png"),
-        "slice": (melon_slice, "sprites/melon-slice.png"), "dolly": (dolly, "sprites/dolly.png"),
-        "blast": (blast, "sprites/blast.png")}
+DRAW = {"big": (bombs_big, "sprites/shop/bombs-big.png"), "icons": (icons, "sprites/shop/bomb-icons.png"), "small": (bombs, "sprites/things/bombs.png"),
+        "slice": (melon_slice, "sprites/things/melon-slice.png"), "dolly": (dolly, "sprites/creatures/dolly.png"),
+        "blast": (blast, "sprites/things/blast.png")}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or DRAW:

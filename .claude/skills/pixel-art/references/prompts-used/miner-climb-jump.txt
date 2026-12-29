@@ -1,4 +1,4 @@
-# Result: assets/sprites/miner-climb.png, miner-jump.png (source/miner-climbjump-0..5.png)
+# Result: assets/sprites/miner/climb.png, miner-jump.png (source/miner-climbjump-0..5.png)
 # Image 1: tools/art/pixel-reference.png
 # Model: gpt-6.3-astra
 # Afterwards: snap-figures.py, then make-miner.py moves every colour to the walk palette

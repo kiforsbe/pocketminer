@@ -1,4 +1,4 @@
-# Result: none; assets/sprites/miner-dig-down.png is drawn by make-miner.py
+# Result: none; assets/sprites/miner/dig-down.png is drawn by make-miner.py
 # Image 1: tools/art/pixel-reference.png
 # Model: gpt-6.3-astra
 # Afterwards: none

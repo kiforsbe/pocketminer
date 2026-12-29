@@ -1,5 +1,5 @@
 # Result: assets/tiles/grasslands/landmarks.png 3 (source/grasslands-landmark-3.png)
-# Image 1: two cells of assets/tiles/ruins.png on magenta, enlarged 7 times
+# Image 1: two cells of assets/tiles/grasslands/ruins.png on magenta, enlarged 7 times
 # Model: gpt-6.3-astra
 # Afterwards: make-region-grasslands.py landmarks
 # Outcome: Used. The washing line came out as dark as an outline; bright_line() gives it the colour of rope.

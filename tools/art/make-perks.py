@@ -20,4 +20,4 @@ def perks():
 
 
 if __name__ == "__main__":
-    save(perks(), "sprites/perks.png")
+    save(perks(), "sprites/shop/perks.png")

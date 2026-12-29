@@ -596,16 +596,16 @@ def ruins():
 if __name__ == "__main__":
     wanted = sys.argv[1:] or ["critters", "bat", "floor", "ceiling", "moss", "ruins", "rails"]
     if "critters" in wanted:
-        save(critters(), "sprites/critters.png")
+        save(critters(), "tiles/grasslands/critters.png")
     if "bat" in wanted:
-        save(bats(), "sprites/bat.png")
+        save(bats(), "sprites/creatures/bat.png")
     if "floor" in wanted:
-        save(floor_decor(), "tiles/decor-floor.png")
+        save(floor_decor(), "tiles/grasslands/decor-floor.png")
     if "ceiling" in wanted:
-        save(ceiling_decor(), "tiles/decor-ceiling.png")
+        save(ceiling_decor(), "tiles/grasslands/decor-ceiling.png")
     if "moss" in wanted:
-        save(moss(), "tiles/moss.png")
+        save(moss(), "tiles/grasslands/moss.png")
     if "rails" in wanted:
         save(rails(), "tiles/rails.png")
     if "ruins" in wanted:
-        save(ruins(), "tiles/ruins.png")
+        save(ruins(), "tiles/grasslands/ruins.png")

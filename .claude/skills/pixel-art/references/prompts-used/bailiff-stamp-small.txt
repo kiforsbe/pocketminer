@@ -1,4 +1,4 @@
-# Result: assets/sprites/bailiff-stamp.png (source/bailiff-stamp-0..2.png)
+# Result: assets/sprites/people/bailiff-stamp-small.png (source/bailiff-stamp-0..2.png)
 # Image 1: the small shopkeeper sheet, enlarged 9 times
 # Image 2: the Bailiff sprite, enlarged 16 times
 # Model: gpt-6.3-astra

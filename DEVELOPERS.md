@@ -40,8 +40,9 @@ src/ai/             the miner who plays the demo, and what he says
 src/render/         everything that draws
 src/main.js         the loop
 tests/              tests, in the same folders
-assets/             pictures, sounds, music
+assets/             pictures, sounds, music; the folders are explained in docs/art-guide.md
 tools/art/          scripts that make or import pictures
+tools/audio/        scripts that make sounds and pack music, and the music they pack
 docs/               architecture, game design, art guide, plan
 ```
 
@@ -83,7 +84,7 @@ Say, a magnet that pulls in ore from further away.
    ```
 
    `effectOf` must be in the list the file takes from `PocketMiner`.
-3. Draw a 24 × 24 icon in `assets/sprites/icons.png`. Icons are in shop order, and the coin comes last, so the new icon goes just before the coin.
+3. Draw a 24 × 24 icon in `assets/sprites/shop/icons.png`. Icons are in shop order, and the coin comes last, so the new icon goes just before the coin.
 4. Test that it does something, and add it to the tables in `docs/game-design.md`.
 
 Never rename the key of an upgrade: it is stored in saves.
@@ -102,7 +103,7 @@ Never rename the key of an upgrade: it is stored in saves.
 1. `src/game/bombs.js`: add an entry at the end of `BOMBS` with words, prices, number a shift, radius, force and fuse.
 2. `src/game/systems/bombs.js`: give it a `SIZE`. Special behaviour goes into `fly` (on its way) or `goOff`.
 3. Pictures at the end of `bombs-big.png` (96 × 96), `bomb-icons.png` (24 × 24) and `bombs.png` (a row of 24 × 24), and its word in `BOOMS` in `src/render/effects.js`.
-4. The page has room for five cards; a sixth needs a new layout in `bigCards` in `src/game/menus.js`.
+4. The page has room for six cards; a seventh needs another row or column in `EMBLEMS` in `src/game/menus.js`.
 5. Add a test to `tests/game/bombs.test.js` and a row to the table in `docs/game-design.md`.
 
 ### Add a relic
@@ -115,7 +116,7 @@ Never rename the key of an upgrade: it is stored in saves.
 
 ### Add or change a tune
 
-1. Put `Name-intro.mp3`, `Name-loop.mp3` and `Name-outro.mp3` into `assets/loops`. The loop must fit to itself.
+1. Put `Name-intro.mp3`, `Name-loop.mp3` and `Name-outro.mp3` into `tools/audio/loops`. The loop must fit to itself.
 2. Add the name to `TUNES` in `tools/audio/pack-music.mjs` and run it.
 3. Use the name in `src/game/feedback.js`, or as the `track` of a layer.
 
@@ -124,7 +125,7 @@ Never rename the key of an upgrade: it is stored in saves.
 1. `src/game/estate.js`: add an entry at the end of `PERKS`, with prices in gold teeth. Its effect at level 0 must change nothing.
 2. Give it a level in `perkLevels` in `createEconomy` (`src/game/economy.js`). Old saves get it by themselves.
 3. Use `perkEffect(economy, "id")` where the rule lives.
-4. Add its picture at the end of `perks.png` (80 × 80, `tools/art/make-perks.py`). Six cards fill the page: for a seventh, make `PERK_CARD` in `src/game/menus.js` narrower.
+4. Add its picture at the end of `perks.png` (80 × 80, `tools/art/make-perks.py`). Six cards fill the page: a seventh needs another row or column in `EMBLEMS` in `src/game/menus.js`.
 5. Add it to `tests/game/estate.test.js` and to the table in `docs/game-design.md`.
 
 ### Add a twist
@@ -134,13 +135,14 @@ Add an entry to `TWISTS` in `src/game/estate.js`: what the agent says, what is t
 ### Add a region
 
 1. `src/game/estate.js`: a label and four layer names in `REGIONS`.
-2. Seven pictures in `assets/tiles/<region>/`, in the layout of the grassland ones, and its name in `REGIONS_WITH_ART` in `src/render/art.js`.
+2. The same sixteen pictures as in `assets/tiles/grasslands/`, with the same names and layout, in a folder of its own, and its name in `REGIONS_WITH_ART` in `src/render/art.js`.
 3. Colours: `REGION_ROCK_COLOURS` in `src/render/terrain.js` and `MAP_ROCK` in `src/render/ui/map.js`.
 4. What the agent says about it: `REGION_WORDS` in `src/render/ui/estate.js`.
+5. In `src/game/decor.js`: from which layer it has pools (`POOLS_FROM_LAYER`), and whether they glow. In `src/render/nature.js`: where its landmarks and its last ruin shine (`LANDMARK_LIGHTS`, `RUIN_LIGHTS`).
 
 ### Add somebody who speaks
 
-Give him a voice in `VOICES` in `src/game/speech.js`, and name his screen and the function with his words in `TALKERS` in `src/game/feedback.js`. The bubble, the letters and the breathing are in `src/render/ui/talking.js`.
+Give him a voice in `VOICES` in `src/game/speech.js`, and name his screen and the function with his words in `TALKERS` in `src/game/feedback.js`. The bubble, the letters and the breathing are in `src/render/ui/talking.js`. If he can be poked, and everybody should be, add him to `src/game/tickle.js`.
 
 ### Tune the economy
 
@@ -168,7 +170,7 @@ Eight seeds are the least that says anything: luck with chests makes one mine tw
    { ore: "opal", from: 160, to: 180, per1000: 1, length: [3, 6] },
    ```
 
-3. Pictures, in the order of `ORES`: a new row in `assets/tiles/ore.png` and a new column in `assets/sprites/nuggets.png`. Both are drawn by `tools/art/make-tiles.py`.
+3. Pictures, in the order of `ORES`: a new row in `assets/tiles/ore.png` and a new column in `assets/sprites/things/nuggets.png`. Both are drawn by `tools/art/make-tiles.py`.
 4. Colours: `ORE_COLOURS` in `src/render/effects.js` and `MAP_COLORS` in `src/render/ui/map.js`.
 5. This moves the ore in saved mines, so raise `SAVE_VERSION`. See [Saves](#saves).
 6. Run `node --test tests/game/mine.test.js`. It checks that there is not too much or too little ore.
@@ -176,8 +178,8 @@ Eight seeds are the least that says anything: luck with chests makes one mine tw
 ### Add a layer
 
 1. `src/game/blocks.js`: add it to `LAYERS`, from top to bottom. Give the layer above it a real `toRow`; the last one keeps `Infinity`. The mine is 180 rows deep, so make room or raise `rows` in `src/game/mine.js`.
-2. Pick a `hitSound` from `SOUNDS` in `src/game/feedback.js` and a `track` from `assets/loops/`, without `-loop.mp3`.
-3. Pictures: one more 128 × 128 texture in `assets/tiles/rock.png` and `wall.png`, at the same place in the order.
+2. Pick a `hitSound` from `SOUNDS` in `src/game/feedback.js` and a `track` from `tools/audio/loops/`, without `-loop.mp3`.
+3. Pictures: one more 128 × 128 texture in `assets/tiles/grasslands/rock.png` and `wall.png`, at the same place in the order.
 4. Colours: `ROCK_COLOURS` in `src/render/terrain.js` and the `rock` colours in `MAP_COLORS`.
 5. Give it ore, and perhaps a stop in `LIFT_STOPS` (`src/game/mine.js`). For one more stop, also raise `maxLevel` of the `lift` upgrade.
 6. Raise `SAVE_VERSION`, and run `mine.test.js` and `autopilot.test.js`.
@@ -236,8 +238,8 @@ Reuse components before you invent new ones. Anything with `position`, `size`, `
 
 ### Add a plant, a stone or a small animal
 
-- **Plant or stone**: add its name to `FLOOR_KINDS` or `CEILING_KINDS` in `src/game/decor.js` and to the layers in `FLOOR_LIFE` or `CEILING_LIFE`, and a row of four looks to `assets/tiles/decor-floor.png` or `decor-ceiling.png` (`tools/art/make-life.py`). Put it in `GLOWING` if it shines.
-- **Small animal**: add it to `KINDS`, `HOMES` and `LIVES` in `src/game/systems/critters.js`, a row to `assets/sprites/critters.png`, and its frames to `FRAMES` in `src/render/nature.js`.
+- **Plant or stone**: add its name to `FLOOR_KINDS` or `CEILING_KINDS` in `src/game/decor.js` and to the layers in `FLOOR_LIFE` or `CEILING_LIFE`, and a row of four looks to `decor-floor.png` or `decor-ceiling.png` in the folder of every region (`tools/art/make-life.py`, `make-region-*.py`). Put it in `GLOWING` if it shines.
+- **Small animal**: add it to `KINDS`, `HOMES` and `LIVES` in `src/game/systems/critters.js`, a row to `critters.png` of every region, and its frames to `FRAMES` in `src/render/nature.js`.
 
 ### Add a system
 
@@ -288,7 +290,7 @@ Add it to `SYSTEMS` in `src/game/shift.js`. **The order matters**: the clock com
 
 3. Play it with `audio.play("footstep")`. `rate` makes it higher or lower, `volume` is multiplied with the one above.
 
-Music is a file `assets/loops/<name>-loop.mp3`. Use the name as the `track` of a layer or in `MUSIC`.
+Music is a file `tools/audio/loops/<name>-loop.mp3`. Use the name as the `track` of a layer or in `MUSIC`.
 
 ### Add a menu button
 
@@ -311,6 +313,8 @@ It then works with gamepad, keyboard and mouse. Check that it fits all three pic
 For a new screen: add its buttons to `MENUS`, draw it in `src/render/ui/screens.js`, and go there with `show(session, "name")`. If it has a way back, add it to `BACK`.
 
 ### Add something to say
+
+What the shopkeeper says is in `src/render/ui/keeper.js`: `OTHER_WORDS` for buttons, `IDLE_WORDS` for customers who only look. A test checks that his bubble never covers his hat.
 
 Lines for the demo are in `LINES` in `src/ai/demo.js`. Add a line to any group and it will be used. To react to another event, add a group, and connect the event to it in `REACTIONS`:
 

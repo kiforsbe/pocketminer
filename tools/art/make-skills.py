@@ -312,14 +312,14 @@ def drilling(direction):
 if __name__ == "__main__":
     wanted = sys.argv[1:] or ["boss", "emblems", "miner"]
     if "boss" in wanted:
-        save(bosses(), "sprites/boss.png")
+        save(bosses(), "sprites/creatures/boss.png")
     if "emblems" in wanted:
-        save(row_of("icons-small", TOOTH, 24, 10), "sprites/tooth.png")
-        save(row_of("skills", EMBLEMS, 64, 26), "sprites/skills.png")
-        save(row_of("icons-small", SMALL, 24, 16), "sprites/skill-icons.png")
+        save(row_of("icons-small", TOOTH, 24, 10), "sprites/things/tooth.png")
+        save(row_of("skills", EMBLEMS, 64, 26), "sprites/shop/skills.png")
+        save(row_of("icons-small", SMALL, 24, 16), "sprites/shop/skill-icons.png")
     if "miner" in wanted:
-        save(punch(), "sprites/miner-punch.png")
-        save(flop(), "sprites/miner-flop.png")
-        save(shout(), "sprites/miner-shout.png")
+        save(punch(), "sprites/miner/punch.png")
+        save(flop(), "sprites/miner/flop.png")
+        save(shout(), "sprites/miner/shout.png")
         for direction in ("side", "up", "down"):
-            save(drilling(direction), f"sprites/miner-drill-{direction}.png")
+            save(drilling(direction), f"sprites/miner/drill-{direction}.png")

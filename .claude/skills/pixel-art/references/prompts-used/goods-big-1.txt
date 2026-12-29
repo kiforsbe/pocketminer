@@ -1,4 +1,4 @@
-# Result: assets/sprites/goods-big.png 1 to 3 (source/shop-goods-big-1.png)
+# Result: assets/sprites/shop/goods-big.png 1 to 3 (source/shop-goods-big-1.png)
 # Image 1: the first three of goods-a, cropped from the generated picture
 # Image 2: fineness reference: Grandma's first two boss cells in real pixels, enlarged 6 times
 # Model: gpt-6.3-astra

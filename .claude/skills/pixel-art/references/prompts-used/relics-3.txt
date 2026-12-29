@@ -1,4 +1,4 @@
-# Result: assets/sprites/relics.png 9 to 12 (source/relics-3.png)
+# Result: assets/sprites/shop/relics.png 9 to 12 (source/relics-3.png)
 # Image 1: the picture of goods-a.txt
 # Model: gpt-6.3-astra
 # Afterwards: make-relics.py relics

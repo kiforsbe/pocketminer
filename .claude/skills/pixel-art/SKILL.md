@@ -39,7 +39,7 @@ Work in a scratch folder outside the repository. Python needs Pillow and numpy.
 **1. Make references.** The generator copies the block size it is shown, so this decides how coarse the answer gets.
 
 ```powershell
-python .claude/skills/pixel-art/scripts/reference.py assets/sprites/icons.png work/ref.png --crop 0,0,144,24 --scale 10
+python .claude/skills/pixel-art/scripts/reference.py assets/sprites/shop/icons.png work/ref.png --crop 0,0,144,24 --scale 10
 ```
 
 Use one picture for the block size and, if needed, a second one for the character. Say in the prompt what each is for and what must not be copied from it.
@@ -71,7 +71,7 @@ They reduce the colours first and then take one existing colour per pixel. An or
 **7. Check.**
 
 ```powershell
-python .claude/skills/pixel-art/scripts/look.py assets/sprites/shopkeeper-huge.png work/look.png --cell 240x216
+python .claude/skills/pixel-art/scripts/look.py assets/sprites/people/shopkeeper-huge.png work/look.png --cell 240x216
 python tools/art/check-art.py work/all.png
 ```
 

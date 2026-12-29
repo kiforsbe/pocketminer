@@ -1,4 +1,4 @@
-# Result: assets/sprites/boss.png row 1 (source/boss-gary.png)
+# Result: assets/sprites/creatures/boss.png row 1 (source/boss-gary.png)
 # Image 1: the grub sheet on magenta, enlarged 8 times
 # Image 2: props from title-pixel, enlarged 4 times
 # Model: gpt-6.3-astra

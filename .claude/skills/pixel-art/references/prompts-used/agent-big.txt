@@ -1,4 +1,4 @@
-# Result: assets/sprites/agent-big.png (source/big-agent.png)
+# Result: assets/sprites/people/agent.png (source/big-agent.png)
 # Image 1: the picture of agent-big-first.txt
 # Image 2: fineness reference: Grandma's first two boss cells in real pixels, enlarged 6 times
 # Model: gpt-6.3-astra

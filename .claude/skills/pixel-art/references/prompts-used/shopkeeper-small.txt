@@ -1,4 +1,4 @@
-# Result: assets/sprites/shopkeeper.png (source/shopkeeper-closed.png, shopkeeper-open.png)
+# Result: assets/sprites/people/shopkeeper-small.png (source/shopkeeper-closed.png, shopkeeper-open.png)
 # Image 1: a crop of the mole in concept-store in real pixels, enlarged 8 times
 # Model: gpt-6.3-astra
 # Afterwards: snap-figures.py --pitch 12.4, then shopkeeper() in make-props.py

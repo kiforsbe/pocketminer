@@ -5,7 +5,7 @@
 // which the letters appear while they mumble. What they say belongs to the screen they
 // stand in; when each letter comes is planned in src/game/speech.js.
 (() => {
-  const { BUBBLE_LINE, BUBBLE_TOP, COLOURS, box, bubbleHeight, drawBeam, drawBubbleBody, drawPlate, drawText, speckle, textWidth, wrapText } = PocketMiner;
+  const { BUBBLE_LINE, BUBBLE_TOP, COLOURS, TITLE_STYLE, box, bubbleHeight, drawBeam, drawBubbleBody, drawPlate, drawText, speckle, textWidth, wrapText } = PocketMiner;
 
   // All much darker than the paper, so they stay easy to read.
   const INK_TONES = Object.freeze({ plain: COLOURS.ink, quiet: "#6b4a34", good: "#1f6a1c", bad: "#b01420" });
@@ -48,6 +48,11 @@
     context.drawImage(picture, column, cell + height - lap, width, lap, x, floor - lap, width, lap);
     context.drawImage(picture, column, cell, width, height - lap, x, y + breath * BREATH, width, height - lap);
   }
+
+  const SIGN_MIDDLE = 111; // of the wall between the left edge and the post
+
+  // The name of the place, on the wall above whoever works there.
+  const drawPlaceName = (context, name) => drawText(context, name, SIGN_MIDDLE, 16, { ...TITLE_STYLE, scale: 3, align: "center" });
 
   function drawCounter(context, art, width, y) {
     if (art.ready("counterBig")) {
@@ -142,5 +147,5 @@
     }
   }
 
-  Object.assign(PocketMiner, { CHEER_SECONDS, INK_TONES, bubbleRoom, counterPlace, drawCounter, drawTalkBubble, drawTalker, keeperPose, measureTalkBubble, paintCaveWall, saidLines });
+  Object.assign(PocketMiner, { CHEER_SECONDS, INK_TONES, bubbleRoom, counterPlace, drawCounter, drawPlaceName, drawTalkBubble, drawTalker, keeperPose, measureTalkBubble, paintCaveWall, saidLines });
 })();

@@ -143,7 +143,7 @@ def pick(direction):
 
 def head():
     """His head from the standing frame of the walk sheet (19x16), with the neck closed."""
-    frame = Image.open(ASSETS / "sprites/miner-walk.png").convert("RGBA").crop((64, 0, 96, 40))
+    frame = Image.open(ASSETS / "sprites/miner/walk.png").convert("RGBA").crop((64, 0, 96, 40))
     return frame.crop((6, 7, 26, 23))
 
 
@@ -283,26 +283,26 @@ def sheet(cells, columns):
 if __name__ == "__main__":
     for name, poses in DIGS.items():
         frames = [dig_frame(**pose) for pose in poses]
-        save(sheet(frames, 4), f"sprites/miner-dig-{name}.png")
+        save(sheet(frames, 4), f"sprites/miner/dig-{name}.png")
         bare = []
         for frame, pose in zip(frames, poses):
             body = BODIES[pose["body"]]
             top = 52 - len(body["rows"])
             bare.append(strip(frame, top + body["hip"], top + body["leg"] + 1, top, buckle="y"))
-        save(sheet(bare, 4), f"sprites/miner-dig-{name}-bare.png")
+        save(sheet(bare, 4), f"sprites/miner/dig-{name}-bare.png")
 
     # The generated climber is two rows taller than the walker: drop a row of helmet and one of hair.
     left_up, passing = generated(0, (4, 14)), generated(1, (4, 14))
     climb = [left_up, passing, other_side(left_up), other_side(passing)]
-    save(sheet(climb, 4), "sprites/miner-climb.png")
-    save(sheet([strip(f, 28, 32, 21) for f in climb], 4), "sprites/miner-climb-bare.png")
+    save(sheet(climb, 4), "sprites/miner/climb.png")
+    save(sheet([strip(f, 28, 32, 21) for f in climb], 4), "sprites/miner/climb-bare.png")
     jump = [generated(4), generated(5)]
     for y in (18, 19):  # the generator left one of his eyes too pale
         dot(jump[1], 19, y, COLOURS["#"])
-    save(sheet(jump, 2), "sprites/miner-jump.png")
-    save(sheet([strip(jump[0], 29, 33, 23), strip(jump[1], 30, 34, 23)], 2), "sprites/miner-jump-bare.png")
+    save(sheet(jump, 2), "sprites/miner/jump.png")
+    save(sheet([strip(jump[0], 29, 33, 23), strip(jump[1], 30, 34, 23)], 2), "sprites/miner/jump-bare.png")
 
-    walk = Image.open(ASSETS / "sprites/miner-walk.png").convert("RGBA")
+    walk = Image.open(ASSETS / "sprites/miner/walk.png").convert("RGBA")
     frames = [walk.crop((x * 32, y * 40, x * 32 + 32, y * 40 + 40)) for y in range(2) for x in range(3)]
     drops = [0, 1, 0, 0, 1, 0]  # frames 2 and 5 sit one row lower
-    save(sheet([strip(f, 29 + d, 33 + d, 22 + d) for f, d in zip(frames, drops)], 3), "sprites/miner-walk-bare.png")
+    save(sheet([strip(f, 29 + d, 33 + d, 22 + d) for f, d in zip(frames, drops)], 3), "sprites/miner/walk-bare.png")

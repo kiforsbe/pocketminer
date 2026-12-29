@@ -1,5 +1,5 @@
 # Result: assets/tiles/frozen/decor-floor.png rows 7 and 8 (source/frozen-floor-4.png)
-# Image 1: assets/sprites/icons.png on magenta, enlarged 10 times
+# Image 1: assets/sprites/shop/icons.png on magenta, enlarged 10 times
 # Model: gpt-6.3-astra
 # Afterwards: make-region-frozen.py floor
 # Outcome: Used, at the first try. Narrow gaps as in desert-floor-2.

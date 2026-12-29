@@ -1,4 +1,4 @@
-# Result: assets/sprites/chest-big.png frame 3 (source/big-chest-2.png)
+# Result: assets/sprites/shop/chest-big.png frame 3 (source/big-chest-2.png)
 # Image 1: the picture of chest-big-closed.txt
 # Model: gpt-6.3-astra
 # Afterwards: make-relics.py chest; below the rim every frame is frame 1

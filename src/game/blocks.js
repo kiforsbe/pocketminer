@@ -6,7 +6,7 @@
 // so raise SAVE_VERSION in session.js with it.
 (() => {
   // toRow is the first block row that no longer belongs to the layer. hitSound names
-  // a sound, track a piece of music in assets/loops.
+  // a sound, track a piece of music in tools/audio/loops.
   // Each layer is about 4.5 times tougher than the one above, so a new layer feels
   // like a wall until the pick has been upgraded.
   // Toughness is how much digging power one 16-pixel quarter takes.

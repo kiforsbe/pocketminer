@@ -1,5 +1,5 @@
 # Result: assets/tiles/desert/landmarks.png 1 (source/desert-landmark-1.png)
-# Image 1: two pieces of assets/tiles/ruins.png and the miner on magenta, enlarged 8 times
+# Image 1: two pieces of assets/tiles/grasslands/ruins.png and the miner on magenta, enlarged 8 times
 # Model: gpt-6.3-astra
 # Afterwards: make-region-desert.py landmarks
 # Outcome: Used, at the first try. The gap between the doors fell between two pixels; landmarks() redraws it.

@@ -40,6 +40,7 @@ The game is made for a gamepad, but everything also works with keyboard and mous
 | Back in a menu | `B` | `Esc` or `Backspace` |
 | Go dig, from the shop | `B` | `Esc` or `Backspace` |
 | Shop, skills, bombs, relics, perks: next and previous page | `RB` and `LB` | `R` and `Q` |
+| Poke whoever is behind the counter | `Y` | `T`, or click on him |
 | Full screen | In the options | `F11`, `Alt`+`Enter`, or in the options |
 
 Good to know:
@@ -65,7 +66,7 @@ Grubs are harmless, slow and greedy. They eat ore. Three hits pop one, and you g
 
 ### Everybody else
 
-You are not alone down there. Mushrooms glow, water drips, bats sleep in rows and would like to go on doing so. Old tunnels lead to places where somebody once had a good idea and no timber left. The small green blobs do not mind being stepped on. Much. Ten in one shift are worth something.
+You are not alone down there. Mushrooms glow, water drips, bats sleep in rows and would like to go on doing so. Old tunnels lead to places where somebody once had a good idea and no timber left. Every layer hides a hall with something enormous in it. Lava is hot, and you will notice. The small green blobs do not mind being stepped on. Much. Ten in one shift are worth something.
 
 ### Treasure
 
@@ -73,7 +74,7 @@ Something sparkles in the dark? Dig there. Wooden chests are full of ore, much o
 
 Relics cannot be bought anywhere. Grandma's Matches make the rock explode, the Echo Pick breaks a whole vein at once, Bouncy Boots jump off thin air, and Kevin is a small grub with a propeller hat who fetches ore for you. The Dodgy Doorknob opens a door to somewhere else, and gets better at knowing where. There are fourteen. Finding one again makes it better, up to level 3, and you keep them as long as you keep the mine.
 
-Every relic also has a partner. Bring one of the two to level 3, own the other, and the next golden chest melts them into something ridiculous. The page *Relics* in the pause menu shows what belongs together.
+Every relic also has a partner. Bring one of the two to level 3, own the other, and the next golden chest melts them into something ridiculous. The page *Relics*, in the pause menu and in the shop, shows what belongs together.
 
 ### Gary
 
@@ -101,7 +102,7 @@ You get a number of free ladder pieces every shift. When they are gone, the bank
 
 Paid it all? The Bailiff has to stamp the papers, and he hates it. From then on a sign stands at the entrance, and the shop has a new button: *Sell the mine*. There is no hurry. The more you have dug up and the deeper you have been, the more the mine is worth.
 
-The estate agent is a weasel. He offers three mines in the grasslands, the desert, the frozen peaks or the fungal jungle. Each has something odd about it, such as three times the grubs or a Bailiff who runs. He tells you his way, and below it stands what it really means.
+The estate agent is a weasel. He offers three mines in the grasslands, the desert, the frozen peaks or the fungal jungle. Every region has its own rock, plants, animals and sights: look for the mammoth, the pharaoh and the golden miner. Each mine also has something odd about it, such as three times the grubs or a Bailiff who runs. He tells you his way, and below it stands what it really means.
 
 A new mine starts over: the money, the upgrades, the bombs, the relics and the higher levels of your skills are gone. But its ore is worth fifty times as much. And the agent pays in **gold teeth**. Do not ask whose. Teeth buy perks, which stay with you in every mine:
 
@@ -135,7 +136,7 @@ Levels 10, 25 and 50 double the effect of pick power, bag size and haggling. Hol
 
 ## Big skills
 
-Gold teeth buy the really good stuff, on the page *Special skills* in the shop. After that, money makes each one stronger.
+Gold teeth buy the really good stuff, on the page *Skills* in the shop. After that, money makes each one stronger.
 
 | Skill | What it does |
 | --- | --- |
@@ -152,6 +153,10 @@ The shop has a page full of them. Pay once, and every shift starts with a fresh 
 And then there is **Dolly**. Dolly is a sheep with a fuse. She wanders about as she pleases, jumps onto everything, has a bite to eat, and explodes. Where, only Dolly knows.
 
 Blasts do not hurt you. They do throw you through the air, and some people use that as a staircase.
+
+## The Mole
+
+He runs the shop and tells you what everything does. Stand around long enough and he will tell you about his son as well. He is ticklish. The others say they are not.
 
 ## Tips
 

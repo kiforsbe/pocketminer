@@ -135,8 +135,8 @@ def bailiff():
 if __name__ == "__main__":
     wanted = sys.argv[1:] or ["keeper", "agent", "bailiff"]
     if "keeper" in wanted:
-        save(shopkeeper(), "sprites/shopkeeper-huge.png")
+        save(shopkeeper(), "sprites/people/shopkeeper-huge.png")
     if "agent" in wanted:
-        save(agent(), "sprites/agent-big.png")
+        save(agent(), "sprites/people/agent.png")
     if "bailiff" in wanted:
-        save(bailiff(), "sprites/bailiff-stamp-big.png")
+        save(bailiff(), "sprites/people/bailiff-stamp.png")

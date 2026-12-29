@@ -1,4 +1,4 @@
-# Result: assets/sprites/kevin.png (source/kevin.png)
+# Result: assets/sprites/creatures/kevin.png (source/kevin.png)
 # Image 1: the grub sheet on magenta, enlarged 8 times
 # Model: gpt-6.3-astra
 # Afterwards: make-relics.py kevin

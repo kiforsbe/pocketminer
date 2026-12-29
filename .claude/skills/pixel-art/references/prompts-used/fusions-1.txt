@@ -1,4 +1,4 @@
-# Result: assets/sprites/fusions.png 1 to 3 (source/fusions-1.png)
+# Result: assets/sprites/shop/fusions.png 1 to 3 (source/fusions-1.png)
 # Image 1: crops of the pictures of relics-1.txt and relics-2.txt: matches, echo, magnet, cat, springs, slippers
 # Model: gpt-6.3-astra
 # Afterwards: make-relics.py fusions

@@ -1,4 +1,4 @@
-# Result: assets/sprites/relic-icons.png 1 to 6 (source/relic-icons-1.png)
+# Result: assets/sprites/shop/relic-icons.png 1 to 6 (source/relic-icons-1.png)
 # Image 1: the 11 icons on magenta, enlarged 10 times
 # Image 2: the first six relics side by side
 # Model: gpt-6.3-astra

@@ -5,7 +5,7 @@
 // src/game/menus.js; nothing here changes the game.
 (() => {
   const {
-    CLEARED_SHOW, COLOURS, REGIONS, TITLE_STYLE, TWISTS, box, bubbleRoom, counterPlace, drawBeam, drawBolt, drawBrackets, drawButton, drawCounter, drawPaper, drawPlate,     drawTalkBubble, drawTalker, drawText, drawTooth, estateLayout, formatCount, formatFullMoney, formatMoney, keeperPose, lettersSaid, mouthOpen, paintCaveWall, regional, salePrice,
+    CLEARED_SHOW, COLOURS, REGIONS, TITLE_STYLE, TWISTS, box, bubbleRoom, counterPlace, drawBeam, drawBolt, drawBrackets, drawButton, drawCounter, drawPaper, drawPlaceName, drawPlate,     drawTalkBubble, drawTalker, drawText, drawTooth, estateLayout, formatCount, formatFullMoney, formatMoney, keeperPose, lettersSaid, mouthOpen, paintCaveWall, regional, salePrice,
     speckle, squirm, teethFor, tickleWords, textWidth, wrapText,
   } = PocketMiner;
 
@@ -74,7 +74,7 @@
     const since = session.time - session.shownAt - CLEARED_SHOW.stamps;
     const jolt = since >= 0 && since < 0.15 ? 2 : 0; // the whole desk feels it
     context.drawImage(officePicture(art, layout, width, height), 0, 0);
-    drawText(context, "The bank", 14, 16, { ...TITLE_STYLE, scale: 3 });
+    drawPlaceName(context, "The Bank");
     drawBeam(context, 0, height - FLOOR, width, FLOOR);
     drawStamping(context, art, layout.keeper.width / 2 - DESK.width / 2 + squirm(session), height - FLOOR - DESK.height + 2 + jolt, since);
     const words = bailiffWords(session);
@@ -212,7 +212,7 @@
     const { art, items, session, time, width, height } = view;
     const layout = estateLayout(width, height);
     context.drawImage(officePicture(art, layout, width, height), 0, 0);
-    drawText(context, "Weasel & Co", 14, 16, { ...TITLE_STYLE, scale: 3 });
+    drawPlaceName(context, "Weasel & Co");
     const seconds = secondsSpeaking(session, time);
     const words = agentWords(session);
     const { counterY, floor } = counterPlace(height);

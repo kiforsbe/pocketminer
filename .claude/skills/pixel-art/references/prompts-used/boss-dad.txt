@@ -1,4 +1,4 @@
-# Result: assets/sprites/boss.png row 2 (source/boss-dad.png)
+# Result: assets/sprites/creatures/boss.png row 2 (source/boss-dad.png)
 # Image 1: the picture of boss-gary.txt
 # Model: gpt-6.3-astra
 # Afterwards: bosses() in make-skills.py

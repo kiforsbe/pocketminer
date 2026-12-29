@@ -1,5 +1,5 @@
-# Result: assets/tiles/ruins.png 1 to 3 (source/ruins-1.png)
-# Image 1: a crop of assets/title-pixel.png, enlarged 4 times
+# Result: assets/tiles/grasslands/ruins.png 1 to 3 (source/ruins-1.png)
+# Image 1: a crop of assets/ui/title.png, enlarged 4 times
 # Model: gpt-6.3-astra
 # Afterwards: make-life.py ruins
 # Outcome: Used.
