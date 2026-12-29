@@ -29,6 +29,7 @@
       hasSave && { id: "askNewGame", label: "New game" },
       { id: "toMines", label: "Mines" },
       { id: "options", label: "Options" },
+      { id: "toCredits", label: "Credits" },
     ].filter(Boolean);
     const top = height - TITLE_FOOTER - buttons.length * (TITLE_BUTTON.height + TITLE_BUTTON.gap);
     return buttons.map((button, index) => ({
@@ -300,6 +301,7 @@
     skills: skillItems,
     bombs: bombItems,
     relics: relicItems,
+    credits: (session, width, height) => [{ id: "leaveCredits", label: "Back", x: width - 104, y: height - 32, width: 92, height: 28 }], // only the mouse needs it
     cleared: clearedItems, agent: agentItems, mines: minesItems, perks: perkItems,
   };
 

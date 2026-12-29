@@ -5,7 +5,7 @@
 // the drawing code reads the session. Nothing here draws, plays sound or touches
 // the page, so the tests can play whole games without a browser.
 //
-// Screens: title, options, shift, pause, map, chest, result, shop, skills,
+// Screens: title, options, credits, shift, pause, map, chest, result, shop, skills,
 // relics, demo, and for selling the mine cleared (the mortgage is paid), agent (the
 // offers), perks, and mines (all regions, and his own mines to go back to). The diagram in
 // docs/architecture.md shows how they lead to each other.
@@ -16,7 +16,7 @@
 // there is a mine to save. The mines he has left are under ALBUM_KEY, as [{ here (see
 // leaveBehind), mine }], because they are large and seldom change.
 (() => {
-  const { LAYERS, LIFT_STOPS, Mine, REGIONS, STEP, TWISTS, autopilotControls, bankHaul, buyBomb, buyPerk, buySkill, buyUpgrade, canSell, createDemo, createEconomy, createShift, demoSpeech, isOnTalker, leaveBehind, menuItems, mineOffers, moveInto, moveSelection, nextPayment, payMortgage, poke, settlePayment, signDeal, takeChestPrize, updateShift } = PocketMiner;
+  const { LAYERS, LIFT_STOPS, Mine, REGIONS, STEP, TWISTS, autopilotControls, bankHaul, buyBomb, buyPerk, buySkill, buyUpgrade, canSell, createCodeListener, createDemo, createEconomy, createShift, demoSpeech, hearKeys, isOnTalker, leaveBehind, menuItems, mineOffers, moveInto, moveSelection, nextPayment, payMortgage, poke, rollCredits, settlePayment, signDeal, startCredits, takeChestPrize, updateShift, withoutPresses } = PocketMiner;
 
   const SAVE_KEY = "pocket-miner";
   const ALBUM_KEY = "pocket-miner-mines";
@@ -36,6 +36,7 @@
   const SKIP_AFTER = 0.4; // a button pressed earlier was meant for the pick
   const CHOICE_PAUSE = 0.3; // seconds the prizes lie there before one can be taken
   const DEAF_AFTER_SALE = 0.6;
+  const NOTICE_SECONDS = 5;
   const FIRST_REPEAT = 0.32;
   const FASTEST_REPEAT = 0.035;
 
@@ -56,12 +57,16 @@
   //   newAlbum             the saved album is of another game and is replaced by the next save
   //   minesPage            which page of his mines is shown, 0 for the newest
   //   sale                 { price, teeth } right after a sale, for the perks screen; else null
+  //   credits              how far the credits have rolled, see startCredits; null elsewhere
+  //   notice               { text, until }: a line over any screen until that time, or null
+  //   codes                what was typed lately, see cheats.js
+  //   unhurt               a cheat: he loses no hearts until the page is closed
   //   holding              the upgrade being bought while the button is held
   //   idle, endingIn       seconds until the demo starts, or starts over
   //   time, shownAt        seconds since the page opened, now and when this screen appeared
   //   events               the shift events of this step, see shift.js
   //   sounds               what the menus want heard this step: move, choose, buy,
-  //                        refuse, pay, stamp, sold. "fullScreen" is a request, not a sound: only
+  //                        refuse, pay, stamp, sold, cheat. "fullScreen" is a request, not a sound: only
   //                        the page can do that, and only right after a key press
   //   picture              size of the picture in pixels; main.js keeps it up to date
   //                        so the menus know where their buttons are
@@ -79,6 +84,7 @@
       album: saved ? loadAlbum(storage) : [], newAlbum: !saved, minesPage: 0,
       selected: null, holding: null,
       idle: 0, time: 0, endingIn: 0, shownAt: 0,
+      credits: null, notice: null, codes: createCodeListener(), unhurt: false,
       relicsFrom: "skills", selectedAt: 0, poked: null,
       confirmingNewGame: false,
       waitForRelease: false, // see show
@@ -349,6 +355,7 @@
     session.demo = null;
     session.shift = null;
     session.speech = null;
+    session.credits = null;
     show(session, "title");
   }
 
@@ -359,6 +366,11 @@
     play: (session) => showUnlessCleared(session, () => (session.economy.minesSold > 0 && session.economy.shiftsHere === 0 ? toPerks(session) : startShift(session))),
     options: (session) => show(session, "options"),
     closeOptions: (session) => show(session, "title"),
+    toCredits(session) {
+      session.credits = startCredits(session.picture.height);
+      show(session, "credits");
+    },
+    leaveCredits: backToTitle,
     askNewGame: (session) => { session.confirmingNewGame = true; session.selected = null; },
     cancelNewGame: (session) => { session.confirmingNewGame = false; session.selected = null; },
     newGame(session) {
@@ -535,9 +547,47 @@
   // the mouse already in picture pixels.
   function updateSession(session, input) {
     const looking = `${session.screen} ${session.selected}`;
-    stepSession(session, input);
+    const { cheat, swallow } = listenForCodes(session, input.typed);
+    stepSession(session, swallow ? withoutPresses(input) : input);
+    if (cheat) {
+      useCheat(session, cheat);
+    }
     if (`${session.screen} ${session.selected}` !== looking) {
       session.selectedAt = session.time; // somebody who waits too long gets talked to, see keeper.js
+    }
+  }
+
+  // In the demo any key only ends it, so a code cannot begin there. Tests may leave `typed` out.
+  function listenForCodes(session, typed = []) {
+    if (session.screen === "demo") {
+      session.codes = createCodeListener();
+      return { cheat: null, swallow: false };
+    }
+    return hearKeys(session.codes, typed, session.time);
+  }
+
+  // Not saved in the middle of a shift, for the same reason as the settings (see saveSettings);
+  // the end of the shift does it.
+  function useCheat(session, cheat) {
+    session.notice = { text: cheat.apply(session), until: session.time + NOTICE_SECONDS };
+    session.sounds.push("cheat");
+    if (!session.shift || session.shift.over) {
+      save(session);
+    }
+  }
+
+  // Credits have no menu to steer: up and down roll them. A click on "Back" leaves.
+  function updateCredits(session, { controls, menu, mouse }) {
+    const { width, height } = session.picture;
+    const [back] = menuItems(session, width, height);
+    const onBack = mouse?.clicked && mouse.x >= back.x && mouse.x < back.x + back.width && mouse.y >= back.y && mouse.y < back.y + back.height;
+    if (onBack) {
+      chooseInMenu(session, "leaveCredits");
+      return;
+    }
+    const faster = Boolean(menu.confirmHeld || mouse?.down || controls.moveY > 0.5);
+    if (rollCredits(session.credits, { faster, up: controls.moveY < -0.5 }, height)) {
+      backToTitle(session);
     }
   }
 
@@ -570,6 +620,13 @@
         break;
       case "chest":
         updateChest(session, menu, mouse);
+        break;
+      case "credits":
+        if (pause || menu.back) {
+          chooseInMenu(session, "leaveCredits");
+        } else {
+          updateCredits(session, { controls, menu, mouse });
+        }
         break;
       default:
         if (session.screen === "cleared" && Math.round((session.time - session.shownAt) / STEP) === Math.round(CLEARED_SHOW.stamps / STEP)) {

@@ -37,9 +37,10 @@
     jackpot: sfx("chest-jackpot", 0.6),
     stamp: sfx("stamp", 0.6),
     sold: sfx("mine-sold", 0.55),
+    cheat: sfx("cheat-code", 0.5),
   });
 
-  const MUSIC = Object.freeze({ title: "Pocket Miner Theme", options: "Pocket Miner Theme", demo: "Pocket Miner Theme 2", result: "Pickaxe_Waltz", skills: "Underground_Hearth", bombs: "Underground_Hearth", shop: "Underground_Hearth", cleared: "Underground_Hearth", agent: "Pickaxe_Waltz", mines: "Pickaxe_Waltz", perks: "Underground_Hearth" });
+  const MUSIC = Object.freeze({ title: "Pocket Miner Theme", options: "Pocket Miner Theme", demo: "Pocket Miner Theme 2", result: "Pickaxe_Waltz", skills: "Underground_Hearth", bombs: "Underground_Hearth", shop: "Underground_Hearth", cleared: "Underground_Hearth", agent: "Pickaxe_Waltz", mines: "Pickaxe_Waltz", perks: "Underground_Hearth", credits: "Pocket Miner Outro" });
   const BOSS_MUSIC = "Grand_Payout";
   const QUIET_SCREENS = Object.freeze(["pause", "map", "relics"]); // the tune goes on, softer
   const SIREN_MUSIC_RATE = 1.22; // the same tune, but now he is in a hurry
@@ -224,6 +225,7 @@
       jackpot: () => audio.play("jackpot"),
       stamp: () => audio.play("stamp"),
       sold: () => audio.play("sold"),
+      cheat: () => audio.play("cheat"),
       "tickle:mole": () => audio.play("squeak", { rate: 0.75 * varied(), volume: 0.7 }),
       "tickled:mole": () => { audio.play("squeak", { rate: 0.6 }); audio.play("boing", { rate: 0.8, volume: 0.6 }); },
       "tickled:agent": () => { audio.play("orePop", { rate: 0.7 }); audio.play("coin", { rate: 1.3 }); },

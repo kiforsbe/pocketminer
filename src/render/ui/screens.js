@@ -10,7 +10,7 @@
 // the game's own data stays free of them.
 (() => {
   const {
-    COLOURS, INK_TONES, MAP_COLOURS, ORES, TITLE_STYLE, box, drawAgent, drawBombShelf, drawButton, drawChestChoice, drawCleared, drawHints, drawMines, drawPanel, drawPaper, drawPerkShelf, drawPlate, drawRelicShelf, drawShop, drawSkillShelf, drawText, formatMoney, menuItems, nextPayment, textWidth,
+    COLOURS, INK_TONES, MAP_COLOURS, ORES, TITLE_STYLE, box, drawAgent, drawBombShelf, drawButton, drawChestChoice, drawCleared, drawCredits, drawHints, drawMines, drawPanel, drawPaper, drawPerkShelf, drawPlate, drawRelicShelf, drawShop, drawSkillShelf, drawText, formatMoney, menuItems, nextPayment, textWidth,
   } = PocketMiner;
 
   function drawScreen(context, view) {
@@ -20,7 +20,7 @@
     SCREENS[session.screen]?.(context, { ...view, width, height, items });
   }
 
-  const SCREENS = { title: drawTitle, options: drawOptions, pause: drawPause, result: drawResult, shop: drawShop, chest: drawChestChoice, skills: drawSkillShelf, bombs: drawBombShelf, relics: drawRelicShelf, perks: drawPerkShelf, cleared: drawCleared, agent: drawAgent, mines: drawMines };
+  const SCREENS = { title: drawTitle, options: drawOptions, pause: drawPause, result: drawResult, shop: drawShop, chest: drawChestChoice, skills: drawSkillShelf, bombs: drawBombShelf, relics: drawRelicShelf, perks: drawPerkShelf, cleared: drawCleared, agent: drawAgent, mines: drawMines, credits: drawCredits };
 
   function drawButtons(context, { items, session, time }) {
     const buttons = [...items];

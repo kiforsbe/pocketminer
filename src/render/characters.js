@@ -305,5 +305,5 @@
     }
   }
 
-  Object.assign(PocketMiner, { digFrame, drawMiner, drawShaft, drawDelivered, drawLump, drawNuggets, drawGrubs, drawBosses, drawKevin, drawChests, drawChestGlints, drawLooseRocks, drawBailiff });
+  Object.assign(PocketMiner, { digFrame, drawCell, drawMiner, drawShaft, drawDelivered, drawLump, drawNuggets, drawGrubs, drawBosses, drawKevin, drawChests, drawChestGlints, drawLooseRocks, drawBailiff });
 })();
