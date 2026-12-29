@@ -35,3 +35,24 @@ uv tool install pymusiclooper --python 3.12
 - What is left is the model itself. For a 16 GB card the makers recommend `acestep-v15-sft` or `acestep-v15-xl-turbo` instead. In the listening test in `docs/plan.md` ACE-Step 1.5 had the lower instrumental score of the two local models tested (2.42, Stable Audio 3 Medium 3.02).
 
 **The larger model.** `acestep-v15-xl-turbo` is said to sound better, but it is a download of 20 GB and takes about 10 GB of the card. It would only fit if the planner left the card first, which `music.py` does not do yet.
+
+# ACE Music v1 Flash
+
+The successor, on trial since 29 December 2026 because of the tinny sound. `flash.py` drives it, with the same plans, page and votes as `music.py`.
+
+| | |
+| --- | --- |
+| Program | [ACE Music v1 Flash](https://github.com/ACE-Music/ACE-Music-V1-Flash), in `%USERPROFILE%\source\ace-music` (or where `ACE_MUSIC_DIR` points): `bin`, `runtime` (4.5 GB), `models` (8.7 GB), `songs` |
+| Licence | [its own](https://huggingface.co/ACE-Music/ACE-Music-V1-Flash/blob/main/LICENSE), accepted by the owner. Tunes may be used in games; free below 500 000 dollars of revenue a year |
+| Service | `127.0.0.1:23765`, this computer only. Its log is `~/.config/acemusic/service.log` |
+
+From nothing: put `acemusic.exe` from the [releases](https://github.com/ACE-Music/ACE-Music-V1-Flash/releases) into `bin`, then in PowerShell:
+
+```powershell
+$env:ACEMUSIC_RUNTIME_DIR = "$env:USERPROFILE\source\ace-music\runtime"
+& "$env:USERPROFILE\source\ace-music\bin\acemusic.exe" setup
+& "$env:USERPROFILE\source\ace-music\bin\acemusic.exe" download --models "$env:USERPROFILE\source\ace-music\models"
+```
+
+- **Memory.** The loaded service keeps about 14 of the 16 GB, so ACE-Step 1.5 does not fit beside it. `flash.py render` stops it at the end unless told to `--keep` it; `flash.py stop` stops it by hand.
+- **First start.** It plays a tune of its own to warm up before the first wish. That is not a fault.

@@ -1,6 +1,6 @@
 ---
 name: make-music
-description: Makes new music for Pocket Miner on the user's own graphics card with ACE-Step 1.5, from a wish in plain words to a finished tune in the game. Use it when the user asks for new, other or more music, a theme for a boss, layer or screen, or wants a tune changed.
+description: Makes new music for Pocket Miner on the user's own graphics card with ACE-Step 1.5 or ACE Music v1 Flash, from a wish in plain words to a finished tune in the game. Use it when the user asks for new, other or more music, a theme for a boss, layer or screen, or wants a tune changed.
 ---
 
 # Make music
@@ -23,6 +23,7 @@ The user says what they want to hear. You do everything else: write the prompt, 
    ```
 
    Several takes of one caption: `--caption`, `--structure`, `--bpm`, `--key`, `--seconds`, `--takes 3` instead of `--plan`.
+   **The newer model.** `flash.py render` takes the same `--name` and `--plan` and uses ACE Music v1 Flash. It is on trial, because the owner finds everything from ACE-Step 1.5 tinny. It holds the graphics memory while it is loaded (see setup.md), so never run both. Votes and `music.py finish` work for its takes too.
 4. **Wait for the votes** in the background: `python .claude/skills/make-music/scripts/rehearsal.py wait --name "Round_2"`. It ends when the user presses *Done* on the page, and prints thumbs and remarks. Write what was learned about the user's taste under *Tried here* in prompting.md.
    - **A thumb up with a remark:** render again under the same name with the seed of that take and only that one thing changed. Takes are added, never replaced.
    - **Only thumbs down:** do not polish. Ask for one sentence or an existing tune as an example, and try other directions.
