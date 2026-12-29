@@ -1,0 +1,13 @@
+# Result: assets/tiles/jungle/decor-ceiling.png rows 1 and 2 (source/jungle-ceiling-1.png)
+# Image 1: assets/sprites/icons.png on magenta, enlarged 10 times
+# Model: gpt-6.3-astra
+# Afterwards: make-region-jungle.py ceiling
+# Outcome: Used, at the first try.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image with EIGHT separate small jungle cave decorations for a game in ONE row, wide equal gaps between them, nothing touching.
+Image 1: PIXEL SIZE AND STYLE REFERENCE. Genuine low-resolution pixel art enlarged, each block is ONE pixel. Draw with blocks of this size and with this thin dark outline. Do not draw these subjects.
+Primary request, left to right: 1 to 4 four different bundles of thick twisted brown jungle roots with a little moss; 5 to 8 four different hanging vines with big bright green leaves: one long, two together, a thick leafy curtain, one curled up at the end.
+Each is about 28 blocks wide or high, never more than 30, on a perfectly even square pixel grid. All HANG from the same straight horizontal line at the top, where they are cut off flat, and get thinner downwards.
+Clear simple bold shapes with lush colours that stand out from dark rock. One-block very dark outline, about 12 flat colours each, light from the top left. No half blocks, no anti-aliasing, no soft glow, no text, no shadow, no ground slab.
+Background: flat solid magenta #FF00FF everywhere, also in every hole and gap, so no pink, magenta or reddish purple in the figure.

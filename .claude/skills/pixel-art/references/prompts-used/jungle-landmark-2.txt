@@ -1,0 +1,14 @@
+# Result: assets/tiles/jungle/landmarks.png 2 (source/jungle-landmark-2.png)
+# Image 1: two cells of assets/tiles/ruins.png on magenta, enlarged 7 times
+# Model: gpt-6.3-astra
+# Afterwards: make-region-jungle.py landmarks
+# Outcome: Used, at the first try.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one single large scenery piece for a side-view cave game, landscape, filling the width of the picture.
+Image 1: PIXEL DENSITY AND STYLE REFERENCE from the same game. Genuine 16-bit pixel art enlarged: every block is ONE pixel. Match its block size, thin dark outlines and shading. Do not draw its subjects.
+Primary request: one giant fairy-tale mushroom, as high as the picture, with a huge domed bright red cap with big cream-white spots, pale cream gills under the cap and a thick cream stem with a small round wooden door with a tiny doormat and one little lit window. Around it many smaller red spotted mushrooms of different sizes, some green ferns and moss tufts at the foot, a tiny ladder leaning on the stem, and a yellow snail on top of the cap.
+The whole piece is about 216 blocks wide and 122 blocks high, about 16 to 9, on a perfectly even square pixel grid (one block is about 7 image pixels). Everything stands on one straight flat ground line at the bottom and is one connected group, seen straight from the side. A miner in the game is 31 blocks tall, so this is big and impressive. Comic, warm, funny late 16-bit console look; bold silhouette readable at a glance. The cap is about 130 blocks wide.
+Outlines one block thick, near-black. Four to six shades per material, clean clusters, light from the top left, no stray specks. About 40 flat colours in total.
+Constraints: one flat colour per block, no half blocks, no anti-aliasing, no blur, no soft glow, no text, no shadow on the ground, no floor slab, no frame.
+Background: flat solid magenta #FF00FF everywhere, also in every hole and gap, so no pink, magenta or reddish purple in the figure.

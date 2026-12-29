@@ -66,6 +66,31 @@ Sizes are in pixels. Cells are read left to right, then top to bottom.
 | `tiles/decor-floor` | 128x256 | 4x8 of 32x32, standing on the last row: moss, brown mushrooms, glowing mushrooms, ferns, stalagmites, crystals, bones and boot, rubble |
 | `tiles/decor-ceiling` | 128x160 | 4x5 of 32x32, hanging from row 0: roots, moss and vines, stalactites, cobwebs, glow-worm threads. Cobweb 0 is for a left corner, 1 for a right corner |
 | `tiles/ruins` | 576x64 | 6x1 of 96x64, on the last row: timber frame, broken frame, fallen rock, minecart, napping skeleton, sign |
+| `tiles/jungle/decor-floor` | 128x256 | Like `tiles/decor-floor`: ferns, red mushrooms, violet mushrooms (glow), orchids, knotted roots, green crystals (glow), bones with flowers, grinning plants |
+| `tiles/jungle/decor-ceiling` | 128x160 | Like `tiles/decor-ceiling`: thick roots, vines, vines with flowers, webs with dew (0 for a left corner, 1 for a right one), spores (glow) |
+| `tiles/jungle/moss` | 128x36 | Like `tiles/moss`: leafy moss, violet mycelium, teal fungus (glows) |
+| `tiles/jungle/ruins` | 576x64 | 6x1 of 96x64, on the last row: pillar, broken pillar, stone frog, stone face, camp with hammock, temple lamp (light) |
+| `tiles/jungle/landmarks` | 672x128 | 3x1 of 224x128, on the last row: shrine with golden idol, giant mushroom, root with eyes |
+| `tiles/grasslands/landmarks` | 672x128 | The same cells: violet geode, derailed train, dwarf workshop |
+| `tiles/jungle/flow`, `tiles/grasslands/flow` | 128x64 | 4x1 of 32x64, water and lava. Repeats downwards, moves 16 rows a frame, the edges stay |
+| `tiles/jungle/pool`, `tiles/grasslands/pool` | 128x32 | 4x1 of 32x32, water with lily pads and lava with bubbles. Repeats sideways; the surface is about row 10, pads and bubbles reach row 7 |
+| `tiles/jungle/backdrop`, `tiles/grasslands/backdrop` | 384x192 | Far cave, solid, repeats sideways only |
+| `tiles/jungle/critters` | 96x96 | Like `sprites/critters`: leaf caterpillar, ant with a leaf, monkey, worm with a flower hat, spore frog, spore jelly |
+| `tiles/desert/decor-floor` | 128x256 | Like `tiles/decor-floor`: dry grass, cactuses, cactuses in flower, ox skulls, urns, amber crystals (glow), bones in sand, heaps of sand |
+| `tiles/desert/decor-ceiling` | 128x160 | Like `tiles/decor-ceiling`: dry roots, chains, sandstone spikes, cobwebs (0 for a left corner, 1 for a right one), amber drops (glow) |
+| `tiles/desert/moss` | 128x36 | Like `tiles/moss`: blown sand, cracked ochre, ember dust (glows) |
+| `tiles/desert/ruins` | 576x64 | 6x1 of 96x64, on the last row: column, broken column, arch in sand, jackal, mummy with a sandwich, torch (light) with a warning |
+| `tiles/desert/landmarks` | 672x128 | 3x1 of 224x128, on the last row: tomb door with two torches (light), treasure niche with giant amber (glows), startled pharaoh |
+| `tiles/desert/critters` | 96x96 | Like `sprites/critters`: larva, scarab with its ball, fennec, sand worm, lizard, lamp ghost |
+| `tiles/frozen/decor-floor` | 128x256 | Like `tiles/decor-floor`: frost flowers, clear crystals (glow), heaps of snow, frozen ferns, stumps of ice, blue crystals (glow), things in ice, snowmen |
+| `tiles/frozen/decor-ceiling` | 128x160 | Like `tiles/decor-ceiling`: long icicles, frost beards, thin icicles, frozen webs (0 for a left corner, 1 for a right one), drops (glow) |
+| `tiles/frozen/moss` | 128x36 | Like `tiles/moss`: snow, rime, teal algae (glow) |
+| `tiles/frozen/ruins` | 576x64 | 6x1 of 96x64, on the last row: sled, frozen crate, tent, explorer in ice, signpost, stove (light) |
+| `tiles/frozen/landmarks` | 672x128 | 3x1 of 224x128, on the last row: mammoth in ice, hot spring with monkey and penguin, gate of ice |
+| `tiles/frozen/critters` | 96x96 | Like `sprites/critters`: snow grub, ice mite, white mouse, ermine in the snow, blue salamander, snowflake |
+| `tiles/desert/flow`, `tiles/frozen/flow` | 128x64 | 4x1 of 32x64, sand and meltwater. Repeats downwards, everything moves 16 rows a frame, the ragged edges too |
+| `tiles/desert/pool`, `tiles/frozen/pool` | 128x32 | 4x1 of 32x32, quicksand and warm spring. Repeats sideways; the surface is about row 10, bubbles and steam rise above it |
+| `tiles/desert/backdrop`, `tiles/frozen/backdrop` | 384x192 | Far cave, solid, repeats sideways only |
 | `tiles/tree`, `pine`, `bush`, `hut` | 52x60, 35x62, 35x18, 83x63 | No empty margin, they stand on their last row |
 | `tiles/mountains` | 256x80 | Repeats sideways |
 | `tiles/cloud` | 80x32 | |
@@ -115,6 +140,9 @@ Most pictures are drawn by scripts that always give the same result. They need P
 | `tools/art/make-bombs.py` | The five bombs, large and small, Dolly the sheep, melon slices, the blast |
 | `tools/art/make-doors.py` | The doorknob's signpost, the turning door |
 | `tools/art/make-life.py` | Critters, bats, cave plants, moss, rails, ruins |
+| `tools/art/make-region-jungle.py` | Everything below ground that only the jungle has |
+| `tools/art/make-region-grasslands.py` | Landmarks, lava and far background of the grasslands |
+| `tools/art/make-region-desert.py`, `make-region-frozen.py` | Everything below ground that only the desert and the frozen peaks have. Shared parts are in `region_kit.py` |
 
 Change the script and run it. A picture edited by hand is overwritten the next time its script runs, so remove its `save` line if you want to keep hand edits. `miner-walk`, `bailiff` and `grub` have no script.
 

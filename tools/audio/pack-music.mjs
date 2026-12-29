@@ -1,9 +1,10 @@
-// Packs the music for the game: node tools/audio/pack-music.mjs
+// Packs the music for the game: node tools/audio/pack-music.mjs [tune ...]
 //
 // Why: a loop without a gap needs Web Audio, and Web Audio needs the bytes of the file. A
 // page opened by double-click may not read files, but it may load scripts. So every tune
 // becomes a script with its intro, loop and outro written as text. The sources stay in
-// assets/loops. Run this again after changing one of them, or after using a new tune.
+// assets/loops. Run this again after changing one of them. A new tune is packed by its name;
+// add it to TUNES once the game plays it.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -15,7 +16,8 @@ const TUNES = [
 ];
 
 mkdirSync(`${ROOT}assets/music`, { recursive: true });
-for (const tune of TUNES) {
+const named = process.argv.slice(2);
+for (const tune of named.length ? named : TUNES) {
   const parts = Object.fromEntries(["intro", "loop", "outro"].map((part) => [part, readFileSync(`${ROOT}assets/loops/${tune}-${part}.mp3`).toString("base64")]));
   const script = `// Made by tools/audio/pack-music.mjs from assets/loops. Do not edit.\n(PocketMiner.packedMusic ??= {})[${JSON.stringify(tune)}] = ${JSON.stringify(parts)};\n`;
   writeFileSync(`${ROOT}assets/music/${tune}.js`, script);

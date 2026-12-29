@@ -1,0 +1,13 @@
+# Result: assets/tiles/desert/decor-floor.png rows 1 and 2 (source/desert-floor-1.png)
+# Image 1: assets/sprites/icons.png on magenta, enlarged 10 times
+# Model: gpt-6.3-astra
+# Afterwards: make-region-desert.py floor
+# Outcome: Used, at the first try. Came with white bars above and below, which eight() leaves out.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image with EIGHT separate small decorations for a comic mining game in ONE row, wide equal gaps between them, nothing touching.
+Image 1: PIXEL SIZE AND STYLE REFERENCE. Genuine low-resolution pixel art enlarged, each block is ONE pixel, every icon is 22 blocks wide. Draw with blocks of this size and with this thin dark outline. Do not draw these subjects.
+Primary request, left to right: 1 to 4 four different tufts of dry straw-yellow desert grass: low, tall, leaning, with small seed heads; 5 to 8 four different small green cactuses without flowers: round ball, column with one arm, flat prickly pear pads, group of three little ones.
+Each is about 26 blocks wide or high, never more than 30, on a perfectly even square pixel grid. All stand on the same ground line with a flat foot.
+Clear bold simple shapes that can be read at a tiny size. One-block near-black outline, about 10 flat colours each, light from the top left. No half blocks, no anti-aliasing, no soft glow, no text, no shadow, no ground slab.
+Background: flat solid magenta #FF00FF everywhere around, so no pink, magenta or reddish purple in the figures.

@@ -1,0 +1,13 @@
+# Result: assets/tiles/desert/ruins.png 1 to 3 (source/desert-ruins-1.png)
+# Image 1: two pieces of assets/tiles/ruins.png and the miner on magenta, enlarged 8 times
+# Model: gpt-6.3-astra
+# Afterwards: make-region-desert.py ruins
+# Outcome: Used, at the first try.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image with THREE separate scenery pieces for a comic pixel art mining game in one row, wide equal gaps between them, nothing touching.
+Image 1: PIXEL DENSITY AND STYLE REFERENCE from the same game. Match its block size, thin dark outline and shading. The miner is 31 blocks tall, for scale. Do not draw its characters or objects.
+Primary request, left to right: 1 a whole ancient Egyptian-like sandstone column, 62 blocks high and 26 wide, with a lotus capital, faded turquoise and red painted bands and a square foot; 2 the same kind of column broken: a jagged stump 34 blocks high and next to it a fallen round drum and rubble; 3 a sandstone arch with carved blocks half sunk in a slope of blown sand, 88 wide and 52 high, the opening empty so that the magenta background shows through.
+No piece is more than 88 blocks wide or more than 62 blocks high, on a perfectly even square pixel grid (one block is about 7 image pixels). All stand on the same ground line with a flat foot, seen straight from the side. Outlines one block thick, near-black. Three to five shades per material, clean clusters, light from the top left, bold simple shapes. About 28 flat colours in total.
+Constraints: one flat colour per block, no half blocks, no anti-aliasing, no blur, no glow or halo, no letters or digits, no shadow on the ground, no floor.
+Background: flat solid magenta #FF00FF everywhere around, so no pink, magenta or reddish purple in the figures.

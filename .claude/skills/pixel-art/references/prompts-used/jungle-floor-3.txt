@@ -1,0 +1,13 @@
+# Result: assets/tiles/jungle/decor-floor.png rows 6 and 7 (source/jungle-floor-3.png)
+# Image 1: assets/sprites/icons.png on magenta, enlarged 10 times
+# Model: gpt-6.3-astra
+# Afterwards: make-region-jungle.py floor
+# Outcome: Used. Came with white bars at the top and bottom, which figures() leaves out; emerald() calms the pure green.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image with EIGHT separate small jungle cave decorations for a game in ONE row, wide equal gaps between them, nothing touching.
+Image 1: PIXEL SIZE AND STYLE REFERENCE. Genuine low-resolution pixel art enlarged, each block is ONE pixel. Draw with blocks of this size and with this thin dark outline. Do not draw these subjects.
+Primary request, left to right: 1 to 4 four different clusters of sharp emerald green crystals with pale mint facets; 5 to 8 four different old bones each with a flower growing through: an animal skull with a yellow flower through its eye, a rib cage with orange flowers, a crossed pair of bones with a leafy sprout, a round human-like cartoon skull wearing a white flower like a hat.
+Each is about 28 blocks wide or high, never more than 30, on a perfectly even square pixel grid. All stand on the same ground line with a flat foot.
+Clear simple bold shapes with lush colours that stand out from dark rock. One-block very dark outline, about 12 flat colours each, light from the top left. No half blocks, no anti-aliasing, no soft glow, no text, no shadow, no ground slab.
+Background: flat solid magenta #FF00FF everywhere, also in every hole and gap, so no pink, magenta or reddish purple in the figure.
