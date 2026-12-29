@@ -12,6 +12,9 @@
   const BLOCK = 32; // pixels
   const QUARTER = 16; // pixels
   const WHOLE = 0b1111; // all four quarters of a block
+  // Rock is this much tougher in each next mine: about what the biceps perk gains with every
+  // sale. More than that, and the first shift of a late mine finds nothing he can dig.
+  const TOUGHNESS_PER_GRADE = 1.4;
   const ORE_TOUGHNESS = 1.4; // ore is a bit harder than the rock around it
   const SAVE_BASE = 48; // the character "0"
 
@@ -22,14 +25,20 @@
   // Quarter coordinates (qx, qy) count in 16-pixel steps from the top left.
   class Mine {
     // Builds the whole mine at once. columns and rows are in blocks; liftStop is an
-    // index into LIFT_STOPS. The arrays hold one value per block, see indexOf:
+    // index into LIFT_STOPS. region and twist are keys of REGIONS and TWISTS in estate.js,
+    // grade is how good the mine is; without them it is the first mine. The arrays hold one value per block, see indexOf:
     //   rocks     index into LAYERS, also for dug blocks (the wall behind them)
     //   quarters  one bit per quarter that is still there, 0 when the block is empty
     //   ores      a key of ORES or null; stays after digging, so check quarters too
     //   ladders, seen   0 or 1
     //   damage    quarter -> power dealt so far; not saved, cracks are gone after a reload
-    constructor({ seed, columns = 192, rows = 180, liftStop = 0 }) {
+    constructor({ seed, columns = 192, rows = 180, liftStop = 0, region = "grassland", twist = "ordinary", grade = 0 }) {
+      const { REGIONS, TWISTS } = PocketMiner; // read late: estate.js is loaded after this file
       this.seed = seed;
+      this.region = Object.hasOwn(REGIONS, region) ? region : "grassland"; // a save may come from a newer game
+      this.twist = Object.hasOwn(TWISTS, twist) ? twist : "ordinary";
+      this.grade = grade;
+      this.hardness = TOUGHNESS_PER_GRADE ** grade * (TWISTS[this.twist].toughness ?? 1); // factor on all toughness
       this.columns = columns;
       this.rows = rows;
       this.shaft = { left: Math.floor(columns / 2) - 1, width: 2 };
@@ -136,7 +145,7 @@
     // Digging power needed to break this quarter.
     toughnessAt(qx, qy) {
       const index = this.indexOf(qx >> 1, qy >> 1);
-      return LAYERS[this.rocks[index]].toughness * (this.ores[index] ? ORE_TOUGHNESS : 1);
+      return LAYERS[this.rocks[index]].toughness * (this.ores[index] ? ORE_TOUGHNESS : 1) * this.hardness;
     }
 
     // How far a quarter is from breaking, from 0 (whole) to 1.
@@ -216,7 +225,11 @@
       for (let index = 0; index < this.quarters.length; index += 1) {
         blocks += String.fromCharCode(SAVE_BASE + this.quarters[index] + this.ladders[index] * 16 + this.seen[index] * 32);
       }
-      return { seed: this.seed, columns: this.columns, rows: this.rows, liftStop: this.liftStop, blocks, opened: this.chests.flatMap((chest, index) => (chest.opened ? [index] : [])), beaten: this.lairs.flatMap((lair, index) => (lair.beaten ? [index] : [])), decorated: true, sign: this.sign };
+      return {
+        seed: this.seed, region: this.region, twist: this.twist, grade: this.grade, columns: this.columns, rows: this.rows, liftStop: this.liftStop, blocks,
+        opened: this.chests.flatMap((chest, index) => (chest.opened ? [index] : [])), beaten: this.lairs.flatMap((lair, index) => (lair.beaten ? [index] : [])),
+        decorated: true, sign: this.sign,
+      };
     }
 
     // Rebuilds a mine from toSave(). Blocks of the wrong length are ignored, which

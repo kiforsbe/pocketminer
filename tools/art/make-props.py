@@ -1,4 +1,5 @@
-"""Puts together scenery, the shopkeeper, the icons, the screen parts and the title.
+"""Puts together scenery, the shopkeeper, the estate agent, the stamping Bailiff, the icons,
+the screen parts and the title.
 
 Run: python tools/art/make-props.py
 Generated figures come from tools/art/source, already snapped to real pixels by
@@ -9,6 +10,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+import horizons
 from pixels import ASSETS, IRON, WOOD, ascii_art, beam, blank, bolt, dot, rect, rgba, save
 
 SOURCE = Path(__file__).resolve().parent / "source"
@@ -86,6 +88,138 @@ def raise_hand(cell):
     cell.alpha_composite(arm.crop((0, 0, 16, 26)), (58, 40))
     cell.paste(arm.crop((0, 23, 9, 29)), (58, 66))
 
+
+# --- The estate agent and the Bailiff at his desk -------------------------------
+
+def sheet_of(frames, columns):
+    """Lays pictures of 80x72 out in rows."""
+    sheet = blank(80 * columns, 72 * -(-len(frames) // columns))
+    for i, frame in enumerate(frames):
+        sheet.alpha_composite(frame, (i % columns * 80, i // columns * 72))
+    return sheet
+
+
+FUR, EDGE, WHITE = "c85938", "070203", "fcf3e2"  # of the agent
+
+
+def agent():
+    """Columns: mouth closed, mouth open. Rows: smiling, winking, looking at you, celebrating.
+
+    The generated weasel is a little too big for his cell, so his neck is shortened
+    and his arm pulled in. He is put together from one head, one body and one arm.
+    """
+    closed, opened = source("agent-closed"), source("agent-open")
+    neck, arm_in = 6, 7  # rows taken out of the neck, columns the arm moves in
+    body, arm = closed.crop((0, 40 + neck, 56, 74)), closed.crop((55, 39, 85, 74))
+    smile = closed.crop((0, 0, 68, 46))
+    smile.paste(blank(12, 7), (56, 39))  # the hand does not belong to the head
+    smile.paste(blank(68, 6), (0, 40))
+    talk = smile.copy()
+    talk.paste(blank(50, 6), (10, 34))
+    talk.alpha_composite(open_jaw(opened), (10, 34))
+    left, top, cells = 1, neck - 2, []
+    for change in (None, wink, look_at_you, count_money):
+        for head in (smile.copy(), talk.copy()):
+            if change:
+                change(head)
+            cell = blank(80, 72)
+            cell.alpha_composite(body, (left, top + 40))
+            cell.alpha_composite(head, (left, top))
+            x, y = left + 55 - arm_in, top + 39 - neck
+            if change is count_money:  # the hand goes up; the elbow stays where it was
+                cell.alpha_composite(arm.crop((0, 20, 30, 35)), (x, y + 20))
+                cell.alpha_composite(arm.crop((0, 0, 30, 24)), (x, y - 4))
+            else:
+                cell.alpha_composite(arm, (x, y))
+            cells.append(cell)
+    return sheet_of(cells, 2)
+
+
+def open_jaw(opened):
+    """The lower half of the talking mouth. Below the chin only the jaw itself
+    is kept, so that the throat stays behind the collar."""
+    jaw = opened.crop((12, 34, 52, 46))
+    for y in range(6, 12):
+        x = 0
+        while x < 40 and (x < 18 or sum(jaw.getpixel((x, y))[:3]) > 60):
+            jaw.putpixel((x, y), (0, 0, 0, 0))
+            x += 1
+    return jaw
+
+
+def wink(head):
+    """The near eye shuts and the brow above it goes up."""
+    brow = head.crop((29, 13, 40, 18))
+    rect(head, 29, 13, 11, 11, FUR)
+    head.alpha_composite(brow, (29, 12))
+    for x, y in ((29, 22), (30, 21), (31, 20), (32, 19), (33, 19), (34, 19), (35, 19), (36, 20), (37, 21), (38, 22)):
+        dot(head, x, y, EDGE)
+        dot(head, x, y + 1, EDGE)
+
+
+# A wide open eye: heavy lid, white, pupil. The far eye is the same but narrower.
+NEAR_EYE = [".#######.", "#########", "#ooooooo#", "#oopppoo#", "#ooppwoo#", ".#opppo#.", "..#####.."]
+FAR_EYE = [".####.", "######", "#oooo#", "#oppo#", "#opwo#", ".####."]
+
+
+def wide_eyes(head, pupil, glint):
+    colours = {"#": EDGE, "o": WHITE, "p": pupil, "w": glint}
+    rect(head, 29, 18, 11, 5, FUR)
+    head.alpha_composite(ascii_art(NEAR_EYE, colours), (30, 17))
+    head.alpha_composite(ascii_art(FAR_EYE, colours), (44, 18))
+
+
+def look_at_you(head):
+    """Both eyes open, with the pupils in the middle."""
+    wide_eyes(head, "1a0c0a", "1a0c0a")
+
+
+def count_money(head):
+    """The same eyes with a gold coin for a pupil. His hand goes up as well, see agent()."""
+    wide_eyes(head, "f0a818", "fff0a0")
+
+
+def bailiff_stamp():
+    """Stamp raised, coming down, pressed. Only the stamp arm differs between the cells."""
+    raised, halfway, pressed = (source(f"bailiff-stamp-{i}") for i in range(3))
+    still = blank(62, halfway.height)  # a little room on the right for the raised stamp
+    still.paste(halfway, (0, 0))
+    still.paste(blank(18, 30), (42, 22))  # the Bailiff without his stamp arm
+    frames = []
+    for picture, pieces, shift in (
+        (raised, ((45, 4, 60, 22), (43, 22, 60, 30), (40, 30, 60, 46)), (1, 0)),
+        (halfway, ((42, 22, 60, 50),), (0, 0)),
+        (pressed, ((42, 34, 61, 52), (44, 50, 61, 57)), (-1, -1)),
+    ):
+        frame = still.copy()
+        for box in pieces:
+            frame.alpha_composite(picture.crop(box), (box[0] + shift[0], box[1] + shift[1]))
+        cell = blank(80, 72)
+        cell.alpha_composite(frame, (10, 72 - frame.height))
+        frames.append(cell)
+    return sheet_of(frames, 3)
+
+
+def deed_icons():
+    """The six permanent upgrades in shop order, then a deed, each centred in 24x24."""
+    names = ["biceps", "charm", "luggage", "lift", "tube", "lawyer", "deed"]
+    sheet = blank(24 * len(names), 24)
+    for i, name in enumerate(names):
+        icon = source(f"deed-{name}")
+        if name == "lift":  # two links less, so the cage fits
+            icon = icon.crop((0, icon.height - 24, icon.width, icon.height))
+        if name == "tube":  # one column of plain glass less
+            slim = blank(24, icon.height)
+            slim.paste(icon.crop((0, 0, 6, icon.height)), (0, 0))
+            slim.paste(icon.crop((7, 0, 25, icon.height)), (6, 0))
+            icon = slim
+        if icon.width > 24 or icon.height > 24:
+            raise ValueError(f"deed-{name} is too big for its cell")
+        sheet.alpha_composite(icon, (i * 24 + (24 - icon.width) // 2, (24 - icon.height) // 2))
+    return sheet
+
+
+# --- Shop furniture -------------------------------------------------------------
 
 def lantern():
     """Hangs from a short chain; row 0 touches whatever it hangs from."""
@@ -201,38 +335,38 @@ def headframe():
     return image
 
 
-def mountains():
-    """Two ranges, sunlit from the left, with green hills in front. Repeats sideways."""
-    width, height = 256, 80
-    image = blank(width, height)
-    random = np.random.default_rng(5)
-    far = {"lit": ["8fa0cf", "7e90c4"], "shade": ["6076b0", "5468a4"]}
-    near = {"lit": ["c79b86", "a97f7c", "7f7391"], "shade": ["7a5f74", "5d5479", "4a4f80"]}
-    peaks = [(20, 30, far), (92, 22, far), (160, 34, far), (222, 24, far), (52, 12, near), (128, 30, near), (190, 6, near), (246, 36, near)]
-    for peak, top, colours in peaks:
-        ridge, side = 0.0, np.zeros(height, int)
-        for y in range(top, height):  # the crest wanders down the middle of the mountain
-            ridge += random.choice([-1, 0, 0, 1, 1]) * 0.8
-            side[y] = round(ridge)
-        left_edge = right_edge = 0.0
-        for y in range(top, height):
-            left_edge += random.choice([0.5, 1, 1.5, 2.2])
-            right_edge += random.choice([0.5, 1, 1.5, 2.2])
-            for x in range(-round(left_edge), round(right_edge) + 1):
-                lit = x < side[y]
-                shades = colours["lit" if lit else "shade"]
-                depth = (y - top + (x * 5 + y * 3) % 7 - 3) / 24
-                # A few slanted gullies break up the big faces.
-                wander = round(2 * np.sin(y * 0.45 + peak) + np.sin(y * 1.3))
-                gully = (x + (y - top) * (0.8 if lit else -0.8) + wander + peak) % 23 < 2.6 and y > top + 7 and (y + peak + x // 9 * 5) % 17 < 11
-                shades = colours["shade"] if lit and gully else colours["lit"] if gully and y % 11 < 6 else shades
-                dot(image, (peak + x) % width, y, shades[min(len(shades) - 1, max(0, int(depth)))])
-    # Hills: sums of whole waves meet themselves at the seam.
-    for shades, base, waves in ((("2f7d3a", "4a9e3c"), 66, ((3, 3.0, 0.5), (7, 1.5, 2.0), (19, 1.0, 1.0))), (("1f6330", "2f7d2f"), 73, ((2, 2.5, 3.0), (9, 1.3, 0.4), (23, 1.0, 2.0)))):
-        for x in range(width):
-            top = base + sum(size * np.sin(2 * np.pi * count * x / width + start) for count, size, start in waves)
-            for y in range(round(top), height):
-                dot(image, x, y, shades[1] if y < top + 2 or (x // 3 + y // 2 * 5) % 11 == 0 else shades[0])
+LETTERS = {
+    "F": ["#####", "##...", "##...", "####.", "##...", "##...", "##..."],
+    "O": [".###.", "##.##", "##.##", "##.##", "##.##", "##.##", ".###."],
+    "R": ["####.", "##.##", "##.##", "####.", "##.##", "##.##", "##.##"],
+    "S": [".####", "##...", "##...", ".###.", "...##", "...##", "####."],
+    "A": [".###.", "##.##", "##.##", "#####", "##.##", "##.##", "##.##"],
+    "L": ["##...", "##...", "##...", "##...", "##...", "##...", "#####"],
+    "E": ["#####", "##...", "##...", "####.", "##...", "##...", "#####"],
+}
+
+
+def for_sale():
+    """The sign at the mine entrance once the mortgage is paid: a painted board on two posts."""
+    image = blank(34, 42)
+    for x, seed in ((5, 61), (24, 62)):
+        beam(image, x, 2, 5, 40, seed=seed, vertical=True)
+        rect(image, x, 41, 5, 1, WOOD[0])
+        rect(image, x, 1, 5, 1, WOOD[0])
+    beam(image, 0, 5, 34, 24, seed=63, vertical=False)
+    for x in (0, 33):
+        rect(image, x, 5, 1, 24, WOOD[0])
+    rect(image, 2, 7, 30, 20, WOOD[0])
+    rect(image, 3, 8, 28, 18, "fdf0cc")
+    rect(image, 3, 25, 28, 1, "dcbf8c")
+    rect(image, 30, 8, 1, 18, "dcbf8c")
+    rect(image, 5, 29, 5, 2, WOOD[1])   # the board's shadow on the posts
+    rect(image, 24, 29, 5, 2, WOOD[1])
+    for word, x, y in (("FOR", 8, 9), ("SALE", 5, 17)):
+        for i, letter in enumerate(word):
+            image.alpha_composite(ascii_art(LETTERS[letter], {"#": "b01d28"}), (x + i * 6, y))
+    for x, y in ((1, 6), (32, 6), (1, 27), (32, 27)):
+        dot(image, x, y, IRON[4])
     return image
 
 
@@ -281,13 +415,21 @@ def painting(name):
 if __name__ == "__main__":
     save(icons(), "sprites/icons.png")
     save(shopkeeper(), "sprites/shopkeeper.png")
+    save(agent(), "sprites/agent.png")
+    save(bailiff_stamp(), "sprites/bailiff-stamp.png")
+    save(deed_icons(), "sprites/perk-icons.png")
+    save(for_sale(), "tiles/for-sale.png")
+    for region, horizon in horizons.HORIZONS.items():
+        for name in ("tree", "pine", "bush"):
+            save(source(f"{region}-{name}"), f"tiles/{region}/{name}.png")
+        save(horizon(), f"tiles/{region}/mountains.png")
     save(lantern(), "ui/lantern.png")
     save(panel(), "ui/panel.png")
     save(counter(), "ui/counter.png")
     save(headframe(), "tiles/headframe.png")
     for name in ("hut", "tree", "pine", "bush"):
         save(source(name), f"tiles/{name}.png")
-    save(mountains(), "tiles/mountains.png")
+    save(horizons.grassland(), "tiles/mountains.png")
     save(cloud(), "tiles/cloud.png")
     save(painting("title"), "title-pixel.png")
     main_art = painting("main-art")  # for the README, twice as big so browsers do not blur it

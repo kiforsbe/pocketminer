@@ -458,6 +458,9 @@ o     p     q     r    s    t    u     v     w       x     y     z
     return `${sign}${short}${MONEY_UNITS[unit]}€`;
   }
 
+  // The same for things that are not euros, such as gold teeth: 87, 12.3k.
+  const formatCount = (count) => formatMoney(count).slice(0, -1);
+
   // Money to the last euro, for the mortgage: there even a small payment must
   // be seen to make a difference. 14992 becomes "14 992€".
   const formatFullMoney = (euros) => (euros >= 1e7 ? formatMoney(euros) : `${String(Math.floor(euros)).replace(/\B(?=(\d{3})+$)/g, " ")}€`);
@@ -465,5 +468,5 @@ o     p     q     r    s    t    u     v     w       x     y     z
   // Whether both alphabets have this character.
   const hasLetter = (character) => BODY.letters.has(character) && HEADLINE.letters.has(character);
 
-  Object.assign(PocketMiner, { drawText, textWidth, textHeight, smoothInk, wrapText, hasLetter, formatMoney, formatFullMoney });
+  Object.assign(PocketMiner, { drawText, textWidth, textHeight, smoothInk, wrapText, hasLetter, formatCount, formatMoney, formatFullMoney });
 })();

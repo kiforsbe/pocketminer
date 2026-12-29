@@ -3,11 +3,11 @@
 // The bombs: names, prices and strengths. How they fly, wander and go off is in
 // systems/bombs.js.
 //
-// A bomb is bought once with money and from then on he gets a handful for every shift,
-// free of charge. More money makes them more and bigger. How hard they hit follows from his
+// A bomb is bought once with money and from then on he gets a handful for every shift in
+// this mine, free of charge. More money makes them more and bigger. How hard they hit follows from his
 // pick (`force`, in swings), so they stay useful and never open a layer too early.
 (() => {
-  const PRICE_GROWTH = 1.6;
+  const PRICE_GROWTH = 2; // steeper than upgrades, because each level is felt
   const MOST_LEVELS = 10;
 
   // count(level) bombs a shift, radius(level) in blocks, fuse in seconds. The order is the
@@ -25,7 +25,8 @@
   function bombPrice(economy, id) {
     const level = bombLevel(economy, id);
     const { price, basePrice } = BOMBS[id];
-    return level === 0 ? price : level < MOST_LEVELS ? Math.ceil(basePrice * PRICE_GROWTH ** (level - 1)) : null;
+    const scale = PocketMiner.priceScale(economy.grade); // better mines have dearer shops
+    return level === 0 ? Math.ceil(price * scale) : level < MOST_LEVELS ? Math.ceil(basePrice * PRICE_GROWTH ** (level - 1) * scale) : null;
   }
   const canBuyBomb = (economy, id) => bombPrice(economy, id) !== null && economy.money >= bombPrice(economy, id);
 

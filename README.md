@@ -4,7 +4,7 @@
 
 You bought a mine. The bank would like its money back.
 
-Pocket Miner is a comic digging game. Take the lift down, dig out ore, haul it home before the siren, and spend the money on a better pick, bigger pockets and stronger legs. Then go deeper, where the rock is tougher and the ore is worth far more. All the while a mortgage of 15,000€ is waiting, and so is the Bailiff.
+Pocket Miner is a comic digging game. Take the lift down, dig out ore, haul it home before the siren, and spend the money on a better pick, bigger pockets and stronger legs. Then go deeper, where the rock is tougher and the ore is worth far more. All the while a mortgage of 500,000€ is waiting, and so is the Bailiff.
 
 > **Work in progress.** This branch (`prototype/escape`) is a complete rebuild of the game. Things will change, and a new version may not be able to read your old save. The older game is on the `main` branch.
 
@@ -39,7 +39,7 @@ The game is made for a gamepad, but everything also works with keyboard and mous
 | Choose in a menu | `A` | `Enter`, `Space`, `E` or click |
 | Back in a menu | `B` | `Esc` or `Backspace` |
 | Go dig, from the shop | `B` | `Esc` or `Backspace` |
-| Shop, skills, relics: next and previous page | `RB` and `LB` | `R` and `Q` |
+| Shop, skills, bombs, relics, perks: next and previous page | `RB` and `LB` | `R` and `Q` |
 | Full screen | In the options | `F11`, `Alt`+`Enter`, or in the options |
 
 Good to know:
@@ -87,7 +87,7 @@ Loose rocks also start to fall. Dust comes first as a warning. A rock only stuns
 
 ## The mortgage
 
-You owe 15,000€. Every fifth shift the bank asks for a payment: 40€ first, then three times more each time. If you have the money, it is taken automatically.
+You owe 500,000€. Every fifth shift the bank asks for a payment: 60€ first, then five times more each time. If you have the money, it is taken automatically.
 
 If you do not, the game is not over. The Bailiff takes something of yours instead: first your good lamp, then your trousers. The rest is added to the next bill. Pay what you are behind and you get your things back.
 
@@ -96,6 +96,25 @@ You can pay extra in the shop whenever you like.
 ### Ladders on credit
 
 You get a number of free ladder pieces every shift. When they are gone, the bank is happy to give you more and puts them on the mortgage. A piece costs 2€ at first and more as your lift goes deeper. So you are never stuck in a hole, only a little deeper in debt.
+
+## Selling the mine
+
+Paid it all? The Bailiff has to stamp the papers, and he hates it. From then on a sign stands at the entrance, and the shop has a new button: *Sell the mine*. There is no hurry. The more you have dug up and the deeper you have been, the more the mine is worth.
+
+The estate agent is a weasel. He offers three mines in the grasslands, the desert, the frozen peaks or the fungal jungle. Each has something odd about it, such as three times the grubs or a Bailiff who runs. He tells you his way, and below it stands what it really means.
+
+A new mine starts over: the money, the upgrades, the bombs, the relics and the higher levels of your skills are gone. But its ore is worth fifty times as much. And the agent pays in **gold teeth**. Do not ask whose. Teeth buy perks, which stay with you in every mine:
+
+| Perk | What it does |
+| --- | --- |
+| Family biceps | More digging power |
+| Natural charm | Better prices for ore |
+| Packed luggage | Every new mine starts with some free upgrade levels |
+| Lift heirloom | Every new mine starts with a deeper lift |
+| Pneumatic tube | Ore travels from your bag to the lift by itself |
+| Family lawyer | The first bill you miss in a mine costs you nothing you own |
+
+Teeth also unlock big skills, and those you keep too.
 
 ## Upgrades
 
@@ -149,7 +168,7 @@ The game saves in your browser after every shift, every purchase and every payme
 
 The browser plays no sound until you have clicked or pressed a key once. Gamepad buttons do not count for that.
 
-*Continue* on the title screen takes you straight into the next shift. *New game* is on the title screen too, and deletes your mine, money and upgrades once the first new shift is over. *Call it a day* in the shop takes you back to the title screen.
+*Continue* on the title screen takes you straight into the next shift. *New game* is on the title screen too, and deletes your mine, money, upgrades, teeth and perks once the first new shift is over. *Call it a day* in the shop takes you back to the title screen.
 
 ## The demo
 

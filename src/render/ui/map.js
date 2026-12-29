@@ -8,7 +8,7 @@
 // done a few times a second. In between, the moving marks (the miner and the
 // lift) are drawn on top of the finished picture.
 (() => {
-  const { BLOCK, COLOURS, HINT_LINE, LAYERS, LIFT_STOPS, ORES, TITLE_STYLE, box, drawHints, drawPanel, drawText, textWidth } = PocketMiner;
+  const { BLOCK, COLOURS, HINT_LINE, LAYERS, LIFT_STOPS, ORES, TITLE_STYLE, box, drawHints, drawPanel, drawText, regionOf, textWidth } = PocketMiner;
 
   const REFRESH_SECONDS = 0.25;
   const SKY = "#3f9bea";
@@ -23,6 +23,14 @@
     silver: "#eef3ff", gold: "#ffd92e", ruby: "#ff3560", sapphire: "#4fb0ff",
     chest: "#ff4fd8", boss: "#a6f03c", sign: "#c58bff",
   });
+
+  // The rock of the other regions, darker than its textures so that ore stands out.
+  const MAP_ROCK = Object.freeze({
+    desert: ["#7d5c32", "#5f461c", "#6a2430", "#45171d"],
+    frozen: ["#40557c", "#25607a", "#303f6c", "#1a3644"],
+    jungle: ["#5a4024", "#475746", "#1f5258", "#3a2266"],
+  });
+  const rockOnMap = (region, index) => MAP_ROCK[region]?.[index] ?? MAP_COLOURS[`rock${index}`];
 
   // He squeezes past half a block, so on the map such a block is already a tunnel.
   const OPEN_FROM = 2;
@@ -47,10 +55,13 @@
   }
 
   // Picture data wants red, green, blue and alpha in one number, lowest first.
-  const packed = Object.fromEntries(Object.entries(MAP_COLOURS).map(([name, color]) => {
+  function pack(color) {
     const [red, green, blue] = [1, 3, 5].map((start) => parseInt(color.slice(start, start + 2), 16));
-    return [name, ((255 << 24) | (blue << 16) | (green << 8) | red) >>> 0];
-  }));
+    return ((255 << 24) | (blue << 16) | (green << 8) | red) >>> 0;
+  }
+  const packed = Object.fromEntries(Object.entries(MAP_COLOURS).map(([name, color]) => [name, pack(color)]));
+  // One table per region, which differ only in their rock.
+  const packedFor = Object.fromEntries(["grassland", ...Object.keys(MAP_ROCK)].map((region) => [region, { ...packed, ...Object.fromEntries(LAYERS.map((_, index) => [`rock${index}`, pack(rockOnMap(region, index))])) }]));
 
   // The picture last painted, and which mine and moment it belongs to.
   const painted = { canvas: null, data: null, mine: null, at: -Infinity, ores: new Set() };
@@ -69,10 +80,11 @@
     }
     const pixels = new Uint32Array(painted.data.data.buffer);
     painted.ores.clear();
+    const colours = packedFor[mine.region];
     for (let row = 0; row < mine.rows; row += 1) {
       for (let column = 0; column < mine.columns; column += 1) {
         const mark = mapMark(mine, column, row);
-        pixels[row * mine.columns + column] = packed[mark];
+        pixels[row * mine.columns + column] = colours[mark];
         if (ORES[mark]) {
           painted.ores.add(mark);
         }
@@ -212,7 +224,7 @@
     drawText(context, "Where the money is", width / 2, map.y - FRAME - 28, { ...TITLE_STYLE, scale: 3, align: "center" });
     drawText(context, `You: ${depth} m`, 16, 14, { bold: true });
     drawText(context, `Record: ${record} m`, width - 16, 14, { bold: true, align: "right", color: COLOURS.gold });
-    drawLayerNames(context, map, rowY);
+    drawLayerNames(context, mine, map, rowY);
     drawLiftStops(context, map, rowY, economy.levels.lift);
     if (record > map.row && record < map.row + map.rows) {
       drawRecordLine(context, map, rowY(record));
@@ -223,17 +235,18 @@
 
   // Each layer's name stands beside the top of its part of the map, with a line
   // in its colour down the side. Layers out of view are left out.
-  function drawLayerNames(context, map, rowY) {
+  function drawLayerNames(context, mine, map, rowY) {
     const right = map.x - FRAME - 10;
-    LAYERS.forEach(({ name, toRow }, index) => {
+    const names = regionOf(mine).layers;
+    LAYERS.forEach(({ toRow }, index) => {
       const fromRow = index ? LAYERS[index - 1].toRow : 0;
       const top = Math.max(map.y, rowY(fromRow));
       const bottom = Math.min(map.y + map.height, rowY(toRow));
       if (bottom - top < 34) {
         return; // no room for its two lines of text
       }
-      box(context, MAP_COLOURS[`rock${index}`], right + 1, top + 1, 5, bottom - top - 2);
-      drawText(context, name, right - 6, top + 4, { align: "right", bold: true });
+      box(context, rockOnMap(mine.region, index), right + 1, top + 1, 5, bottom - top - 2);
+      drawText(context, names[index], right - 6, top + 4, { align: "right", bold: true });
       drawText(context, Number.isFinite(toRow) ? `${fromRow}-${toRow} m` : `below ${fromRow} m`, right - 6, top + 20, { align: "right", color: COLOURS.quiet });
     });
   }
@@ -282,5 +295,5 @@
     });
   }
 
-  Object.assign(PocketMiner, { MAP_COLOURS, mapMark, miniMapView, miniMapSize, fullMapLayout, drawMiniMap, drawMapScreen });
+  Object.assign(PocketMiner, { MAP_COLOURS, mapMark, rockOnMap, miniMapView, miniMapSize, fullMapLayout, drawMiniMap, drawMapScreen });
 })();

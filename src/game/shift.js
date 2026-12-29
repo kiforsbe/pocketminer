@@ -11,6 +11,7 @@
 //                 counts the quarters of one swing from 0
 //   collect       { ore, x, y, full }   a nugget went into the bag
 //   deliver       { ore, left }         one nugget unloaded in the lift, left in bag
+//   tube          { ore, left }         one nugget sent to the lift by the pneumatic tube
 //   ladder        { x, y }              own ladder piece placed
 //   creditLadder  { x, y, price }       ladder piece put on the mortgage
 //   jump, step    {}                    step: one footstep of walking
@@ -18,7 +19,7 @@
 //   grubHit, grubBite  { x, y }         a grub was hit, or ate a quarter of ore
 //   grubPop       { x, y, count }       a grub burst into count nuggets
 //   chestHit      { x, y }              a chest was struck
-//   chestOpen     { x, y, kind }        "wood" or "gold"
+//   chestOpen     { x, y, kind, teeth } "wood" or "gold"
 //   stunt, stuntGo, stuntEnd  { id, x, y }   a big skill: run-up, action, over
 //   skillChosen   { id }                another skill is on the button
 //   notReady      {}                    the skill button did nothing
@@ -59,7 +60,10 @@
 //   walled        { x, y }              the knob led into solid rock
 //   over          { reason }            "home", "missed" or "walled"
 (() => {
-  const { BLOCK, bailiffSystem, bombSystem, bossSystem, chestSystem, clockSystem, createEntities, createRandom, createRelicMemory, critterSystem, diggingSystem, effectOf, grubSystem, inLift, knobSystem, ladderSystem, loseHalfTheBag, looseRockSystem, movementSystem, nuggetSystem, packBombs, relicSystem, sightSystem, spawnBosses, spawnChests, spawnCritters, spawnGrubs, stuntSystem, unloadSystem } = PocketMiner;
+  const {
+    BLOCK, bailiffSystem, bombSystem, bossSystem, chestSystem, clockSystem, createEntities, createRandom, createRelicMemory, critterSystem, diggingSystem, effectOf, grubSystem, inLift, knobSystem, ladderSystem, loseHalfTheBag, looseRockSystem, movementSystem,
+    nuggetSystem, packBombs, relicSystem, sightSystem, spawnBosses, spawnChests, spawnCritters, spawnGrubs, stuntSystem, tubeSystem, twistOf, unloadSystem,
+  } = PocketMiner;
 
   // What bumps into rock: his body only. The picture is 31 pixels tall and about 20
   // wide; the top of the helmet, its brim, the arms and the pick stick out, so they
@@ -73,7 +77,7 @@
   // The order matters: the clock may wake the Bailiff, then everything moves,
   // and only then is ore handed over.
   // Ladders come before movement, so a new piece can be climbed in the same step.
-  const SYSTEMS = [clockSystem, ladderSystem, stuntSystem, movementSystem, diggingSystem, grubSystem, chestSystem, bossSystem, bombSystem, nuggetSystem, unloadSystem, bailiffSystem, looseRockSystem, sightSystem, relicSystem, knobSystem, critterSystem];
+  const SYSTEMS = [clockSystem, ladderSystem, stuntSystem, movementSystem, diggingSystem, grubSystem, chestSystem, bossSystem, bombSystem, nuggetSystem, unloadSystem, tubeSystem, bailiffSystem, looseRockSystem, sightSystem, relicSystem, knobSystem, critterSystem];
 
   // The miner's components. Any entity with `controls`, `walker`, `contact`,
   // `velocity` and a body can walk; add `digger` to dig and `bag` to carry.
@@ -106,7 +110,8 @@
   //   mine, economy        shared with the session and changed in place
   //   entities, miner      everything that moves; miner is one of the entities
   //   random               for this shift only, so a seed repeats it exactly
-  //   lift                 { floor (pixels), unloading (part of a nugget) }
+  //   twist                what is odd about this mine, an entry of TWISTS
+  //   lift                 { floor (pixels), unloading and tubing (part of a nugget) }
   //   duration, timeLeft   seconds
   //   untilRock, untilLadder   seconds until the next one may come
   //   ladders              own pieces left
@@ -121,21 +126,22 @@
   //   emit(type, details)  adds an event
   function createShift({ mine, economy, seed = Date.now() }) {
     const floor = mine.shaftBottomRow() * BLOCK;
-    const duration = effectOf("time", economy.levels.time);
+    const twist = twistOf(economy);
+    const duration = effectOf("time", economy.levels.time) + (twist.seconds ?? 0);
     const events = [];
     const entities = createEntities();
     const shift = {
-      mine, economy, entities, events,
+      mine, economy, twist, entities, events,
       bombs: packBombs(economy),
       random: createRandom(seed),
       miner: entities.add(createMiner((mine.shaft.left + 1) * BLOCK, floor)),
-      lift: { floor, unloading: 0 },
+      lift: { floor, unloading: 0, tubing: 0 },
       duration, timeLeft: duration, untilRock: 1, untilLadder: 0,
       ladders: effectOf("ladders", economy.levels.ladders),
       delivered: {}, deepestRow: 0, choice: null, recharge: {}, relics: createRelicMemory(), over: false, result: null,
       emit: (type, details = {}) => events.push({ type, ...details }),
     };
-    spawnGrubs(shift, GRUBS_PER_SHIFT);
+    spawnGrubs(shift, Math.round(GRUBS_PER_SHIFT * (twist.grubs ?? 1)));
     spawnChests(shift);
     spawnBosses(shift);
     spawnCritters(shift, seed);

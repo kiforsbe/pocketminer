@@ -71,6 +71,16 @@ stateDiagram-v2
   shift --> result: shift over
   result --> shop: To the shop
   shop --> shift: Go dig!
+  result --> cleared: the mortgage is paid
+  shop --> cleared: the last payment
+  cleared --> shop: Keep digging
+  cleared --> agent: See the agent
+  shop --> agent: Sell the mine
+  agent --> shop: No thanks
+  agent --> perks: signed, a new mine
+  shop --> perks: Perks
+  perks --> shop: Back
+  perks --> shift: Go dig!
   shop --> skills: Special skills
   skills --> shop: Back
   skills --> shift: Go dig!
@@ -84,7 +94,15 @@ stateDiagram-v2
 
 "Leave the shift" sets the clock to zero. The shift then ends itself in the next step. `main.js` also pauses a shift when the window loses focus.
 
+"Cleared" appears once in every mine (`showUnlessCleared`), also when the game was closed before it could. The agent asks for a signature on the same screen: `session.chosenOffer` is the offer he is asked about, or null. The shoulder buttons leaf through shop, skills, bombs, relics and, after the first sale, perks (`PAGES`).
+
 Menus are lists of buttons with a place on the picture (`game/menus.js`). The drawing code and all input devices use the same list, so what you see is what you can press.
+
+## Mines, regions and twists
+
+`game/estate.js` holds everything about selling: where a mine can be (`REGIONS`), what is odd about it (`TWISTS`), the permanent upgrades (`PERKS`), the three offers and the deal. `signDeal` starts a fresh economy and carries over only the fields in `KEPT`, so a new field is lost with the mine unless it is named there.
+
+Three functions know the numbers, and everything else must ask them: `oreValue` (euros for a nugget), `digPower` (a swing of the pick) and `mine.toughnessAt` (rock, in which a boss counts as well).
 
 ## Entities, components, systems
 
@@ -118,6 +136,7 @@ The systems run in this order, once per step (`SYSTEMS` in `game/shift.js`):
 | `bombSystem` | `bomb`, `sheep`, and the miner | Throws bombs, moves them and lets them go off; Dolly wanders |
 | `nuggetSystem` | `nugget`, and those with a `bag` | Bounces, floats, gets collected |
 | `unloadSystem` | `bag` + `contact` | Empties the bag in the lift |
+| `tubeSystem` | the miner | Sends ore to the lift through the pneumatic tube, a perk |
 | `bailiffSystem` | `bailiff`, and the miner | Chases and catches |
 | `looseRockSystem` | `looseRock`, and the miner | Loosens rocks and drops them |
 | `sightSystem` | the miner | Puts what the lamp shows on the map |
@@ -154,7 +173,7 @@ shift.emit("grubPop", { ...at, count: ores.length });
 The settings are saved on their own, under `pocket-miner-settings`, because they can change in the middle of a shift. The game itself is one JSON text in the browser's `localStorage` under `pocket-miner`, written after a shift and after every purchase:
 
 ```js
-{ version, economy, mine: { seed, columns, rows, liftStop, blocks, opened, beaten } }
+{ version, economy, mine: { seed, region, twist, grade, columns, rows, liftStop, blocks, opened, beaten } }
 ```
 
 The rock is not stored. It is built again from the seed. `blocks` has one letter per block for what has changed: which quarters are left, whether there is a ladder, whether it is on the map. That makes about 35 KB. `opened` and `beaten` list the chests and bosses that are done with, by their place in the mine's lists.
@@ -173,7 +192,7 @@ The game must start with a double-click on `index.html`, without a server. A pag
 The price is that order matters: a script can only use what was loaded before it. The order in `index.html` is:
 
 1. `engine/`
-2. `game/`: blocks, generate, mine, economy, skills, relics
+2. `game/`: blocks, generate, mine, economy, skills, relics, estate
 3. `game/systems/`: collision first, as it holds `STEP` and the helpers for bodies
 4. `game/shift.js`
 5. `ai/`
@@ -198,8 +217,12 @@ The price is that order matters: a script can only use what was loaded before it
 | `camera.js` | Nothing; decides which part of the mine is in view, calmly |
 | `world.js` | Puts all of the above together |
 | `ui/font.js`, `ui/panels.js` | Letters, panels, buttons |
+| `ui/talking.js` | People behind a counter and their speech bubbles: the mole, the agent, the Bailiff |
+| `ui/estate.js` | The paid mortgage, the estate agent with his offers and contract, the page with the perks |
 | `ui/hud.js`, `ui/map.js` | The display during a shift, the map |
 | `ui/chest.js`, `ui/relics.js`, `ui/skills.js`, `ui/bombs.js`, `ui/screens.js` | The opening of a golden chest, the page with the relics, the pages with the big skills and the bombs (they share their cards and heading), all other screens |
+
+Pictures of a region are asked for with `regional(name, region)`: "rock" becomes "rock:desert", and what has no version of its own keeps its name. The same goes for the colours of flying bits (`rockColours`) and of rock on the map (`rockOnMap`).
 
 Pictures load while the game already runs, so drawing code asks `art.ready(name)` first.
 

@@ -46,7 +46,9 @@ Icons, props and single figures don't sit in equal cells. Ask for a flat magenta
 python tools/art/snap-figures.py icons.png out-folder --colours 20
 ```
 
-It cuts out every figure, finds the size of its blocks and saves `0.png`, `1.png` and so on. If a figure looks mushy, zoom in on the original, measure one block and pass it with `--pitch 12.4`. Snapped figures that the scripts use are kept in `tools/art/source`.
+It cuts out every figure, finds the size of its blocks and saves `0.png`, `1.png` and so on. If a figure looks mushy, zoom in on the original, measure one block and pass it with `--pitch 12.4`. Block sizes follow the reference picture and the size you ask for in blocks, so for a big bust show the finished shopkeeper as pixel-size reference (`-i` may be used twice) and say how many blocks wide the figure is. Ask for all frames side by side in one picture, then let the script keep one body and take only the moving part from the others.
+
+Snapped figures that the scripts use are kept in `tools/art/source`.
 
 ## 3. Check
 

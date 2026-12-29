@@ -1,4 +1,5 @@
-"""Checks every picture named in src/render/art.js: size, clean alpha, cells, soles.
+"""Checks every picture named in src/render/art.js and every one below assets/tiles:
+size, clean alpha, cells, soles, and whether the ores stand out on the rock of the other regions.
 
 Run: python tools/art/check-art.py [preview.png]
 With a file name it also draws all pictures four times enlarged for a look.
@@ -31,7 +32,12 @@ EXPECTED = {
     "dolly": (480, 80, 48, 40), "blast": (384, 64, 64, 64),
     "landmarks": (672, 128), "flow": (128, 64), "pool": (128, 32), "backdrop": (384, 192),  # for each region
     "miner-drill-side": (128, 64, 64, 64), "miner-drill-up": (128, 64, 64, 64), "miner-drill-down": (128, 64, 64, 64),
+    "agent": (160, 288, 80, 72), "bailiff-stamp": (240, 72, 80, 72), "perk-icons": (168, 24), "perks": (480, 80), "for-sale": (34, 42),
 }
+REGIONS = ("desert", "frozen", "jungle")
+# Every region has its own copy of these, in the same layout as the grasslands.
+PER_REGION = ("rock", "wall", "grass", "tree", "pine", "bush", "mountains")
+LARGEST_PLANT = (60, 64)  # the game centres plants, but the yard has no room for bigger ones
 SOLES = {"miner-dig-side": 51, "miner-dig-up": 51, "miner-dig-down": 51, "miner-walk": 39, "miner-climb": 39, "miner-jump": 39}
 
 
@@ -40,6 +46,11 @@ def problems(name, pixels):
     expected, alpha = EXPECTED.get(key), pixels[..., 3]
     if not set(np.unique(alpha)) <= {0, 255}:
         yield "has half-transparent pixels"
+    if key in ("tree", "pine", "bush"):
+        if pixels.shape[1] > LARGEST_PLANT[0] or pixels.shape[0] > LARGEST_PLANT[1]:
+            yield "is too big for the yard"
+        if not alpha[-1].any():
+            yield "does not stand on its last row"
     if not expected:
         return
     if pixels.shape[1::-1] != expected[:2]:
@@ -64,10 +75,36 @@ def problems(name, pixels):
                     yield f"{where} stands on row {lowest}, expected {SOLES[key]}"
 
 
+def brightness(pixels):
+    return pixels[..., :3] @ np.array([0.299, 0.587, 0.114])
+
+
+def faint_ores(folder):
+    """Ores that hardly differ from a layer of rock. A difference in brightness or in colour will do.
+
+    The grasslands are left out: their coal on shale (6 here) is the weakest pair there is,
+    and only its outline and shine show it. Nothing new may come near that.
+    """
+    rock = np.array(Image.open(ASSETS / "tiles" / folder / "rock.png").convert("RGBA")).astype(float)
+    ore = np.array(Image.open(ASSETS / "tiles/ore.png").convert("RGBA")).astype(float)
+    for layer in range(4):
+        stone = rock[layer * 128:layer * 128 + 128].reshape(-1, 4)[:, :3]
+        for row in range(8):
+            lump = ore[row * 16:row * 16 + 16].reshape(-1, 4)
+            lump = lump[lump[:, 3] > 0][:, :3]
+            inner = lump[brightness(lump) > np.percentile(brightness(lump), 30)]  # without the outline
+            light = abs(brightness(inner).mean() - brightness(stone).mean())
+            colour = np.linalg.norm(inner.mean(0) - stone.mean(0))
+            if max(light, colour / 2) < 14:
+                yield f"layer {layer}: ore {row} is hard to see (brightness {light:.0f}, colour {colour:.0f})"
+
+
 def main():
     listing = (ASSETS.parent / "src/render/art.js").read_text(encoding="utf-8")
     failed, pictures = False, []
-    for path in re.findall(r'"assets/([^"]+\.png)"', listing):
+    paths = re.findall(r'"assets/([^"]+\.png)"', listing)
+    paths += [f"tiles/{region}/{name}.png" for region in REGIONS for name in PER_REGION]
+    for path in dict.fromkeys(paths):
         file = ASSETS / path
         found = [] if file.exists() else ["is missing"]
         if file.exists():
@@ -78,6 +115,10 @@ def main():
         for problem in found:
             failed = True
             print(f"  PROBLEM: {path} {problem}")
+    for folder in REGIONS:
+        for problem in faint_ores(folder):
+            failed = True
+            print(f"  PROBLEM: tiles/{folder}: {problem}")
     if len(sys.argv) > 1:
         sheet = Image.new("RGBA", (532, sum(p.height + 4 for p in pictures) + 4), (84, 76, 100, 255))
         y = 4

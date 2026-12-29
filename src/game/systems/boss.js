@@ -8,7 +8,7 @@
 // for a moment and takes double damage. Being hit by one costs a few nuggets, which
 // lie around and can be picked up again, and never ends anything.
 (() => {
-  const { BLOCK, GRAVITY, LAYERS, LAYER_ORES, STEP, bagCount, centreOf, dropBossChest, dropNugget, effectOf, moveSideways, moveVertically } = PocketMiner;
+  const { BLOCK, GRAVITY, LAYERS, LAYER_ORES, STEP, bagCount, centreOf, digPower, dropBossChest, dropNugget, moveSideways, moveVertically, teethFound } = PocketMiner;
 
   const NAMES = Object.freeze(["Gary", "Gary's Dad", "Gary's Mum", "Grandma Gary"]);
   const SIZE = Object.freeze({ width: 93, height: 66 }); // about three blocks wide: he should gulp
@@ -37,7 +37,7 @@
   function spawnBosses({ mine, entities }) {
     for (const lair of mine.lairs) {
       if (!lair.beaten) {
-        const most = LAYERS[lair.layer].toughness * TOUGHNESS;
+        const most = LAYERS[lair.layer].toughness * mine.hardness * TOUGHNESS;
         entities.add({
           position: { x: (lair.column + 0.5) * BLOCK - SIZE.width / 2, y: (lair.row + 1) * BLOCK - SIZE.height },
           size: { ...SIZE },
@@ -171,7 +171,7 @@
     }
     shift.entities.remove(entity);
     boss.lair.beaten = true;
-    const teeth = FIRST_TEETH + boss.layer;
+    const teeth = teethFound(shift.economy, FIRST_TEETH + boss.layer);
     shift.economy.teeth += teeth;
     const { good, medium } = LAYER_ORES[boss.layer];
     for (let index = 0; index < NUGGETS; index += 1) {
@@ -190,7 +190,7 @@
       && other.position.y < position.y + size.height + Math.max(0, reachY)
       && other.position.y + other.size.height > position.y + Math.min(0, reachY));
     if (struck) {
-      strikeBoss(shift, struck, effectOf("power", shift.economy.levels.power));
+      strikeBoss(shift, struck, digPower(shift.economy));
     }
     return Boolean(struck);
   }

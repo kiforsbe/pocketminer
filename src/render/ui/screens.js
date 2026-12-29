@@ -9,8 +9,8 @@
 // the game's own data stays free of them.
 (() => {
   const {
-    BUBBLE_LINE, BUBBLE_TOP, COLOURS, GOODS_SIZE, MAP_COLOURS, ORES, STARTING_MORTGAGE, TITLE_STYLE, UPGRADES, box, bubbleHeight, drawBar, drawBeam, drawBolt, drawBombs, drawBrackets, drawBubbleBody, drawButton, drawChestChoice, drawGoods, drawHint, drawHints, drawPageTurns, drawIcon,
-    drawPanel, drawPlate, drawRelicPage, drawSkills, drawText, drawTooth, effectOf, formatFullMoney, formatMoney, isMaxed, lettersSaid, menuItems, mouthOpen, nextPayment, priceOf, shopLayout, speckle, textWidth, wrapText,
+    CHEER_SECONDS, COLOURS, GOODS_SIZE, INK_TONES, MAP_COLOURS, ORES, TITLE_STYLE, UPGRADES, box, bubbleRoom, canSell, counterPlace, drawBar, drawBeam, drawBolt, drawBombs, drawBrackets, drawButton, drawAgent, drawChestChoice, drawCleared, drawCounter, drawGoods, drawHint, drawHints, drawPageTurns, drawIcon,
+    drawPanel, drawPaper, drawPerks, drawPlate, drawRelicPage, drawSkills, drawTalkBubble, drawTalker, drawText, drawTooth, effectOf, formatCount, formatFullMoney, formatMoney, isMaxed, keeperPose, lettersSaid, menuItems, mouthOpen, nextPayment, paintCaveWall, salePrice, shopLayout, teethFor, textWidth, upgradePrice, wrapText,
   } = PocketMiner;
 
   function drawScreen(context, view) {
@@ -23,7 +23,7 @@
     SCREENS[session.screen]?.(context, { ...view, width, height, items });
   }
 
-  const SCREENS = { title: drawTitle, options: drawOptions, pause: drawPause, result: drawResult, shop: drawShop, chest: drawChestChoice, skills: drawSkills, bombs: drawBombs, relics: drawRelicPage };
+  const SCREENS = { title: drawTitle, options: drawOptions, pause: drawPause, result: drawResult, shop: drawShop, chest: drawChestChoice, skills: drawSkills, bombs: drawBombs, relics: drawRelicPage, cleared: drawCleared, agent: drawAgent, perks: drawPerks };
 
   function drawButtons(context, { items, session, time }) {
     const buttons = items.filter((item) => !item.upgrade); // the shop draws its own cards
@@ -101,11 +101,18 @@
     const panel = drawMenuPanel(context, art, items, "Start a new hole?", { above: 76, least: 440 });
     const lines = [
       ["This fills in your mine and takes back", COLOURS.text],
-      [`every upgrade and all ${formatMoney(session.economy.money)}.`, COLOURS.text],
+      [newGameLoses(session.economy), COLOURS.text],
       ["There is no undo. Only regret.", COLOURS.bad],
     ];
     lines.forEach(([line, color], index) => drawText(context, line, panel.x + panel.width / 2, panel.y + 58 + index * 18, { align: "center", color }));
     drawButtons(context, view);
+  }
+
+  // The end of "This takes back ...", with teeth and perks only for those who have them.
+  function newGameLoses({ minesSold, money, teeth }) {
+    const rest = minesSold > 0 ? ["all teeth", "all perks"] : teeth > 0 ? ["your teeth"] : [];
+    const things = ["every upgrade", `all ${formatMoney(money)}`, ...rest];
+    return `${things.slice(0, -1).join(", ")} and ${things.at(-1)}.`;
   }
 
   // A wooden panel big enough for the buttons, with a heading and `above` pixels
@@ -177,7 +184,11 @@
         : { text: "Mortgage paid off! The hole is all yours.", tone: "good" });
     } else if (payment.due) {
       lines.push({ text: `You could not pay the bank's ${formatMoney(payment.amount)}.`, tone: "bad" });
-      lines.push({ text: payment.taken ? `The Bailiff took your ${payment.taken}.` : "The Bailiff found nothing left to take.", tone: "bad" });
+      if (payment.forgiven) {
+        lines.push({ text: "Your lawyer objected. The Bailiff left. The bill did not.", tone: "good" });
+      } else {
+        lines.push({ text: payment.taken ? `The Bailiff took your ${payment.taken}.` : "The Bailiff found nothing left to take.", tone: "bad" });
+      }
     } else if (economy.mortgage > 0 && nextPayment(economy) <= 0) {
       lines.push({ text: "The next bill is already paid. Show-off.", tone: "good" });
     } else if (economy.mortgage > 0) {
@@ -201,9 +212,6 @@
 
   const countedMoney = (lines, seconds) => lines.reduce((sum, line, index) => sum + Math.round(line.money * countedPart(index, seconds)), 0);
 
-  // All much darker than the paper, so they stay easy to read.
-  const INK_TONES = Object.freeze({ plain: COLOURS.ink, quiet: "#6b4a34", good: "#1f6a1c", bad: "#b01420" });
-
   // The counting is only for show: the button works from the first moment.
   function drawResult(context, view) {
     const { art, session, time, width, height } = view;
@@ -225,21 +233,6 @@
     drawPaper(context, slip);
     drawSlipText(context, art, slip, { result, economy, notes, seconds });
     drawButtons(context, view);
-  }
-
-  // Cream paper with a shadow and a torn lower edge.
-  function drawPaper(context, { x, y, width, height }) {
-    box(context, "rgba(0, 0, 0, 0.45)", x + 5, y + 5, width, height);
-    box(context, COLOURS.ink, x - 1, y - 1, width + 2, height + 1);
-    box(context, COLOURS.paper, x, y, width, height);
-    box(context, "#fff6d8", x, y, width, 2);
-    box(context, COLOURS.paperDark, x + width - 2, y, 2, height);
-    for (let dx = 0; dx + 6 <= width; dx += 8) {
-      box(context, COLOURS.ink, x + dx - 1, y + height, 8, 3);
-      box(context, COLOURS.ink, x + dx + 1, y + height + 3, 4, 2);
-      box(context, COLOURS.paper, x + dx, y + height, 6, 2);
-      box(context, COLOURS.paper, x + dx + 2, y + height + 2, 2, 2);
-    }
   }
 
   function drawSlipText(context, art, slip, { result, economy, notes, seconds }) {
@@ -310,13 +303,6 @@
 
   // --- The shop ---------------------------------------------------------------
 
-  // His picture, as parts of its size: rows that do not move when he breathes, and rows
-  // that are empty above his hat.
-  const KEEPER = { width: 240, height: 216, lap: 5 / 36, aboveHat: 1 / 4 };
-  const BREATH = 2; // pixels his head sinks
-  const CHEER_SECONDS = 0.7; // how long he is pleased about a sale
-  const COUNTER_HEIGHT = 34; // how much of the counter can be seen
-  const BEHIND_COUNTER = 12; // how far he goes on behind it
   const FLASH_SECONDS = 0.45;
   const POST = 8; // thickness of the upright beams
   const SHELF_THICKNESS = 14;
@@ -415,28 +401,6 @@
     posts.forEach((x) => drawBolt(context, x - 1, -1, 12));
   }
 
-  function paintCaveWall(context, art, width, height) {
-    box(context, "#0c1232", 0, 0, width, height);
-    if (art.ready("wall")) {
-      const size = 128; // the second texture is the blue rock of the Shale Shelf
-      for (let y = 0; y < height; y += size) {
-        for (let x = 0; x < width; x += size) {
-          context.drawImage(art.images.wall, 0, size, size, size, x, y, size, size);
-        }
-      }
-      return;
-    }
-    for (let y = 0; y < height; y += 18) {
-      for (let x = -((y / 18) % 2) * 14; x < width; x += 28) {
-        const shade = speckle(x + 99, y);
-        if (shade > 0.35) {
-          drawPlate(context, x + 1, y + 1, 26, 16, shade > 0.75 ? "#1d2650" : "#151c42");
-          box(context, "#2a3566", x + 4, y + 2, 14, 1);
-        }
-      }
-    }
-  }
-
   // A lantern's light is three circles of thin orange on top of each other. The
   // picture of it is painted once and reused.
   const GLOW_RADIUS = 72;
@@ -489,17 +453,22 @@
     part(COLOURS.metal, 2, 23, 12, 3);
   }
 
+  const PURSE_ROOM = 178; // pixels right of the tabs
+
   function drawShopHeader(context, art, economy, layout) {
     drawText(context, "Mole & Sons", 14, 16, { ...TITLE_STYLE, scale: 3 });
     const money = formatMoney(economy.money);
+    const teeth = formatCount(economy.teeth);
     const right = layout.left + layout.inside - 8;
-    drawText(context, money, right, 14, { ...TITLE_STYLE, scale: 2, align: "right" });
-    const coin = right - textWidth(money, { scale: 2, bold: true }) - 30;
+    // Long numbers are written small, or the purse would lie on the tabs.
+    const scale = 80 + textWidth(money, { scale: 2, bold: true }) + textWidth(teeth, { scale: 2, bold: true }) <= PURSE_ROOM ? 2 : 1;
+    const y = scale === 2 ? 14 : 17;
+    drawText(context, money, right, y, { ...TITLE_STYLE, scale, align: "right" });
+    const coin = right - textWidth(money, { scale, bold: true }) - 30;
     drawIcon(context, art, "coin", coin, 9);
-    const teeth = String(economy.teeth);
-    const toothX = coin - 50 - textWidth(teeth, { scale: 2, bold: true });
+    const toothX = coin - 36 - textWidth(teeth, { scale, bold: true });
     drawTooth(context, art, toothX, 9);
-    drawText(context, teeth, toothX + 28, 14, { ...TITLE_STYLE, scale: 2 });
+    drawText(context, teeth, toothX + 28, y, { ...TITLE_STYLE, scale });
   }
 
   // One upgrade: its name, its picture standing on the shelf with its level, and a price
@@ -522,7 +491,7 @@
       drawLevelBadge(context, x + 2, y + boardHeight - BADGE_HEIGHT - 2, level);
     }
     drawText(context, UPGRADES[id].label, middle, y + 4, { align: "center", color: selected ? COLOURS.gold : COLOURS.text });
-    drawPriceTag(context, art, middle, y + boardHeight, { price: maxed ? null : priceOf(id, level), affordable: !card.disabled, selected });
+    drawPriceTag(context, art, middle, y + boardHeight, { price: maxed ? null : upgradePrice(economy, id), affordable: !card.disabled, selected });
     if (selected) {
       drawBrackets(context, x, y, width, card.height, time);
     }
@@ -540,15 +509,18 @@
     drawText(context, text, x + 5, y + 4, { color: COLOURS.gold, outline: null });
   }
 
+  const WIDEST_TAG = 104; // as wide as a card; the prices of late mines need small letters to fit
+  const priceTagWidth = (text, scale, coinRoom) => Math.max(70, textWidth(text, { scale, bold: true }) + 16 + coinRoom);
+
   // Bright tag with a coin: can be bought. Dull tag without one: not yet. Green
   // "SOLD OUT": nothing left to buy. So it never depends on colour alone.
   function drawPriceTag(context, art, middle, y, { price, affordable, selected }) {
     const soldOut = price === null;
     const text = soldOut ? "SOLD OUT" : formatMoney(price);
-    const scale = soldOut ? 1 : 2;
     const coinRoom = affordable ? 20 : 0;
+    const scale = soldOut || priceTagWidth(text, 2, coinRoom) > WIDEST_TAG ? 1 : 2;
     const inner = textWidth(text, { scale, bold: true });
-    const width = Math.max(70, inner + 16 + coinRoom);
+    const width = priceTagWidth(text, scale, coinRoom);
     const x = middle - Math.round(width / 2);
     const face = soldOut ? "#2f6e28" : !affordable ? "#8b84a3" : selected ? COLOURS.gold : COLOURS.paper;
     const edge = soldOut ? "#69b44f" : affordable ? "#fff8dc" : "#aaa4bf";
@@ -560,7 +532,7 @@
     drawPlate(context, x + 1, y + 1, width - 2, TAG_HEIGHT - 2, face);
     box(context, edge, x + 3, y + 1, width - 6, 1);
     const textX = middle - Math.round((inner + coinRoom) / 2) + coinRoom;
-    drawText(context, text, textX, y + (soldOut ? 8 : 6), { scale, bold: true, outline: null, color: soldOut ? "#ffffff" : COLOURS.ink });
+    drawText(context, text, textX, y + (scale === 1 ? 8 : 6), { scale, bold: true, outline: null, color: soldOut ? "#ffffff" : COLOURS.ink });
     if (affordable) {
       drawIcon(context, art, "coin", textX - 25, y + 1);
     }
@@ -576,6 +548,8 @@
 
   const OTHER_WORDS = Object.freeze({
     nextShift: "Mind the step. It is rather a long one.",
+    toAgent: "Selling? To the weasel? Count your fingers afterwards.",
+    toPerks: "Family things. I do not sell those. I would if I could.",
     toSkills: "Ah, the special shelf. Teeth only. Do not ask whose.",
     payNext: "Paying the bank? On purpose?",
     toTitle: "Leaving? The hole will wait. Holes are patient.",
@@ -592,7 +566,7 @@
       return "You bought them all. I can retire.";
     }
     const { joke } = UPGRADES[upgrade];
-    const missing = Math.ceil(priceOf(upgrade, economy.levels[upgrade]) - economy.money);
+    const missing = Math.ceil(upgradePrice(economy, upgrade) - economy.money);
     return missing > 0 ? `${joke}\nYou are ${formatMoney(missing)} short.` : joke;
   }
 
@@ -621,22 +595,6 @@
     return { name: UPGRADES[id].label, level: `Level ${level}${milestone ? `, ×2 at ${milestone}` : ""}` };
   }
 
-  // How the shopkeeper sits still without looking stuffed. Returns the row of his picture
-  // (0 smiling, 1 nose twitch, 2 eyes open, 3 hand up) and whether he has breathed out,
-  // 0 or 1. The odd lengths keep it from looking like a pattern.
-  function keeperPose(time, sinceBought) {
-    const within = (every, length, offset) => (time + offset) % every < length;
-    const breath = within(3.4, 1.5, 0) ? 1 : 0;
-    if (sinceBought < CHEER_SECONDS) {
-      return { row: 3, breath: Math.floor(sinceBought / 0.12) % 2 }; // a chuckle
-    }
-    if (within(5.3, 1.1, 2)) {
-      return { row: 2, breath }; // a look at the customer
-    }
-    const twitching = within(7.1, 0.5, 4) && within(0.16, 0.08, 0);
-    return { row: twitching ? 1 : 0, breath };
-  }
-
   function drawKeeper(context, { art, session, time, width, height }, layout, memory) {
     const words = keeperWords(session);
     // He starts over only when another button is chosen, exactly like his voice in
@@ -648,30 +606,17 @@
     const talking = mouthOpen(memory.spoken, seconds);
     // A purchase can change his words. He does not say those aloud, so they show at once.
     const letters = words === memory.spoken ? lettersSaid(words, seconds) : words.length;
-    const counterY = height - COUNTER_HEIGHT;
-    const floor = counterY + BEHIND_COUNTER;
+    const { counterY, floor } = counterPlace(height);
     const middle = layout.keeper.x + layout.keeper.width / 2;
     const name = ["shopkeeperHuge", "shopkeeperBig"].find((candidate) => art.ready(candidate));
     if (name) {
       const pose = keeperPose(time, time - Math.max(-Infinity, ...Object.values(memory.boughtAt)));
-      drawKeeperPicture(context, art.images[name], middle, floor, pose, talking);
+      drawTalker(context, art.images[name], middle, floor, pose, talking);
     } else {
       drawPlainKeeper(context, middle - 80, floor - 144, talking);
     }
     drawCounter(context, art, width, counterY);
-    drawKeeperBubble(context, { words, letters, facts: upgradeFacts(session), about: aboutUpgrade(session) }, layout.keeper, keeperBubbleRoom(layout, height));
-  }
-
-  // Both his pictures have the same cells: mouth closed and open, four poses down. He is
-  // never enlarged; a smaller picture stands on the same floor.
-  function drawKeeperPicture(context, picture, middle, floor, { row, breath }, talking) {
-    const [width, height] = [picture.naturalWidth / 2, picture.naturalHeight / 4];
-    const [column, cell] = [talking ? width : 0, row * height];
-    const [x, y] = [middle - width / 2, floor - height];
-    // Breathing: everything above his lap sinks a little, the rest stays put.
-    const lap = Math.round(height * KEEPER.lap);
-    context.drawImage(picture, column, cell + height - lap, width, lap, x, floor - lap, width, lap);
-    context.drawImage(picture, column, cell, width, height - lap, x, y + breath * BREATH, width, height - lap);
+    drawTalkBubble(context, { words, letters, facts: upgradeFacts(session), about: aboutUpgrade(session) }, layout.keeper, bubbleRoom(layout.header, height));
   }
 
   // A mole made of blocks, until the real picture has loaded.
@@ -688,76 +633,6 @@
     box(context, COLOURS.ink, x + 70, y + 64, 22, talking ? 10 : 4);
   }
 
-  function drawCounter(context, art, width, y) {
-    if (art.ready("counterBig")) {
-      for (let x = 0; x < width; x += art.images.counterBig.naturalWidth) {
-        context.drawImage(art.images.counterBig, x, y);
-      }
-      return;
-    }
-    box(context, "#5a2c12", 0, y, width, COUNTER_HEIGHT);
-    for (let x = 0; x < width; x += 24) {
-      drawBeam(context, x, y + 10, 24, COUNTER_HEIGHT - 8);
-    }
-    drawBeam(context, 0, y, width, 13);
-  }
-
-  // The part of each wrapped line that has been said after so many letters. The
-  // space or line break between two lines counts as one letter.
-  function saidLines(lines, letters) {
-    let before = 0;
-    return lines.map((line) => {
-      const said = line.slice(0, Math.max(0, letters - before));
-      before += line.length + 1;
-      return said;
-    });
-  }
-
-  const BUBBLE_SIDE = 8; // free space beside the bubble
-  const BUBBLE_TAIL = 10;
-
-  // Where his bubble may be: from below the shop's name down to his hat.
-  function keeperBubbleRoom({ header }, height) {
-    const hat = height - COUNTER_HEIGHT + BEHIND_COUNTER - Math.round(KEEPER.height * (1 - KEEPER.aboveHat));
-    return { top: header + 14, bottom: hat - 3 - BUBBLE_TAIL };
-  }
-
-  // Divides what is in the bubble over lines: his own words, the strong lines about the
-  // upgrade above them, and how high all of it is.
-  function measureKeeperBubble({ words, facts, about }, width) {
-    const lines = wrapText(words, width - 20);
-    const strong = facts.flatMap((fact, index) => wrapText(fact, width - 20, { bold: true }).map((text) => ({ text, color: index ? INK_TONES.good : COLOURS.ink })));
-    const headHeight = about ? 38 + strong.length * BUBBLE_LINE + 5 : 0;
-    return { lines, strong, headHeight, height: headHeight + bubbleHeight(lines.length) };
-  }
-
-  // His bubble hangs above him, its tail at his hat, as high as it needs to be between
-  // `top` and `bottom`. First the upgrade's name, level and what it does, then what he
-  // thinks of it. It has its full size from the start and `letters` of the words are written.
-  function drawKeeperBubble(context, { words, letters, facts, about }, place, { top, bottom }) {
-    const width = place.width - BUBBLE_SIDE * 2;
-    const middle = place.x + place.width / 2;
-    const { lines, strong, headHeight, height } = measureKeeperBubble({ words, facts, about }, width);
-    const y = Math.max(top, bottom - height);
-    drawBubbleBody(context, { x: middle - width / 2, y, width, height });
-    if (about) {
-      drawText(context, about.name, middle, y + BUBBLE_TOP, { align: "center", bold: true, scale: 2, outline: null, color: "#8a3d08" });
-      drawText(context, about.level, middle, y + 28, { align: "center", outline: null, color: INK_TONES.quiet });
-      strong.forEach(({ text, color }, index) => drawText(context, text, middle, y + 46 + index * BUBBLE_LINE, { align: "center", bold: true, outline: null, color }));
-      box(context, "#d5d3e6", middle - width / 2 + 14, y + headHeight + 2, width - 28, 1);
-    }
-    saidLines(lines, letters).forEach((said, index) => {
-      // Each line starts where the whole line will, so the letters do not slide.
-      const left = middle - textWidth(lines[index]) / 2;
-      drawText(context, said, left, y + BUBBLE_TOP + headHeight + index * BUBBLE_LINE, { outline: null, color: INK_TONES.quiet });
-    });
-    for (let step = 0; step < BUBBLE_TAIL; step += 1) {
-      const half = Math.floor((BUBBLE_TAIL - step) / 2);
-      box(context, COLOURS.ink, middle - half - 2, y + height - 2 + step, half * 2 + 5, 1);
-      box(context, "#ffffff", middle - half, y + height - 2 + step, half * 2 + 1, 1);
-    }
-  }
-
   // What the bank wants next, short enough for the mortgage box.
   function billWords(economy) {
     const bill = nextPayment(economy);
@@ -772,7 +647,11 @@
     const left = x + 14;
     const right = left + ledgerText;
     if (economy.mortgage <= 0) {
-      drawText(context, "Mortgage paid! The hole is yours.", x + width / 2, y + 26, { ...TITLE_STYLE, scale: 2, align: "center" });
+      const price = salePrice(economy);
+      const teeth = teethFor(price);
+      drawText(context, "Paid! The hole is yours.", left, y + 13, { bold: true, color: COLOURS.good });
+      drawText(context, `Offer: ${formatMoney(price)}`, left, y + 27, { bold: true, color: COLOURS.gold });
+      drawText(context, `That is ${formatCount(teeth)} gold ${teeth === 1 ? "tooth" : "teeth"}. It grows.`, left, y + 41);
       return;
     }
     drawText(context, "Mortgage", left, y + 13, { bold: true });
@@ -781,11 +660,11 @@
     if (taken.length) { // more urgent than how far he has come
       drawText(context, `Seized: ${taken.join(", ")}`, left, y + 27, { color: COLOURS.bad });
     } else {
-      drawBar(context, left, y + 27, ledgerText, 9, 1 - economy.mortgage / STARTING_MORTGAGE, "#4fae34", "#a5ec6a");
+      drawBar(context, left, y + 27, ledgerText, 9, 1 - economy.mortgage / economy.loan, "#4fae34", "#a5ec6a");
     }
     const urgent = nextPayment(economy) > 0 && economy.shiftsUntilPayment <= 1;
     drawText(context, billWords(economy), left, y + 41, { color: urgent ? COLOURS.bad : COLOURS.text });
   }
 
-  Object.assign(PocketMiner, { drawScreen, paymentLines, countedMoney, nextMilestone, aboutUpgrade, billWords, keeperBubbleRoom, measureKeeperBubble, keeperPose, keeperWords, saidLines, upgradeFacts });
+  Object.assign(PocketMiner, { drawScreen, paymentLines, countedMoney, nextMilestone, aboutUpgrade, billWords, keeperWords, newGameLoses, priceTagWidth, upgradeFacts });
 })();

@@ -65,6 +65,21 @@
     box(context, COLOURS.metalLight, x + middle + 1, y + middle + 1, 1, 1);
   }
 
+  // Cream paper with a shadow and a torn lower edge.
+  function drawPaper(context, { x, y, width, height }) {
+    box(context, "rgba(0, 0, 0, 0.45)", x + 5, y + 5, width, height);
+    box(context, COLOURS.ink, x - 1, y - 1, width + 2, height + 1);
+    box(context, COLOURS.paper, x, y, width, height);
+    box(context, "#fff6d8", x, y, width, 2);
+    box(context, COLOURS.paperDark, x + width - 2, y, 2, height);
+    for (let dx = 0; dx + 6 <= width; dx += 8) {
+      box(context, COLOURS.ink, x + dx - 1, y + height, 8, 3);
+      box(context, COLOURS.ink, x + dx + 1, y + height + 3, 4, 2);
+      box(context, COLOURS.paper, x + dx, y + height, 6, 2);
+      box(context, COLOURS.paper, x + dx + 2, y + height + 2, 2, 2);
+    }
+  }
+
   const PIECE = 16; // the panel picture is 3x3 pieces of this size
 
   // A wooden frame of any size. The corners stay as they are; the pieces between
@@ -304,7 +319,7 @@
     drawText(context, hint.text, left + 3, y + 4);
   }
 
-  const PAGE_NAMES = Object.freeze({ shop: "Shop", skills: "Skills", bombs: "Bombs", relics: "Relics" });
+  const PAGE_NAMES = Object.freeze({ shop: "Shop", skills: "Skills", bombs: "Bombs", relics: "Relics", perks: "Perks" });
 
   const TABS = Object.freeze({ middle: 396, y: 6, height: 20, air: 9 }); // right of the shopkeeper's sign, left of the purse
 
@@ -314,8 +329,9 @@
     if (!PocketMiner.pagesAround(session)) {
       return;
     }
+    const pages = PocketMiner.pagesOf(session);
     const [back, on] = ["pageBack", "pageOn"].map((action) => BUTTON_MARKS[device][action][0]);
-    const tabs = Object.entries(PAGE_NAMES).map(([page, name]) => ({ page, name, width: textWidth(name, { bold: true }) + TABS.air * 2 }));
+    const tabs = pages.map((page) => ({ page, name: PAGE_NAMES[page], width: textWidth(PAGE_NAMES[page], { bold: true }) + TABS.air * 2 }));
     const total = tabs.reduce((sum, { width }) => sum + width, markWidth(back) + markWidth(on) + 12);
     let x = TABS.middle - Math.round(total / 2);
     drawMark(context, back, x, TABS.y + 1);
@@ -421,7 +437,7 @@
   }
 
   Object.assign(PocketMiner, {
-    COLOURS, TITLE_STYLE, BUTTON_MARKS, BUBBLE_LINE, BUBBLE_TOP, GOODS_SIZE, HINT_LINE, box, speckle, drawBeam, drawBolt, drawPanel, drawPlate, drawBrackets, drawBar, drawIcon, drawGoods, buttonScale, drawButton,
+    COLOURS, TITLE_STYLE, BUTTON_MARKS, BUBBLE_LINE, BUBBLE_TOP, GOODS_SIZE, HINT_LINE, box, speckle, drawBeam, drawBolt, drawPaper, drawPanel, drawPlate, drawBrackets, drawBar, drawIcon, drawGoods, buttonScale, drawButton,
     drawHint, drawHints, drawPageTurns, hintWidth, hintLines, drawArrow, bubbleHeight, placeBubble, drawBubbleBody, drawSpeechBubble,
   });
 })();

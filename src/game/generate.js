@@ -5,7 +5,8 @@
 // The same seed must always give the same mine, because saves store only the
 // seed and what was dug. Any change here (or to the order of random calls) moves
 // ore and chests in the parts of saved mines that nobody has dug yet. That is harmless,
-// but moving a layer or a cave is not: then raise SAVE_VERSION in session.js.
+// but moving a layer or a cave is not: then raise SAVE_VERSION in session.js. The twist
+// of a mine may change the number of caves, veins and clusters.
 (() => {
   const { LAYERS, LAYER_ORES, createRandom, layerIndexAtRow } = PocketMiner;
 
@@ -18,10 +19,11 @@
   // placed in blocks that are still solid.
   function generateMine(mine) {
     const random = createRandom(mine.seed);
+    const { caves = 1, ores = {} } = PocketMiner.twistOf(mine); // read late: estate.js is loaded after this file
     layRock(mine, random);
-    carveCaves(mine, random);
-    growVeins(mine, random);
-    placeClusters(mine, random);
+    carveCaves(mine, random, caves);
+    growVeins(mine, random, ores);
+    placeClusters(mine, random, ores);
     digLairs(mine);
     hideChests(mine, random);
   }
@@ -63,15 +65,15 @@
   }
 
   // About one cave per 1000 blocks in each layer, each made of two overlapping
-  // blobs. Tunnels join some of the caves that lie on the same side of the shaft.
-  function carveCaves(mine, random) {
+  // blobs, times `factor`. Tunnels join some of the caves that lie on the same side of the shaft.
+  function carveCaves(mine, random, factor) {
     let top = 7; // the first cave starts below the first few rows
     for (const layer of LAYERS) {
       const bottom = Math.min(layer.toRow, mine.rows) - 4;
       if (bottom <= top) {
         break;
       }
-      const count = Math.max(1, Math.round(((bottom - top) * mine.columns) / 1000));
+      const count = Math.max(1, Math.round(((bottom - top) * mine.columns * factor) / 1000));
       let previous = null;
       for (let index = 0; index < count; index += 1) {
         // Alternate sides of the shaft so both directions are worth exploring.
@@ -115,7 +117,8 @@
     leftovers: { per1000: 0.7, length: [3, 7] },
   });
 
-  function growVeins(mine, random) {
+  // `factors` may hold { ore: factor on how often it is found }.
+  function growVeins(mine, random, factors) {
     LAYERS.forEach((layer, index) => {
       const from = Math.max(2, layerTop(index) - 2); // a little overlap across the wavy border
       const to = Math.min(layer.toRow + 1, mine.rows - 1);
@@ -128,7 +131,7 @@
       }
       for (const [kind, ore] of kinds) {
         const { per1000, length } = VEINS[kind];
-        const count = Math.round(((to - from) * mine.columns * per1000) / 1000);
+        const count = Math.round(((to - from) * mine.columns * per1000 * (factors[ore] ?? 1)) / 1000);
         for (let vein = 0; vein < count; vein += 1) {
           growVein(mine, random, { ore, length }, random.whole(2, mine.columns - 3), random.whole(from, to));
         }
@@ -151,14 +154,15 @@
   const GOOD_CHANCE = 0.42; // the others hold only the layer's medium ore
   const JACKPOT_CHANCE = 0.13;
 
-  function placeClusters(mine, random) {
+  // `factors` as in growVeins: here they change how often a cluster has that ore inside.
+  function placeClusters(mine, random, factors) {
     for (let top = 4; top < mine.rows - 3; top += CLUSTER_CELL.rows) {
       for (let left = 2; left < mine.columns - 3; left += CLUSTER_CELL.columns) {
         const column = Math.min(mine.columns - 3, left + random.whole(1, CLUSTER_CELL.columns - 2));
         const row = Math.min(mine.rows - 3, top + random.whole(1, CLUSTER_CELL.rows - 2));
         const roll = random.next();
         if (random.next() < CLUSTER_CHANCE) {
-          growCluster(mine, random, column, row, roll);
+          growCluster(mine, random, column, row, roll, factors);
         }
       }
     }
@@ -166,9 +170,11 @@
 
   // A small heap: something precious in the middle, wrapped in a ring of lesser ore that
   // gives it away. Seeing the ring means "dig here".
-  function growCluster(mine, random, column, row, roll) {
+  function growCluster(mine, random, column, row, roll, factors) {
     const { junk, medium, good, jackpot } = LAYER_ORES[mine.rocks[mine.indexOf(column, row)]];
-    const [core, ring] = roll < JACKPOT_CHANCE ? [jackpot, good] : roll < JACKPOT_CHANCE + GOOD_CHANCE ? [good, medium] : [medium, junk];
+    const jackpots = JACKPOT_CHANCE * (factors[jackpot] ?? 1);
+    const goods = GOOD_CHANCE * (factors[good] ?? 1);
+    const [core, ring] = roll < jackpots ? [jackpot, good] : roll < jackpots + goods ? [good, medium] : [medium, junk];
     for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [1, -1], [-1, 1]]) {
       if (random.next() < 0.55) {
         placeOre(mine, column + dx, row + dy, ring);

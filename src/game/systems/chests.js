@@ -7,7 +7,7 @@
 // three relics: it only puts the offer in `shift.choice`, and session.js stops the clock
 // and asks the player. Every beaten boss leaves such a chest too, which opens by itself.
 (() => {
-  const { BLOCK, FUSIONS, GRAVITY, LAYER_ORES, RELICS, STEP, UPGRADES, canFuse, dropNugget, effectOf, giveFusion, giveRelic, isMaxed, isRelicMaxed, relicLevel, moveVertically } = PocketMiner;
+  const { BLOCK, FUSIONS, GRAVITY, LAYER_ORES, RELICS, STEP, UPGRADES, canFuse, dropNugget, effectOf, giveFusion, giveRelic, isMaxed, isRelicMaxed, relicLevel, moveVertically, teethFound } = PocketMiner;
 
   const SIZE = Object.freeze({ width: 26, height: 18 });
   const HITS_TO_OPEN = 3; // enough to build up a little excitement
@@ -90,7 +90,7 @@
     return Boolean(struck);
   }
 
-  // Hits a chest `blows` times at once. Opening a golden one also gives a gold tooth, see
+  // Hits a chest `blows` times at once. Opening a golden one also gives gold teeth, see
   // ../skills.js.
   function strikeChest(shift, struck, blows) {
     const { treasure } = struck;
@@ -103,9 +103,10 @@
     }
     shift.entities.remove(struck);
     treasure.chest.opened = true;
-    shift.emit("chestOpen", { ...at, kind: treasure.chest.kind });
+    const teeth = treasure.chest.kind === "gold" ? teethFound(shift.economy, 1) : 0;
+    shift.emit("chestOpen", { ...at, kind: treasure.chest.kind, teeth });
     if (treasure.chest.kind === "gold") {
-      shift.economy.teeth += 1;
+      shift.economy.teeth += teeth;
       shift.choice = { options: prizes(shift, layerOf(shift.mine, treasure.chest)), all: shift.random.next() < ALL_THREE };
     } else {
       burst(shift, layerOf(shift.mine, treasure.chest), at);

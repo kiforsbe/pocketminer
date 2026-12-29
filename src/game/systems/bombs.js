@@ -10,7 +10,7 @@
 // A blast never takes anything from him. It throws him through the air, which can even be
 // the quickest way up.
 (() => {
-  const { BLOCK, BOMBS, GRAVITY, MAX_FALL, STEP, bombLevel, centreOf, hitCircle, inLift, moveSideways, moveVertically, effectOf, overlapsRock, packBombs, pressesRock, strikeBoss, strikeChest, strikeGrub } = PocketMiner;
+  const { BLOCK, BOMBS, GRAVITY, MAX_FALL, STEP, bombLevel, centreOf, hitCircle, inLift, moveSideways, moveVertically, digPower, overlapsRock, packBombs, pressesRock, strikeBoss, strikeChest, strikeGrub } = PocketMiner;
 
   const SIZE = Object.freeze({ dynamite: 10, gum: 12, melon: 14, big: 22, slice: 8 }); // pixels, both ways
   const SHEEP_SIZE = Object.freeze({ width: 24, height: 20 });
@@ -230,7 +230,7 @@
       other.bomb.fuse = Math.min(other.bomb.fuse, CHAIN_FUSE);
     }
     entities.with("grub").filter((grub) => reaches(grub)).forEach((grub) => strikeGrub(shift, grub, Infinity));
-    const power = effectOf("power", economy.levels.power) * bomb.force;
+    const power = digPower(economy) * bomb.force;
     entities.with("boss").filter((boss) => reaches(boss, 30)).forEach((boss) => strikeBoss(shift, boss, power));
     for (const chest of entities.with("treasure").filter((candidate) => reaches(candidate))) {
       if (chest.treasure.chest.kind !== "gold" || !shift.choice) { // only one can be chosen from at a time

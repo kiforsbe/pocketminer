@@ -3,7 +3,7 @@
 // The demo behind the title screen: a mine of its own, the AI miner, and what
 // everyone says. session.js starts it and shows the lines.
 (() => {
-  const { Mine, createAutopilot, createEconomy, createRandom, createShift } = PocketMiner;
+  const { Mine, REGIONS, createAutopilot, createEconomy, createRandom, createShift } = PocketMiner;
 
   // What the AI miner says. Each group fits something that just happened.
   const LINES = Object.freeze({
@@ -39,6 +39,8 @@
     { name: "Unstoppable", levels: { power: 30, speed: 24, bag: 25, boots: 14, ladders: 14, jump: 10, gloves: 2 }, skills: { flop: 6, punch: 8, shout: 6, drill: 6, pick: 5 }, relics: { kevin: 3, canary: 3, echo: 3, matches: 3, magnet: 2, cat: 1 }, fusions: { squadron: true, revenge: true }, bombs: { dolly: 6, melon: 4, big: 3 }, liftStop: 4 },
   ]);
 
+  const ELSEWHERE = 0.5; // how often the demo is not in the grasslands
+
   // Seconds: the shortest pause between ordinary lines, the longest silence, and how long
   // a line stays up.
   const QUIET_SECONDS = 2.6; // between two lines
@@ -57,7 +59,9 @@
     economy.fusions = { ...stage.fusions };
     economy.bombs = { ...stage.bombs };
     economy.chosenBomb = Object.keys(economy.bombs)[0] ?? null;
-    const mine = new Mine({ seed: random.whole(1, 1e9), liftStop: stage.liftStop });
+    const seedOfMine = random.whole(1, 1e9);
+    economy.region = random.next() < ELSEWHERE ? random.pick(Object.keys(REGIONS)) : "grassland";
+    const mine = new Mine({ seed: seedOfMine, region: economy.region, liftStop: stage.liftStop });
     return { random, stage, economy, mine, shift: createShift({ mine, economy, seed }), pilot: createAutopilot(), sinceLine: 0, said: null, spoken: new Set() };
   }
 

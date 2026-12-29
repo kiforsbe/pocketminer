@@ -4,7 +4,7 @@
 // floating words and screen shake. They are started by the events of a shift
 // and have no influence on the game itself.
 (() => {
-  const { ORES, ROCK_COLOURS, centreOf, drawLump, effectOf } = PocketMiner;
+  const { ORES, centreOf, drawLump, formatCount, formatMoney, oreValue, rockColours } = PocketMiner;
 
   const MOST_PARTICLES = 420; // enough for a wild moment, cheap enough for old laptops
   const GRAVITY = 620;
@@ -60,11 +60,11 @@
     // moments shake the picture: digging happens several times a second, and shaking
     // along with it makes the whole screen restless.
     const REACTIONS = {
-      hit({ x, y, rock }) {
-        throwBits(x, y, { count: 3, colours: ["#fff3c4", ROCK_COLOURS[rock][2]], speed: 110, size: 2, life: 0.25 });
+      hit({ x, y, rock }, { mine }) {
+        throwBits(x, y, { count: 3, colours: ["#fff3c4", rockColours(mine.region, rock)[2]], speed: 110, size: 2, life: 0.25 });
       },
-      break({ x, y, rock, ore }) {
-        throwBits(x, y, { count: 9, colours: ROCK_COLOURS[rock], speed: 100, size: 4, life: 0.7 });
+      break({ x, y, rock, ore }, { mine }) {
+        throwBits(x, y, { count: 9, colours: rockColours(mine.region, rock), speed: 100, size: 4, life: 0.7 });
         dust(x, y, 3);
         if (ore) {
           throwBits(x, y, { count: 5, colours: [ORE_COLOURS[ore], "#ffffff"], speed: 120, size: 2, life: 0.5 });
@@ -77,11 +77,19 @@
       deliver({ ore }, { miner, lift, economy }) {
         const x = centreOf(miner).x;
         particles.push({ x, y: miner.position.y + 12, vx: between(-40, 40), vy: -120, gravity: GRAVITY, age: 0, life: 0.42, lump: ore, look: Math.floor(Math.random() * 4) });
-        const worth = ORES[ore].value * effectOf("value", economy.levels.value);
-        write(x, lift.floor - 62, (count) => `+${Math.round(count * worth)}€`, "#ffe27a", { key: `sold ${ore}` });
+        const worth = oreValue(economy, ore);
+        write(x, lift.floor - 62, (count) => `+${formatMoney(Math.round(count * worth))}`, "#ffe27a", { key: `sold ${ore}` });
+      },
+      // A nugget shoots out of the bag towards the lift, with a puff behind it.
+      tube({ ore }, { miner, lift, mine }) {
+        const { x, y } = centreOf(miner);
+        const [dx, dy] = [(mine.shaft.left + 1) * 32 - x, lift.floor - 20 - y];
+        const far = Math.max(1, Math.hypot(dx, dy));
+        particles.push({ x, y: y - 8, vx: (dx / far) * 420, vy: (dy / far) * 420, gravity: 0, age: 0, life: Math.min(0.5, far / 420), lump: ore, look: Math.floor(Math.random() * 4) });
+        throwBits(x, y - 8, { count: 5, colours: ["#ffffff", "#cfe6ff"], speed: 45, size: 3, life: 0.35, gravity: 0, up: 10 });
       },
       ladder: ({ x, y }) => throwBits(x, y, { count: 4, colours: ["#d79a55", "#8a5a30"], speed: 50, size: 2, life: 0.3 }),
-      creditLadder: ({ x, y, price }) => write(x, y - 20, `+${price}€ debt`, "#ff7a6a"),
+      creditLadder: ({ x, y, price }) => write(x, y - 20, `+${formatMoney(price)} debt`, "#ff7a6a"),
       jump: (_, { miner }) => dust(centreOf(miner).x, miner.position.y + miner.size.height, 3),
       land({ x, y }) {
         dust(x, y - 2, 7);
@@ -94,11 +102,11 @@
         shake = Math.max(shake, 3);
       },
       chestHit: ({ x, y }) => throwBits(x, y, { count: 7, colours: ["#d79a55", "#8a5a30", "#fff3c4"], speed: 90, size: 2, life: 0.4 }),
-      chestOpen({ x, y, kind }) {
+      chestOpen({ x, y, kind, teeth }) {
         const gold = kind === "gold";
         throwBits(x, y, { count: 14, colours: ["#d79a55", "#8a5a30", "#5b3a1e"], speed: 140, size: 4, life: 0.8 });
         throwBits(x, y, { count: gold ? 50 : 22, colours: ["#ffd84a", "#fff3c4", "#ffffff"], speed: gold ? 190 : 130, size: 3, life: 1.1, gravity: 180 });
-        write(x, y - 22, gold ? "+1 gold tooth!" : "Finders keepers!", "#ffd84a", { loud: true });
+        write(x, y - 22, gold ? `+${formatCount(teeth)} gold ${teeth === 1 ? "tooth" : "teeth"}!` : "Finders keepers!", "#ffd84a", { loud: true });
         shake = Math.max(shake, gold ? 4 : 2);
       },
       stuntGo({ x, y, id }) {
@@ -216,7 +224,7 @@
       },
       bossDown({ x, y, teeth }) {
         throwBits(x, y, { count: 90, colours: ["#ffe9b8", "#ffd84a", "#e84a4a", "#ffffff"], speed: 260, size: 5, life: 1.3, spread: 24 });
-        write(x, y - 44, `+${teeth} gold teeth!`, "#ffd84a", { loud: true });
+        write(x, y - 44, `+${formatCount(teeth)} gold teeth!`, "#ffd84a", { loud: true });
         shake = 9;
       },
       bailiffScared: ({ x, y }) => write(x, y - 34, "Well, I never!", "#7fe8dc"),

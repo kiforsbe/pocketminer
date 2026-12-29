@@ -6,6 +6,16 @@
 // either solid or fully transparent. Sizes and frame layouts are written down
 // in docs/art-guide.md; change that page together with this list.
 (() => {
+  const REGIONS_WITH_ART = ["desert", "frozen", "jungle"]; // the grasslands use the plain names
+  const REGION_PICTURES = ["rock", "wall", "grass", "tree", "pine", "bush", "mountains"];
+
+  // The pictures that look different per region, as "rock:desert" and so on. They have the
+  // sizes and layouts of the plain ones below.
+  const regionPictures = Object.fromEntries(REGIONS_WITH_ART.flatMap((region) => REGION_PICTURES.map((name) => [`${name}:${region}`, `assets/tiles/${region}/${name}.png`])));
+
+  // The name of a picture in a region. Pictures without versions of their own keep it.
+  const regional = (name, region) => (REGIONS_WITH_ART.includes(region) && REGION_PICTURES.includes(name) ? `${name}:${region}` : name);
+
   const PICTURES = Object.freeze({
     // Characters. Cells are read left to right, then top to bottom.
     minerWalk: "assets/sprites/miner-walk.png", // 3x2 cells of 32x40, frame 2 also stands still
@@ -56,6 +66,10 @@
     goods: "assets/sprites/goods.png", // 10x1 cells of 48x48: the ten upgrades in shop order, shown until the big ones have loaded
     shopkeeperHuge: "assets/sprites/shopkeeper-huge.png", // the same cells as shopkeeperBig at 240x216
     shopkeeperBig: "assets/sprites/shopkeeper-big.png", // 2x4 cells of 160x144: mouth closed, open; rows smiling, nose twitch, eyes open, hand up
+    agent: "assets/sprites/agent-big.png", // 2x4 cells of 240x216 like the shopkeeper: mouth closed, open; rows smiling, winking, looking at you, coins in his eyes
+    bailiffStamp: "assets/sprites/bailiff-stamp-big.png", // 3x1 cells of 240x216: stamp raised, coming down, pressed
+    perks: "assets/sprites/perks.png", // 6x1 cells of 80x80 in the order of PERKS
+    perkIcons: "assets/sprites/perk-icons.png", // 7x1 cells of 24x24: the six perks in the order of PERKS, then a perk itself
     nuggets: "assets/sprites/nuggets.png", // 8 ores across, 4 looks down, cells of 12x12
     icons: "assets/sprites/icons.png", // 11x1 cells of 24x24: the ten upgrades in shop order, then a coin
     // The mine.
@@ -79,6 +93,8 @@
     hut: "assets/tiles/hut.png",
     mountains: "assets/tiles/mountains.png", // 256x80, repeats sideways
     cloud: "assets/tiles/cloud.png",
+    forSale: "assets/tiles/for-sale.png", // a sign, stands on its last row
+    ...regionPictures,
     // Screens.
     title: "assets/title-pixel.png", // 768x432
     panel: "assets/ui/panel.png", // 48x48 wooden frame, cut into nine pieces of 16x16
@@ -101,5 +117,5 @@
     };
   }
 
-  Object.assign(PocketMiner, { PICTURES, createArt });
+  Object.assign(PocketMiner, { PICTURES, createArt, regional });
 })();

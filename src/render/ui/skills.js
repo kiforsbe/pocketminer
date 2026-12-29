@@ -4,7 +4,7 @@
 // digging. Skills, prices and strengths come from src/game/skills.js and the cards' places
 // from src/game/menus.js; nothing here changes the game.
 (() => {
-  const { COLOURS, SKILLS, TITLE_STYLE, box, drawBar, drawBrackets, drawButton, drawIcon, drawPageTurns, drawPlate, drawText, textHeight, formatMoney, hasSkill, skillLevel, skillPrice, textWidth, usableSkills, wrapText } = PocketMiner;
+  const { COLOURS, SKILLS, TITLE_STYLE, box, drawBar, drawBrackets, drawButton, drawIcon, drawPageTurns, drawPlate, drawText, textHeight, formatCount, formatMoney, hasSkill, skillLevel, skillPrice, textWidth, usableSkills, wrapText } = PocketMiner;
 
   const IDS = Object.keys(SKILLS);
   const BIG = 64;
@@ -97,7 +97,7 @@
   // Both currencies, in the upper corners.
   function drawPurse(context, art, economy, left, right, y) {
     drawTooth(context, art, left, y);
-    drawText(context, String(economy.teeth), left + 28, y + 5, { ...TITLE_STYLE, scale: 2 });
+    drawText(context, formatCount(economy.teeth), left + 28, y + 5, { ...TITLE_STYLE, scale: 2 });
     const money = formatMoney(economy.money);
     drawText(context, money, right, y + 5, { ...TITLE_STYLE, scale: 2, align: "right" });
     drawIcon(context, art, "coin", right - textWidth(money, { scale: 2, bold: true }) - 30, y);
@@ -177,7 +177,7 @@
     if (next) {
       write(`→ ${next}`, after, { bold: true, color: COLOURS.good });
     }
-    drawBigPrice(context, art, economy, price, middle, y + height - 32);
+    drawPricePlate(context, art, price, !card.disabled, middle, y + height - 32);
     if (selected) {
       drawBrackets(context, x, y, width, height, time);
     }
@@ -192,13 +192,14 @@
   // And how much room there is for them above the price.
   const bigCardRoom = (height, stageHeight) => height - 32 - 26 - stageHeight - 7;
 
-  function drawBigPrice(context, art, economy, price, middle, y) {
+  // A price tag for something bought with teeth or money: { teeth } or { money }, or null when
+  // there is nothing left to buy.
+  function drawPricePlate(context, art, price, affordable, middle, y) {
     if (!price) {
       drawText(context, "MASTERED", middle, y + 7, { align: "center", scale: 2, bold: true, color: COLOURS.good });
       return;
     }
-    const affordable = economy.teeth >= (price.teeth ?? 0) && economy.money >= (price.money ?? 0);
-    const text = price.teeth ? String(price.teeth) : formatMoney(price.money);
+    const text = price.teeth ? formatCount(price.teeth) : formatMoney(price.money);
     const inner = textWidth(text, { scale: 2, bold: true }) + 30;
     const width = inner + 20;
     const x = middle - Math.round(width / 2);
@@ -238,5 +239,5 @@
     }
   }
 
-  Object.assign(PocketMiner, { bigCardRoom, bigCardWords, drawBackWall, drawBigCard, drawPageHeading, drawSkillDisplay, drawSkills, drawTooth });
+  Object.assign(PocketMiner, { bigCardRoom, bigCardWords, drawBackWall, drawBigCard, drawPageHeading, drawPricePlate, drawSkillDisplay, drawSkills, drawStage, drawTooth });
 })();

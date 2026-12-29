@@ -14,7 +14,7 @@
 // until the cat's next gulp, jumped: since the last crater;
 // knobHeld, knobRest and doorShut: see doorknob.js }.
 (() => {
-  const { BLOCK, ORES, QUARTER, SIREN_SECONDS, STEP, addToBag, bagCount, bagSize, centreOf, dropNugget, effectOf, hasFusion, relicEffect, relicLevel } = PocketMiner;
+  const { BLOCK, ORES, QUARTER, SIREN_SECONDS, STEP, addToBag, bagCount, bagSize, centreOf, digPower, dropNugget, hasFusion, relicEffect, relicLevel } = PocketMiner;
 
   const FUSE = 0.12; // seconds before a bang, so the eye can follow
   const BANG_RADIUS = 1.7 * BLOCK;
@@ -107,7 +107,7 @@
     }
   }
 
-  const pickPower = ({ economy }) => effectOf("power", economy.levels.power);
+  const pickPower = ({ economy }) => digPower(economy);
 
   // Hits everything in a circle around x, y. Bombs use it too, with the source "bomb".
   function hitCircle(shift, { x, y }, radius, force, source) {
