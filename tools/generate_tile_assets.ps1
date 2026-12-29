@@ -754,12 +754,13 @@ function Draw-SurfaceTreatment {
   }
 }
 
-$root = Split-Path -Parent $PSCommandPath
+$root = Split-Path -Parent $PSScriptRoot
 $tilesDir = Join-Path $root 'assets/tiles'
-$terrainAtlasPath = Join-Path $tilesDir 'terrain-atlas.png'
-$terrainLookupPath = Join-Path $tilesDir 'terrain-atlas-lookup.png'
-$terrainManifestPath = Join-Path $tilesDir 'terrain-atlas-manifest.json'
-$terrainManifestModulePath = Join-Path $tilesDir 'terrain-atlas-manifest.js'
+# The checked-in terrain-atlas files are edited by hand, so generated output uses separate names.
+$terrainAtlasPath = Join-Path $tilesDir 'terrain-atlas-generated.png'
+$terrainLookupPath = Join-Path $tilesDir 'terrain-atlas-generated-lookup.png'
+$terrainManifestPath = Join-Path $tilesDir 'terrain-atlas-generated-manifest.json'
+$terrainManifestModulePath = Join-Path $tilesDir 'terrain-atlas-generated-manifest.js'
 
 $tileSize = 32
 $overflowTop = 0

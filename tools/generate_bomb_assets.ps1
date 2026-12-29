@@ -41,7 +41,7 @@ function Save-Wav {
   $stream.Dispose()
 }
 
-$root = Split-Path -Parent $PSCommandPath
+$root = Split-Path -Parent $PSScriptRoot
 $spriteDir = Join-Path $root 'assets/sprites'
 $sfxDir = Join-Path $root 'assets/sfx'
 

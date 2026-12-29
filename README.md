@@ -187,36 +187,32 @@ http://localhost:8000/
 
 ## Asset Generation
 
-The runtime terrain atlas used by the renderer is checked in under `assets/tiles/terrain-atlas.png`.
+The terrain atlas used by the renderer is `assets/tiles/terrain-atlas.png`. It is edited by hand, so treat that image as the source of truth.
 
-The bomb spritesheet and sound effects are also generated procedurally and checked in under `assets/sprites/bomb-spritesheet.png` and `assets/sfx/`.
-
-Regenerate it after changing tile visuals with:
+The tile generator draws a fresh procedural atlas next to it as a starting point for new artwork. It never writes to the files the game loads:
 
 ```powershell
-.\generate_tile_assets.ps1
+.\tools\generate_tile_assets.ps1
 ```
 
-Regenerate bomb visuals and bomb audio with:
+It writes:
+
+- `assets/tiles/terrain-atlas-generated.png`
+- `assets/tiles/terrain-atlas-generated-lookup.png`
+- `assets/tiles/terrain-atlas-generated-manifest.json`
+- `assets/tiles/terrain-atlas-generated-manifest.js`
+
+The bomb spritesheet and bomb sounds are generated, and running the script overwrites them:
 
 ```powershell
-.\generate_bomb_assets.ps1
+.\tools\generate_bomb_assets.ps1
 ```
 
-That script writes:
-
-- `assets/tiles/terrain-atlas.png`
-- `assets/tiles/terrain-atlas-lookup.png`
-- `assets/tiles/terrain-atlas-manifest.json`
-- `assets/tiles/terrain-atlas-manifest.js`
-
-The bomb generator writes:
+It writes:
 
 - `assets/sprites/bomb-spritesheet.png`
 - `assets/sfx/bomb-fuse.wav`
 - `assets/sfx/bomb-explode.wav`
-
-The generator is self-contained and recreates all terrain visuals procedurally, so no separate source tilesheet file is required.
 
 ## Password Bit Layout
 
