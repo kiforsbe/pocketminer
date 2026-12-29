@@ -121,6 +121,8 @@ The systems run in this order, once per step (`SYSTEMS` in `game/shift.js`):
 | `looseRockSystem` | `looseRock`, and the miner | Loosens rocks and drops them |
 | `sightSystem` | the miner | Puts what the lamp shows on the map |
 | `relicSystem` | the events of this step, `kevin` | Explosions, echoes, Kevin and all that relics do by themselves |
+| `knobSystem` | the miner, `mine.sign` | The Dodgy Doorknob, its sign and the Revolving Door |
+| `critterSystem` | `critter` | Bats, blobs and other small creatures |
 
 The contents of each component are described where it is made: `createMiner` in `shift.js`, `createGrub` in `grubs.js`, and so on.
 
@@ -188,6 +190,7 @@ The price is that order matters: a script can only use what was loaded before it
 | `light.js` | Darkness and lamps |
 | `surface.js` | Sky, trees, grass, the tower over the shaft |
 | `characters.js` | Miner, Bailiff, grubs, bosses, chests, nuggets, lift |
+| `nature.js` | Plants, old timber, small creatures, fireflies, drops of water and eyes in the dark |
 | `stunts.js` | Fire, rings and sparks of the big skills |
 | `effects.js` | Particles, floating words, screen shake |
 | `camera.js` | Nothing; decides which part of the mine is in view, calmly |

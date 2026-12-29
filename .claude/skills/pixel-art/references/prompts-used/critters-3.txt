@@ -1,0 +1,14 @@
+# Result: none; model for salamander and jellyfish in assets/sprites/critters.png
+# Image 1: assets/sprites/icons.png on magenta, enlarged 10 times
+# Model: gpt-6.3-astra
+# Afterwards: make-life.py critters
+# Outcome: As critters-1.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image with EIGHT separate tiny game sprites in ONE row, wide equal gaps between them, nothing touching.
+Image 1: PIXEL SIZE AND STYLE REFERENCE. Genuine very low-resolution pixel art enlarged: every figure is only about 22 blocks wide, each block is ONE pixel. Draw with blocks of exactly this coarseness and this outline style. Do not draw these subjects.
+Primary request: harmless, cute, funny background animals of a dark mine, side view, all facing RIGHT, all standing on the same ground line. Left to right:
+1 to 4 a small bright-orange fire salamander with yellow glowing spots, short legs and a long tail: 1 running, left legs forward; 2 running, right legs forward; 3 sitting still, tail curled; 4 sitting still, long red tongue shot out to the right. 5 to 8 a tiny round floating jellyfish of the deep, glowing cyan and pale blue, with two dot eyes and short tentacles: 5 bell wide and flat, tentacles spread; 6 bell rounder; 7 bell narrow and tall, tentacles long and together; 8 bell rounder again, tentacles opening.
+The four frames of one animal have the same size, colours and head. Salamanders are 20 to 22 blocks wide and at most 11 high. Jellyfish are 11 to 13 blocks wide and at most 15 high.
+Bold simple shapes that read when tiny in a dark cave. One-block near-black outline. About 10 flat colours per animal, light from the top left. No half blocks, no anti-aliasing, no text, no shadow, no ground.
+Background: flat solid magenta #FF00FF everywhere, so no pink, magenta or reddish purple in the figures.

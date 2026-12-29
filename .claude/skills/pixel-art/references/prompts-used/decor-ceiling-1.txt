@@ -1,0 +1,13 @@
+# Result: assets/tiles/decor-ceiling.png rows 1 and 2 (source/decor-ceiling-1.png)
+# Image 1: assets/sprites/icons.png on magenta, enlarged 10 times
+# Model: gpt-6.3-astra
+# Afterwards: make-life.py ceiling
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image with EIGHT separate small cave decorations for a game in ONE row, wide equal gaps between them, nothing touching.
+Image 1: PIXEL SIZE AND STYLE REFERENCE. Genuine low-resolution pixel art enlarged, each block is ONE pixel. Draw with blocks of this size and with this thin dark outline. Do not draw these subjects.
+Primary request, left to right: 1 to 4 four different bunches of thin brown tree roots; 5 to 8 four different hanging mosses and vines in muted green: a mossy curtain, two long vines with small leaves, one long and one short vine, a thick beard of moss.
+Each is about 28 blocks wide or high, never more than 30, on a perfectly even square pixel grid. All HANG from the same straight horizontal line at the top, where they are cut off flat, and get thinner downwards.
+These are quiet background scenery in a dark mine: clear simple shapes, muted natural colours, less shiny than treasure, no faces unless asked for. One-block very dark outline, about 10 flat colours each, light from the top left. No half blocks, no anti-aliasing, no soft glow, no text, no shadow, no ground slab.
+Background: flat solid magenta #FF00FF everywhere, so no pink, magenta or reddish purple in the figures.

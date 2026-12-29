@@ -102,7 +102,8 @@ Never rename the key of an upgrade: it is stored in saves.
 1. `src/game/relics.js`: add an entry at the end of `RELICS` with its words and its strength at level 1, 2 and 3.
 2. `src/game/systems/relics.js`: say what it does. If it answers something that happens, add that event to `ANSWERS`. For a rule elsewhere, ask `relicEffect(economy, "id")` there.
 3. Add its picture at the end of `relics.png` (64 × 64) and `relic-icons.png` (24 × 24).
-4. Add a test to `tests/game/relics.test.js` and a row to the table in `docs/game-design.md`.
+4. Relics come in pairs: add its partner too, and what they melt into in `FUSIONS`, with a picture in `fusions.png` (80 × 80) and `fusion-icons.png` (24 × 24).
+5. Add a test to `tests/game/relics.test.js` and a row to the table in `docs/game-design.md`.
 
 ### Add or change a tune
 
@@ -189,6 +190,11 @@ Then:
 4. Draw it: a function in `src/render/characters.js`, called from `src/render/world.js`.
 
 Reuse components before you invent new ones. Anything with `position`, `size`, `velocity` and `contact` can use the collision helpers.
+
+### Add a plant, a stone or a small animal
+
+- **Plant or stone**: add its name to `FLOOR_KINDS` or `CEILING_KINDS` in `src/game/decor.js` and to the layers in `FLOOR_LIFE` or `CEILING_LIFE`, and a row of four looks to `assets/tiles/decor-floor.png` or `decor-ceiling.png` (`tools/art/make-life.py`). Put it in `GLOWING` if it shines.
+- **Small animal**: add it to `KINDS`, `HOMES` and `LIVES` in `src/game/systems/critters.js`, a row to `assets/sprites/critters.png`, and its frames to `FRAMES` in `src/render/nature.js`.
 
 ### Add a system
 

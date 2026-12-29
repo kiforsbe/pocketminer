@@ -46,6 +46,7 @@ test("selling takes the money and the levels, and keeps teeth, perks, records an
   economy.repossessed = ["lamp"];
   Object.assign(economy, { teeth: 3, skills: { flop: 5, pick: 1 }, chosenSkill: "flop", relics: { kevin: 3 }, fusions: { midas: true } });
   economy.perkLevels.charm = 2;
+  economy.knobKnown = true;
   Object.assign(economy, { paymentsAsked: 4, paidAhead: 7, arrears: 3, shiftsWorked: 20, forgiven: true, clearedSeen: true });
   const price = salePrice(economy);
   const offer = offerWith(economy, { region: "desert", twist: "solid" });
@@ -62,6 +63,7 @@ test("selling takes the money and the levels, and keeps teeth, perks, records an
   assert.equal(economy.teeth, 3 + teethFor(price));
   assert.deepEqual([economy.skills, economy.chosenSkill, economy.perkLevels.charm], [{ flop: 1, pick: 1 }, "flop", 2]);
   assert.deepEqual([economy.relics, economy.fusions], [{}, {}]);
+  assert.deepEqual([economy.knobKnown, economy.twoGloves], [true, true], "what he has learned, he knows");
   assert.equal(economy.totalEarned, 1e6);
   assert.equal(economy.bestDepth, 60);
   assert.equal(economy.shiftsWorked, 20);

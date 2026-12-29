@@ -150,6 +150,7 @@
   const HEADINGS = Object.freeze({
     home: ["Home in one piece!", "Look who made it!", "Paid by the lump!"],
     missed: ["You missed the lift!", "The lift says goodbye!", "Stairs cost extra!"],
+    walled: ["You are a wall now!", "Wrong door!", "Stuck. Literally."],
   });
 
   const LINE_SECONDS = 0.35; // how long one kind of ore takes to be counted
@@ -216,7 +217,7 @@
     const { art, session, time, width, height } = view;
     const { result, economy } = session;
     const seconds = secondsShown(result, time);
-    const missed = result.reason === "missed";
+    const missed = result.reason !== "home";
     darken(context, width, height, 0.62);
     const notes = paymentLines(result.payment, economy);
     if (result.newDepth) {
@@ -226,7 +227,7 @@
     const slip = { width: SLIP_WIDTH, height: SLIP_HEAD + oreRows * SLIP_LINE + SLIP_TOTAL + notes.length * NOTE_LINE + 8 };
     slip.x = Math.round((width - slip.width) / 2);
     slip.y = Math.round(52 + (height - 52 - 62 - slip.height) / 2); // between the heading and the button
-    const headings = HEADINGS[missed ? "missed" : "home"];
+    const headings = HEADINGS[result.reason];
     const alarming = missed ? { color: "#ffb09a", shade: COLOURS.bad } : {};
     drawText(context, headings[economy.shiftsWorked % headings.length], width / 2, slip.y - 42, { ...TITLE_STYLE, ...alarming, scale: 4, align: "center" });
     drawPaper(context, slip);

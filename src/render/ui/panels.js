@@ -270,11 +270,11 @@
   // What to press for each action. Keep this in step with src/engine/input.js.
   const BUTTON_MARKS = Object.freeze({
     gamepad: {
-      jump: [round("A")], dig: [round("X"), key("RT")], ladder: [round("Y")], use: [round("B")], skill: [key("RB")], switchSkill: [key("LB")], map: [key("View")], pause: [key("Menu")],
-      ride: [key("↑"), key("↓")], move: [key("Stick")], confirm: [round("A")], back: [round("B")], pageBack: [key("LT")], pageOn: [key("RT")],
+      jump: [round("A")], dig: [round("X"), key("RT")], ladder: [round("Y")], use: [round("B")], skill: [key("RB")], switchSkill: [key("LB")], knob: [key("LT")], map: [key("View")], pause: [key("Menu")],
+      ride: [key("↑"), key("↓")], move: [key("Stick")], confirm: [round("A")], back: [round("B")], pageBack: [key("LB")], pageOn: [key("RB")],
     },
     keyboard: {
-      jump: [key("Space")], dig: [key("J"), mouse("left")], ladder: [key("Q"), mouse("right")], use: [key("E")], skill: [key("K")], switchSkill: [key("R")], map: [key("M")], pause: [key("Esc")],
+      jump: [key("Space")], dig: [key("J"), mouse("left")], ladder: [key("Q"), mouse("right")], use: [key("E")], skill: [key("K")], switchSkill: [key("R")], knob: [key("T")], map: [key("M")], pause: [key("Esc")],
       ride: [key("↑"), key("↓")], move: [key("WASD")], confirm: [key("Enter")], back: [key("Esc")], pageBack: [key("Q")], pageOn: [key("R")],
     },
   });

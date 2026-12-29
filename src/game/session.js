@@ -118,9 +118,14 @@
   // Fills in what an older version of the game did not know. Until then there was only
   // one mine, so everything earned was earned in this one.
   function upgradeEconomy(economy, fresh) {
+    const levels = { ...fresh.levels, ...economy.levels };
+    // Saved when one pair of gloves did everything: he keeps his wall jumps.
+    if (!economy.twoGloves && levels.gloves === 1) {
+      levels.gloves = 2;
+    }
     return {
       ...fresh, earnedHere: economy.totalEarned, shiftsHere: economy.shiftsWorked, loan: Math.max(OLD_LOAN, economy.mortgage), bestDepth: economy.depthRecord ?? 0, ...economy,
-      levels: { ...fresh.levels, ...economy.levels },
+      levels, twoGloves: true,
       perkLevels: { ...fresh.perkLevels, ...economy.perkLevels },
       region: Object.hasOwn(REGIONS, economy.region ?? "") ? economy.region : fresh.region,
       twist: Object.hasOwn(TWISTS, economy.twist ?? "") ? economy.twist : fresh.twist,
@@ -400,7 +405,7 @@
     agent: ({ chosenOffer }) => (chosenOffer === null ? "toShop" : "unsign"),
   };
 
-  // The pages the triggers leaf through, round and round. Looking at the relics during a
+  // The pages the shoulder buttons leaf through, round and round. Looking at the relics during a
   // break is not part of it, and there are no perks before the first sale.
   const PAGES = Object.freeze(["shop", "skills", "relics", "perks"]);
 

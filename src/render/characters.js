@@ -55,7 +55,7 @@
       return { sheet: digSheet(digger), frame: digFrame(digger, swingsPerSecond), width: DIG_CELL, height: DIG_CELL, feet: DIG_FEET };
     }
     const small = { width: 32, height: 40, feet: 40 };
-    if (walker.climbing) {
+    if (walker.climbing || walker.wall) {
       return { ...small, sheet: "minerClimb", frame: Math.abs(Math.floor(position.y / CLIMB_FRAME_LENGTH)) % 4 };
     }
     if (!contact.grounded && contact.sinceGround > 0.06) {

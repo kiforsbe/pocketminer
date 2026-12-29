@@ -166,3 +166,18 @@ test("paying makes one sound, and the way back to the title keeps the game", () 
   assert.equal(session.screen, "title");
   assert.ok(session.mine);
 });
+
+test("old saves with the one pair of gloves keep their wall jumps", () => {
+  const storage = memoryStorage();
+  const session = createSession({ storage, seed: 5 });
+  chooseInMenu(session, "play");
+  session.economy.levels.gloves = 1;
+  wait(session, 0.2);
+  step(session, { controls: { use: true } });
+  const glovesAfter = () => createSession({ storage, seed: 9 }).economy.levels.gloves;
+  assert.equal(glovesAfter(), 1, "bought since then");
+  const saved = JSON.parse(storage.getItem("pocket-miner"));
+  delete saved.economy.twoGloves;
+  storage.setItem("pocket-miner", JSON.stringify(saved));
+  assert.equal(glovesAfter(), 2);
+});

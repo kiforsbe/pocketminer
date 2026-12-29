@@ -1,6 +1,6 @@
 "use strict";
 
-// The page with everything from golden chests: twelve relics in pairs, and below each pair
+// The page with everything from golden chests: fourteen relics in pairs, and below each pair
 // what the two become when they melt together. What he has not found yet is a dark shape,
 // so there is always something to wonder about. It only shows; nothing can be bought here.
 (() => {

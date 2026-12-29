@@ -118,10 +118,11 @@
     return ore;
   }
 
+  // In the lift, or beside a Revolving Door (doorknob.js is loaded after this file).
   // Empties the bag into `delivered` one nugget at a time, so it can be heard.
   function unloadSystem(shift) {
     for (const entity of shift.entities.with("bag", "contact")) {
-      if (!inLift(shift, entity) || bagCount(entity.bag) === 0) {
+      if (!(inLift(shift, entity) || PocketMiner.besideDoor(shift, entity)) || bagCount(entity.bag) === 0) {
         shift.lift.unloading = 0;
         continue;
       }

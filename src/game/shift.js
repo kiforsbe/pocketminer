@@ -38,15 +38,25 @@
 //   moreTime      { x, y, seconds }     the broken clock
 //   song          { x, y }              the canary found something
 //   bailiffFooled { x, y }
+//   squish        { x, y, count }       he stepped on a blob, the count-th in this shift
+//   squishPrize   { x, y, count }       every tenth one
+//   unsquish      { x, y }              a blob got up again
+//   scurry        { x, y, kind }        a small animal ran away
+//   batWakes      { x, y }
 //   siren, tick   {}                    tick: once a second at the very end
 //   caught        { lost, x, y }        the Bailiff took lost nuggets
 //   crumble       { x, y }              dust, a rock will fall here soon
 //   rockfall      { x, y, hurts }       a rock landed, hurts if on the miner
-//   over          { reason }            "home" or "missed"
+//   teleport      { x, y, fromX, fromY, home }   the doorknob or the door moved him; home: into the lift
+//   signUp        { x, y }              he put up his sign
+//   noSign        { x, y }              the knob has nowhere to lead to
+//   lunch         { x, y, ore }         a piece went straight into the lift
+//   walled        { x, y }              the knob led into solid rock
+//   over          { reason }            "home", "missed" or "walled"
 (() => {
   const {
-    BLOCK, bailiffSystem, bossSystem, chestSystem, clockSystem, createEntities, createRandom, createRelicMemory, diggingSystem, effectOf, grubSystem, inLift, ladderSystem, loseHalfTheBag, looseRockSystem, movementSystem,
-    nuggetSystem, relicSystem, sightSystem, spawnBosses, spawnChests, spawnGrubs, stuntSystem, tubeSystem, twistOf, unloadSystem,
+    BLOCK, bailiffSystem, bossSystem, chestSystem, clockSystem, createEntities, createRandom, createRelicMemory, critterSystem, diggingSystem, effectOf, grubSystem, inLift, knobSystem, ladderSystem, loseHalfTheBag, looseRockSystem, movementSystem,
+    nuggetSystem, relicSystem, sightSystem, spawnBosses, spawnChests, spawnCritters, spawnGrubs, stuntSystem, tubeSystem, twistOf, unloadSystem,
   } = PocketMiner;
 
   // What bumps into rock: his body only. The picture is 31 pixels tall and about 20
@@ -56,19 +66,20 @@
 
   const GRUBS_PER_SHIFT = 7;
   // Hands off. The shape is explained in engine/input.js.
-  const NO_CONTROLS = Object.freeze({ moveX: 0, moveY: 0, aimX: 0, aimY: 0, dig: false, jump: false, use: false, ladder: false, skill: false, switchSkill: false });
+  const NO_CONTROLS = Object.freeze({ moveX: 0, moveY: 0, aimX: 0, aimY: 0, dig: false, jump: false, use: false, ladder: false, skill: false, switchSkill: false, knob: false });
 
   // The order matters: the clock may wake the Bailiff, then everything moves,
   // and only then is ore handed over.
   // Ladders come before movement, so a new piece can be climbed in the same step.
-  const SYSTEMS = [clockSystem, ladderSystem, stuntSystem, movementSystem, diggingSystem, grubSystem, chestSystem, bossSystem, nuggetSystem, unloadSystem, tubeSystem, bailiffSystem, looseRockSystem, sightSystem, relicSystem];
+  const SYSTEMS = [clockSystem, ladderSystem, stuntSystem, movementSystem, diggingSystem, grubSystem, chestSystem, bossSystem, nuggetSystem, unloadSystem, tubeSystem, bailiffSystem, looseRockSystem, sightSystem, relicSystem, knobSystem, critterSystem];
 
   // The miner's components. Any entity with `controls`, `walker`, `contact`,
   // `velocity` and a body can walk; add `digger` to dig and `bag` to carry.
   //   contact   grounded, climbsLedges (steps over one quarter), stepOffset (pixels
   //             the picture lags behind after a step up), sinceGround (seconds)
   //   walker    facing (-1 or 1), walked (pixels, for the walk frames), sinceStep
-  //             (pixels since a footstep), stun (seconds left), climbing (on a
+  //             (pixels since a footstep), stun (seconds left), wall (side of the rock he
+  //             climbs, -1 or 1, or 0), climbing (on a
   //             ladder), the jump and wall timers in seconds, wallSide (-1 or 1)
   //   digger    aim (one of 8 directions), target ({ qx, qy } or null), active,
   //             cooldown (seconds), swing (1 at the blow, down to 0, for drawing)
@@ -81,7 +92,7 @@
       contact: { grounded: true, climbsLedges: true, stepOffset: 0, sinceGround: 0 },
       controls: NO_CONTROLS,
       walker: {
-        facing: 1, walked: 0, sinceStep: 0, stun: 0, climbing: false,
+        facing: 1, walked: 0, sinceStep: 0, stun: 0, climbing: false, wall: 0,
         jumpHeld: false, sinceJumpPress: Infinity, sinceWall: Infinity, wallSide: 0, wallLock: 0, airJumps: 0,
       },
       digger: { aim: { x: 1, y: 0 }, target: null, active: false, cooldown: 0, swing: 0 },
@@ -125,6 +136,7 @@
     spawnGrubs(shift, Math.round(GRUBS_PER_SHIFT * (twist.grubs ?? 1)));
     spawnChests(shift);
     spawnBosses(shift);
+    spawnCritters(shift, seed);
     return shift;
   }
 
@@ -141,6 +153,9 @@
       system(shift);
     }
     shift.deepestRow = Math.max(shift.deepestRow, Math.floor((miner.position.y + miner.size.height) / BLOCK));
+    if (shift.over) {
+      return shift.events; // the doorknob led into a wall
+    }
     const home = inLift(shift, miner);
     if (shift.timeLeft <= 0 || (controls.use && home)) {
       finishShift(shift, home ? "home" : "missed");
@@ -149,8 +164,9 @@
   }
 
   // Whoever is not in the lift loses half of the bag. What was delivered is always safe.
+  // `reason` is "home", "missed" or "walled" (the doorknob put him into the rock).
   function finishShift(shift, reason) {
-    const lost = reason === "missed" ? loseHalfTheBag(shift.miner.bag) : 0;
+    const lost = reason !== "home" ? loseHalfTheBag(shift.miner.bag) : 0;
     const haul = {};
     for (const [ore, count] of [...Object.entries(shift.delivered), ...Object.entries(shift.miner.bag)]) {
       if (count > 0) {
@@ -162,5 +178,5 @@
     shift.emit("over", { reason });
   }
 
-  Object.assign(PocketMiner, { NO_CONTROLS, createShift, updateShift });
+  Object.assign(PocketMiner, { NO_CONTROLS, createShift, finishShift, updateShift });
 })();

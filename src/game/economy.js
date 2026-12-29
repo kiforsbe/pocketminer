@@ -24,6 +24,21 @@
 
   const doublings = (level) => 2 ** MILESTONES.filter((milestone) => level >= milestone).length;
 
+  const BARE_FEET = 92; // pixels per second, walking and climbing, without any boots
+  const FULL_BAG_SLOWDOWN = 0.12; // a full bag is felt, but is no punishment
+  const LOAD_GONE_FROM = 8; // level of his legs that carries any bag
+
+  // Which share of his speed a full bag costs, for the level of his legs (`jump`).
+  const loadSlowdown = (level) => FULL_BAG_SLOWDOWN * Math.max(0, 1 - level / LOAD_GONE_FROM);
+  // The shop only knows how high he jumps, so the level is worked out from that.
+  const FIRST_HOP = 22; // pixels
+  const HIGHER = 3.6; // pixels per level
+  const showLegs = (height) => {
+    const load = Math.round(loadSlowdown((height - FIRST_HOP) / HIGHER) * 100);
+    const jump = height < 35 ? `${Math.round((height / 32) * 100)}% of a block` : `jumps ${(height / 32).toFixed(1)} blocks`;
+    return `${jump}, ${load ? `full bag: ${load}% slower` : "no bag too heavy"}`;
+  };
+
   // What the shop sells, in shop order (the icons picture uses the same order).
   //   label, joke   shown on the card
   //   basePrice     euros for the first level
@@ -40,10 +55,10 @@
     speed: { label: "Swing speed", joke: "Coffee, mostly.", basePrice: 14, maxLevel: 40, effect: (level) => 3 * (1 + level * 0.06), show: (value) => `${value.toFixed(1)} swings a second` },
     bag: { label: "Bag size", joke: "Deeper pockets, literally.", basePrice: 6, effect: (level) => Math.round((24 + level * 5) * doublings(level)), show: (value) => `${value} nuggets` },
     value: { label: "Haggling", joke: "Sigh loudly at every offer.", basePrice: 40, growth: 1.35, effect: (level) => (1 + level * 0.1) * doublings(level), show: (value) => `${value.toFixed(1)} times ore price` },
-    boots: { label: "Boots", joke: "Now with both soles.", basePrice: 15, maxLevel: 20, effect: (level) => 92 * (1 + level * 0.04), show: (value) => `${Math.round((value / 92) * 100)}% speed` },
+    boots: { label: "Boots", joke: "Now with both soles.", basePrice: 15, maxLevel: 20, effect: (level) => BARE_FEET * (1 + level * 0.04), show: (value) => `${Math.round((value / BARE_FEET) * 100)}% speed` },
     ladders: { label: "Ladders", joke: "The real career ladder.", basePrice: 20, maxLevel: 30, effect: (level) => 12 + level * 3, show: (value) => `${value} pieces a shift` },
-    jump: { label: "Knees", joke: "Previous owner: a goat.", basePrice: 30, growth: 1.5, maxLevel: 10, effect: (level) => 22 + level * 3.6, show: (value) => (value < 35 ? `${Math.round((value / 32) * 100)}% of a block` : `jumps ${(value / 32).toFixed(1)} blocks`) },
-    gloves: { label: "Climbing gloves", joke: "Walls hate him.", basePrice: 600, maxLevel: 1, effect: (level) => level, show: (value) => (value ? "wall jumps" : "no wall jumps") },
+    jump: { label: "Strong Legs", joke: "Previous owner: a goat.", basePrice: 30, growth: 1.5, maxLevel: 10, effect: (level) => FIRST_HOP + level * HIGHER, show: showLegs },
+    gloves: { label: "Climbing gloves", joke: "Walls hate him.", basePrice: 600, growth: 2.5, maxLevel: 2, effect: (level) => level, show: (value) => ["no climbing", "climb rock: hold up at a wall", "climb rock, and jump off walls"][value] },
     time: { label: "Shift length", joke: "Unpaid overtime, but yours.", basePrice: 20, maxLevel: 20, effect: (level) => 60 + level * 3, show: (value) => `${value} seconds` },
     lift: { label: "Lift depth", joke: "Going down?", basePrice: 250, growth: 6.5, maxLevel: 8, effect: (level) => level, show: (value) => `stop ${value + 1}` },
   });
@@ -56,6 +71,8 @@
       totalEarned: 0, // euros ever banked, never goes down
       levels: Object.fromEntries(Object.keys(UPGRADES).map((id) => [id, 0])),
       mortgage: STARTING_MORTGAGE, // euros still owed
+      knobKnown: false, signKnown: false, // he has used the Dodgy Doorknob, and put up its sign; they only end hints
+      twoGloves: true, // made after the gloves got a second level, see load in session.js
       arrears: 0, // euros of missed payments
       paidAhead: 0, // euros already paid towards bills that are not due yet
       paymentsAsked: 0, // decides how big the next payment is
@@ -205,5 +222,5 @@
     return price;
   }
 
-  Object.assign(PocketMiner, { chargeLadder, digPower, gradeScale, oreValue, priceScale, upgradePrice, STARTING_MORTGAGE, PAYMENT_EVERY, UPGRADES, createEconomy, effectOf, priceOf, isMaxed, buyUpgrade, bankHaul, payMortgage, nextPayment, settlePayment });
+  Object.assign(PocketMiner, { chargeLadder, digPower, gradeScale, loadSlowdown, oreValue, priceScale, upgradePrice, STARTING_MORTGAGE, PAYMENT_EVERY, UPGRADES, createEconomy, effectOf, priceOf, isMaxed, buyUpgrade, bankHaul, payMortgage, nextPayment, settlePayment });
 })();

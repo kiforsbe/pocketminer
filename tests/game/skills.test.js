@@ -230,7 +230,7 @@ test("the AI miner shows off his skills and still gets home", () => {
   assert.ok(home >= 3, `${home} of 4 home`);
 });
 
-test("the triggers leaf through shop, skills and relics, and back in the shop goes digging", () => {
+test("the shoulder buttons leaf through shop, skills and relics, and back in the shop goes digging", () => {
   const { createSession, updateSession, chooseInMenu } = globalThis.PocketMiner;
   const session = createSession({ storage: { getItem: () => null, setItem() {} }, seed: 5 });
   chooseInMenu(session, "play");

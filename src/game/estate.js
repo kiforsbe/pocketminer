@@ -156,7 +156,7 @@
 
   // What stays when a mine is sold. Everything else in the economy starts over, so a new
   // field is lost unless it is named here. Big skills stay too, but at level 1.
-  const KEPT = ["totalEarned", "shiftsWorked", "bestDepth", "perkLevels", "chosenSkill", "skillUsed"];
+  const KEPT = ["totalEarned", "shiftsWorked", "bestDepth", "perkLevels", "chosenSkill", "skillUsed", "knobKnown", "signKnown"];
 
   // Sells this mine and buys the offered one, in one step. Returns { price, teeth }, or
   // null, with nothing changed, while there is still a mortgage.

@@ -93,6 +93,14 @@ The shares are of all blocks in the layer (six mines). A few veins of the layer 
 | Mine Espresso | Faster swings after collecting ore, at most | +60% | +100% | +160% |
 | Kevin | A tame grub fetches a piece of ore every so many seconds | 2.4 | 1.6 | 0.9 |
 | Broken Clock | Seconds for a grub, a chest, a boss (not after the siren) | 2, 4, 10 | 4, 8, 20 | 6, 12, 30 |
+| Dodgy Doorknob | Takes him elsewhere, see below. Rests between two turns | 12 s | 10 s | 8 s |
+| Bottomless Lunchbox | Chance that ore drops straight into the lift | 12% | 22% | 35% |
+
+**The Dodgy Doorknob** (`src/game/systems/doorknob.js`) has its own button. A tap turns it; holding it for half a second puts up a sign, from level 2. There is one sign in a mine, and it stays there until he puts it up elsewhere.
+
+- Level 1: to a random free spot within 12 blocks. One time in twelve it is inside the rock: the shift is over and half of the bag is lost, as if he had missed the lift.
+- Level 2: to a random spot within 5 blocks of the lift. From within 9 blocks of the lift it leads to within 5 blocks of the sign instead.
+- Level 3: exactly into the lift, and from the lift exactly to the sign.
 
 They work together on purpose: an explosion can start an echo, and the magnet, the cat and the espresso love what comes out of it. Three rules keep that from running forever: only his own swings and skills count for the matches, an echo never echoes, and the slippers break one block deep.
 
@@ -108,6 +116,7 @@ They work together on purpose: an explosion can start an echo, and the magnet, t
 | Kevin's Squadron | Kevin + Canary | Three Kevins |
 | Midas Flu | Sneeze + Espresso | 60% of ore turns better while he is buzzing (after about 8 pieces of ore in a row) |
 | The Bailiff's Day Off | Moustache + Clock | The Bailiff never catches him, and after the siren the clock runs at 60% |
+| Revolving Door | Doorknob + Lunchbox | The sign becomes a door: walking into it leads to the lift, the knob leads back, without any rest. Loose ore within 5 blocks of it goes through by itself, and beside it the bag empties as in the lift |
 
 Relics he already owns come up twice as often as new ones, so that a fusion is within reach. The page *Relics* (in the pause menu and on the skills page) shows the pairs, and what is missing.
 
@@ -123,10 +132,10 @@ Relics he already owns come up twice as often as new ones, so that a fusion is w
 | Swing speed | 14 × 1.15^L | 3 × (1 + 0.06 L) swings per second | 40 |
 | Bag size | 6 × 1.15^L | (24 + 5 L) × D nuggets | none |
 | Haggling | 25 × 1.15^L | (1 + 0.1 L) × D times the price | none |
-| Boots | 15 × 1.15^L | 92 × (1 + 0.04 L) pixels per second | 20 |
+| Boots | 15 × 1.15^L | 92 × (1 + 0.04 L) pixels per second, walking and climbing | 20 |
 | Ladders | 10 × 1.15^L | 12 + 3 L free pieces per shift | 30 |
-| Knees | 30 × 1.5^L | 22 + 3.6 L pixels of jump | 10 |
-| Climbing gloves | 600 | wall jumps and holding on | 1 |
+| Strong Legs | 30 × 1.5^L | 22 + 3.6 L pixels of jump. A full bag costs 12% of the walking speed, 1.5 points less per level, nothing from level 8 | 10 |
+| Climbing gloves | 600 × 2.5^L | 1: climb rock walls at 70% of the ladder speed, hang on and dig from there. 2: jump off walls too | 2 |
 | Shift length | 20 × 1.15^L | 60 + 3 L seconds | 20 |
 | Lift depth | 60 × 3.4^L | the next stop | 8 |
 
@@ -142,8 +151,8 @@ Effect at a level, with the price of the *next* level in brackets:
 | Haggling | ×1.0 (25€) | ×1.1 (29€) | ×1.5 (51€) | ×4.0 (102€) |
 | Boots | 92 (15€) | 95.7 (18€) | 110.4 (31€) | 128.8 (61€) |
 | Ladders | 12 (10€) | 15 (12€) | 27 (21€) | 42 (41€) |
-| Knees | 22 (30€) | 25.6 (45€) | 40 (228€) | 58 (sold out) |
-| Climbing gloves | no (600€) | yes (sold out) | | |
+| Strong Legs | 22 (30€) | 25.6 (45€) | 40 (228€) | 58 (sold out) |
+| Climbing gloves | no (600€) | climbs (1500€) | jumps too (sold out) | |
 | Shift length | 60 s (20€) | 63 s (23€) | 75 s (41€) | 90 s (81€) |
 | Lift depth | stop 1 (60€) | stop 2 (204€) | stop 6 (27,262€) | |
 
@@ -249,13 +258,13 @@ The AI is weaker than a person, so only the ratios mean something.
 | Miner | 12 × 26 pixels: his body only, so he fits through a gap one quarter wide. Digging up or down always clears a whole block, so a ladder fits |
 | Steps over | one quarter, without jumping |
 | Full bag | up to 12% slower |
-| Climbing | 92 pixels per second |
+| Climbing | 92 pixels per second, faster with boots |
 | Lift | 170 pixels per second. When nobody steers it comes to rest level with the nearest row of blocks. He steps up onto it from up to 40 pixels below; inside the cage he never climbs |
 | Falling | 420 pixels per second at most, no harm from falling |
 
 A block is 32 pixels. Jumps measured in the game:
 
-| Knees | Bought height | Real jump | Clears |
+| Strong Legs | Bought height | Real jump | Clears |
 | ---: | ---: | ---: | --- |
 | 0 | 22 | 24 pixels | a quarter, not a block |
 | 1 | 25.6 | 28 pixels | a quarter, not a block |
@@ -279,6 +288,27 @@ Top walking speed: 92 pixels (2.9 blocks) per second at boots 0, 129 (4.0) at le
 **Loose rocks** fall about every 1.1 seconds during the siren, after 0.65 seconds of dust. They stun for 0.35 seconds.
 
 **Too late?** Whoever is not in the lift at the end loses half of the bag. What was unloaded is always safe.
+
+## Life in the mine
+
+Harmless, there to look at and to startle.
+
+**Old tunnels** (`src/game/decor.js`). Three in every layer, 10 to 20 blocks long and two high, with timber frames, rails, minecarts, signs and a skeleton who never clocked out. One or two places have caved in, and there may be ore in the rubble.
+
+**Plants and stones** grow by layer: grass, ferns, mushrooms, roots and vines at the top; pale moss, glowing mushrooms and cobwebs below; crystals, stalactites and glow-worms at the bottom. They take 30% of the free places on floors and 26% on ceilings. Whatever loses the rock it stands on or hangs from is gone. Glowing ones give a little light, at most 9 at a time.
+
+**Small creatures** (`src/game/systems/critters.js`), at most 170 a shift:
+
+| Creature | Lives in | Does |
+| --- | --- | --- |
+| Blob | Everywhere | Goes *blob* when stepped on, bounces him a little, and gets up again after 3.5 seconds, offended |
+| Mouse, beetle | Upper layers | Run away; a beetle in a corner falls on its back |
+| Worm | Top | Looks out of the ground and ducks |
+| Salamander | Basalt | Runs, rests, sticks out its tongue |
+| Jelly | The bottom | Floats |
+| Bat | Everywhere | Sleeps in groups of up to three. Opens one eye when he comes near, flies up when he comes nearer or something bangs |
+
+Nothing can hurt them and they hurt nobody. Every tenth blob of a shift pays a good ore of the layer. They have their own dice, `shift.critterRandom`, so they never change what the rules throw.
 
 ## Tuning
 
@@ -308,7 +338,7 @@ Advice:
 | `autopilot.test.js` | The AI miner gets home in fewer than 10 of 12 first shifts, earns less than 10€ in one of them, or does not earn at least twice as much with upgrades |
 | `economy.test.js` | Prices do not grow by 15%, levels 10, 25 and 50 do not double digging power, or the mortgage does not work as described |
 | `mine.test.js` | A mine has no big cave (60 blocks), too little or too much ore (5–20%), fewer than 12 coal blocks near the lift, or a blocked shaft; or a save comes back changed |
-| `shift.test.js` | The first hop clears a whole block, or knees 5 does not; ladders, gloves, lift, siren or Bailiff break their rules; someone ends up inside rock |
+| `shift.test.js` | The first hop clears a whole block, or Strong Legs 5 does not; ladders, gloves, lift, siren or Bailiff break their rules; someone ends up inside rock |
 | `nuggets.test.js` | Ore does not tumble first, or takes more than 1.8 seconds to reach the bag |
 | `grubs.test.js` | Grubs leave their cave, or give back the wrong amount |
 | `treasure.test.js` | A layer lacks one of its four ores, a chest floats, or a chest gives the wrong thing |

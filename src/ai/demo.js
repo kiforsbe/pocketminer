@@ -14,6 +14,10 @@
     fullBag: ["My pockets are full of regret. And coal.", "Heavy. Lovely, but heavy.", "I can hear my spine."],
     grubPop: ["Sorry, little fella. Business.", "Pop goes the savings account!"],
     chestOpen: ["Someone else's treasure. Was.", "It was like that when I got here.", "Pirates? Down here? Lovely."],
+    teleport: ["I hate that part.", "Did I bring both legs?"],
+    walled: ["Mmmpf mmpf. Mmpf!"],
+    squish: ["Sorry! Sorry. Sorry.", "It winked at me.", "New boots. Were."],
+    batWakes: ["Bats! Pretend to be furniture.", "Good evening, ladies and gentlemen."],
     bossWake: ["That is NOT a normal grub.", "Nice grub. Big grub. Leaving now."],
     creditLadder: ["Ladder on credit. What could go wrong?", "Put it on the mortgage!", "That much for a LADDER?"],
     siren: ["Lift! LIFT! Where's the lift?", "Oh no. Paperwork.", "Is that a bowler hat?"],
@@ -29,7 +33,7 @@
   const STAGES = Object.freeze([
     { name: "First week", levels: { power: 2, speed: 1, bag: 2 }, liftStop: 0 },
     { name: "Getting good", levels: { power: 14, speed: 10, bag: 11, boots: 6, ladders: 6, jump: 5 }, skills: { flop: 3, punch: 3 }, relics: { kevin: 1, matches: 1 }, liftStop: 2 },
-    { name: "Unstoppable", levels: { power: 30, speed: 24, bag: 25, boots: 14, ladders: 14, jump: 10, gloves: 1 }, skills: { flop: 6, punch: 8, shout: 6, drill: 6, pick: 5 }, relics: { kevin: 3, canary: 3, echo: 3, matches: 3, magnet: 2, cat: 1 }, fusions: { squadron: true, revenge: true }, liftStop: 4 },
+    { name: "Unstoppable", levels: { power: 30, speed: 24, bag: 25, boots: 14, ladders: 14, jump: 10, gloves: 2 }, skills: { flop: 6, punch: 8, shout: 6, drill: 6, pick: 5 }, relics: { kevin: 3, canary: 3, echo: 3, matches: 3, magnet: 2, cat: 1 }, fusions: { squadron: true, revenge: true }, liftStop: 4 },
   ]);
 
   const ELSEWHERE = 0.5; // how often the demo is not in the grasslands
@@ -58,7 +62,7 @@
 
   // Events the miner always comments on, and the group of LINES that fits.
   const REACTIONS = Object.freeze({
-    siren: "siren", caught: "caught", grubPop: "grubPop", chestOpen: "chestOpen", bossWake: "bossWake", creditLadder: "creditLadder",
+    siren: "siren", caught: "caught", grubPop: "grubPop", chestOpen: "chestOpen", bossWake: "bossWake", squish: "squish", teleport: "teleport", walled: "walled", batWakes: "batWakes", creditLadder: "creditLadder",
   });
 
   function reactionTo(event) {

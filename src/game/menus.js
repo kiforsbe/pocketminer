@@ -203,9 +203,9 @@
     ];
   }
 
-  const RELIC_CELL = Object.freeze({ width: 104, height: 76, fusion: 90, gap: 8, joint: 12 });
+  const RELIC_CELL = Object.freeze({ width: 98, height: 76, fusion: 90, gap: 8, joint: 12 });
 
-  // Six columns: a pair of relics above each other and their fusion below. The relics do
+  // Seven columns: a pair of relics above each other and their fusion below. The relics do
   // nothing when pressed; looking at them is enough.
   function relicItems(session, width, height) {
     const { width: wide, height: tall, fusion: big, gap, joint } = RELIC_CELL;

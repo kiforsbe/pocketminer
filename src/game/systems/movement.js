@@ -1,11 +1,11 @@
 "use strict";
 
 // How the miner moves: walking, jumping, climbing, wall jumps and riding the
-// lift. He is slow and heavy on purpose; boots, knees and gloves from the shop
+// lift. He is slow and heavy on purpose; boots, legs and gloves from the shop
 // are what make him nimble. Distances are pixels, speeds pixels per second and
 // accelerations pixels per second squared.
 (() => {
-  const { BLOCK, STEP, approach, bagCount, bagSize, effectOf, inCage, inLift, inShaft, isBusy, isDrilling, levelLift, moveSideways, moveVertically, overlapsRock, pressesRock, pullInside, relicEffect, rideLift, stepOntoLift } = PocketMiner;
+  const { BLOCK, STEP, approach, bagCount, bagSize, effectOf, inCage, inLift, inShaft, isBusy, isDrilling, levelLift, loadSlowdown, moveSideways, moveVertically, overlapsRock, pressesRock, pullInside, relicEffect, rideLift, stepOntoLift } = PocketMiner;
 
   const GRAVITY = 1150;
   const MAX_FALL = 420; // 7 pixels a step, less than a quarter, see collision.js
@@ -16,11 +16,12 @@
   const STEER_IN_AIR = 380; // jumps are mostly decided at take-off
   const WALL_SLIDE_SPEED = 70; // holding on to a wall, with gloves
   const WALL_CLING_SPEED = 6; // while digging into the wall he hangs on to
+  const WALL_CLIMB = 0.7; // of his speed on a ladder
+  const OVER_EDGE = { up: 130, along: 95, lock: 0.14 }; // the pull over the top of a wall, seconds without steering
+  const JUMPS_OFF_FROM = 2; // level of the gloves; the first only climbs
   const WALL_JUMP_PUSH = 105; // away from the wall
   const WALL_JUMP_LOCK = 0.11; // seconds without steering, or he would go straight back
   const AIR_JUMP = 0.92; // of a normal one
-  const LADDER_SPEED = 92;
-  const FULL_BAG_SLOWDOWN = 0.12; // a full bag is felt, but is no punishment
   const DRILL_PULL = 1.5; // it drags him along
   const DRILL_LIFT = 105; // and pulls him up when he points it at the ceiling
   const STEP_LENGTH = 26; // pixels between footsteps
@@ -77,6 +78,7 @@
       contact.stepOffset = approach(contact.stepOffset, 0, 160 * STEP);
 
       updateClimbing(shift, entity, moveX, moveY, dig);
+      holdWall(shift, entity, moveX, moveY, free);
       walk(shift, entity, moveX);
       fall(shift, entity, moveX, moveY);
       tryJump(shift, entity);
@@ -84,8 +86,8 @@
       const xBefore = position.x;
       moveSideways(shift.mine, entity, velocity.x * STEP);
       const pushing = moveX !== 0 && !contact.grounded && pressesRock(shift.mine, entity, Math.sign(moveX));
-      walker.sinceWall = pushing ? 0 : walker.sinceWall + STEP;
-      walker.wallSide = pushing ? Math.sign(moveX) : walker.wallSide;
+      walker.sinceWall = pushing || walker.wall ? 0 : walker.sinceWall + STEP;
+      walker.wallSide = walker.wall || (pushing ? Math.sign(moveX) : walker.wallSide);
 
       const speed = velocity.y;
       moveVertically(shift.mine, entity, velocity.y * STEP, floorBelow(shift, entity, moveY));
@@ -122,6 +124,32 @@
     }
   }
 
+  // With gloves, up beside a rock wall takes hold of it: `walker.wall` is its side, -1 or 1,
+  // or 0. He hangs there until he turns away, reaches the ground or the wall ends.
+  function holdWall(shift, entity, moveX, moveY, free) {
+    const { walker, contact, velocity, controls } = entity;
+    const { mine } = shift;
+    const had = walker.wall;
+    walker.wall = 0;
+    if (!level(shift, "gloves") || !free || walker.climbing || walker.wallLock > 0 || inShaft(shift, entity)) {
+      return;
+    }
+    const up = moveY < -0.5 && !controls.dig;
+    const side = had || [Math.sign(moveX) || walker.facing, -walker.facing].find((way) => pressesRock(mine, entity, way)) || 0;
+    const turnsAway = moveX * side < -0.3 && !controls.dig;
+    if (!side || turnsAway || !(had || up) || (contact.grounded && !up)) {
+      return;
+    }
+    if (pressesRock(mine, entity, side)) {
+      walker.wall = side;
+    } else if (had && up && overlapsRock(mine, { x: entity.position.x + side, y: entity.position.y + 6 }, entity.size)) {
+      // His feet are at the top: he pulls himself over the edge.
+      velocity.y = -OVER_EDGE.up;
+      velocity.x = side * OVER_EDGE.along;
+      walker.wallLock = OVER_EDGE.lock;
+    }
+  }
+
   const overFirmGround = (mine, { position, size }) => overlapsRock(mine, { x: position.x, y: position.y + 1 }, size);
 
   // Speeds up or slows down towards the speed the player asks for.
@@ -135,7 +163,7 @@
       return;
     }
     const fullness = bag ? Math.min(1, bagCount(bag) / bagSize(shift)) : 0;
-    const topSpeed = level(shift, "boots") * (drilling ? DRILL_PULL : 1) * (1 - fullness * FULL_BAG_SLOWDOWN);
+    const topSpeed = level(shift, "boots") * (drilling ? DRILL_PULL : 1) * (1 - fullness * loadSlowdown(shift.economy.levels.jump));
     const starting = moveX * velocity.x >= 0 && moveX !== 0;
     const acceleration = !contact.grounded && !walker.climbing ? STEER_IN_AIR : starting ? START_WALKING : STOP_WALKING;
     velocity.x = approach(velocity.x, moveX * topSpeed, acceleration * STEP);
@@ -148,19 +176,23 @@
       return;
     }
     if (walker.climbing) {
-      velocity.y = moveY * LADDER_SPEED;
+      velocity.y = moveY * level(shift, "boots");
+      return;
+    }
+    if (walker.wall) {
+      velocity.y = controls.dig ? 0 : moveY * level(shift, "boots") * WALL_CLIMB;
       return;
     }
     velocity.y = Math.min(MAX_FALL, velocity.y + GRAVITY * STEP);
     if (level(shift, "gloves") && walker.sinceWall === 0 && moveX * walker.wallSide > 0) {
       velocity.y = Math.min(velocity.y, controls.dig ? WALL_CLING_SPEED : WALL_SLIDE_SPEED);
     }
-    if (!controls.jump) {
+    if (!controls.jump && walker.wallLock === 0) {
       velocity.y = Math.max(velocity.y, -jumpSpeed(shift) * JUMP_CUT);
     }
   }
 
-  // Jumps from the ground, a ladder or, with gloves, a wall; with bouncy boots also
+  // Jumps from the ground, a ladder or, with the second gloves, a wall; with bouncy boots also
   // from nothing at all.
   function tryJump(shift, { walker, contact, velocity, position, size }) {
     if (walker.sinceJumpPress > GRACE_SECONDS) {
@@ -168,7 +200,7 @@
     }
     if (walker.climbing || contact.sinceGround <= GRACE_SECONDS) {
       velocity.y = -jumpSpeed(shift);
-    } else if (level(shift, "gloves") && walker.sinceWall <= GRACE_SECONDS) {
+    } else if (level(shift, "gloves") >= JUMPS_OFF_FROM && walker.sinceWall <= GRACE_SECONDS) {
       velocity.y = -jumpSpeed(shift) * 0.92;
       velocity.x = -walker.wallSide * WALL_JUMP_PUSH;
       walker.wallLock = WALL_JUMP_LOCK;
@@ -181,6 +213,7 @@
       return;
     }
     walker.climbing = false;
+    walker.wall = 0;
     walker.sinceJumpPress = Infinity;
     contact.sinceGround = Infinity;
     contact.grounded = false;

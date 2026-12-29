@@ -15,6 +15,8 @@
     coal: "#8fa0b8", copper: "#ff9a4d", tin: "#b8d8d8", iron: "#e08a6a", silver: "#e8f2ff", gold: "#ffdf5a", ruby: "#ff5a6e", sapphire: "#5ab4ff",
   });
 
+  const KNOCKS = Object.freeze(["Knock knock!", "Wrong floor?", "Excuse me!", "Ta-daa!"]);
+  const BLOBS = Object.freeze(["blob", "blop", "splorp", "blob!", "squelch"]);
   const BANGS = Object.freeze(["BOOM!", "KABLAM!", "Oops.", "Thanks, Grandma!"]);
   // What he yells, by skill.
   const SHOUTS = Object.freeze({ flop: "GERONIMO!", punch: "METEOR... PUNCH!", shout: "GET OFF MY ORE!", drill: "BRRRRRRR!" });
@@ -132,6 +134,28 @@
           particles.push({ x: x + Math.cos(angle) * far, y: y + Math.sin(angle) * far, vx: -Math.cos(angle) * far * 2.2, vy: -Math.sin(angle) * far * 2.2, gravity: 0, size: 3, age: 0, life: 0.45, colour: ["#7a3fc0", "#c9a8ff", "#2a1450"][bit % 3] });
         }
         write(x, y - 40, "SLURP!", "#c9a8ff");
+      },
+      squish({ x, y, count }) {
+        throwBits(x, y - 2, { count: 9, colours: ["#8fd84a", "#c8f59a", "#5a9a2e"], speed: 80, size: 2, life: 0.45, up: 50 });
+        write(x, y - 34, count % 10 === 0 ? `${count} blobs!` : BLOBS[count % BLOBS.length], "#b8f58a");
+      },
+      unsquish: ({ x, y }) => write(x, y - 16, "...rude.", "#b8f58a"),
+      batWakes: ({ x, y }) => dust(x, y, 3),
+      teleport({ x, y, fromX, fromY, home }) {
+        for (const [px, py] of [[fromX, fromY], [x, y]]) {
+          throwBits(px, py, { count: 18, colours: ["#c58bff", "#8a5ae0", "#ffe27a", "#ffffff"], speed: 130, size: 2, life: 0.5, up: 20 });
+        }
+        write(x, y - 34, home ? "Ding! Lift." : KNOCKS[Math.floor(Math.random() * KNOCKS.length)], "#dcb8ff");
+      },
+      signUp: ({ x, y }) => {
+        dust(x, y, 8);
+        write(x, y - 50, "Here!", "#dcb8ff");
+      },
+      noSign: ({ x, y }) => write(x, y - 40, "No sign to go to. Put one up!", "#dcb8ff"),
+      lunch: ({ x, y }) => throwBits(x, y, { count: 5, colours: ["#c58bff", "#ffffff"], speed: 60, size: 1, life: 0.35, up: 30 }),
+      walled({ x, y }) {
+        dust(x, y, 20);
+        write(x, y - 40, "Mmmpf!", "#ffb09a");
       },
       stomp({ x, y }) {
         for (const side of [-1, 1]) {

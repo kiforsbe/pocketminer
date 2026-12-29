@@ -1,0 +1,13 @@
+# Result: assets/sprites/relics.png 13 and 14 (source/relics-4.png)
+# Image 1: relics canary, espresso and clock on green, enlarged 8 times
+# Model: gpt-6.3-astra
+# Afterwards: make-relics.py relics
+# Outcome: Used. Finer than the 62 blocks asked for, but it survived snapping; only the pupils were lost, shifty() draws them again.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image with TWO separate funny magic relics for a game in one row, both equally large, a wide gap between them, nothing touching.
+Image 1: PIXEL DENSITY AND STYLE REFERENCE from the same game. Match its thin near-black outlines, rich colours, shading and block size. Do not draw these subjects.
+Primary request, left to right: 1 DODGY DOORKNOB: one big round shiny brass doorknob, seen from the front, screwed on a tall ornate brass door plate with little scrolls; the plate looks like a shifty crook's face: two narrow suspicious half-closed eyes with white eyeballs and black pupils looking sideways above the knob, the knob is the nose, and below it a black keyhole is the crooked mouth; one bold curl of violet-purple magic swirls around the knob like a ribbon; 2 BOTTOMLESS LUNCHBOX: an open red tin lunchbox with a carry handle and brass clasps, lid standing up behind, seen slightly from above; inside there is no bottom but a deep dark blue and violet starry night sky with a small spiral galaxy and a few white and yellow stars; a sandwich with cheese and salad and a golden ore nugget are falling in from above, half over the opening.
+Bold, comic, instantly readable silhouettes. Each object fills a square of 62 by 62 blocks on a perfectly even square pixel grid. Outlines one block thick. Three to five shades per material, clean clusters, light from the top left, no stray specks. About 28 flat colours in total. The swirl and stars are solid flat blocks with hard edges, close to their object.
+Constraints: no anti-aliasing, no blur, no glow, no letters or digits, no shadow on the ground.
+Background: flat solid pure green #00FF00 everywhere, the only bright green in the picture; it does not shine through or tint the objects.

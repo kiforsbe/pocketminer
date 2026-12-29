@@ -6,7 +6,7 @@
 (() => {
   const {
     BLOCK, COLOURS, HINT_LINE, FUSIONS, LAYERS, ORES, RELICS, TITLE_STYLE, bagCount, bagSize, centreOf, drawArrow, drawBar, drawHints, drawIcon, drawPlate, drawSkillDisplay, drawText,
-    effectOf, formatMoney, fusionOf, hasFusion, hintLines, inLift, inShaft, layerIndexAtRow, nextPayment, oreValue, ownedRelics, sirenOn, textWidth, usableSkills,
+    effectOf, formatMoney, fusionOf, hasFusion, hintLines, inLift, inShaft, knobRestShare, layerIndexAtRow, nextPayment, oreValue, ownedRelics, relicLevel, sirenOn, textWidth, usableSkills,
   } = PocketMiner;
 
   const EDGE = 6; // space between the display and the edge of the picture
@@ -43,7 +43,7 @@
     if (needsTheLift(shift)) {
       drawWayToLift(context, shift, session.camera, width, height, time);
     }
-    drawRelics(context, art, shift.economy, isDemo);
+    drawRelics(context, art, shift, isDemo);
     drawSkillDisplay(context, art, shift, EDGE - 2, height - EDGE + 2, time);
     drawBossBar(context, shift, width, time);
     if (isDemo) {
@@ -60,7 +60,8 @@
   const RELICS_A_ROW = 5;
 
   // The relics he owns, small, below the bag. Dots below each show its level.
-  function drawRelics(context, art, economy, isDemo) {
+  function drawRelics(context, art, shift, isDemo) {
+    const { economy } = shift;
     // What has melted together is one thing, so it shows as one.
     const fused = Object.keys(FUSIONS).filter((id) => hasFusion(economy, id));
     const single = ownedRelics(economy).filter(({ id }) => !fused.includes(fusionOf(id)));
@@ -74,6 +75,10 @@
       } else {
         drawPlate(context, x, y, RELIC_ICON, RELIC_ICON, "#7a3fc0");
         drawText(context, table[id].label[0], x + 12, y + 7, { align: "center", bold: true });
+      }
+      if (id === "doorknob") { // dark from above until it can be turned again
+        context.fillStyle = "rgba(10, 6, 20, 0.72)";
+        context.fillRect(x, y, RELIC_ICON, Math.ceil(RELIC_ICON * knobRestShare(shift)));
       }
       for (let dot = 0; dot < level; dot += 1) {
         context.fillStyle = COLOURS.ink;
@@ -229,6 +234,13 @@
     }
     if (economy.chosenSkill && !economy.skillUsed) {
       return [{ action: "skill", text: "show off" }, ...(usableSkills(economy).length > 1 ? [{ action: "switchSkill", text: "switch" }] : [])];
+    }
+    const knob = relicLevel(economy, "doorknob");
+    if (knob > 1 && !economy.signKnown && !inShaft(shift, miner)) {
+      return [{ action: "knob", text: "hold: put up a sign here" }];
+    }
+    if (knob && !economy.knobKnown && !home) {
+      return [{ action: "knob", text: "turn the doorknob" }];
     }
     if (economy.shiftsWorked >= LEARNING_SHIFTS) {
       return [];

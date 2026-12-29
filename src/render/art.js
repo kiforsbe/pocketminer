@@ -42,14 +42,18 @@
     skills: "assets/sprites/skills.png", // 5x1 cells of 64x64 in the order of SKILLS
     skillIcons: "assets/sprites/skill-icons.png", // the same, 24x24
     tooth: "assets/sprites/tooth.png", // 24x24, the rare currency
-    relics: "assets/sprites/relics.png", // 12x1 cells of 64x64 in the order of RELICS
+    relics: "assets/sprites/relics.png", // 14x1 cells of 64x64 in the order of RELICS
     relicIcons: "assets/sprites/relic-icons.png", // the same, 24x24
-    fusions: "assets/sprites/fusions.png", // 6x1 cells of 80x80 in the order of FUSIONS
+    fusions: "assets/sprites/fusions.png", // 7x1 cells of 80x80 in the order of FUSIONS
     fusionIcons: "assets/sprites/fusion-icons.png", // the same, 24x24
     kevinPilot: "assets/sprites/kevin-pilot.png", // like kevin, with goggles, for the squadron
     chestBig: "assets/sprites/chest-big.png", // 4x1 cells of 160x144: closed, bulging, half open, open
     kevin: "assets/sprites/kevin.png", // 4x1 cells of 32x32: flying, flying, biting, happy
     boss: "assets/sprites/boss.png", // 6x4 cells of 144x108: walk, walk, crouch, leap, dizzy, asleep; one row per layer
+    critters: "assets/sprites/critters.png", // 4x6 cells of 24x16: blob, beetle, mouse, worm, salamander, jelly
+    bat: "assets/sprites/bat.png", // 6x2 cells of 32x24: asleep, one eye open, three of flying, startled; brown, violet
+    knobSign: "assets/sprites/knob-sign.png", // 32x40, stands on its last row
+    revolvingDoor: "assets/sprites/revolving-door.png", // 4x1 cells of 40x44, one turn
     grub: "assets/sprites/grub.png", // 4x1 cells of 48x32
     chest: "assets/sprites/chest.png", // 4x1 cells of 32x24: wooden closed, wooden open, golden closed, golden open
     goodsBig: "assets/sprites/goods-big.png", // 10x1 cells of 96x96: the ten upgrades in shop order, standing on the last row
@@ -69,6 +73,11 @@
     cracks: "assets/tiles/cracks.png", // 3x1 cells of 16x16, from hairline to nearly broken
     ladder: "assets/tiles/ladder.png", // 32x32, repeats downwards
     shaft: "assets/tiles/shaft.png", // 64x64, repeats downwards
+    decorFloor: "assets/tiles/decor-floor.png", // 4 looks across, 8 kinds down (FLOOR_KINDS), cells of 32x32
+    decorCeiling: "assets/tiles/decor-ceiling.png", // 4 looks across, 5 kinds down (CEILING_KINDS), hanging from the first row
+    moss: "assets/tiles/moss.png", // 4 looks of 32x12, rows green, grey-blue, violet; row 4 lies on the floor line
+    ruins: "assets/tiles/ruins.png", // 6x1 cells of 96x64 (RUIN_KINDS)
+    rails: "assets/tiles/rails.png", // 4 looks of 32x8
     lift: "assets/tiles/lift.png", // 64x64 cage, see-through middle, floor on the bottom rows
     headframe: "assets/tiles/headframe.png", // 128x112 tower over the shaft
     grass: "assets/tiles/grass.png", // 64x16, repeats sideways, hangs over the top of the rock

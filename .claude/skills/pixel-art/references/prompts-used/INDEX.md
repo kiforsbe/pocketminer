@@ -122,6 +122,24 @@ Prompts that failed are kept too: they show what not to ask for. The reference p
 | [fusion-icons](fusion-icons.txt) | assets/sprites/fusion-icons.png (source/fusion-icons.png) | Used. |
 | [kevin-pilot](kevin-pilot.txt) | assets/sprites/kevin-pilot.png (source/kevin-pilot.png) | Used. An edit of the finished sheet, so all four frames fit the old cut. |
 
+## Life in the mine
+
+| Prompt | Result | What happened |
+| --- | --- | --- |
+| [critters-1](critters-1.txt) | none; model for blob and beetle in assets/sprites/critters.png | About 30 blocks wide instead of 18: mush at 24x16. Drawn anew as text rows with these as models. |
+| [critters-2](critters-2.txt) | none; model for mouse and worm in assets/sprites/critters.png | As critters-1. |
+| [critters-3](critters-3.txt) | none; model for salamander and jellyfish in assets/sprites/critters.png | As critters-1. |
+| [bat](bat.txt) | none; model for assets/sprites/bat.png | Lovely, but about 48 blocks wide instead of 30. Drawn anew as text rows. |
+| [decor-floor-1](decor-floor-1.txt) | assets/tiles/decor-floor.png rows 1 and 2 (source/decor-floor-1.png) | Used. |
+| [decor-floor-2](decor-floor-2.txt) | assets/tiles/decor-floor.png rows 3 and 4 (source/decor-floor-2.png) | Used. |
+| [decor-floor-3](decor-floor-3.txt) | assets/tiles/decor-floor.png rows 5 and 6 (source/decor-floor-3.png) | Used. The crystals came out plain blue; the script makes them violet. |
+| [decor-floor-4](decor-floor-4.txt) | assets/tiles/decor-floor.png rows 7 and 8 (source/decor-floor-4.png) | Used. |
+| [decor-ceiling-1](decor-ceiling-1.txt) | assets/tiles/decor-ceiling.png rows 1 and 2 (source/decor-ceiling-1.png) | Used. |
+| [decor-ceiling-2](decor-ceiling-2.txt) | assets/tiles/decor-ceiling.png row 3 (source/decor-ceiling-2.png) | Stalactites used. The cobwebs are drawn by script, because they must fit into corners. |
+| [ruins-1](ruins-1.txt) | assets/tiles/ruins.png 1 to 3 (source/ruins-1.png) | Used. |
+| [ruins-2](ruins-2.txt) | assets/tiles/ruins.png 4 and 6 (source/ruins-2.png) | Minecart and sign used. The skeleton was twice as big as the miner; see skeleton-small. |
+| [skeleton-small](skeleton-small.txt) | assets/tiles/ruins.png 5 (source/skeleton.png) | Used. The miner as scale reference and 'only 44 large square blocks wide' gave the right size at once. |
+
 ## Missing or not used
 
 **Prompts that could not be found.** They are older than this way of working and nobody saved them:
@@ -132,3 +150,13 @@ Prompts that failed are kept too: they show what not to ask for. The reference p
 **Written but never sent.** Six edit prompts for the agent and the Bailiff at 160x144. The wanted size changed before they ran, and they were rewritten as the agent-big and bailiff-stamp-big edits above.
 
 **Never had a prompt**, because a script draws them: rock, wall, ore, nuggets, cracks, ladder, shaft, grass, horizons, clouds, panel, counters, small chests, the "for sale" sign, and the miner's punch, flop, shout, drill and trouserless sheets. So is the lift, and the headframe except for its wheel.
+
+## Doorknob, lunchbox and revolving door
+
+These stand on green instead of magenta, because they have violet magic in them. `on_green()` in `make-relics.py` cuts them out. The signpost and the turning door in the mine are drawn by `make-doors.py`.
+
+| Prompt | Result | What happened |
+| --- | --- | --- |
+| [relics-4](relics-4.txt) | assets/sprites/relics.png 13 and 14 (source/relics-4.png) | Used. Finer than the 62 blocks asked for, but it survived snapping; only the pupils were lost, shifty() draws them again. |
+| [fusions-3](fusions-3.txt) | assets/sprites/fusions.png 7 (source/fusions-3.png) | Used. Finer than asked for, yet clean after snapping. |
+| [relic-icons-3](relic-icons-3.txt) | assets/sprites/fusion-icons.png 7 (source/relic-icons-3.png) | Only the third figure is used. Doorknob and lunchbox lost their eyes and stars at 24x24, so they are written out in make-relics.py. |

@@ -25,6 +25,10 @@
     explode: sfx("bomb-explode", 0.3),
     chest: sfx("treasure-chest", 0.4),
     start: sfx("intro-start", 0.4),
+    blob: sfx("blob", 0.5),
+    door: sfx("door", 0.6),
+    squeak: sfx("squeak", 0.12),
+    flutter: sfx("flutter", 0.35),
     fanfare: sfx("chest-fanfare", 0.55),
     reveal: sfx("chest-reveal", 0.55),
     jackpot: sfx("chest-jackpot", 0.6),
@@ -118,6 +122,23 @@
         audio.play("miningHit", { rate: 0.5, volume: 2 });
         shake(1, 0.3, 220);
       },
+      teleport(_, shake) {
+        audio.play("door", { rate: varied() });
+        shake(0.5, 0.5, 160);
+      },
+      signUp: () => audio.play("miningHitSoft", { rate: 0.8 }),
+      noSign: () => audio.play("miningHitSoft", { rate: 0.5, volume: 0.6 }),
+      lunch: () => audio.play("orePop", { rate: 2, volume: 0.5 }),
+      walled: () => audio.play("explode", { rate: 0.7 }),
+      // Quick successions climb the same scale as ore does, just wetter.
+      squish({ count }, shake) {
+        audio.play("blob", { rate: 0.9 + (count % 10) * 0.05 });
+        shake(0.2, 0.3, 60);
+      },
+      squishPrize: () => audio.play("chest", { rate: 1.4 }),
+      unsquish: () => audio.play("blob", { rate: 1.7, volume: 0.35 }),
+      scurry: ({ kind }) => kind === "mouse" && audio.play("squeak", { rate: varied() }),
+      batWakes: () => audio.play("flutter", { rate: varied() }),
       pop: () => audio.play("explode", { rate: 1.6 + Math.random() * 0.5, volume: 0.45 }),
       crater(_, shake) {
         audio.play("explode", { rate: 0.55, volume: 1.6 });
