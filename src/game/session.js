@@ -41,7 +41,7 @@
   const FIRST_REPEAT = 0.32;
   const FASTEST_REPEAT = 0.035;
 
-  const DEFAULT_SETTINGS = Object.freeze({ music: USUAL_VOLUME, sound: USUAL_VOLUME, vibration: true, shake: true });
+  const DEFAULT_SETTINGS = Object.freeze({ music: USUAL_VOLUME, sound: MOST_VOLUME, vibration: true, shake: true });
 
   // `storage` is localStorage or anything with getItem and setItem. The session:
   //   screen, selected     the screen showing and the id of the chosen button
@@ -101,8 +101,8 @@
     try {
       const settings = { ...DEFAULT_SETTINGS, ...JSON.parse(storage.getItem(SETTINGS_KEY)) };
       for (const name of ["music", "sound"]) { // they used to be switches
-        const level = settings[name] === true ? USUAL_VOLUME : Number(settings[name]);
-        settings[name] = Number.isFinite(level) ? Math.max(0, Math.min(MOST_VOLUME, Math.round(level))) : USUAL_VOLUME;
+        const level = settings[name] === true ? DEFAULT_SETTINGS[name] : Number(settings[name]);
+        settings[name] = Number.isFinite(level) ? Math.max(0, Math.min(MOST_VOLUME, Math.round(level))) : DEFAULT_SETTINGS[name];
       }
       return settings;
     } catch {
