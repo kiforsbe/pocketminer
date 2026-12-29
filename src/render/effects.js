@@ -4,7 +4,7 @@
 // floating words and screen shake. They are started by the events of a shift
 // and have no influence on the game itself.
 (() => {
-  const { ORES, ROCK_COLOURS, centreOf, drawLump, effectOf } = PocketMiner;
+  const { ORES, ROCK_COLOURS, centreOf, drawLump, formatMoney, oreValue } = PocketMiner;
 
   const MOST_PARTICLES = 420; // enough for a wild moment, cheap enough for old laptops
   const GRAVITY = 620;
@@ -66,11 +66,11 @@
       deliver({ ore }, { miner, lift, economy }) {
         const x = centreOf(miner).x;
         particles.push({ x, y: miner.position.y + 12, vx: between(-40, 40), vy: -120, gravity: GRAVITY, age: 0, life: 0.42, lump: ore, look: Math.floor(Math.random() * 4) });
-        const worth = ORES[ore].value * effectOf("value", economy.levels.value);
-        write(x, lift.floor - 62, (count) => `+${Math.round(count * worth)}€`, "#ffe27a", `sold ${ore}`);
+        const worth = oreValue(economy, ore);
+        write(x, lift.floor - 62, (count) => `+${formatMoney(Math.round(count * worth))}`, "#ffe27a", `sold ${ore}`);
       },
       ladder: ({ x, y }) => throwBits(x, y, { count: 4, colours: ["#d79a55", "#8a5a30"], speed: 50, size: 2, life: 0.3 }),
-      creditLadder: ({ x, y, price }) => write(x, y - 20, `+${price}€ debt`, "#ff7a6a"),
+      creditLadder: ({ x, y, price }) => write(x, y - 20, `+${formatMoney(price)} debt`, "#ff7a6a"),
       jump: (_, { miner }) => dust(centreOf(miner).x, miner.position.y + miner.size.height, 3),
       land({ x, y }) {
         dust(x, y - 2, 7);

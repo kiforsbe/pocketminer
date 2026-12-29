@@ -7,7 +7,7 @@ The tables were made by running the code. If you change a number in the code, ch
 ## Direction
 
 - **An incremental game at heart.** Dig, sell, buy an upgrade, dig more. Prices grow by a fixed factor, and effects double at certain levels.
-- **Every mine is bought with a mortgage.** Pay it off, sell the mine, buy a richer one. *Only the first mine and its mortgage exist so far. Selling it is planned; today nothing special happens when the mortgage is paid.*
+- **Every mine is bought with a mortgage.** Pay it off, sell the mine, buy a richer one. See [Selling the mine](#selling-the-mine).
 - **Deeper is richer and tougher.** Each layer needs a better pick and pays for the next one.
 - **A heavy, deliberate miner.** He starts slowly and hardly jumps. Being nimble is something you buy.
 - **Setbacks, not game over.** The worst that can happen is losing ore, a lamp, or your trousers.
@@ -24,6 +24,8 @@ flowchart LR
   sell --> buy[Buy upgrades]
   sell --> pay[Pay the mortgage]
   buy --> dig
+  pay --> sale[Sell the mine for deeds]
+  sale --> dig
 ```
 
 Inside a shift there is a smaller loop: how much longer do I dare to stay? The bag fills, the lift is far, and the siren is coming.
@@ -118,6 +120,61 @@ It starts at 15,000€. A payment is due after every 5th shift: 40 × 3^(payment
 
 Without the lamp you see 3 blocks far instead of 6. Without trousers you are cold. Both come back as soon as you are no longer behind.
 
+## Selling the mine
+
+`src/game/estate.js`. When the mortgage is paid the mine can be sold, now or later.
+
+- **Price**: what the mine has earned × (1 + depth record ÷ 100). It never falls.
+- **Deeds**: the square root of price ÷ 1,000, rounded down, at least 1. A first mine gives about 6 to 15, and each next one about seven times more.
+- **Lost**: money, upgrade levels and the depth record of the mine. What the Bailiff took comes back. **Kept**: deeds and what they bought, the best depth ever.
+- **Offers**: three mines, decided by the seed of the mine being sold. Leaving or reloading does not change them. At least two regions, three different twists, and a region he has never owned as long as there is one.
+
+Each next mine is one **grade** better:
+
+| | Factor per grade | Why |
+| --- | ---: | --- |
+| Ore, loan, bills, ladders on credit | 50 | big enough to feel like a new world |
+| Upgrade prices | 84, and once 0.4 from the second mine on | makes up for the deeds |
+| Toughness of rock | 1.4 | about what biceps gain per sale; more, and a late mine cannot be started |
+
+### Twists
+
+For the simulated player all of these take about equally long, within 15% (20 seeds, mines 2 and 3).
+
+| Twist | Effect |
+| --- | --- |
+| Nothing special | none |
+| Pets included | 3 times the grubs |
+| Very solid walls | rock × 1.6, ore pays × 1.4 |
+| Open-plan living | twice the caves, so also less ore |
+| A short commute | shifts 10 seconds shorter, ore pays × 1.3 |
+| Close to the bank | Bailiff × 1.4 faster, mortgage × 0.75 |
+| Has potential | half the coal veins, twice the silver, gold, ruby and sapphire |
+
+### Deeds
+
+L is the level, prices are in deeds and rounded up.
+
+| Deed | Price of the next level | Effect | Last level |
+| --- | --- | --- | ---: |
+| Family biceps | 2 × 2.5^L | digging power × 1.15^L | none |
+| Natural charm | 2 × 2.5^L | ore price × 1.15^L | none |
+| Packed luggage | 1 × 3^L | every new mine starts with 2 L levels of power, speed and bag | 4 |
+| Lift heirloom | 3 × 20^L | every new mine starts with the lift L stops deeper | 3 |
+| Pneumatic tube | 4 × 3^L | 0.5 L nuggets a second go from the bag to the lift, from anywhere | 6 |
+| Family lawyer | 3 | the first missed bill in every mine takes no belonging. It is still owed | 1 |
+
+### How long a mine takes
+
+`node tools/economy-sim.mjs 8 21-34` plays 14 games of eight mines. Average shifts to pay the mortgage:
+
+| Mine | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Shifts | 26.1 | 13.5 | 13.6 | 14.0 | 10.2 | 15.2 | 10.3 | 10.6 |
+| Of the first | 100% | 52% | 52% | 54% | 39% | 58% | 39% | 41% |
+
+The AI is weaker than a person, so only the ratios mean something.
+
 ## Movement
 
 | | Value |
@@ -185,6 +242,8 @@ Advice:
 | `shift.test.js` | The first hop clears a whole block, or knees 5 does not; ladders, gloves, lift, siren or Bailiff break their rules; someone ends up inside rock |
 | `nuggets.test.js` | Ore does not tumble first, or takes more than 1.8 seconds to reach the bag |
 | `grubs.test.js` | Grubs leave their cave, or give back the wrong amount |
+| `estate.test.js`, `selling.test.js` | A mine can be sold twice or too early, offers change on reload, a twist or deed does nothing, old saves change, or the ore of the first mine moves |
+| `tests/tools/economy-sim.test.js` | The second mine takes more than 65% of the shifts of the first |
 | `session.test.js` | Screens, saving, buying by holding the button, or the demo break |
 
-In these first shifts the AI miner earns about 49€ on average (20 mines). It is a cautious player, so a person can do better.
+In these first shifts the AI miner earns about 51€ on average (20 mines). It is a cautious player, so a person can do better.

@@ -6,7 +6,7 @@
 // drawing more: `on` for a switch, `disabled` for something that cannot be
 // bought now, `important` for the button that moves the game on.
 (() => {
-  const { UPGRADES, isMaxed, nextPayment, priceOf } = PocketMiner;
+  const { DEEDS, UPGRADES, canSell, deedPriceOf, isDeedMaxed, isMaxed, nextPayment, upgradePrice } = PocketMiner;
 
   // Buttons below each other in the middle of the picture. `lower` moves them
   // down to make room for the heading and text the screen puts above them.
@@ -53,6 +53,7 @@
   const TALLEST_SHELF = 180;
   const PAY_GAP = 6;
   const LEAVE_WIDTH = 92; // the button back to the title, smaller than the one that goes on
+  const DEEDS_WIDTH = 84; // the button to the deeds, on the counter left of the mortgage
 
   // The shop is two shelves of five goods with the counter below them. A
   // picture taller than it is wide gets four shorter shelves instead.
@@ -85,7 +86,7 @@
         x: layout.left + Math.floor(emptyWidth / 2) + (index % layout.columns) * (layout.cardWidth + CARD_GAP),
         y: layout.header + (shelf + 1) * layout.shelfPitch - layout.cardHeight,
         width: layout.cardWidth, height: layout.cardHeight,
-        disabled: isMaxed(economy, id) || economy.money < priceOf(id, economy.levels[id]),
+        disabled: isMaxed(economy, id) || economy.money < upgradePrice(economy, id),
       };
     });
   }
@@ -99,16 +100,64 @@
     const payments = [
       economy.mortgage > 0 && bill > 0 && { id: "payNext", label: `Pay ${formatMoney(Math.min(bill, economy.money || bill))}` },
       economy.mortgage > 0 && { id: "payAll", label: "Pay all I have" },
+      canSell(economy) && { id: "toAgent", label: "Sell the mine", important: true },
     ].filter(Boolean);
     const payWidth = Math.floor((ledger.width - 24 - PAY_GAP * (payments.length - 1)) / payments.length);
     const bottom = { y: ledger.y + ledger.height + 5, height: 28 };
     return [
       ...shopCards(economy, layout),
       ...payments.map((payment, index) => ({
-        ...payment, x: ledger.x + 12 + index * (payWidth + PAY_GAP), y: ledger.y + ledger.height - 29, width: payWidth, height: 20, disabled: economy.money < 1,
+        ...payment, x: ledger.x + 12 + index * (payWidth + PAY_GAP), y: ledger.y + ledger.height - 29, width: payWidth, height: 20, disabled: payment.id !== "toAgent" && economy.money < 1,
       })),
+      ...(economy.minesSold > 0 ? [{ id: "toDeeds", label: "Deeds", x: ledger.x - 8 - DEEDS_WIDTH, width: DEEDS_WIDTH, ...bottom }] : []),
       { id: "toTitle", label: "Call it a day", x: ledger.x, width: LEAVE_WIDTH, ...bottom },
       { id: "nextShift", label: "Go dig!", important: true, x: ledger.x + LEAVE_WIDTH + 8, width: ledger.width - LEAVE_WIDTH - 8, ...bottom },
+    ];
+  }
+
+  // --- Selling the mine: plain positions, the screens may move them -----------------
+
+  const ROW_GAP = 8;
+
+  // Buttons next to each other in the middle of the picture, with their top at y.
+  function row(buttons, width, y, { buttonWidth, buttonHeight = 30 }) {
+    const left = Math.round((width - buttons.length * (buttonWidth + ROW_GAP) + ROW_GAP) / 2);
+    return buttons.map((button, index) => ({ ...button, x: left + index * (buttonWidth + ROW_GAP), y, width: buttonWidth, height: buttonHeight }));
+  }
+
+  const BOTTOM_ROW = 38; // from the lower edge to the top of the last buttons
+
+  const clearedItems = (_, width, height) => row([
+    { id: "toAgent", label: "See the agent", important: true }, { id: "toShop", label: "Keep digging" },
+  ], width, height - BOTTOM_ROW, { buttonWidth: 190 });
+
+  const OFFER_CARD = { buttonWidth: 194, buttonHeight: 170 };
+
+  // The three mines for sale, or the question whether he is sure. The way back comes
+  // first there, so a button pressed twice does not sell the mine.
+  function agentItems({ offers, chosenOffer }, width, height) {
+    if (chosenOffer !== null) {
+      return row([{ id: "unsign", label: "Let me think" }, { id: "sign", label: "Sign here", important: true }], width, height - BOTTOM_ROW, { buttonWidth: 190 });
+    }
+    const top = height - BOTTOM_ROW - 14 - OFFER_CARD.buttonHeight;
+    return [
+      ...row((offers ?? []).map((offer, index) => ({ id: `offer:${index}`, label: offer.name, offer })), width, top, OFFER_CARD),
+      ...row([{ id: "toShop", label: "Keep my mine" }], width, height - BOTTOM_ROW, { buttonWidth: 190 }),
+    ];
+  }
+
+  const DEED_CARD = { buttonWidth: 194, buttonHeight: 92 };
+
+  // Two rows of three deeds, with the ways out below them.
+  function deedItems({ economy }, width, height) {
+    const cards = Object.keys(DEEDS).map((id) => ({
+      id: `deed:${id}`, deed: id, label: DEEDS[id].label, disabled: isDeedMaxed(economy, id) || economy.deeds < deedPriceOf(id, economy.deedLevels[id]),
+    }));
+    const lower = height - BOTTOM_ROW - 14 - DEED_CARD.buttonHeight;
+    return [
+      ...row(cards.slice(0, 3), width, lower - ROW_GAP - DEED_CARD.buttonHeight, DEED_CARD),
+      ...row(cards.slice(3), width, lower, DEED_CARD),
+      ...row([{ id: "toShop", label: "To the shop" }, { id: "nextShift", label: "Go dig!", important: true }], width, height - BOTTOM_ROW, { buttonWidth: 190 }),
     ];
   }
 
@@ -126,6 +175,7 @@
     ], width, height, { lower: 8 }),
     result: (session, width, height) => [{ id: "toShop", label: "To the shop", important: true, x: Math.round(width / 2) - 95, y: height - 38, width: 190, height: 30 }],
     shop: shopItems,
+    cleared: clearedItems, agent: agentItems, deeds: deedItems,
   };
 
   const menuItems = (session, width, height) => MENUS[session.screen]?.(session, width, height) ?? [];

@@ -27,7 +27,7 @@
     start: sfx("intro-start", 0.4),
   });
 
-  const MUSIC = Object.freeze({ title: "Pocket Miner Theme", options: "Pocket Miner Theme", demo: "Pocket Miner Theme 2", result: "Pickaxe_Waltz", shop: "Underground_Hearth" });
+  const MUSIC = Object.freeze({ title: "Pocket Miner Theme", options: "Pocket Miner Theme", demo: "Pocket Miner Theme 2", result: "Pickaxe_Waltz", shop: "Underground_Hearth", cleared: "Underground_Hearth", agent: "Pickaxe_Waltz", deeds: "Underground_Hearth" });
   const SIREN_MUSIC_RATE = 1.22; // the same tune, but now he is in a hurry
   const TRACK_CHANGE_SECONDS = 3; // in a new layer, before its music starts
 
@@ -110,6 +110,8 @@
       choose: () => audio.play("tick"),
       buy: () => audio.play("cashRegister", { rate: varied(0.06) }),
       pay: () => audio.play("coin", { rate: 0.8 }),
+      stamp: () => audio.play("blockBreak", { rate: 0.6 }), // the Bailiff's rubber stamp comes down
+      sold: () => audio.play("chest"),
       refuse: () => audio.play("miningHitSoft", { rate: 0.6 }),
     };
 

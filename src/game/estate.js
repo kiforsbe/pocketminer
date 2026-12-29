@@ -1,0 +1,178 @@
+"use strict";
+
+// Selling the mine and buying the next one: regions, twists, deeds, the agent's
+// offers and the deal itself. Plain data and plain functions on the economy object
+// of economy.js. Nothing here knows about screens, shifts or drawing. The numbers were
+// found with tools/economy-sim.mjs and are explained in docs/game-design.md.
+(() => {
+  const { LAYERS, LIFT_STOPS, STARTING_MORTGAGE, UPGRADES, createEconomy, createRandom, gradeScale } = PocketMiner;
+
+  // Where a mine can be. Regions differ in looks and names only: `layers` are the names
+  // of LAYERS there, from top to bottom. The keys are stored in saves and are part of
+  // the names of pictures: never rename one.
+  const REGIONS = Object.freeze({
+    grassland: { label: "Grasslands", layers: LAYERS.map((layer) => layer.name) },
+    desert: { label: "Desert", layers: ["Sand, Mostly", "Sandwich Stone", "Mummy's Cellar", "The Hot Bit"] },
+    frozen: { label: "Frozen peaks", layers: ["Yellow Snow", "Permafrown", "Mammoth Freezer", "Absolute Zero"] },
+    jungle: { label: "Fungal jungle", layers: ["Mushroom Mulch", "Damp Cellar", "Spore Loser", "The Big Fungus"] },
+  });
+
+  // What is odd about a mine. `pitch` is what the agent says, `truth` what it means.
+  // Effects, all neutral when left out:
+  //   value       factor on what every ore pays
+  //   toughness   factor on the digging power rock takes
+  //   grubs       factor on their number
+  //   seconds     added to every shift
+  //   bailiff     factor on his speed
+  //   mortgage    factor on the loan, and so on its bills
+  //   caves       factor on their number
+  //   ores        { ore: factor on the number of its veins }
+  // Each one is a trade: for the simulated player all take about equally long. The
+  // keys are stored in saves: never rename one.
+  const TWISTS = Object.freeze({
+    ordinary: { label: "Nothing special", pitch: "A timeless classic.", truth: "No surprises. We checked twice." },
+    grubs: { label: "Pets included", pitch: "Comes with friendly pets.", truth: "3 times the grubs. They eat ore, but pay it back with interest.", grubs: 3 },
+    solid: { label: "Very solid walls", pitch: "They built to last back then.", truth: "Rock is 60% tougher. Ore pays 40% more.", toughness: 1.6, value: 1.4 },
+    airy: { label: "Open-plan living", pitch: "Bright, airy and flowing.", truth: "Twice the caves. Less to dig, but less ore too.", caves: 2 },
+    hurried: { label: "A short commute", pitch: "Be home before you know it.", truth: "Shifts are 10 seconds shorter. Ore pays 30% more.", seconds: -10, value: 1.3 },
+    bank: { label: "Close to the bank", pitch: "Handy for all your banking.", truth: "The Bailiff is 40% faster. The mortgage is 25% smaller.", bailiff: 1.4, mortgage: 0.75 },
+    fixer: { label: "Has potential", pitch: "Bring your imagination.", truth: "Half the coal. Twice the silver, gold and gems.", ores: { coal: 0.5, silver: 2, gold: 2, ruby: 2, sapphire: 2 } },
+  });
+
+  // Permanent upgrades, the same shape as UPGRADES but priced in deeds. The keys are
+  // stored in saves, and the icons picture uses the same order.
+  // Units of effect: biceps and charm = factors, luggage = levels, lift = stops,
+  // tube = nuggets per second, lawyer = bills forgiven per mine.
+  // Biceps and charm multiply instead of adding: a sale brings about seven times the
+  // deeds of the last one, which buys about two more levels each time, and those
+  // must be worth as much in mine 8 as in mine 2. The others end, because a head start that
+  // keeps growing would leave nothing to do in a new mine.
+  const DEEDS = Object.freeze({
+    biceps: { label: "Family biceps", joke: "Handed down. Hardly used.", basePrice: 2, growth: 2.5, effect: (level) => 1.15 ** level, show: (value) => `${percent(value)}% digging power` },
+    charm: { label: "Natural charm", joke: "He practised on the mirror.", basePrice: 2, growth: 2.5, effect: (level) => 1.15 ** level, show: (value) => `${percent(value)}% ore price` },
+    luggage: { label: "Packed luggage", joke: "Mostly socks. And a pickaxe.", basePrice: 1, growth: 3, maxLevel: 4, effect: (level) => level * 2, show: (value) => (value ? `${value} free levels per mine` : "nothing packed") },
+    lift: { label: "Lift heirloom", joke: "Grandpa's rope. Still smells.", basePrice: 3, growth: 20, maxLevel: 3, effect: (level) => level, show: (value) => `lift starts at stop ${value + 1}` },
+    tube: { label: "Pneumatic tube", joke: "Do not send the lunch.", basePrice: 4, growth: 3, maxLevel: 6, effect: (level) => level * 0.5, show: (value) => (value ? `${value} nuggets a second` : "no tube") },
+    lawyer: { label: "Family lawyer", joke: "He objects to everything.", basePrice: 3, maxLevel: 1, effect: (level) => level, show: (value) => (value ? "first missed bill is free" : "no lawyer") },
+  });
+
+  const percent = (factor) => Math.round(factor * 100);
+
+  const LUGGAGE = ["power", "speed", "bag"]; // what the luggage deed fills
+  const DEEPER_IS_DEARER = 100; // rows of depth record that add the full earnings once more
+  const PRICE_PER_DEED = 1000; // euros for the first deed; four times that for two
+
+  // Where a mine is and what is odd about it, for an economy or a mine.
+  const twistOf = ({ twist }) => TWISTS[twist] ?? TWISTS.ordinary;
+  const regionOf = ({ region }) => REGIONS[region] ?? REGIONS.grassland;
+
+  // --- Deeds --------------------------------------------------------------------
+
+  // What a deed does now, in the units listed above.
+  const deedEffect = (economy, id) => DEEDS[id].effect(economy.deedLevels[id]);
+  // Deeds to go from `level` to the next.
+  const deedPriceOf = (id, level) => Math.ceil(DEEDS[id].basePrice * (DEEDS[id].growth ?? 1) ** level);
+  const isDeedMaxed = (economy, id) => economy.deedLevels[id] >= (DEEDS[id].maxLevel ?? Infinity);
+
+  // Buys one level. Returns false, and changes nothing, if it is sold out or too dear.
+  function buyDeed(economy, id) {
+    if (!Object.hasOwn(DEEDS, id) || isDeedMaxed(economy, id)) {
+      return false;
+    }
+    const price = deedPriceOf(id, economy.deedLevels[id]);
+    if (economy.deeds < price) {
+      return false;
+    }
+    economy.deeds -= price;
+    economy.deedLevels[id] += 1;
+    return true;
+  }
+
+  // --- The sale -----------------------------------------------------------------
+
+  const canSell = (economy) => economy.mortgage <= 0;
+
+  // Euros the agent gives for the mine: all it has paid so far, and more for every row
+  // of depth. It never falls, so staying a little longer is always tempting.
+  const salePrice = (economy) => Math.round(economy.earnedHere * (1 + economy.depthRecord / DEEPER_IS_DEARER));
+
+  // Deeds for a price. The square root means four times the price for twice the deeds:
+  // staying pays, but less and less.
+  const deedsFor = (price) => Math.max(1, Math.floor(Math.sqrt(price / PRICE_PER_DEED)));
+
+  // What a mine of this grade costs, in whole euros.
+  const mortgageFor = (grade, twist) => Math.round(STARTING_MORTGAGE * gradeScale(grade) * (twistOf({ twist }).mortgage ?? 1));
+
+  const MINE_NAMES = Object.freeze([
+    "Mole End", "Shaft Happens", "The Money Pit", "Dunroamin' Deep", "Rock Bottom", "Pit Happens", "Ore Else", "Hole Foods", "The Big Nope", "Chez Debris", "Gravel Gables",
+    "Vein Hope", "Cave Inn", "Bedrock & Breakfast", "Little Digging", "The Dentist's Dream", "Fool's Folly", "Seams Legit", "Boulder Dash It", "Coal Comfort", "Tunnel Vision",
+  ]);
+
+  // Takes `count` different items out of a list, in random order.
+  function pickSome(random, items, count) {
+    const left = [...items];
+    return Array.from({ length: count }, () => left.splice(random.whole(0, left.length - 1), 1)[0]);
+  }
+
+  // Three regions: one he has never owned if any is left, one that is not where he is
+  // now, and anything. Shuffled, so the best news is not always on the left.
+  function offeredRegions(random, { region, regionsOwned }) {
+    const all = Object.keys(REGIONS);
+    const unknown = all.filter((id) => !regionsOwned.includes(id));
+    const first = random.pick(unknown.length ? unknown : all.filter((id) => id !== region));
+    const second = random.pick(all.filter((id) => id !== first));
+    return pickSome(random, [first, second, random.pick(all)], 3);
+  }
+
+  // The three mines for sale, as { region, twist, seed, grade, mortgage, name }. The same
+  // economy and seed (use the seed of the mine being sold) always give the same three, so
+  // leaving, or closing the game, is no way to get better ones.
+  function mineOffers(economy, seed) {
+    const random = createRandom(seed + (economy.minesSold + 1) * 104729); // any large prime; it only has to differ per sale
+    const grade = economy.grade + 1;
+    const regions = offeredRegions(random, economy);
+    const twists = pickSome(random, Object.keys(TWISTS), 3);
+    const names = pickSome(random, MINE_NAMES, 3);
+    return regions.map((region, index) => ({
+      region, twist: twists[index], seed: random.whole(1, 1e9), grade, mortgage: mortgageFor(grade, twists[index]), name: names[index],
+    }));
+  }
+
+  // Levels in a new mine: nothing but what the deeds bring along.
+  function startingLevels(economy) {
+    const { levels } = createEconomy();
+    for (const id of LUGGAGE) {
+      levels[id] = Math.min(deedEffect(economy, "luggage"), UPGRADES[id].maxLevel ?? Infinity);
+    }
+    levels.lift = Math.min(deedEffect(economy, "lift"), LIFT_STOPS.length - 1);
+    return levels;
+  }
+
+  // What stays when a mine is sold. Everything else in the economy starts over, so a new
+  // field is lost unless it is named here.
+  const KEPT = ["totalEarned", "shiftsWorked", "bestDepth", "deedLevels"];
+
+  // Sells this mine and buys the offered one, in one step. Returns { price, deeds }, or
+  // null, with nothing changed, while there is still a mortgage.
+  function signDeal(economy, offer) {
+    if (!canSell(economy) || !offer) {
+      return null;
+    }
+    const price = salePrice(economy);
+    const deeds = deedsFor(price);
+    const kept = Object.fromEntries(KEPT.map((field) => [field, economy[field]]));
+    Object.assign(economy, createEconomy(), kept, {
+      levels: startingLevels(economy),
+      deeds: economy.deeds + deeds,
+      minesSold: economy.minesSold + 1,
+      grade: offer.grade, region: offer.region, twist: offer.twist,
+      regionsOwned: [...new Set([...economy.regionsOwned, offer.region])],
+      loan: offer.mortgage, mortgage: offer.mortgage,
+    });
+    return { price, deeds };
+  }
+
+  Object.assign(PocketMiner, {
+    DEEDS, MINE_NAMES, REGIONS, TWISTS, buyDeed, canSell, deedEffect, deedPriceOf, deedsFor, isDeedMaxed, mineOffers, mortgageFor, regionOf, salePrice, signDeal, twistOf,
+  });
+})();

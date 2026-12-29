@@ -5,7 +5,8 @@
 // the drawing code reads the session. Nothing here draws, plays sound or touches
 // the page, so the tests can play whole games without a browser.
 //
-// Screens: title, options, shift, pause, map, result, shop, demo. The diagram in
+// Screens: title, options, shift, pause, map, result, shop, demo, and for selling the
+// mine cleared (the mortgage is paid), agent (the offers) and deeds. The diagram in
 // docs/architecture.md shows how they lead to each other.
 //
 // What is saved, as JSON under SAVE_KEY:
@@ -13,7 +14,7 @@
 // It is written after every shift, purchase, payment and changed setting, once
 // there is a mine to save.
 (() => {
-  const { LAYERS, LIFT_STOPS, Mine, STEP, autopilotControls, bankHaul, buyUpgrade, createDemo, createEconomy, createShift, demoSpeech, menuItems, moveSelection, nextPayment, payMortgage, settlePayment, updateShift } = PocketMiner;
+  const { LAYERS, LIFT_STOPS, Mine, REGIONS, STEP, TWISTS, autopilotControls, bankHaul, buyDeed, buyUpgrade, canSell, createDemo, createEconomy, createShift, demoSpeech, menuItems, mineOffers, moveSelection, nextPayment, payMortgage, settlePayment, signDeal, updateShift } = PocketMiner;
 
   const SAVE_KEY = "pocket-miner";
   const SETTINGS_KEY = "pocket-miner-settings"; // apart from the game, see saveSettings
@@ -35,12 +36,15 @@
   //   shift                the shift being played or shown, also in the demo
   //   demo, speech         the running demo and its line { who, text }, or null
   //   result               what the result screen shows, see endShift
+  //   offers, chosenOffer  the three mines at the agent (see mineOffers) and the index of the
+  //                        one he is asked to sign for, or null
+  //   sale                 { price, deeds } right after a sale, for the deeds screen; else null
   //   holding              the upgrade being bought while the button is held
   //   idle, endingIn       seconds until the demo starts, or starts over
   //   time                 seconds since the page opened
   //   events               the shift events of this step, see shift.js
   //   sounds               what the menus want heard this step: move, choose, buy,
-  //                        refuse, pay. "fullScreen" is a request, not a sound: only
+  //                        refuse, pay, stamp, sold. "fullScreen" is a request, not a sound: only
   //                        the page can do that, and only right after a key press
   //   picture              size of the picture in pixels; main.js keeps it up to date
   //                        so the menus know where their buttons are
@@ -54,6 +58,7 @@
       mine: saved ? Mine.fromSave(saved.mine) : null,
       settings: loadSettings(storage),
       shift: null, demo: null, speech: null, result: null,
+      offers: null, chosenOffer: null, sale: null,
       selected: null, holding: null,
       idle: 0, time: 0, endingIn: 0,
       confirmingNewGame: false,
@@ -92,10 +97,22 @@
       if (!valid) {
         return null;
       }
-      return { ...saved, economy: { ...fresh, ...saved.economy, levels: { ...fresh.levels, ...saved.economy.levels } } };
+      return { ...saved, economy: upgradeEconomy(saved.economy, fresh) };
     } catch {
       return null;
     }
+  }
+
+  // Fills in what an older version of the game did not know. Until then there was only
+  // one mine, so everything earned was earned in this one.
+  function upgradeEconomy(economy, fresh) {
+    return {
+      ...fresh, earnedHere: economy.totalEarned, bestDepth: economy.depthRecord ?? 0, ...economy,
+      levels: { ...fresh.levels, ...economy.levels },
+      deedLevels: { ...fresh.deedLevels, ...economy.deedLevels },
+      region: Object.hasOwn(REGIONS, economy.region ?? "") ? economy.region : fresh.region,
+      twist: Object.hasOwn(TWISTS, economy.twist ?? "") ? economy.twist : fresh.twist,
+    };
   }
 
   function save(session) {
@@ -122,6 +139,70 @@
     session.idle = 0;
   }
 
+  // Shows a screen of the shop's side of the game, but first, once per mine, that the
+  // mortgage is paid. Every way there goes through here, so closing the game right after
+  // the last bill does not skip it.
+  function showUnlessCleared(session, next) {
+    const { economy } = session;
+    if (!session.mine || !canSell(economy) || economy.clearedSeen) {
+      next();
+      return;
+    }
+    economy.clearedSeen = true;
+    save(session);
+    session.sounds.push("stamp");
+    show(session, "cleared");
+  }
+
+  const toShop = (session) => showUnlessCleared(session, () => show(session, "shop"));
+
+  // The offers depend on the mine being sold and not on the moment, see mineOffers.
+  function toAgent(session) {
+    if (!session.mine || !canSell(session.economy)) {
+      session.sounds.push("refuse");
+      return;
+    }
+    session.offers = mineOffers(session.economy, session.mine.seed);
+    session.chosenOffer = null;
+    show(session, "agent");
+  }
+
+  function chooseOffer(session, index) {
+    if (session.screen === "agent" && session.offers[index]) {
+      session.chosenOffer = index;
+      session.selected = null;
+    }
+  }
+
+  function takeBackOffer(session) {
+    session.selected = `offer:${session.chosenOffer}`; // back on the card he was looking at
+    session.chosenOffer = null;
+  }
+
+  // Sells the mine and moves into the new one. Does nothing unless an offer is on the
+  // table, and signDeal refuses a mine with a mortgage, so it cannot happen twice.
+  function sign(session) {
+    const offer = session.screen === "agent" ? session.offers[session.chosenOffer] : null;
+    const sale = offer ? signDeal(session.economy, offer) : null;
+    if (!sale) {
+      session.sounds.push("refuse");
+      return;
+    }
+    const { seed, region, twist, grade } = offer;
+    session.mine = new Mine({ seed, region, twist, grade, liftStop: session.economy.levels.lift });
+    Object.assign(session, { sale, offers: null, chosenOffer: null, shift: null, result: null });
+    save(session);
+    session.sounds.push("sold");
+    show(session, "deeds");
+  }
+
+  function toDeeds(session) {
+    if (session.economy.minesSold > 0) {
+      session.sale = null;
+      show(session, "deeds");
+    }
+  }
+
   // Starts the next shift in the same mine, or in a new mine in a new game.
   function startShift(session) {
     session.mine ??= new Mine({ seed: session.seed });
@@ -131,6 +212,7 @@
     }
     session.shift = createShift({ mine: session.mine, economy: session.economy, seed: session.seed + session.economy.shiftsWorked });
     session.result = null;
+    session.sale = null;
     show(session, "shift");
   }
 
@@ -143,6 +225,7 @@
     const sale = bankHaul(economy, shift.result.haul);
     economy.shiftsWorked += 1;
     economy.depthRecord = Math.max(depthBefore, shift.deepestRow);
+    economy.bestDepth = Math.max(economy.bestDepth, economy.depthRecord);
     session.result = { ...shift.result, ...sale, payment: settlePayment(economy), newDepth: economy.depthRecord > depthBefore ? economy.depthRecord : 0 };
     save(session);
     show(session, "result");
@@ -165,7 +248,7 @@
 
   // What each menu button does. The keys are the button ids in menus.js.
   const ACTIONS = {
-    play: startShift,
+    play: (session) => showUnlessCleared(session, () => startShift(session)),
     options: (session) => show(session, "options"),
     closeOptions: (session) => show(session, "title"),
     askNewGame: (session) => { session.confirmingNewGame = true; session.selected = null; },
@@ -184,7 +267,8 @@
       show(session, "shift");
     },
     toTitle: backToTitle, // the game was saved after the shift and after every purchase
-    toShop: (session) => show(session, "shop"),
+    toShop, toAgent, toDeeds, sign,
+    unsign: takeBackOffer,
     nextShift: startShift,
     payNext: (session) => pay(session, nextPayment(session.economy)),
     payAll: (session) => pay(session, session.economy.money),
@@ -194,13 +278,21 @@
   function pay(session, amount) {
     session.sounds.push(payMortgage(session.economy, amount) > 0 ? "pay" : "refuse");
     save(session);
+    if (canSell(session.economy)) {
+      toShop(session); // by way of "cleared"
+    }
   }
 
-  // Does what a button does. Besides ACTIONS there are "buy:<upgrade>" and
-  // "toggle:<setting>". Returns false only when a purchase was refused.
+  // Buying is the same for upgrades and deeds. These buttons repeat while held.
+  const PURCHASES = { "buy:": buyUpgrade, "deed:": buyDeed };
+  const purchasePrefix = (id) => Object.keys(PURCHASES).find((prefix) => id.startsWith(prefix));
+
+  // Does what a button does. Besides ACTIONS there are "buy:<upgrade>", "deed:<deed>",
+  // "offer:<index>" and "toggle:<setting>". Returns false only when a purchase was refused.
   function chooseInMenu(session, id) {
-    if (id.startsWith("buy:")) {
-      const bought = buyUpgrade(session.economy, id.slice(4));
+    const prefix = purchasePrefix(id);
+    if (prefix) {
+      const bought = PURCHASES[prefix](session.economy, id.slice(prefix.length));
       session.sounds.push(bought ? "buy" : "refuse");
       if (bought) {
         save(session);
@@ -211,6 +303,8 @@
       const setting = id.slice(7);
       session.settings[setting] = !session.settings[setting];
       saveSettings(session);
+    } else if (id.startsWith("offer:")) {
+      chooseOffer(session, Number(id.slice(6)));
     } else {
       ACTIONS[id]?.(session);
     }
@@ -245,7 +339,7 @@
     if (pressed && session.selected) {
       session.holding = { id: session.selected, wait: FIRST_REPEAT, every: FIRST_REPEAT, bought: 1 };
       chooseInMenu(session, session.selected);
-    } else if (held && session.holding?.id === session.selected && session.selected.startsWith("buy:")) {
+    } else if (held && session.holding?.id === session.selected && purchasePrefix(session.selected)) {
       keepBuying(session);
     } else if (!held) {
       session.holding = null;
@@ -269,7 +363,11 @@
   }
 
   // Where the back button leads, for screens that have a way back.
-  const BACK = { options: "closeOptions", pause: "resume" };
+  const BACK = {
+    options: () => "closeOptions", pause: () => "resume",
+    cleared: () => "toShop", deeds: () => "toShop",
+    agent: ({ chosenOffer }) => (chosenOffer === null ? "toShop" : "unsign"),
+  };
 
   // Moves the game on by one STEP. The input is what createInput().poll returns, with
   // the mouse already in picture pixels.
@@ -300,7 +398,7 @@
         break;
       default:
         if (BACK[session.screen] && (pause || menu.back)) {
-          chooseInMenu(session, BACK[session.screen]);
+          chooseInMenu(session, BACK[session.screen](session));
         } else {
           updateMenu(session, menu, mouse);
           waitForDemo(session, anyPressed || menu.x || menu.y || mouse?.moved);

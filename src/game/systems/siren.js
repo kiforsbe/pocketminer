@@ -9,7 +9,7 @@
   const COUNTDOWN_SECONDS = 5; // ticking
 
   // The Bailiff, in pixels, seconds and pixels per second. He starts slower than the
-  // miner walks and gets faster, so leaving in time works.
+  // miner walks and gets faster, so leaving in time works. A twist of the mine can hurry him.
   const BAILIFF_START_DISTANCE = 340;
   const BAILIFF_SPEED = 48;
   const BAILIFF_ACCELERATION = 3;
@@ -62,7 +62,7 @@
       if (bailiff.gloating > 0 || bailiff.waiting) {
         continue;
       }
-      const speed = BAILIFF_SPEED + bailiff.awake * BAILIFF_ACCELERATION;
+      const speed = (BAILIFF_SPEED + bailiff.awake * BAILIFF_ACCELERATION) * (shift.twist.bailiff ?? 1);
       position.x += (dx / distance) * speed * STEP;
       position.y += (dy / distance) * speed * STEP;
       if (!safe && distance < BAILIFF_REACH) {

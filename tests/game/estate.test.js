@@ -1,0 +1,316 @@
+// Selling a mine: the price, the offers, what is lost and kept, deeds and twists.
+// Playing it through the screens is tested in selling.test.js.
+
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { loadGame } from "../helpers/loadGame.js";
+
+const {
+  DEEDS, LAYERS, LIFT_STOPS, Mine, ORES, REGIONS, STARTING_MORTGAGE, TWISTS, UPGRADES, bankHaul, buyDeed, buyUpgrade, canSell, chargeLadder, createEconomy, deedEffect, deedPriceOf, deedsFor,
+  digPower, isDeedMaxed, mineOffers, nextPayment, oreValue, payMortgage, priceOf, salePrice, settlePayment, signDeal, upgradePrice,
+} = loadGame();
+
+// An economy that has paid for its mine and may sell it.
+function readyToSell({ earned = 40000, depth = 60 } = {}) {
+  const economy = createEconomy();
+  bankHaul(economy, { coal: earned });
+  economy.depthRecord = depth;
+  economy.bestDepth = depth;
+  payMortgage(economy, 1e9);
+  return economy;
+}
+
+const offerWith = (economy, changes) => ({ ...mineOffers(economy, 5)[0], ...changes });
+
+function untilBill(economy) {
+  let result;
+  do {
+    result = settlePayment(economy);
+  } while (!result.due);
+  return result;
+}
+
+test("a mine with a mortgage cannot be sold, and trying changes nothing", () => {
+  const economy = createEconomy();
+  bankHaul(economy, { coal: 5000 });
+  const before = structuredClone(economy);
+  assert.equal(canSell(economy), false);
+  assert.equal(signDeal(economy, mineOffers(economy, 5)[0]), null);
+  assert.deepEqual(economy, before);
+});
+
+test("selling takes the money and the levels, and keeps deeds, records and what was earned", () => {
+  const economy = readyToSell();
+  Object.assign(economy.levels, { power: 12, gloves: 1, lift: 3 });
+  economy.repossessed = ["lamp"];
+  Object.assign(economy, { paymentsAsked: 4, paidAhead: 7, arrears: 3, shiftsWorked: 20, forgiven: true, clearedSeen: true });
+  const price = salePrice(economy);
+  const offer = offerWith(economy, { region: "desert", twist: "solid" });
+  assert.deepEqual(signDeal(economy, offer), { price, deeds: deedsFor(price) });
+
+  assert.equal(economy.money, 0);
+  assert.ok(Object.values(economy.levels).every((level) => level === 0));
+  assert.deepEqual([economy.earnedHere, economy.depthRecord, economy.arrears, economy.paidAhead, economy.paymentsAsked], [0, 0, 0, 0, 0]);
+  assert.deepEqual([economy.repossessed, economy.forgiven, economy.clearedSeen], [[], false, false]);
+  assert.deepEqual([economy.grade, economy.minesSold, economy.region, economy.twist], [1, 1, "desert", "solid"]);
+  assert.equal(economy.mortgage, offer.mortgage);
+  assert.equal(economy.loan, offer.mortgage);
+
+  assert.equal(economy.deeds, deedsFor(price));
+  assert.equal(economy.totalEarned, 40000);
+  assert.equal(economy.bestDepth, 60);
+  assert.equal(economy.shiftsWorked, 20);
+});
+
+test("nothing can be sold twice", () => {
+  const economy = readyToSell();
+  const offers = mineOffers(economy, 5);
+  assert.ok(signDeal(economy, offers[0]));
+  const { deeds } = economy;
+  assert.equal(signDeal(economy, offers[1]), null);
+  assert.equal(economy.deeds, deeds);
+});
+
+test("earning more and digging deeper raise the price, and deeds follow its square root", () => {
+  assert.ok(salePrice(readyToSell({ earned: 80000 })) > salePrice(readyToSell()));
+  assert.ok(salePrice(readyToSell({ depth: 120 })) > salePrice(readyToSell()));
+  assert.equal(deedsFor(0), 1);
+  for (const price of [1e6, 3e9]) {
+    assert.ok(Number.isInteger(deedsFor(price)));
+    assert.ok(Math.abs(deedsFor(price * 4) - deedsFor(price) * 2) <= 1);
+  }
+});
+
+test("only what was earned in this mine counts for its price", () => {
+  const economy = readyToSell();
+  signDeal(economy, mineOffers(economy, 5)[0]);
+  assert.equal(salePrice(economy), 0);
+  bankHaul(economy, { coal: 10 });
+  assert.equal(economy.earnedHere, 10 * oreValue(economy, "coal"));
+});
+
+test("three offers: varied, richer, and the same every time you ask", () => {
+  for (let seed = 1; seed <= 300; seed += 1) {
+    const economy = createEconomy();
+    economy.region = Object.keys(REGIONS)[seed % 4];
+    economy.regionsOwned = [economy.region];
+    const offers = mineOffers(economy, seed);
+    assert.deepEqual(mineOffers(structuredClone(economy), seed), offers);
+    assert.equal(offers.length, 3);
+    assert.ok(new Set(offers.map((offer) => offer.region)).size >= 2);
+    assert.equal(new Set(offers.map((offer) => offer.twist)).size, 3);
+    assert.equal(new Set(offers.map((offer) => offer.name)).size, 3);
+    assert.ok(offers.some((offer) => offer.region !== economy.region));
+    for (const { region, twist, seed: mineSeed, grade, mortgage } of offers) {
+      assert.ok(REGIONS[region] && TWISTS[twist] && Number.isInteger(mineSeed) && Number.isInteger(mortgage));
+      assert.equal(grade, 1);
+      assert.ok(mortgage > STARTING_MORTGAGE * 10);
+    }
+  }
+});
+
+test("a region he has never owned is on offer as long as there is one", () => {
+  for (let seed = 1; seed <= 200; seed += 1) {
+    const economy = createEconomy();
+    economy.regionsOwned = ["grassland", "desert", "jungle"];
+    economy.region = "jungle";
+    assert.ok(mineOffers(economy, seed).some((offer) => offer.region === "frozen"));
+  }
+});
+
+test("the offers change after a sale, even with the same seed", () => {
+  const economy = readyToSell();
+  const before = mineOffers(economy, 5);
+  signDeal(economy, before[0]);
+  assert.notDeepEqual(mineOffers(economy, 5).map((offer) => offer.seed), before.map((offer) => offer.seed));
+});
+
+test("grade, twist, haggling and charm all raise the value of ore", () => {
+  const economy = createEconomy();
+  assert.equal(oreValue(economy, "gold"), ORES.gold.value);
+  economy.levels.value = 10;
+  assert.equal(oreValue(economy, "gold"), ORES.gold.value * UPGRADES.value.effect(10));
+  economy.levels.value = 0;
+  economy.grade = 1;
+  assert.equal(oreValue(economy, "gold"), ORES.gold.value * 50);
+  economy.grade = 0;
+  economy.deedLevels.charm = 3;
+  assert.equal(oreValue(economy, "gold"), ORES.gold.value * DEEDS.charm.effect(3));
+  economy.deedLevels.charm = 0;
+  economy.twist = "solid";
+  assert.equal(oreValue(economy, "gold"), ORES.gold.value * TWISTS.solid.value);
+});
+
+test("bills, ladders on credit and upgrades cost more in a better mine", () => {
+  const first = createEconomy();
+  const second = readyToSell();
+  signDeal(second, offerWith(second, { twist: "ordinary", mortgage: STARTING_MORTGAGE * 50 }));
+  assert.equal(nextPayment(first), 40);
+  assert.equal(nextPayment(second), 40 * 50);
+  assert.equal(chargeLadder(first), 2);
+  assert.equal(chargeLadder(second), 2 * 50);
+  assert.equal(upgradePrice(first, "power"), priceOf("power", 0));
+  assert.ok(upgradePrice(second, "power") > priceOf("power", 0) * 5);
+  second.money = upgradePrice(second, "power");
+  assert.equal(buyUpgrade(second, "power"), true);
+  assert.equal(second.money, 0);
+});
+
+test("deeds buy levels for deeds only, up to the last one", () => {
+  const economy = createEconomy();
+  economy.money = 1e9;
+  assert.equal(buyDeed(economy, "biceps"), false);
+  assert.equal(economy.deedLevels.biceps, 0);
+  economy.deeds = deedPriceOf("biceps", 0);
+  assert.equal(buyDeed(economy, "biceps"), true);
+  assert.equal(economy.deeds, 0);
+  assert.equal(economy.money, 1e9);
+  assert.ok(digPower(economy) > digPower(createEconomy()));
+  economy.deeds = 1e9;
+  for (let time = 0; time < 9; time += 1) {
+    buyDeed(economy, "lift");
+    buyDeed(economy, "lawyer");
+  }
+  assert.equal(economy.deedLevels.lift, 3);
+  assert.equal(economy.deedLevels.lawyer, 1);
+  assert.equal(isDeedMaxed(economy, "lawyer"), true);
+  assert.equal(buyDeed(economy, "nonsense"), false);
+});
+
+test("a level 0 deed does nothing, and every level does more and costs more", () => {
+  const economy = createEconomy();
+  assert.deepEqual(Object.keys(DEEDS), ["biceps", "charm", "luggage", "lift", "tube", "lawyer"]);
+  assert.deepEqual(Object.keys(DEEDS).map((id) => deedEffect(economy, id)), [1, 1, 0, 0, 0, 0]);
+  for (const [id, deed] of Object.entries(DEEDS)) {
+    assert.ok(deed.label && deed.joke && deed.show(deed.effect(1)), id);
+    for (let level = 1; level < Math.min(8, deed.maxLevel ?? 8); level += 1) {
+      assert.ok(deed.effect(level + 1) > deed.effect(level), id);
+      assert.ok(deedPriceOf(id, level) > deedPriceOf(id, level - 1), id);
+    }
+  }
+});
+
+test("luggage and lift give every new mine a head start, within the last levels", () => {
+  const economy = readyToSell();
+  Object.assign(economy.deedLevels, { luggage: 1, lift: 2 });
+  signDeal(economy, mineOffers(economy, 5)[0]);
+  const levels = DEEDS.luggage.effect(1);
+  assert.ok(levels > 0);
+  assert.deepEqual([economy.levels.power, economy.levels.speed, economy.levels.bag, economy.levels.lift, economy.levels.value], [levels, levels, levels, 2, 0]);
+  payMortgage(Object.assign(economy, { money: 1e12 }), 1e12);
+  economy.deedLevels.luggage = 1000;
+  signDeal(economy, mineOffers(economy, 5)[0]);
+  assert.equal(economy.levels.speed, UPGRADES.speed.maxLevel);
+});
+
+test("the lawyer makes the first missed bill free, once in every mine", () => {
+  const economy = readyToSell();
+  economy.deedLevels.lawyer = 1;
+  signDeal(economy, mineOffers(economy, 5)[0]);
+  const bill = nextPayment(economy);
+  const first = untilBill(economy);
+  assert.deepEqual([first.missed, first.forgiven, first.taken, economy.arrears], [true, true, null, bill]);
+  assert.deepEqual(economy.repossessed, []);
+  const second = untilBill(economy);
+  assert.equal(second.taken, "lamp");
+  assert.ok(!second.forgiven);
+  payMortgage(Object.assign(economy, { money: 1e12 }), 1e12);
+  signDeal(economy, mineOffers(economy, 5)[0]);
+  assert.equal(untilBill(economy).forgiven, true);
+});
+
+test("without a lawyer nobody is forgiven", () => {
+  const missed = untilBill(createEconomy());
+  assert.equal(missed.taken, "lamp");
+  assert.ok(!missed.forgiven);
+});
+
+// Empty quarters and ore blocks of a mine.
+function contents(mine) {
+  const ores = Object.fromEntries(Object.keys(ORES).map((ore) => [ore, 0]));
+  let open = 0;
+  mine.quarters.forEach((quarters, index) => {
+    open += quarters ? 0 : 1;
+    if (quarters && mine.ores[index]) {
+      ores[mine.ores[index]] += 1;
+    }
+  });
+  return { open, ores };
+}
+
+test("the ground follows the twist and the grade: caves, ore and toughness", () => {
+  const plain = new Mine({ seed: 5 });
+  for (const [twist, { caves = 1, ores = {}, toughness = 1 }] of Object.entries(TWISTS)) {
+    const mine = new Mine({ seed: 5, twist });
+    assert.ok(Math.abs(mine.toughnessAt(0, 300) / plain.toughnessAt(0, 300) - toughness) < 1e-9 || mine.ores[mine.indexOf(0, 150)] !== plain.ores[mine.indexOf(0, 150)], twist);
+    if (caves !== 1) {
+      assert.equal(Math.sign(contents(mine).open - contents(plain).open), Math.sign(caves - 1), twist);
+    }
+    for (const [ore, factor] of Object.entries(ores)) {
+      assert.equal(Math.sign(contents(mine).ores[ore] - contents(plain).ores[ore]), Math.sign(factor - 1), `${twist} ${ore}`);
+    }
+  }
+  assert.ok(new Mine({ seed: 5, grade: 1 }).toughnessAt(0, 0) > LAYERS[0].toughness);
+});
+
+test("regions change no rock, and all have four layers with names", () => {
+  assert.deepEqual(Object.keys(REGIONS), ["grassland", "desert", "frozen", "jungle"]);
+  const plain = new Mine({ seed: 5 });
+  for (const [region, { label, layers }] of Object.entries(REGIONS)) {
+    assert.ok(label);
+    assert.equal(new Set(layers).size, LAYERS.length);
+    const mine = new Mine({ seed: 5, region });
+    assert.equal(mine.region, region);
+    assert.deepEqual(mine.quarters, plain.quarters);
+    assert.deepEqual(mine.ores, plain.ores);
+  }
+  assert.deepEqual(REGIONS.grassland.layers, LAYERS.map((layer) => layer.name));
+});
+
+test("every twist is described, and only with fields the rules know", () => {
+  const known = ["label", "pitch", "truth", "value", "toughness", "grubs", "seconds", "bailiff", "mortgage", "caves", "ores"];
+  for (const twist of ["ordinary", "grubs", "solid", "airy", "hurried", "bank", "fixer"]) {
+    assert.ok(TWISTS[twist], twist);
+  }
+  for (const [id, twist] of Object.entries(TWISTS)) {
+    assert.ok(twist.label && twist.pitch && twist.truth, id);
+    assert.deepEqual(Object.keys(twist).filter((field) => !known.includes(field)), [], id);
+  }
+});
+
+test("a mine remembers where it is, what is odd about it and how good it is", () => {
+  const mine = new Mine({ seed: 9, region: "frozen", twist: "airy", grade: 2, liftStop: 1 });
+  mine.hit(20, 9, Infinity);
+  const again = Mine.fromSave(JSON.parse(JSON.stringify(mine.toSave())));
+  assert.deepEqual([again.region, again.twist, again.grade], ["frozen", "airy", 2]);
+  assert.deepEqual(again.quarters, mine.quarters);
+  assert.deepEqual(again.ores, mine.ores);
+});
+
+// Taken from the code as it was before mines could be sold. If this fails, the ore in
+// everybody's saved first mine has moved.
+test("today's mines stay exactly as they were", () => {
+  const before = { 1: "2198b78ff09d88f8", 5: "9c58d5ddb4991f15", 42: "e62619fc5a084753", 123456: "1773304b10094fdb" };
+  for (const [seed, print] of Object.entries(before)) {
+    const mine = new Mine({ seed: Number(seed), liftStop: seed % 4 });
+    assert.equal(createHash("sha256").update(mine.rocks).update(mine.quarters).update(mine.ores.join()).digest("hex").slice(0, 16), print);
+  }
+});
+
+test("money stays a number you can count with in the eighth mine and beyond", () => {
+  const economy = createEconomy();
+  for (let sale = 0; sale < 12; sale += 1) {
+    bankHaul(economy, { sapphire: 5000 });
+    payMortgage(economy, Infinity);
+    assert.equal(canSell(economy), true, `mine ${sale + 1}`);
+    assert.ok(signDeal(economy, mineOffers(economy, sale)[0]).deeds >= 1);
+    for (const id of Object.keys(DEEDS)) {
+      while (buyDeed(economy, id)) { /* spend it all */ }
+    }
+    for (const number of [economy.mortgage, economy.deeds, oreValue(economy, "sapphire"), upgradePrice(economy, "lift"), digPower(economy)]) {
+      assert.ok(Number.isFinite(number) && number >= 0);
+    }
+    assert.ok(LIFT_STOPS[economy.levels.lift]);
+  }
+});

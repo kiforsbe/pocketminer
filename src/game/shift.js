@@ -11,6 +11,7 @@
 //                 counts the quarters of one swing from 0
 //   collect       { ore, x, y, full }   a nugget went into the bag
 //   deliver       { ore, left }         one nugget unloaded in the lift, left in bag
+//   tube          { ore, left }         one nugget sent to the lift by the pneumatic tube
 //   ladder        { x, y }              own ladder piece placed
 //   creditLadder  { x, y, price }       ladder piece put on the mortgage
 //   jump, step    {}                    step: one footstep of walking
@@ -23,7 +24,7 @@
 //   rockfall      { x, y, hurts }       a rock landed, hurts if on the miner
 //   over          { reason }            "home" or "missed"
 (() => {
-  const { BLOCK, bailiffSystem, clockSystem, createEntities, createRandom, diggingSystem, effectOf, grubSystem, inLift, ladderSystem, loseHalfTheBag, looseRockSystem, movementSystem, nuggetSystem, sightSystem, spawnGrubs, unloadSystem } = PocketMiner;
+  const { BLOCK, bailiffSystem, clockSystem, createEntities, createRandom, diggingSystem, effectOf, grubSystem, inLift, ladderSystem, loseHalfTheBag, looseRockSystem, movementSystem, nuggetSystem, sightSystem, spawnGrubs, tubeSystem, twistOf, unloadSystem } = PocketMiner;
 
   // What bumps into rock: his body only. The picture is 31 pixels tall and about 20
   // wide; the top of the helmet, its brim, the arms and the pick stick out, so they
@@ -37,7 +38,7 @@
   // The order matters: the clock may wake the Bailiff, then everything moves,
   // and only then is ore handed over.
   // Ladders come before movement, so a new piece can be climbed in the same step.
-  const SYSTEMS = [clockSystem, ladderSystem, movementSystem, diggingSystem, grubSystem, nuggetSystem, unloadSystem, bailiffSystem, looseRockSystem, sightSystem];
+  const SYSTEMS = [clockSystem, ladderSystem, movementSystem, diggingSystem, grubSystem, nuggetSystem, unloadSystem, tubeSystem, bailiffSystem, looseRockSystem, sightSystem];
 
   // The miner's components. Any entity with `controls`, `walker`, `contact`,
   // `velocity` and a body can walk; add `digger` to dig and `bag` to carry.
@@ -69,7 +70,8 @@
   //   mine, economy        shared with the session and changed in place
   //   entities, miner      everything that moves; miner is one of the entities
   //   random               for this shift only, so a seed repeats it exactly
-  //   lift                 { floor (pixels), unloading (part of a nugget) }
+  //   twist                what is odd about this mine, an entry of TWISTS
+  //   lift                 { floor (pixels), unloading and tubing (part of a nugget) }
   //   duration, timeLeft   seconds
   //   untilRock, untilLadder   seconds until the next one may come
   //   ladders              own pieces left
@@ -79,20 +81,21 @@
   //   emit(type, details)  adds an event
   function createShift({ mine, economy, seed = Date.now() }) {
     const floor = mine.shaftBottomRow() * BLOCK;
-    const duration = effectOf("time", economy.levels.time);
+    const twist = twistOf(economy);
+    const duration = effectOf("time", economy.levels.time) + (twist.seconds ?? 0);
     const events = [];
     const entities = createEntities();
     const shift = {
-      mine, economy, entities, events,
+      mine, economy, twist, entities, events,
       random: createRandom(seed),
       miner: entities.add(createMiner((mine.shaft.left + 1) * BLOCK, floor)),
-      lift: { floor, unloading: 0 },
+      lift: { floor, unloading: 0, tubing: 0 },
       duration, timeLeft: duration, untilRock: 1, untilLadder: 0,
       ladders: effectOf("ladders", economy.levels.ladders),
       delivered: {}, deepestRow: 0, over: false, result: null,
       emit: (type, details = {}) => events.push({ type, ...details }),
     };
-    spawnGrubs(shift, GRUBS_PER_SHIFT);
+    spawnGrubs(shift, Math.round(GRUBS_PER_SHIFT * (twist.grubs ?? 1)));
     return shift;
   }
 

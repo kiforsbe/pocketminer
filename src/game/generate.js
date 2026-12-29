@@ -4,7 +4,9 @@
 //
 // The same seed must always give the same mine, because saves store only the
 // seed and what was dug. Any change here (or to the order of random calls) moves
-// the ore in existing saves, so raise SAVE_VERSION in session.js with it.
+// the ore in existing saves, so raise SAVE_VERSION in session.js with it. The twist of a
+// mine may change the number of caves and veins; without one, nothing here may differ
+// from the first version of the game. A test compares checksums.
 (() => {
   const { LAYERS, createRandom, layerIndexAtRow } = PocketMiner;
 
@@ -14,9 +16,10 @@
   // placed in blocks that are still solid.
   function generateMine(mine) {
     const random = createRandom(mine.seed);
+    const { caves = 1, ores = {} } = PocketMiner.twistOf(mine); // read late: estate.js is loaded after this file
     layRock(mine, random);
-    carveCaves(mine, random);
-    growVeins(mine, random);
+    carveCaves(mine, random, caves);
+    growVeins(mine, random, ores);
   }
 
   // Two waves of different length bend the layer borders by about three blocks. The
@@ -56,15 +59,15 @@
   }
 
   // About one cave per 1000 blocks in each layer, each made of two overlapping
-  // blobs. Tunnels join some of the caves that lie on the same side of the shaft.
-  function carveCaves(mine, random) {
+  // blobs, times `factor`. Tunnels join some of the caves that lie on the same side of the shaft.
+  function carveCaves(mine, random, factor) {
     let top = 7; // the first cave starts below the first few rows
     for (const layer of LAYERS) {
       const bottom = Math.min(layer.toRow, mine.rows) - 4;
       if (bottom <= top) {
         break;
       }
-      const count = Math.max(1, Math.round(((bottom - top) * mine.columns) / 1000));
+      const count = Math.max(1, Math.round(((bottom - top) * mine.columns * factor) / 1000));
       let previous = null;
       for (let index = 0; index < count; index += 1) {
         // Alternate sides of the shaft so both directions are worth exploring.
@@ -115,13 +118,14 @@
     { ore: "sapphire", from: 150, to: 180, per1000: 1.7, length: [4, 9] },
   ];
 
-  function growVeins(mine, random) {
+  // `factors` may hold { ore: factor on the number of its veins }.
+  function growVeins(mine, random, factors) {
     for (const vein of VEINS) {
       const bottom = Math.min(vein.to, mine.rows - 1);
       if (bottom <= vein.from) {
         continue;
       }
-      const count = Math.round(((bottom - vein.from) * mine.columns * vein.per1000) / 1000);
+      const count = Math.round(((bottom - vein.from) * mine.columns * vein.per1000 * (factors[vein.ore] ?? 1)) / 1000);
       for (let index = 0; index < count; index += 1) {
         growVein(mine, random, vein, random.whole(2, mine.columns - 3), random.whole(vein.from, bottom));
       }

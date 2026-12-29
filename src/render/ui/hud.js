@@ -6,7 +6,7 @@
 (() => {
   const {
     BLOCK, COLOURS, LAYERS, ORES, TITLE_STYLE, bagCount, bagSize, drawArrow, drawBar, drawHints, drawIcon, drawPlate, drawText,
-    effectOf, formatMoney, hintLines, inLift, inShaft, layerIndexAtRow, nextPayment, sirenOn, textWidth,
+    effectOf, formatMoney, hintLines, inLift, inShaft, layerIndexAtRow, nextPayment, oreValue, sirenOn, textWidth,
   } = PocketMiner;
 
   const EDGE = 6; // space between the display and the edge of the picture
@@ -22,10 +22,9 @@
 
   // What this shift would pay if the lift came up now.
   function haulValue(shift) {
-    const haggling = effectOf("value", shift.economy.levels.value);
     let value = 0;
     for (const ore of Object.keys(ORES)) {
-      value += Math.round(((shift.delivered[ore] ?? 0) + (shift.miner.bag[ore] ?? 0)) * ORES[ore].value * haggling);
+      value += Math.round(((shift.delivered[ore] ?? 0) + (shift.miner.bag[ore] ?? 0)) * oreValue(shift.economy, ore));
     }
     return value;
   }

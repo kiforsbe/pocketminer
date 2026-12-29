@@ -1,19 +1,18 @@
 """Draws the mine: rock, wall, ore, nuggets, cracks, ladder, shaft, lift, grass.
 
+Rock, wall and grass exist once per region. The stones come from stones.py; the
+colours and the character of each layer are listed here.
+
 Run: python tools/art/make-tiles.py
 The result is always the same, because every random choice has a fixed seed.
 """
-import heapq
-
 import numpy as np
 from PIL import Image
 
 from pixels import (DARK_WOOD, IRON, WOOD, ascii_art, beam, blank, bolt, dot, rect, rgba, save)
+from stones import beds, caps, glints, lichen, pits, polish, rock, roots, sand, spores, stack, wall_layer
 
-SIZE = 128  # one rock texture; it repeats in both directions
-
-# Each layer: mortar, then stone colours from dark to light, how much wider than
-# tall the stones are, how many there are, and how rounded (2 = round, 5 = square).
+# The four layers of the grasslands, from the top down. stones.py explains the fields.
 LAYERS = [
     {"mortar": ["26120f", "3a1e16"], "stone": ["56301f", "6f4027", "87512f", "a0673b", "bb834e"], "wide": 1.15, "count": 88, "round": 3.0, "seed": 11},
     {"mortar": ["10162a", "1b2340"], "stone": ["2c3858", "3b4a6e", "4c5d84", "61739a", "8092b6"], "wide": 1.9, "count": 92, "round": 4.0, "seed": 22},
@@ -21,131 +20,51 @@ LAYERS = [
     {"mortar": ["050309", "0d0713"], "stone": ["140d1e", "1d132b", "281a39", "35234a", "493062"], "wide": 1.1, "count": 60, "round": 2.4, "seed": 44, "magma": ["2c0b16", "4c121e", "7a261c"]},
 ]
 
-
-def wrapped(delta):
-    """Distance on a surface whose edges are joined, which is what hides the seam."""
-    return (delta + SIZE / 2) % SIZE - SIZE / 2
-
-
-def cobbles(layer):
-    """Returns the stone number of every pixel (-1 = mortar) and the stone centres."""
-    random = np.random.default_rng(layer["seed"])
-    count, wide, power = layer["count"], layer["wide"], layer["round"]
-    ys, xs = np.mgrid[0:SIZE, 0:SIZE] + 0.5
-    points = random.random((count, 2)) * SIZE
-    weight = random.choice([0.72, 0.9, 1.0, 1.15, 1.3], count)
-    for step in range(7):
-        dx = np.abs(wrapped(xs[..., None] - points[:, 0])) / wide ** 0.5
-        dy = np.abs(wrapped(ys[..., None] - points[:, 1])) * wide ** 0.5
-        distance = (dx ** power + dy ** power) ** (1 / power) / weight
-        order = np.argsort(distance, axis=-1)
-        nearest = order[..., 0]
-        if step == 6:
-            break
-        # Move every stone to the middle of its area, so sizes even out.
-        for i in range(count):
-            mine = nearest == i
-            if mine.any():
-                points[i, 0] = (points[i, 0] + wrapped(xs[mine] - points[i, 0]).mean()) % SIZE
-                points[i, 1] = (points[i, 1] + wrapped(ys[mine] - points[i, 1]).mean()) % SIZE
-    first = np.take_along_axis(distance, order[..., :1], -1)[..., 0]
-    second = np.take_along_axis(distance, order[..., 1:2], -1)[..., 0]
-    third = np.take_along_axis(distance, order[..., 2:3], -1)[..., 0]
-    # Mortar is where two stones are equally near, and wider where three meet.
-    gap = second - first
-    mortar = (gap < 1.15) | ((third - first) < (1.7 if "magma" in layer else 2.6))
-    return np.where(mortar, -1, nearest), points
-
-
-def joint_route(joints, start, end, random):
-    """The easiest way along the joints from one point to another, as (x, y) pixels."""
-    spots = [(int(x), int(y)) for y, x in np.argwhere(joints)]
-    nearest = lambda goal: min(spots, key=lambda p: wrapped(p[0] - goal[0]) ** 2 + wrapped(p[1] - goal[1]) ** 2)
-    first, last = nearest(start), nearest(end)
-    effort = random.uniform(1, 4, joints.shape)
-    best, came_from, queue = {first: 0}, {}, [(0, first)]
-    while queue:
-        cost, (x, y) = heapq.heappop(queue)
-        if (x, y) == last:
-            break
-        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            following = ((x + dx) % SIZE, (y + dy) % SIZE)
-            total = cost + effort[following[1], following[0]]
-            if joints[following[1], following[0]] and total < best.get(following, np.inf):
-                best[following], came_from[following] = total, (x, y)
-                heapq.heappush(queue, (total, following))
-    route = [last]
-    while route[-1] in came_from:
-        route.append(came_from[route[-1]])
-    return route[::-1]
-
-
-def rock(layer):
-    stones, points = cobbles(layer)
-    random = np.random.default_rng(layer["seed"] + 1)
-    count = len(points)
-    tone = random.choice([1, 1, 2, 2, 2, 2, 3], count)  # most stones share the middle tone
-    pixels = np.zeros((SIZE, SIZE, 4), np.uint8)
-    solid = stones >= 0
-    near = lambda dx, dy: np.roll(stones, (-dy, -dx), (0, 1))  # the pixel at an offset, wrapping round
-    ys, xs = np.mgrid[0:SIZE, 0:SIZE] + 0.5
-    shade = tone[stones].astype(int)
-    # A slow slope across each stone makes it bulge: lighter top left, darker bottom right.
-    across = wrapped(xs - points[stones, 0]) + 1.3 * wrapped(ys - points[stones, 1])
-    shade += (across < -5.5).astype(int) - (across > 6.0).astype(int)
-    above, left = near(0, -1) != stones, near(-1, 0) != stones
-    below, right = near(0, 1) != stones, near(1, 0) != stones
-    lit = above | (left & (across < 0))
-    shade[lit & ~below & ~right] += 1
-    shade[below | (right & ~above)] -= 1
-    # A few short chips keep big stones from looking like plastic.
-    for _ in range(count):
-        x, y = random.integers(0, SIZE, 2)
-        for i in range(int(random.integers(2, 4))):
-            shade[(y + (i == 2)) % SIZE, (x + i) % SIZE] -= 1
-    shade = np.clip(shade, 0, 4)
-    for level, colour in enumerate(layer["stone"]):
-        pixels[solid & (shade == level)] = rgba(colour)
-    # Mortar right below a stone lies in its shadow.
-    shadow = near(0, -1) >= 0
-    pixels[~solid] = rgba(layer["mortar"][1])
-    pixels[~solid & shadow] = rgba(layer["mortar"][0])
-    if "magma" in layer:
-        # Faint seams that follow the joints on long, bending routes. Few and
-        # uneven, because anything striking shows up as a grid every 128 pixels.
-        faint, warm, bright = layer["magma"]
-        for start, end in (((14, 22), (70, 58)), ((104, 74), (88, 122)), ((38, 98), (52, 112))):
-            route = joint_route(~solid, start, end, random)
-            for step, (x, y) in enumerate(route):
-                fade = min(step, len(route) - 1 - step)  # cold at both ends
-                hot = fade > 8 and (step // 6) % 4 == 1
-                pixels[y, x] = rgba(bright if hot else warm if fade > 3 else faint)
-    return Image.fromarray(pixels)
-
-
-def mix(colour, other, amount):
-    a, b = rgba(colour), rgba(other)
-    return "".join(f"{round(p + (q - p) * amount):02x}" for p, q in zip(a[:3], b[:3]))
-
-
-def wall_layer(layer):
-    """The same kind of rock for the back of a cave: darker, cooler and flatter."""
-    tint = "0b0b1c"
-    stone = [mix(c, layer["stone"][1], 0.55) for c in layer["stone"]]
-    return {
-        **{k: v for k, v in layer.items() if k != "magma"},
-        "stone": [mix(c, tint, 0.66) for c in stone],
-        "mortar": [mix(c, tint, 0.72) for c in layer["mortar"]],
-        "seed": layer["seed"] + 500,
-    }
-
-
-def stack(pictures):
-    sheet = blank(SIZE, SIZE * len(pictures))
-    for i, picture in enumerate(pictures):
-        sheet.paste(picture, (0, i * SIZE))
-    return sheet
-
+# The other regions. Three things decide the colours: neighbouring layers differ in
+# hue and brightness; no layer has the middle tone of an ore (so the red rock is
+# darker than iron, the sand duller than gold, the snow stones darker than silver);
+# and deeper is darker, as in the grasslands.
+REGIONS = {
+    "desert": [
+        # Flat sandstone slabs with beds of loose sand running between them.
+        {"mortar": ["5a3a24", "74502f"], "stone": ["94693f", "aa7f4e", "bd9460", "cfa974", "e0c08c"], "wide": 2.3, "count": 62, "round": 7.0, "seed": 111, "wallDark": 0.74,
+         "detail": [(beds, {"lines": 12}), (sand, {"colours": ["f0d69c", "d8b278", "bf955c", "8a6039"], "ribbons": [(18, 11), (78, 15)]})]},
+        # Ochre blocks full of holes from the wind.
+        {"mortar": ["2c1f0c", "3e2d12"], "stone": ["5c4417", "745720", "8c6b2b", "a58239", "be9c50"], "wide": 1.25, "count": 50, "round": 7.0, "seed": 122,
+         "detail": [(pits, {"amount": 170})]},
+        # Red canyon rock: tall boulders with stripes that run on from one to the next.
+        {"mortar": ["17060d", "240a13"], "stone": ["36111b", "471824", "5a212b", "6f2d33", "874140"], "wide": 0.8, "count": 46, "round": 3.2, "seed": 133,
+         "detail": [(beds, {"lines": 20, "broken": 0.2})]},
+        {"mortar": ["0a0305", "140608"], "stone": ["1c090d", "290e13", "38141a", "4a1c20", "612a2a"], "wide": 1.1, "count": 74, "round": 2.2, "seed": 144, "calm": True, "gap": 1.4,
+         "magma": ["4a120a", "80280e", "cc5f1a"], "glow": 4, "routes": (((12, 20), (66, 44)), ((108, 60), (90, 112)), ((20, 84), (58, 106)))},
+    ],
+    "frozen": [
+        # Round field stones with snow lying on them.
+        {"mortar": ["17223d", "223050"], "stone": ["37486c", "465980", "566b93", "687ea6", "8197bc"], "wide": 1.25, "count": 72, "round": 2.8, "seed": 211, "wallDark": 0.72,
+         "detail": [(caps, {"colours": ["e9f3fc", "c3d7ec", "93aed0"], "share": 0.7, "deep": 3})]},
+        # Clear ice: big splinters, thin joints, slanted light.
+        {"mortar": ["123f58", "1c5470"], "stone": ["1f617f", "2b7694", "3a8ca8", "56a7bf", "a6e0ea"], "wide": 1.0, "count": 38, "round": 1.5, "seed": 222, "calm": True, "gap": 0.8,
+         "detail": [(polish, {"share": 0.75})]},
+        # Thin slate that bends.
+        {"mortar": ["0c1024", "141a33"], "stone": ["1d2745", "273356", "334168", "42527c", "586a96"], "wide": 3.6, "count": 96, "round": 5.0, "seed": 233, "wave": 5,
+         "detail": [(beds, {"lines": 8})]},
+        {"mortar": ["020408", "05090f"], "stone": ["070c12", "0b131b", "101c26", "182833", "253b47"], "wide": 0.8, "count": 44, "round": 1.6, "seed": 244, "calm": True,
+         "detail": [(glints, {"colours": ["1f6f86", "7fe9f5"], "amount": 26, "stars": 4})]},
+    ],
+    "jungle": [
+        # Small clods of earth under moss, with roots between them.
+        {"mortar": ["20140c", "2e1e12"], "stone": ["412c1a", "543a22", "684a2c", "7e5e3a", "98764c"], "wide": 1.1, "count": 120, "round": 2.3, "seed": 311,
+         "detail": [(caps, {"colours": ["8fb83a", "5f8f2a", "3c6420"], "share": 0.4, "deep": 2}),
+                    (roots, {"colours": ["b98a58", "8f6238", "20120a"], "strands": ((22, 6, 78, 3, 0.15), (30, 48, 52, 2, 0.6), (92, 30, 86, 3, -0.12), (86, 78, 44, 2, -0.5), (60, 110, 40, 2, 0.1))})]},
+        # Old square blocks, as if a temple once stood here.
+        {"mortar": ["151c18", "202a23"], "stone": ["3a463c", "4a584b", "5c6b5b", "71806d", "8b9984"], "wide": 1.6, "count": 40, "round": 9.0, "seed": 322,
+         "detail": [(lichen, {"colours": ["6a8f3a", "4c7030"], "amount": 34})]},
+        # Upright pillars of teal stone.
+        {"mortar": ["051418", "0a2025"], "stone": ["0f3338", "164349", "20555a", "2f6b6e", "4a8a88"], "wide": 0.32, "count": 74, "round": 5.0, "seed": 333},
+        {"mortar": ["07030f", "0e0719"], "stone": ["180b2b", "22113c", "2f1a50", "402668", "5a3a88"], "wide": 1.1, "count": 50, "round": 2.0, "seed": 344, "calm": True, "gap": 1.5,
+         "detail": [(spores, {"colours": ["3f7f7a", "9df0c0"], "groups": 9})]},
+    ],
+}
 
 # Ore colours: outline, dark, middle, light, highlight.
 ORES = [
@@ -428,6 +347,85 @@ def grass():
     return image
 
 
+def ground_cover(colours, lobes, edge_soft=True):
+    """The hanging part of sand, snow or leaves. Colours: outline, dark, middle, light, shine.
+
+    `lobes` are (width, depth) from left to right; the widths add up to 64.
+    """
+    outline_colour, dark, middle, light, shine = colours
+    if sum(width for width, _ in lobes) != 64:
+        raise ValueError("the lobes must fill 64 pixels")
+    image, x = blank(64, 16), 0
+    for width, depth in lobes:
+        for i in range(width):
+            corner = min(i, width - 1 - i)
+            drop = depth - ((2 if corner == 0 else 1 if corner == 1 and width > 5 else 0) if edge_soft else 0)
+            for y in range(3, drop + 1):
+                dot(image, x + i, y, shine if y == 3 else light if y < 5 else dark if y >= drop - 1 or (i == width - 1 and y > 5) else middle)
+            dot(image, x + i, drop + 1, outline_colour)
+        x += width
+    return image
+
+
+def desert_ground():
+    """Dune sand: shallow scoops with ripples, and dry tufts here and there."""
+    image = ground_cover(["7c5228", "c08e4c", "dcb06a", "f0cf8c", "fff0ba"], [(11, 8), (9, 6), (14, 10), (8, 7), (12, 9), (10, 6)])
+    for x, y in ((3, 6), (4, 6), (5, 6), (24, 6), (25, 6), (26, 6), (27, 7), (28, 7), (29, 7), (46, 6), (47, 6), (48, 7), (49, 7)):
+        dot(image, x, y, "c08e4c")  # ripples
+    straw = {"o": "5c4a1c", "d": "8a7a30", "l": "c9b552"}
+    tuft = ascii_art(["l.d.l", ".dld.", ".ldd."], straw)
+    small = ascii_art(["...", "l.d", ".d."], straw)
+    for x, picture in ((6, tuft), (19, small), (34, tuft), (52, small), (57, tuft)):
+        image.alpha_composite(picture, (x, 0))
+    return image
+
+
+def frozen_ground():
+    """Snow in soft heaps, with icicles of different lengths under its edge."""
+    image = ground_cover(["45618c", "a5c3e2", "cfe2f4", "f0f8ff", "ffffff"], [(9, 7), (7, 5), (12, 8), (8, 6), (10, 7), (6, 5), (12, 8)])
+    for x, length in ((2, 5), (6, 3), (12, 7), (20, 4), (24, 6), (31, 8), (39, 4), (42, 6), (49, 7), (55, 3), (59, 6)):
+        top = max(y for y in range(16) if image.getpixel((x, y))[3])  # the snow's lowest row here
+        for i in range(length):
+            y = top + i
+            if y > 15:
+                break
+            wide = 3 if i < length / 3 else 2 if i < length * 0.7 else 1
+            for dx in range(wide):
+                dot(image, x + dx, y, "f2fdff" if dx == 0 else "8fd3ef" if dx == 1 else "4f97c6")
+    for x, width in ((1, 6), (12, 4), (18, 9), (33, 5), (41, 8), (54, 7)):
+        rect(image, x, 2, width, 1, "ffffff")
+        rect(image, x + 1, 1, width - 3, 1, "e6f2fd")
+    return image
+
+
+def jungle_ground():
+    """Thick leaves over the edge, long blades, and vines down to the last row."""
+    image = ground_cover(["0b2c18", "15612c", "239036", "55c23a", "b8f04e"], [(6, 9), (8, 12), (5, 7), (7, 10), (9, 12), (5, 8), (8, 11), (6, 7), (10, 12)])
+    for x in (10, 29, 46, 60):  # a vine: a swinging stem with a leaf on each side in turn
+        for y in range(6, 16):
+            sway = round(np.sin(y * 0.8 + x))
+            dot(image, x + sway, y, "0f4a24" if y % 3 else "2f8f35")
+            if y % 3 == 0:
+                side = 1 if y % 2 else -1
+                dot(image, x + sway + side, y, "7ddc3f")
+                dot(image, x + sway + side * 2, y, "39a838")
+                dot(image, x + sway + side, y + 1, "39a838")
+    random = np.random.default_rng(17)
+    for x in range(64):
+        if random.random() < 0.72:
+            height = int(random.choice([1, 2, 2, 3, 3]))
+            for i in range(height):
+                dot(image, x, 2 - i, "b8f04e" if i == height - 1 else "55c23a" if x % 2 else "239036")
+    for x in (17, 50):  # one small flower now and then
+        rect(image, x, 5, 3, 1, "ff6a6a")
+        rect(image, x + 1, 4, 1, 3, "ff6a6a")
+        dot(image, x + 1, 5, "ffe25a")
+    return image
+
+
+GROUNDS = {"desert": desert_ground, "frozen": frozen_ground, "jungle": jungle_ground}
+
+
 if __name__ == "__main__":
     save(stack([rock(layer) for layer in LAYERS]), "tiles/rock.png")
     save(stack([rock(wall_layer(layer)) for layer in LAYERS]), "tiles/wall.png")
@@ -438,3 +436,7 @@ if __name__ == "__main__":
     save(shaft(), "tiles/shaft.png")
     save(lift(), "tiles/lift.png")
     save(grass(), "tiles/grass.png")
+    for region, layers in REGIONS.items():
+        save(stack([rock(layer) for layer in layers]), f"tiles/{region}/rock.png")
+        save(stack([rock(wall_layer(layer)) for layer in layers]), f"tiles/{region}/wall.png")
+        save(GROUNDS[region](), f"tiles/{region}/grass.png")

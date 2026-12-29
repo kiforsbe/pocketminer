@@ -9,8 +9,8 @@
 // the game's own data stays free of them.
 (() => {
   const {
-    COLOURS, MAP_COLOURS, ORES, STARTING_MORTGAGE, TITLE_STYLE, UPGRADES, box, drawBar, drawBeam, drawBolt, drawBrackets, drawBubbleBody, drawButton, drawHints, drawIcon,
-    drawPanel, drawPlate, drawText, effectOf, formatFullMoney, formatMoney, isMaxed, lettersSaid, menuItems, mouthOpen, nextPayment, priceOf, shopLayout, speckle, textWidth, wrapText,
+    COLOURS, MAP_COLOURS, ORES, TITLE_STYLE, UPGRADES, box, drawBar, drawBeam, drawBolt, drawBrackets, drawBubbleBody, drawButton, drawHints, drawIcon,
+    drawPanel, drawPlate, drawText, effectOf, formatFullMoney, formatMoney, isMaxed, lettersSaid, menuItems, mouthOpen, nextPayment, shopLayout, speckle, textWidth, upgradePrice, wrapText,
   } = PocketMiner;
 
   function drawScreen(context, view) {
@@ -511,7 +511,7 @@
     drawGoods(context, art, id, middle, y + boardHeight, { level, shaded: card.disabled && !maxed });
     // After the picture: in the lowest pictures the two just touch.
     drawText(context, UPGRADES[id].label, middle, y + 5, { align: "center", bold: true, color: selected ? COLOURS.gold : COLOURS.text });
-    drawPriceTag(context, art, middle, y + card.height - 21, { price: maxed ? null : priceOf(id, level), affordable: !card.disabled, selected });
+    drawPriceTag(context, art, middle, y + card.height - 21, { price: maxed ? null : upgradePrice(economy, id), affordable: !card.disabled, selected });
     if (selected) {
       drawBrackets(context, x, y, width, card.height, time);
     }
@@ -590,7 +590,7 @@
       return "You bought them all. I can retire.";
     }
     const { joke } = UPGRADES[upgrade];
-    const missing = Math.ceil(priceOf(upgrade, economy.levels[upgrade]) - economy.money);
+    const missing = Math.ceil(upgradePrice(economy, upgrade) - economy.money);
     return missing > 0 ? `${joke}\nYou are ${formatMoney(missing)} short.` : joke;
   }
 
@@ -738,7 +738,7 @@
     if (taken.length) { // more urgent than how far he has come
       drawText(context, `The Bailiff has your ${taken.join(" and ")}.`, left, y + 22, { color: COLOURS.bad });
     } else {
-      drawBar(context, left - 1, y + 21, width - 24, 8, 1 - economy.mortgage / STARTING_MORTGAGE, "#4fae34", "#a5ec6a");
+      drawBar(context, left - 1, y + 21, width - 24, 8, 1 - economy.mortgage / economy.loan, "#4fae34", "#a5ec6a");
     }
     const bill = nextPayment(economy);
     const shifts = economy.shiftsUntilPayment;
