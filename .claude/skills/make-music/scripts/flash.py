@@ -111,7 +111,7 @@ def render(args):
             with urllib.request.urlopen(f"{SERVICE}/api/sessions/{song}/flac") as sound:
                 target.write_bytes(sound.read())
             music.encode(target, folder / f"take-{number}.mp3")
-            take = {**wish, "bpm": plan.get("bpm") or wish["bpm"] or 0, "key": plan.get("keyscale") or wish["key"], "number": number, "seed": seed, "file": f"take-{number}.mp3", "madeWith": "ACE Music v1 Flash"}
+            take = {**wish, "bpm": plan.get("bpm") or wish["bpm"] or 0, "key": plan.get("keyscale") or wish["key"], "number": number, "seed": seed, "song": song, "file": f"take-{number}.mp3", "madeWith": "ACE Music v1 Flash"}
             state["takes"].append(take)
             state["coming"].pop(0)
             music.go_to(folder, state, "loop")

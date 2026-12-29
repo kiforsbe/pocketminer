@@ -57,6 +57,20 @@ Comic, warm, a little shabby, and nostalgic like the 16-bit days, but played by 
 | The jump back can be heard | More seconds, the main theme more often, steadier energy; or simply another take |
 | Good, but one thing | Same `--seed`, change only that word |
 
+## Only with ACE Music v1 Flash
+
+From the makers' [prompting guide](https://github.com/ACE-Music/ACE-Music-V1-Flash/blob/main/docs/PROMPTING.md) and [their own skill](https://github.com/ACE-Music/ACE-Music-V1-Flash/tree/main/skills/acemusic). Not tried here yet, unless *Tried here* says so.
+
+- Prose and lists of tags both work. Their examples have about 350 characters. Say "instrumental"; a structure of tags alone gives no singing.
+- Tempo, key and beat are fixed by the settings. The command line has none for them, which is why `flash.py` talks to the service directly.
+- Nearly right? Try a few seeds before rewriting the caption.
+- A tune that is good but for one place need not be made again. `song` in `takes.json` is its id:
+  - `acemusic replace ID --from 28 --to 33` writes only that part again.
+  - `acemusic retake ID --at 30` keeps the beginning and writes the rest again.
+  - `acemusic remix ID "new style" --instrumental` keeps the melody and changes the style.
+  - `acemusic run "..." --style ID` takes the style of another tune, so that several sound like one band.
+- `acemusic examples` lists 200 captions of the makers, 40 of them instrumental.
+
 ## Tried here
 
 | Tune | What was asked | What came |
