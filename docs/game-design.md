@@ -236,7 +236,7 @@ Each next mine is one **grade** better:
 
 ### Twists
 
-For the simulated player all of these take about equally long: 11 to 15 shifts for mines 2 and 3 (16 seeds). Without a twist it is 14.
+For the simulated player all of these take about equally long: 11 to 17 shifts for mines 2 and 3 (16 seeds), against 15 to 16 without a twist.
 
 | Twist | Effect |
 | --- | --- |
@@ -246,7 +246,7 @@ For the simulated player all of these take about equally long: 11 to 15 shifts f
 | Open-plan living | twice the caves, so also less ore |
 | A short commute | shifts 10 seconds shorter, ore pays × 1.2 |
 | Close to the bank | Bailiff × 1.4 faster, mortgage × 0.75 |
-| Has potential | half the coal veins; twice the veins and clusters of silver, gold, ruby and sapphire |
+| Has potential | half the coal veins; 1.5 times the veins and clusters of silver, gold, ruby and sapphire |
 
 ### Perks
 
@@ -269,8 +269,8 @@ The targets, for the simulated player: 22 to 30 shifts for the first mine, at mo
 
 | Mine | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Shifts | 24.0 | 13.8 | 13.9 | 14.9 | 16.6 | 9.4 | 10.6 | 10.1 |
-| Of the first | 100% | 58% | 58% | 62% | 69% | 39% | 44% | 42% |
+| Shifts | 24.0 | 13.9 | 12.8 | 13.9 | 11.0 | 7.9 | 10.3 | 9.9 |
+| Of the first | 100% | 58% | 53% | 58% | 46% | 33% | 43% | 41% |
 
 A single mine can differ a lot: the first one took between 17 and 31 shifts. Seeds 1 to 16 took 27.7 shifts for the first mine. No game got stuck. The AI is weaker than a person, so only the ratios mean something.
 
@@ -354,7 +354,7 @@ Advice:
 
 - **Toughness and ore values belong together.** A layer is about 4.5 times tougher than the one above, and its ore 7 to 8 times more valuable. That is what makes going deeper worth it.
 - **Prices**: change `basePrice` to move an upgrade earlier or later, and `growth` to make its high levels last longer. Then run the simulator, see [DEVELOPERS.md](../DEVELOPERS.md#tune-the-economy).
-- **The pace of later mines** depends on very little: at `PRICE_PER_GRADE` 84 mines 6 to 8 take 33% of the first, at 95 the fifth takes longer than the first.
+- **The pace of later mines** depends on very little: at `PRICE_PER_GRADE` 95 instead of 88 the fifth mine took longer than the first.
 - **Walking and falling** must stay well below 16 pixels per step (960 per second), or bodies can pass through rock.
 - **Layers and caves**: any change moves the rock in saved mines. See [Saves](../DEVELOPERS.md#saves).
 - **Never rename** the keys of `UPGRADES` or `ORES`. Upgrade keys are stored in saves, and ore keys name colours and rows of pictures.
