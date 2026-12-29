@@ -8,7 +8,7 @@ import { loadGame } from "../helpers/loadGame.js";
 
 const {
   PERKS, LAYERS, LIFT_STOPS, Mine, ORES, REGIONS, STARTING_MORTGAGE, TWISTS, UPGRADES, bankHaul, buyPerk, buyUpgrade, canSell, chargeLadder, createEconomy, perkEffect, perkPriceOf, teethFor,
-  digPower, isPerkMaxed, mineOffers, nextPayment, oreValue, payMortgage, priceOf, salePrice, settlePayment, signDeal, upgradePrice,
+  digPower, isPerkMaxed, mineOffers, nextPayment, oreValue, payMortgage, priceOf, salePrice, priceScale, skillPrice, teethFound, createShift, settlePayment, signDeal, upgradePrice,
 } = loadGame();
 
 // An economy that has paid for its mine and may sell it.
@@ -301,6 +301,23 @@ test("the same seed, region and twist always give the same mine", () => {
   }
   assert.notEqual(print(new Mine({ seed: 1 })), print(new Mine({ seed: 2 })));
   assert.notEqual(print(new Mine({ seed: 42 })), print(new Mine({ seed: 42, twist: "airy" })));
+});
+
+test("levels of big skills and the teeth in chests keep up with better mines", () => {
+  const first = { ...createEconomy(), skills: { flop: 1 } };
+  const third = { ...first, grade: 2 };
+  assert.ok(Math.abs(skillPrice(third, "flop").money / skillPrice(first, "flop").money / priceScale(2) - 1) < 0.01);
+  assert.equal(teethFound(first, 2), 2);
+  assert.ok(teethFound(third, 2) > 2 && Number.isInteger(teethFound(third, 2)));
+});
+
+test("a boss is as tough as the rock around it", () => {
+  const health = (options) => {
+    const mine = new Mine({ seed: 5, ...options });
+    return createShift({ mine, economy: createEconomy(), seed: 1 }).entities.first("boss").boss.most;
+  };
+  assert.ok(Math.abs(health({ twist: "solid" }) / health({}) - TWISTS.solid.toughness) < 1e-9);
+  assert.ok(health({ grade: 1 }) > health({}));
 });
 
 test("money stays a number you can count with in the eighth mine and beyond", () => {

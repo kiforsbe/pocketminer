@@ -50,7 +50,7 @@
   const CARD = Object.freeze({ width: 104, height: 137, gap: 2 }); // a name, a picture of 96 and a price tag
   const LEDGER = Object.freeze({ height: 64, side: 14 }); // side: its frame and some air
   const PAY = Object.freeze({ next: 108, all: 136, height: 28, gap: 8 });
-  const EXIT = Object.freeze({ skills: 150, perks: 82, leave: 130, height: 38, gap: 6 }); // the way on gets the rest
+  const EXIT = Object.freeze({ skills: 146, perks: 66, leave: 120, height: 38, gap: 6 }); // the way on gets the rest
   const SHOP_FOOT = 12; // the counter's edge below the lowest buttons
 
   // The shopkeeper stands on the left. On the right are two shelves of five goods, with

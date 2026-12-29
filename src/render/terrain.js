@@ -14,7 +14,7 @@
 //      src/render/edges.js, plus ore, outlines and light
 // The first two never change, so they are kept and digging stays cheap.
 (() => {
-  const { BLOCK, EDGE_PERIOD, FILLET, ORES, QUARTER, layerCoverage, oreLook, quarterShape } = PocketMiner;
+  const { BLOCK, EDGE_PERIOD, FILLET, ORES, QUARTER, layerCoverage, oreLook, quarterShape, regional } = PocketMiner;
 
   const CHUNK_BLOCKS = 8;
   const CHUNK = CHUNK_BLOCKS * BLOCK;
@@ -29,6 +29,13 @@
     ["#5a4a6e", "#40345a", "#786790"],
     ["#4a2a44", "#331c36", "#7d3348"],
   ]);
+  // The same for the other regions, by hand from their textures.
+  const REGION_ROCK_COLOURS = Object.freeze({
+    desert: [["#bd9460", "#94703f", "#dcb981"], ["#8c6b2b", "#68501f", "#b08c42"], ["#5a212b", "#3f161f", "#8a3a3c"], ["#38141a", "#260c12", "#8a3a1e"]],
+    frozen: [["#7f97bd", "#566b93", "#c9dcf2"], ["#3a8ca8", "#286a86", "#7fd0e2"], ["#334168", "#232d4c", "#56689a"], ["#17303c", "#101c26", "#2f6a7c"]],
+    jungle: [["#684a2c", "#4a331d", "#7d8a3a"], ["#5c6b5b", "#435044", "#8ba086"], ["#20555a", "#163c42", "#3f8a80"], ["#2f1a50", "#1f1138", "#6a3fb0"]],
+  });
+  const rockColours = (region, rock) => (REGION_ROCK_COLOURS[region] ?? ROCK_COLOURS)[rock];
   const OUTLINE = "#160d14";
   const RIM_LIGHT = "rgba(255, 226, 170, 0.34)";
   const RIM_SHADE = "rgba(10, 4, 20, 0.4)";
@@ -41,7 +48,7 @@
     // Everything that can change how a chunk looks, folded into one number.
     // The border of one block matters too, because edges depend on neighbours.
     function checksum(mine, chunkX, chunkY) {
-      let sum = ["rock", "wall", "ore", "ladder"].reduce((bits, name) => bits * 2 + Number(art.ready(name)), 1);
+      let sum = ["rock", "wall", "ore", "ladder"].reduce((bits, name) => bits * 2 + Number(art.ready(regional(name, mine.region))), 1);
       for (let row = chunkY * CHUNK_BLOCKS - 1; row <= (chunkY + 1) * CHUNK_BLOCKS; row += 1) {
         for (let column = chunkX * CHUNK_BLOCKS - 1; column <= (chunkX + 1) * CHUNK_BLOCKS; column += 1) {
           if (mine.inside(column, row)) {
@@ -68,9 +75,9 @@
         chunks.set(key, chunk);
       }
       const place = { firstColumn: chunkX * CHUNK_BLOCKS, firstRow: chunkY * CHUNK_BLOCKS };
-      if (!chunk.rock && art.ready("rock") && art.ready("wall")) {
-        chunk.rock = paintLayers(art, "rock", mine, place);
-        chunk.wall = paintLayers(art, "wall", mine, place);
+      if (!chunk.rock && art.ready(regional("rock", mine.region)) && art.ready(regional("wall", mine.region))) {
+        chunk.rock = paintLayers(art, regional("rock", mine.region), mine, place);
+        chunk.wall = paintLayers(art, regional("wall", mine.region), mine, place);
       }
       chunk.sum = sum;
       paintChunk(chunk, art, mine, place);
@@ -182,7 +189,7 @@
     if (chunk.wall) {
       picture.drawImage(chunk.wall, left, top);
     }
-    const source = { image: chunk.rock, left, top };
+    const source = { image: chunk.rock, left, top, region: mine.region };
     for (let qy = firstRow * 2; qy < Math.min(mine.rows, firstRow + CHUNK_BLOCKS) * 2; qy += 1) {
       for (let qx = firstColumn * 2; qx < Math.min(mine.columns, firstColumn + CHUNK_BLOCKS) * 2; qx += 1) {
         if (mine.isSolid(qx, qy)) {
@@ -206,11 +213,11 @@
     }
   }
 
-  function copyRock(context, { image, left, top }, rock, x, y, width, height) {
+  function copyRock(context, { image, left, top, region }, rock, x, y, width, height) {
     if (image) {
       context.drawImage(image, x - left, y - top, width, height, x, y, width, height);
     } else { // the textures are still loading
-      context.fillStyle = ROCK_COLOURS[rock][0];
+      context.fillStyle = rockColours(region, rock)[0];
       context.fillRect(x, y, width, height);
     }
   }
@@ -339,5 +346,5 @@
     }
   }
 
-  Object.assign(PocketMiner, { ORE_ROWS, ROCK_COLOURS, createTerrain });
+  Object.assign(PocketMiner, { ORE_ROWS, ROCK_COLOURS, createTerrain, rockColours });
 })();

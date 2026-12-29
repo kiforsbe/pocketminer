@@ -74,7 +74,7 @@
     drawText(context, "Showing off", width / 2, first.y - 54, { ...TITLE_STYLE, scale: 3, align: "center" });
     drawText(context, poor ? "Gold teeth grow in golden chests, and in the mouths of very large grubs." : "Teeth buy the trick. Money makes it bigger.", width / 2, first.y - 22, { align: "center", color: poor ? COLOURS.gold : COLOURS.text });
     drawPurse(context, art, economy, first.x, last.x + last.width, first.y - 56);
-    drawPageTurns(context, session, view.device, first.x, last.x + last.width, 38);
+    drawPageTurns(context, session, view.device, first.x, last.x + last.width, first.y - 28);
     cards.sort((a, b) => Number(a.id === session.selected) - Number(b.id === session.selected)); // the chosen one on top
     for (const card of cards) {
       drawSkillCard(context, art, economy, card, { selected: card.id === session.selected, time, since: session.time - (bought.at[card.skill] ?? -Infinity) });

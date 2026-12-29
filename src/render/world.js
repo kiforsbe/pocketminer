@@ -3,7 +3,7 @@
 // Puts the picture of the mine together: asks the camera where to look, then draws sky,
 // rock, creatures, darkness and effects from back to front.
 (() => {
-  const { BLOCK, SIREN_SECONDS, centreOf, createBetween, createCamera, createEffects, createLight, createSnap, createTerrain, drawBailiff, drawBosses, drawChestGlints, drawChests, drawCritters, drawDecor, drawDelivered, drawGrass, drawGrubs, drawHeadframe, drawKevin, drawLooseRocks, drawMiner, drawNatureLights, drawNuggets, drawShaft, drawSign, drawSky, drawStuntBehind, drawStuntLight, drawYard, lampReach, natureLights } = PocketMiner;
+  const { BLOCK, SIREN_SECONDS, canSell, centreOf, createBetween, createCamera, createEffects, createLight, createSnap, createTerrain, drawBailiff, drawBosses, drawChestGlints, drawChests, drawCritters, drawDecor, drawDelivered, drawGrass, drawGrubs, drawHeadframe, drawKevin, drawLooseRocks, drawMiner, drawNatureLights, drawNuggets, drawShaft, drawSign, drawSky, drawStuntBehind, drawStuntLight, drawYard, lampReach, natureLights } = PocketMiner;
 
   const SKY_HEIGHT = 230; // how far above the grass the camera may look
   const LIFT_LIGHT = 104;
@@ -114,8 +114,8 @@
         const shaking = session.settings.shake && session.screen !== "pause" ? effects.shakeOffset() : { x: 0, y: 0 };
         context.save();
         context.translate(-view.x + shaking.x, -view.y + shaking.y);
-        drawSky(context, art, view, time);
-        drawYard(context, art, shift.mine, view);
+        drawSky(context, art, view, time, shift.mine.region);
+        drawYard(context, art, shift.mine, view, canSell(shift.economy));
         terrain.draw(context, shift.mine, view);
         drawGrass(context, art, shift.mine, view);
         drawDecor(context, art, shift.mine, view);

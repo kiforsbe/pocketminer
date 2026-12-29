@@ -52,7 +52,7 @@
     charm: { label: "Natural charm", joke: "He practised on the mirror.", basePrice: 2, growth: 2.5, effect: (level) => 1.15 ** level, show: (value) => `${percent(value)}% ore price` },
     luggage: { label: "Packed luggage", joke: "Mostly socks. And a pickaxe.", basePrice: 1, growth: 3, maxLevel: 4, effect: (level) => level * 2, show: (value) => (value ? `${value} free levels per mine` : "nothing packed") },
     lift: { label: "Lift heirloom", joke: "Grandpa's rope. Still smells.", basePrice: 3, growth: 20, maxLevel: 3, effect: (level) => level, show: (value) => `lift starts at stop ${value + 1}` },
-    tube: { label: "Pneumatic tube", joke: "Do not send the lunch.", basePrice: 4, growth: 3, maxLevel: 6, effect: (level) => level * 0.5, show: (value) => (value ? `${value} nuggets a second` : "no tube") },
+    tube: { label: "Pneumatic tube", joke: "Do not send the lunch.", basePrice: 4, growth: 3, maxLevel: 6, effect: (level) => level * 0.5, show: (value) => (value ? `${value} nugget${value === 1 ? "" : "s"} a second` : "no tube") },
     lawyer: { label: "Family lawyer", joke: "He objects to everything.", basePrice: 3, maxLevel: 1, effect: (level) => level, show: (value) => (value ? "first missed bill is free" : "no lawyer") },
   });
 

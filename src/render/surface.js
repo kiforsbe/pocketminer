@@ -4,7 +4,7 @@
 // It is mostly seen when the miner rides the lift all the way up, and behind
 // the menus. Far things move slower than the camera, which gives depth.
 (() => {
-  const { BLOCK, scatter } = PocketMiner;
+  const { BLOCK, regional, scatter } = PocketMiner;
 
   // Bands of blue with a dithered row between them, as old consoles did it.
   const SKY = Object.freeze(["#1e5fd6", "#2f78e6", "#4a95f0", "#72b4f5", "#a5d3f7"]);
@@ -19,8 +19,9 @@
     { name: "hut", column: -7 }, { name: "bush", column: -3 }, { name: "pine", column: -10 }, { name: "tree", column: 6 }, { name: "bush", column: 8 }, { name: "pine", column: 11 },
   ]);
   const YARD_WIDTH = 13;
+  const FOR_SALE_COLUMN = 3; // between the shaft and the tree, where nobody can miss it
 
-  function drawSky(context, art, view, seconds) {
+  function drawSky(context, art, view, seconds, region) {
     if (view.y >= 0) {
       return; // completely underground
     }
@@ -37,7 +38,7 @@
       }
     }
     drawClouds(context, art, view, seconds);
-    drawRow(context, art, "mountains", view, MOUNTAIN_SPEED, bottom === 0 ? 0 : bottom);
+    drawRow(context, art, regional("mountains", region), view, MOUNTAIN_SPEED, bottom === 0 ? 0 : bottom);
   }
 
   function drawClouds(context, art, view, seconds) {
@@ -65,19 +66,23 @@
     }
   }
 
-  // Trees and hut, behind the grass. Call it before the terrain is drawn.
-  function drawYard(context, art, mine, view) {
+  // Trees and hut, behind the grass, and a sign once the mine may be sold. Call it before the
+  // terrain is drawn.
+  function drawYard(context, art, mine, view, forSale) {
     if (view.y >= 0) {
       return;
     }
     const middle = mine.shaft.left + 1;
     for (const { name, column } of YARD) {
-      stand(context, art, name, (middle + column) * BLOCK);
+      stand(context, art, regional(name, mine.region), (middle + column) * BLOCK);
+    }
+    if (forSale) {
+      stand(context, art, "forSale", (middle + FOR_SALE_COLUMN) * BLOCK);
     }
     for (let column = Math.floor(view.x / BLOCK) - 3; column < (view.x + view.width) / BLOCK + 3; column += 1) {
       const pick = scatter(column, 91);
       if (Math.abs(column - middle) > YARD_WIDTH && pick < 380 && column % 2 === 0) {
-        stand(context, art, ["pine", "tree", "bush", "bush"][pick % 4], column * BLOCK);
+        stand(context, art, regional(["pine", "tree", "bush", "bush"][pick % 4], mine.region), column * BLOCK);
       }
     }
   }
@@ -91,12 +96,13 @@
 
   // Its blades are the top 3 rows of the picture and stand above the ground. Grass hangs over the edge of every block of topsoil that is still there.
   function drawGrass(context, art, mine, view) {
-    if (view.y > 16 || !art.ready("grass")) {
+    const name = regional("grass", mine.region);
+    if (view.y > 16 || !art.ready(name)) {
       return;
     }
     for (let qx = Math.max(0, Math.floor(view.x / 16)); qx < Math.min(mine.columns * 2, (view.x + view.width) / 16); qx += 1) {
       if (mine.isSolid(qx, 0)) {
-        context.drawImage(art.images.grass, (qx % 4) * 16, 0, 16, 16, qx * 16, -3, 16, 16);
+        context.drawImage(art.images[name], (qx % 4) * 16, 0, 16, 16, qx * 16, -3, 16, 16);
       }
     }
   }

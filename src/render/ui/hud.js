@@ -5,8 +5,8 @@
 // which button to press. It only reads the session and never changes it.
 (() => {
   const {
-    BLOCK, COLOURS, HINT_LINE, FUSIONS, LAYERS, ORES, RELICS, TITLE_STYLE, bagCount, bagSize, centreOf, drawArrow, drawBar, drawHints, drawIcon, drawPlate, drawSkillDisplay, drawText,
-    effectOf, formatMoney, fusionOf, hasFusion, hintLines, inLift, inShaft, knobRestShare, layerIndexAtRow, nextPayment, oreValue, ownedRelics, relicLevel, sirenOn, textWidth, usableSkills,
+    BLOCK, COLOURS, HINT_LINE, FUSIONS, ORES, RELICS, TITLE_STYLE, bagCount, bagSize, centreOf, drawArrow, drawBar, drawHints, drawIcon, drawPlate, drawSkillDisplay, drawText,
+    effectOf, formatMoney, fusionOf, hasFusion, hintLines, inLift, inShaft, knobRestShare, layerIndexAtRow, nextPayment, oreValue, ownedRelics, regionOf, relicLevel, sirenOn, textWidth, twistOf, usableSkills, wrapText,
   } = PocketMiner;
 
   const EDGE = 6; // space between the display and the edge of the picture
@@ -46,6 +46,9 @@
     drawRelics(context, art, shift, isDemo);
     drawSkillDisplay(context, art, shift, EDGE - 2, height - EDGE + 2, time);
     drawBossBar(context, shift, width, time);
+    if (isWelcome(shift) && !isDemo) {
+      drawWelcome(context, shift, width);
+    }
     if (isDemo) {
       drawDemoSign(context, session, width, height, time);
     } else {
@@ -87,6 +90,22 @@
         context.fillRect(x + 4 + dot * 6, y + RELIC_ICON + 1, 3, 3);
       }
     });
+  }
+
+  const WELCOME_SECONDS = 7; // at the start of the first shift in a mine he has bought
+  const WELCOME_WIDTH = 330;
+
+  const isWelcome = ({ duration, economy, timeLeft }) => economy.minesSold > 0 && economy.shiftsHere === 0 && duration - timeLeft < WELCOME_SECONDS;
+
+  // Below the clock: what he has bought, and what is odd about it.
+  function drawWelcome(context, { economy }, width) {
+    const { label, truth } = twistOf(economy);
+    const lines = wrapText(truth, WELCOME_WIDTH - 24);
+    const top = EDGE + 56;
+    drawPlate(context, Math.round((width - WELCOME_WIDTH) / 2), top, WELCOME_WIDTH, 54 + lines.length * 15);
+    drawText(context, economy.mineName, width / 2, top + 8, { ...TITLE_STYLE, scale: 2, align: "center" });
+    drawText(context, `${regionOf(economy).label}. ${label}.`, width / 2, top + 29, { align: "center", bold: true });
+    lines.forEach((line, index) => drawText(context, line, width / 2, top + 46 + index * 15, { align: "center" }));
   }
 
   const BOSS_BAR = 340;
@@ -168,10 +187,12 @@
     const { miner } = shift;
     const depth = Math.max(0, Math.floor((miner.position.y + miner.size.height) / BLOCK));
     const top = EDGE + size.height;
-    drawPlate(context, x, top, size.width, 36);
-    const middle = x + size.width / 2;
+    const name = depth === 0 ? "Fresh air" : regionOf(shift.mine).layers[layerIndexAtRow(depth)];
+    const plate = Math.max(size.width, textWidth(name) + 12); // some places have long names
+    drawPlate(context, x + size.width - plate, top, plate, 36);
+    const middle = x + size.width - plate / 2;
     drawText(context, `${depth} m`, middle, top + 5, { align: "center", bold: true, color: COLOURS.gold });
-    drawText(context, depth === 0 ? "Fresh air" : LAYERS[layerIndexAtRow(depth)].name, middle, top + 20, { align: "center" });
+    drawText(context, name, middle, top + 20, { align: "center" });
   }
 
   // --- The way back -----------------------------------------------------------
@@ -277,5 +298,5 @@
     }
   }
 
-  Object.assign(PocketMiner, { drawHud, formatClock, haulValue, hudHints, liftPointer });
+  Object.assign(PocketMiner, { drawHud, formatClock, isWelcome, haulValue, hudHints, liftPointer });
 })();

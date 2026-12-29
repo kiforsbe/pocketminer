@@ -4,7 +4,7 @@
 // floating words and screen shake. They are started by the events of a shift
 // and have no influence on the game itself.
 (() => {
-  const { ORES, ROCK_COLOURS, centreOf, drawLump, formatCount, formatMoney, oreValue } = PocketMiner;
+  const { ORES, centreOf, drawLump, formatCount, formatMoney, oreValue, rockColours } = PocketMiner;
 
   const MOST_PARTICLES = 420; // enough for a wild moment, cheap enough for old laptops
   const GRAVITY = 620;
@@ -56,11 +56,11 @@
     // moments shake the picture: digging happens several times a second, and shaking
     // along with it makes the whole screen restless.
     const REACTIONS = {
-      hit({ x, y, rock }) {
-        throwBits(x, y, { count: 3, colours: ["#fff3c4", ROCK_COLOURS[rock][2]], speed: 110, size: 2, life: 0.25 });
+      hit({ x, y, rock }, { mine }) {
+        throwBits(x, y, { count: 3, colours: ["#fff3c4", rockColours(mine.region, rock)[2]], speed: 110, size: 2, life: 0.25 });
       },
-      break({ x, y, rock, ore }) {
-        throwBits(x, y, { count: 9, colours: ROCK_COLOURS[rock], speed: 100, size: 4, life: 0.7 });
+      break({ x, y, rock, ore }, { mine }) {
+        throwBits(x, y, { count: 9, colours: rockColours(mine.region, rock), speed: 100, size: 4, life: 0.7 });
         dust(x, y, 3);
         if (ore) {
           throwBits(x, y, { count: 5, colours: [ORE_COLOURS[ore], "#ffffff"], speed: 120, size: 2, life: 0.5 });
@@ -75,6 +75,14 @@
         particles.push({ x, y: miner.position.y + 12, vx: between(-40, 40), vy: -120, gravity: GRAVITY, age: 0, life: 0.42, lump: ore, look: Math.floor(Math.random() * 4) });
         const worth = oreValue(economy, ore);
         write(x, lift.floor - 62, (count) => `+${formatMoney(Math.round(count * worth))}`, "#ffe27a", { key: `sold ${ore}` });
+      },
+      // A nugget shoots out of the bag towards the lift, with a puff behind it.
+      tube({ ore }, { miner, lift, mine }) {
+        const { x, y } = centreOf(miner);
+        const [dx, dy] = [(mine.shaft.left + 1) * 32 - x, lift.floor - 20 - y];
+        const far = Math.max(1, Math.hypot(dx, dy));
+        particles.push({ x, y: y - 8, vx: (dx / far) * 420, vy: (dy / far) * 420, gravity: 0, age: 0, life: Math.min(0.5, far / 420), lump: ore, look: Math.floor(Math.random() * 4) });
+        throwBits(x, y - 8, { count: 5, colours: ["#ffffff", "#cfe6ff"], speed: 45, size: 3, life: 0.35, gravity: 0, up: 10 });
       },
       ladder: ({ x, y }) => throwBits(x, y, { count: 4, colours: ["#d79a55", "#8a5a30"], speed: 50, size: 2, life: 0.3 }),
       creditLadder: ({ x, y, price }) => write(x, y - 20, `+${formatMoney(price)} debt`, "#ff7a6a"),

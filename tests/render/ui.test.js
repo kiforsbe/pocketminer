@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { loadGame } from "../helpers/loadGame.js";
 
 const {
+  MINE_NAMES, PERKS, REGIONS, TWISTS, agentWords, bailiffWords, contractTerms, isWelcome, mineOffers, newGameLoses, perkNews, rockOnMap, speechPlan,
   BUTTON_MARKS, SKILLS, aboutUpgrade, billWords, buttonScale, createEconomy, bubbleRoom, keeperPose, measureTalkBubble,
   LAYERS, MAP_COLOURS, Mine, ORES, UPGRADES, chooseInMenu, countedMoney, createSession, formatClock, formatFullMoney, formatMoney, fullMapLayout, hasLetter, haulValue, hintLines, hudHints,
   keeperWords, liftPointer, mapMark, menuItems, miniMapView, nextMilestone, paymentLines, placeBubble, saidLines, shopLayout, smoothInk, textHeight, textWidth, upgradeFacts, wrapText,
@@ -107,11 +108,14 @@ test("the full map fits every picture, twice as large or more", () => {
 
 // Each menu in the states that change its buttons.
 const MENU_STATES = {
-  title() {}, options() {}, pause() {}, result() {}, shop() {}, skills() {}, relics() {},
+  title() {}, options() {}, pause() {}, result() {}, shop() {}, skills() {}, relics() {}, perks() {}, cleared() {},
   "title with a save": (session) => { session.screen = "title"; session.hasSave = true; },
   "new game question": (session) => { session.screen = "title"; session.confirmingNewGame = true; },
   "shop without a mortgage": (session) => { session.screen = "shop"; session.economy.mortgage = 0; },
   "shop with the bill paid": (session) => { session.screen = "shop"; session.economy.paidAhead = 1000; },
+  "shop of a paid mine with perks": (session) => { session.screen = "shop"; Object.assign(session.economy, { mortgage: 0, minesSold: 1 }); },
+  "the agent": (session) => { session.screen = "agent"; session.offers = mineOffers(session.economy, 5); },
+  "the contract": (session) => { session.screen = "agent"; session.offers = mineOffers(session.economy, 5); session.chosenOffer = 0; },
   "rich shop": (session) => { session.screen = "shop"; session.economy.money = 1e9; },
 };
 
@@ -187,11 +191,107 @@ test("everything on a skill card fits above its price", () => {
   }
 });
 
+test("the shop's buttons have room for their words once there are perks", () => {
+  const session = newSession();
+  session.screen = "shop";
+  Object.assign(session.economy, { mortgage: 0, minesSold: 1 });
+  for (const item of menuItems(session, ...PICTURES[0]).filter((each) => each.label)) {
+    const hint = item.id === "nextShift" ? 2 * 46 : 0; // the picture of the back button stands on its left
+    assert.ok(textWidth(item.label, { bold: true, scale: buttonScale(item) }) + hint <= item.width - 4, item.label);
+  }
+});
+
+test("everything on a perk card fits above its price", () => {
+  const session = newSession();
+  session.screen = "perks";
+  for (const card of menuItems(session, ...PICTURES[0]).filter((item) => item.perk)) {
+    const { label, joke, effect, maxLevel = 30, show } = PERKS[card.perk];
+    const rows = (text, options) => wrapText(text, card.width - 10, options).length;
+    assert.ok(textWidth(label, { bold: true }) <= card.width - 2, label);
+    for (let level = 0; level < maxLevel; level += 1) {
+      const lines = 1 + rows(joke) + rows(show(effect(level))) + rows(`→ ${show(effect(level + 1))}`, { bold: true });
+      assert.ok(122 + 9 + lines * 15 <= card.height - 34, `${label} at level ${level}`);
+    }
+  }
+});
+
+test("every twist and name fits on an offer card and in the contract", () => {
+  const session = newSession();
+  session.screen = "agent";
+  session.offers = mineOffers(session.economy, 5);
+  const [card] = menuItems(session, ...PICTURES[0]);
+  const rows = (text, options) => wrapText(text, card.width - 14, options).length;
+  for (const name of MINE_NAMES) {
+    const lines = wrapText(name, card.width - 10, { bold: true, scale: 2 });
+    assert.ok(lines.length <= 2 && lines.every((line) => textWidth(line, { bold: true, scale: 2 }) <= card.width - 6), name);
+  }
+  for (const { label, pitch, truth } of Object.values(TWISTS)) {
+    const lines = 1 + rows(`"${pitch}"`) + rows(label, { bold: true }) + rows(truth);
+    assert.ok(84 + 8 + 40 + 7 + lines * 15 <= card.height - 17, `${label}: ${lines} lines`);
+  }
+  for (const line of Object.values(contractTerms({ ...createEconomy(), money: 4.56e20, teeth: 1.23e8, earnedHere: 1e21 })).flat()) {
+    assert.ok(textWidth(line) <= 226, line);
+  }
+});
+
+test("the names of all layers fit beside the map", () => {
+  const map = fullMapLayout(new Mine({ seed: 3 }), ...PICTURES[0]);
+  for (const name of Object.values(REGIONS).flatMap(({ layers }) => layers)) {
+    assert.ok(textWidth(name, { bold: true }) <= map.x - 26, name);
+  }
+});
+
+test("on the map the rock of every region differs from every ore", () => {
+  const parts = (color) => [1, 3, 5].map((start) => parseInt(color.slice(start, start + 2), 16));
+  for (const region of ["desert", "frozen", "jungle"]) {
+    LAYERS.forEach((_, index) => {
+      const rock = parts(rockOnMap(region, index));
+      for (const ore of Object.keys(ORES)) {
+        assert.ok(Math.hypot(...parts(MAP_COLOURS[ore]).map((value, at) => value - rock[at])) > 80, `${ore} in the ${region}, layer ${index}`);
+      }
+    });
+  }
+});
+
+test("everybody who speaks has a voice of his own, and a line for every button", () => {
+  const session = newSession();
+  const text = "Sign here and here, and do not read there.";
+  const [mole, agent, bailiff] = ["mole", "agent", "bailiff"].map((voice) => speechPlan(text, voice));
+  assert.ok(agent.grunts[0].pitch > mole.grunts[0].pitch && mole.grunts[0].pitch > bailiff.grunts[0].pitch);
+  assert.ok(agent.seconds < mole.seconds && agent.snuffles.length === 0);
+  session.offers = mineOffers(session.economy, 5);
+  const speakers = [[agentWords, ["offer:0", "offer:1", "offer:2", "toShop", "sign", "unsign"]], [bailiffWords, ["toAgent", "toShop"]], [keeperWords, ["toAgent", "toPerks"]]];
+  for (const [words, selections] of speakers) {
+    for (const selected of selections) {
+      session.selected = selected;
+      assert.ok(wrapText(words(session), 194).length <= 4, selected);
+    }
+  }
+});
+
+test("a new game says what is lost, and the news of a sale is told once", () => {
+  assert.equal(newGameLoses({ minesSold: 0, money: 300, teeth: 0 }), "every upgrade and all 300€.");
+  assert.match(newGameLoses({ minesSold: 2, money: 300, teeth: 5 }), /all teeth and all perks/);
+  assert.match(perkNews({ sale: { price: 2e6, teeth: 9 } }), /2M€.*9 gold teeth/);
+  assert.match(perkNews({ sale: { price: 2e4, teeth: 1 } }), /1 gold tooth\./);
+  assert.doesNotMatch(perkNews({ sale: null }), /Sold/);
+});
+
+test("a new mine introduces itself in its first seconds only", () => {
+  const shift = { economy: { minesSold: 1, shiftsHere: 0 }, duration: 60, timeLeft: 58 };
+  assert.equal(isWelcome(shift), true);
+  assert.equal(isWelcome({ ...shift, timeLeft: 40 }), false);
+  assert.equal(isWelcome({ ...shift, economy: { minesSold: 1, shiftsHere: 1 } }), false);
+  assert.equal(isWelcome({ ...shift, economy: { minesSold: 0, shiftsHere: 0 } }), false);
+});
+
 test("every character the game writes is in the font", () => {
   const { UPGRADES: upgrades } = globalThis.PocketMiner;
   const texts = [
     ...Object.values(upgrades).flatMap(({ label, joke, show, effect }) => [label, joke, show(effect(3))]),
     ...Object.values(SKILLS).flatMap(({ label, joke, show, effect }) => [label, joke, show(effect(3))]),
+    ...Object.values(PERKS).flatMap(({ label, joke, show, effect }) => [label, joke, show(effect(3))]),
+    ...Object.values(TWISTS).flatMap(({ label, pitch, truth }) => [label, pitch, truth]), ...MINE_NAMES, ...Object.values(REGIONS).flatMap(({ label, layers }) => [label, ...layers]),
     ...LAYERS.map(({ name }) => name), ...Object.values(ORES).map(({ label }) => label),
     ...Object.values(BUTTON_MARKS).flatMap((marks) => Object.values(marks).flat()).map(({ key, round }) => key ?? round ?? ""),
     formatFullMoney(14992), formatMoney(-1.5e6),
@@ -253,6 +353,7 @@ test("the pay slip tells what the Bailiff took and brought back", () => {
   const words = (payment) => paymentLines(payment, economy).map((line) => line.text).join(" ");
   assert.match(words({ due: true, missed: true, amount: 40, taken: "lamp" }), /40€.*took your lamp/);
   assert.match(words({ due: true, missed: true, amount: 40, taken: null }), /nothing left/);
+  assert.match(words({ due: true, missed: true, amount: 40, taken: null, forgiven: true }), /lawyer/);
   assert.match(words({ due: true, missed: false, paid: 40, returned: ["lamp", "trousers"] }), /-40€.*lamp and trousers back/);
   assert.match(words({ due: false }), /in 5 shifts/);
 });

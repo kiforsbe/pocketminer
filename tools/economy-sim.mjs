@@ -19,15 +19,17 @@ const P = loadGame();
 // everything it can find near the lift, which happens in about one first mine in thirty.
 const MOST_SHIFTS = 150;
 
-// What the AI can use. It never jumps on purpose, so knees and gloves are left out.
-const USEFUL = ["power", "speed", "bag", "value", "time", "boots", "ladders"];
+// What he buys, and how good each is for its price. The AI never jumps on purpose and
+// takes ladders where a person would climb, so legs and both levels of the gloves help it
+// little; it buys them all the same, only later, because every person will.
+const USEFUL = { power: 1, speed: 1, bag: 1, value: 1, time: 1, boots: 1, ladders: 1, jump: 0.5, gloves: 0.5 };
 const LIFT_IS_WORTH = 6; // a stop of the lift is as good as something this many times cheaper
 const DIG_SECONDS = 4; // he goes deeper only if a block there takes no longer than this
 const DEAR = 0.08; // an upgrade that costs more than this part of the mortgage is dear
 const SKILL_IS_WORTH = 0.5; // a level of a big skill is as good as an upgrade at this part of its price
-// The relics the AI gets something out of, best first. It never jumps on purpose, already
-// knows where chests are, and is home before the Bailiff comes.
-const RELICS_BY_TASTE = ["kevin", "matches", "echo", "cat", "sneeze", "espresso", "magnet", "clock", "canary", "slippers", "springs", "moustache"];
+// The relics the AI gets something out of, best first. It never jumps on purpose or
+// turns a doorknob, already knows where chests are, and is home before the Bailiff comes.
+const RELICS_BY_TASTE = ["kevin", "matches", "echo", "lunchbox", "cat", "sneeze", "espresso", "magnet", "clock", "canary", "slippers", "springs", "moustache", "doorknob"];
 const PERKS_BY_TASTE = ["biceps", "charm", "luggage", "tube", "lift", "lawyer"]; // decides between equal prices
 
 function playShift(mine, economy, seed) {
@@ -68,7 +70,7 @@ function canDigDeeper({ mine, economy }) {
 function nextWish(game) {
   const { economy, desperate } = game;
   const upgrade = (id, worth = 1) => ({ price: P.upgradePrice(economy, id), weight: P.upgradePrice(economy, id) / worth, buy: () => P.buyUpgrade(economy, id) });
-  const wishes = USEFUL.filter((id) => !P.isMaxed(economy, id)).map((id) => upgrade(id));
+  const wishes = Object.keys(USEFUL).filter((id) => !P.isMaxed(economy, id)).map((id) => upgrade(id, USEFUL[id]));
   if (!P.isMaxed(economy, "lift") && canDigDeeper(game)) {
     wishes.push(upgrade("lift", LIFT_IS_WORTH));
   }

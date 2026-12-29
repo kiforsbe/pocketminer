@@ -65,7 +65,7 @@
   const FLOOR = 14; // the boards his desk stands on
 
   const BAILIFF_WORDS = Object.freeze({
-    toAgent: "Paid. In full. I have never been so disappointed.",
+    toAgent: "Hrrrng... paid. In full. I have never been so disappointed.",
     toShop: "You want to STAY? Then I shall keep visiting. Out of habit.",
   });
   const bailiffWords = ({ selected }) => BAILIFF_WORDS[selected] ?? BAILIFF_WORDS.toAgent;
@@ -183,6 +183,8 @@
     sign: "Sign here and here, and do not read there. I pay in gold teeth. Do not ask whose.",
   });
 
+  const AGENT_TALL = 216; // pixels from the floor to just above his hair and the bubble's tail
+
   // What the agent says about the thing being looked at.
   function agentWords({ selected, offers }) {
     const offer = selected?.startsWith("offer:") ? offers?.[Number(selected.slice(6))] : null;
@@ -214,7 +216,7 @@
       drawTalker(context, art.images.agent, layout.keeper.width / 2, floor, agentPose(session, time, seconds), mouthOpen(words, seconds, "agent"));
     }
     drawCounter(context, art, width, counterY);
-    drawTalkBubble(context, { words, letters: lettersSaid(words, seconds, "agent"), facts: [], about: null }, layout.keeper, bubbleRoom(layout.header, height));
+    drawTalkBubble(context, { words, letters: lettersSaid(words, seconds, "agent"), facts: [], about: null }, layout.keeper, { ...bubbleRoom(layout.header, height), bottom: floor - AGENT_TALL });
     if (session.chosenOffer === null) {
       drawPrice(context, art, session.economy, layout);
       for (const card of chosenLast(items.filter((item) => item.offer), session)) {
@@ -240,7 +242,7 @@
     drawText(context, `${formatMoney(price)} =`, teethLeft - 40, y + 14, { ...TITLE_STYLE, scale: 2, align: "right" });
   }
 
-  const PREVIEW = Object.freeze({ least: 84, words: 196 }); // of a card: the smallest picture, and the room its words take
+  const PREVIEW = Object.freeze({ least: 84, words: 199 }); // of a card: the smallest picture, and the room its words take
 
   // One mine for sale: what it looks like, what he says about it and what is true.
   function drawOfferCard(context, art, card, { selected, time }) {
@@ -255,7 +257,7 @@
     const top = y + picture.height + 8;
     const names = wrapText(offer.name, width - 10, { bold: true, scale: 2 });
     names.forEach((line, index) => drawText(context, line, middle, top + (names.length === 1 ? 8 : 0) + index * 17, { ...TITLE_STYLE, scale: 2, align: "center" }));
-    let at = top + 37;
+    let at = top + 40;
     const write = (text, options, more = 0) => {
       for (const line of wrapText(text, width - 14, options)) {
         drawText(context, line, middle, at, { align: "center", ...options });
@@ -355,7 +357,7 @@
     drawText(context, "CONTRACT", left, paper.y + 14, { ...INK, bold: true, scale: 3 });
     drawText(context, "in three copies, all of them his", right, paper.y + 21, { ...QUIET_INK, align: "right" });
     box(context, COLOURS.ink, left, paper.y + 40, right - left, 2);
-    const picture = { width: 164, height: 96 };
+    const picture = { width: 164, height: Math.max(96, paper.height - 254) }; // a taller picture shows deeper rock
     const top = paper.y + 52;
     context.drawImage(regionPicture(art, offer.region, picture.width, picture.height), left, top);
     const beside = left + picture.width + 14;
@@ -430,7 +432,7 @@
     drawText(context, "Family matters", width / 2, first.y - 54, { ...TITLE_STYLE, scale: 3, align: "center" });
     drawText(context, perkNews(session), width / 2, first.y - 22, { align: "center", color: session.sale ? COLOURS.gold : COLOURS.text });
     drawPurse(context, art, economy, first.x, right, first.y - 56);
-    drawPageTurns(context, session, view.device, first.x, right, 38);
+    drawPageTurns(context, session, view.device, first.x, right, first.y - 28);
     for (const card of chosenLast(cards, session)) {
       drawPerkCard(context, art, economy, card, { selected: card.id === session.selected, time, since: session.time - (bought.at[card.perk] ?? -Infinity) });
     }
