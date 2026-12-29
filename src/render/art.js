@@ -7,7 +7,7 @@
 // in docs/art-guide.md; change that page together with this list.
 (() => {
   const REGIONS_WITH_ART = ["desert", "frozen", "jungle"]; // the grasslands use the plain names
-  const REGION_PICTURES = ["rock", "wall", "grass", "tree", "pine", "bush", "mountains", "decorFloor", "decorCeiling", "moss", "ruins", "critters", "landmarks", "flow", "pool", "backdrop"];
+  const REGION_PICTURES = ["rock", "wall", "stones", "grass", "tree", "pine", "bush", "mountains", "decorFloor", "decorCeiling", "moss", "ruins", "critters", "landmarks", "flow", "pool", "backdrop"];
   const FILE_NAMES = Object.freeze({ decorFloor: "decor-floor", decorCeiling: "decor-ceiling" }); // where it is not simply the name
 
   // The pictures that look different per region, as "rock:desert" and so on. They have the
@@ -87,6 +87,7 @@
     icons: "assets/sprites/shop/icons.png", // 12x1 cells of 24x24: the eleven upgrades in the order of UPGRADES, then a coin
     // The mine.
     rock: "assets/tiles/grasslands/rock.png", // four seamless 128x128 textures, one layer below the other
+    stones: "assets/tiles/grasslands/stones.png", // the shape of every single stone in rock.png, see stones.js
     wall: "assets/tiles/grasslands/wall.png", // the dark rock behind them, same layout
     ore: "assets/tiles/ore.png", // 8 ores down, cells of 16x16 laid over rock: 4 full looks, then the vein's top left, top right, bottom left and bottom right corner
     cracks: "assets/tiles/cracks.png", // 3x1 cells of 16x16, from hairline to nearly broken

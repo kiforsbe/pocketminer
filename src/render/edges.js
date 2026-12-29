@@ -53,15 +53,94 @@
     }));
   }
 
-  // Which picture of ore a quarter shows: 0 to 3 are full looks picked at random, 4 to
-  // 7 are the rounded ends of a vein (top left, top right, bottom left, bottom right).
-  // Same quarter rule as for rock: a corner is where the ore stops on both outer sides.
-  function oreLook(hasOre, qx, qy) {
-    const [left, right, up, down] = [hasOre(qx - 1, qy), hasOre(qx + 1, qy), hasOre(qx, qy - 1), hasOre(qx, qy + 1)];
-    if (left !== right && up !== down) {
-      return 4 + Number(left) + Number(up) * 2;
+  // Ore lies behind the wall and is seen where stones are missing from it. `stones` is an entry
+  // of STONES for each layer, `rockAt` and `oreAt` tell what is at (column, row). Returns the
+  // missing stones that touch a square of `size` pixels, as [{ x, y, shape }] with x and y in
+  // the mine. Inside a vein most are gone, towards its border fewer and fewer. The place
+  // alone decides, so parts drawn at different times fit together.
+  const TEXTURE = 128; // the stones repeat after this many pixels
+  const MOST_OPEN = 0.86; // of the stones in the middle of a vein
+  const HARDLY_ORE = 0.22; // a stone that belongs less than this to a vein is always there
+
+  function openStones(stones, rockAt, oreAt, left, top, size) {
+    const open = [];
+    for (let tileY = Math.floor(top / TEXTURE) - 1; tileY * TEXTURE < top + size; tileY += 1) {
+      for (let tileX = Math.floor(left / TEXTURE) - 1; tileX * TEXTURE < left + size; tileX += 1) {
+        stones.forEach((list, layer) => list.forEach((shape, number) => {
+          const [x, y] = [tileX * TEXTURE + shape[0], tileY * TEXTURE + shape[1]];
+          if (x >= left + size || x + shape[2] <= left || y >= top + size || y + shape[3] <= top) {
+            return;
+          }
+          const [middleX, middleY] = [x + shape[2] / 2, y + shape[3] / 2];
+          const [column, row] = [Math.floor(middleX / BLOCK), Math.floor(middleY / BLOCK)];
+          if (rockAt(column, row) !== layer) {
+            return;
+          }
+          const { share } = richest(oreAt, middleX, middleY);
+          const dice = scatter(tileX * 97 + number, tileY * 89 + layer) / 1023;
+          if (hidesBlock(oreAt, x, y, shape) || dice < Math.min(MOST_OPEN, (share - HARDLY_ORE) * 1.5)) {
+            open.push({ x, y, shape });
+          }
+        }));
+      }
     }
-    return scatter(qx, qy) % 4;
+    return open;
+  }
+
+  // Whether a stone lies in front of the middle of a block with ore. Such a one is always gone,
+  // or a small vein could not be seen at all.
+  function hidesBlock(oreAt, x, y, [, , width, height]) {
+    for (let row = Math.ceil(y / BLOCK - 0.5); (row + 0.5) * BLOCK < y + height; row += 1) {
+      for (let column = Math.ceil(x / BLOCK - 0.5); (column + 0.5) * BLOCK < x + width; column += 1) {
+        if (oreAt(column, row)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  // The lumps of ore behind the wall, as [{ ore, look, x, y }], x and y being the middle and
+  // look the column in ore.png. They lie close together and a little beyond the vein, because
+  // the wall hides what is not to be seen. The small ones come first, to be drawn below.
+  const LUMP_EVERY = 9; // pixels between two lumps
+  const LUMP_SHIFT = 2.4; // pixels one may stray from its place
+  const LUMP_REACH = 12; // from this far outside a lump can still be seen
+  // Looks in ore.png for each size, and how large a part of the lumps has at least this size.
+  const LUMP_SIZES = Object.freeze([{ first: 0, looks: 4, upTo: 0.6 }, { first: 4, looks: 4, upTo: 0.9 }, { first: 8, looks: 4, upTo: 1 }]);
+
+  function oreLumps(oreAt, left, top, size) {
+    const lumps = [];
+    for (let row = Math.floor((top - LUMP_REACH) / LUMP_EVERY); row * LUMP_EVERY <= top + size + LUMP_REACH; row += 1) {
+      for (let column = Math.floor((left - LUMP_REACH) / LUMP_EVERY) - 1; column * LUMP_EVERY <= left + size + LUMP_REACH; column += 1) {
+        const [first, second, third] = [scatter(column, row), scatter(column + 5003, row), scatter(column, row + 7001)].map((number) => number / 1023);
+        const x = Math.round((column + (row & 1) / 2) * LUMP_EVERY + (first - 0.5) * 2 * LUMP_SHIFT);
+        const y = Math.round(row * LUMP_EVERY + (second - 0.5) * 2 * LUMP_SHIFT);
+        const { ore } = richest(oreAt, x, y);
+        if (ore) {
+          const grade = LUMP_SIZES.findIndex(({ upTo }) => third <= upTo);
+          lumps.push({ ore, look: LUMP_SIZES[grade].first + (scatter(column, row + 311) % LUMP_SIZES[grade].looks), x, y, grade });
+        }
+      }
+    }
+    return lumps.sort((a, b) => b.grade - a.grade || a.y - b.y);
+  }
+
+  // Which ore a point belongs to most, and how much, 0 to 1. Like layerCoverage.
+  function richest(oreAt, x, y) {
+    const [column, row] = [x / BLOCK - 0.5, y / BLOCK - 0.5];
+    const [left, top] = [Math.floor(column), Math.floor(row)];
+    const [across, down] = [column - left, row - top];
+    const shares = new Map();
+    for (const [c, r, share] of [[left, top, (1 - across) * (1 - down)], [left + 1, top, across * (1 - down)], [left, top + 1, (1 - across) * down], [left + 1, top + 1, across * down]]) {
+      const ore = oreAt(c, r);
+      if (ore) {
+        shares.set(ore, (shares.get(ore) ?? 0) + share);
+      }
+    }
+    let best = { ore: null, share: 0 };
+    shares.forEach((share, ore) => { best = share > best.share ? { ore, share } : best; });
+    return best;
   }
 
   // How strongly a point belongs to rock number `layer` or deeper, 0 to 1. The
@@ -104,5 +183,5 @@
     return (mixed ^ (mixed >>> 16)) & 1023;
   }
 
-  Object.assign(PocketMiner, { EDGE_PERIOD, FILLET, layerCoverage, oreLook, quarterShape, scatter });
+  Object.assign(PocketMiner, { EDGE_PERIOD, FILLET, layerCoverage, openStones, oreLumps, quarterShape, scatter });
 })();

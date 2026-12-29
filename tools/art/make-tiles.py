@@ -6,11 +6,14 @@ colours and the character of each layer are listed here.
 Run: python tools/art/make-tiles.py
 The result is always the same, because every random choice has a fixed seed.
 """
+import json
+from pathlib import Path
+
 import numpy as np
 from PIL import Image
 
 from pixels import (DARK_WOOD, IRON, WOOD, ascii_art, beam, blank, bolt, dot, rect, rgba, save)
-from stones import beds, caps, glints, lichen, pits, polish, rock, roots, sand, spores, stack, wall_layer
+from stones import SIZE, beds, caps, cobbles, glints, lichen, pits, polish, rock, roots, sand, spores, stack, wall_layer
 
 # The four layers of the grasslands, from the top down. stones.py explains the fields.
 LAYERS = [
@@ -122,7 +125,7 @@ def chunk(cell, x, y, width, height, colours, seed, rough=False):
     level = np.select([slope < -0.42, slope < 0.42], [2, 1], 0)
     # One strong glint near the top left corner, three pixels in an L.
     gx, gy = int(x + width * 0.3), int(y + height * 0.27)
-    for px, py in ((gx, gy), (gx + 1, gy), (gx, gy + 1)):
+    for px, py in ((gx, gy), (gx + 1, gy), (gx, gy + 1)) if width > 6 else ():  # on a crumb it would be all one sees
         level[min(py, cell.shape[0] - 1), min(px, cell.shape[1] - 1)] = 3
     paint(cell, solid, level, colours)
 
@@ -148,69 +151,31 @@ def crystal(cell, x, y, length, width, angle, colours):
     paint(cell, solid, level, colours)
 
 
-# Heaps inside a 16x16 cell, back to front: (x, y, width, height). They touch the
-# sides so neighbours join into a vein, and each look leaves other corners open.
-# Sizes and heights differ a lot, or the lumps would line up in rows.
-HEAPS = [
-    [(9, 0, 7, 6), (5, 8, 11, 8), (0, 1, 12, 10)],
-    [(0, 0, 7, 7), (0, 9, 8, 7), (3, 1, 13, 14)],
-    [(5, 0, 11, 9), (0, 3, 8, 8), (8, 8, 8, 7), (1, 9, 9, 7)],
-    [(0, 0, 10, 7), (6, 9, 10, 7), (0, 5, 10, 10), (9, 2, 7, 9)],
-]
-# The top left corner of a vein: everything leans on the right and bottom sides,
-# and the outer corner stays empty. The other three corners are mirrored places.
-CORNER_HEAP = [(9, 1, 7, 7), (1, 9, 7, 7), (5, 5, 11, 11)]
-# Crystals, back to front: (centre x, centre y, length, width, angle).
-CLUSTERS = [
-    [(11, 6.5, 12, 7, 38), (5, 8.5, 14, 8, -8)],
-    [(11, 10.5, 11, 7, 105), (6, 6.5, 14, 8, -38)],
-    [(4.5, 7, 11, 6.5, -20), (10, 8.5, 15, 8, 32)],
-    [(11, 5, 10, 6.5, 12), (7.5, 11, 14, 7.5, -72)],
-]
-CORNER_CLUSTER = [(12, 5.5, 9, 6, 18), (5.5, 12, 9, 6, -75), (10.5, 10.5, 12, 7.5, -35)]
-
-
-def corner_places(corner, gems):
-    """Where the lumps of an outer corner lie: 0 top left, 1 top right, 2 bottom left, 3 bottom right."""
-    to_right, to_bottom = corner % 2 == 1, corner >= 2
-    places = []
-    for x, y, width, height, *angle in CORNER_CLUSTER if gems else CORNER_HEAP:
-        if gems:  # x and y are the centre here, and the crystal turns along
-            turn = angle[0]
-            if to_right:
-                x, turn = 16 - x, -turn
-            if to_bottom:
-                y, turn = 16 - y, 180 - turn
-            places.append((x, y, width, height, turn))
-        else:
-            places.append((16 - x - width if to_right else x, 16 - y - height if to_bottom else y, width, height))
-    return places
-
-
-def close_gaps(cell, colour):
-    """Fills holes between lumps with shadow, so no bare rock shows inside a heap."""
-    solid = np.pad(cell[..., 3] > 0, 2)
-    grow = lambda m: m | np.roll(m, 1, 0) | np.roll(m, -1, 0) | np.roll(m, 1, 1) | np.roll(m, -1, 1)
-    closed = ~grow(grow(~grow(grow(solid))))[2:-2, 2:-2]
-    cell[closed & (cell[..., 3] == 0)] = rgba(colour)
+# One lump of ore in each cell: four big ones, four middling, four small and two crumbs, as
+# (width, height) and for crystals (length, width, angle). src/render/edges.js scatters them.
+LUMP = 18  # pixels of a cell
+LUMPS = [(13, 11), (11, 13), (14, 10), (12, 12), (10, 8), (8, 9), (9, 9), (10, 9), (7, 6), (6, 6), (6, 7), (7, 7), (5, 4), (4, 4)]
+SPLINTERS = [(15, 8, -12), (14, 8, 38), (15, 7.5, 72), (13, 8.5, 8), (11, 6.5, -40), (11, 6, 15), (12, 6, 100), (10, 6.5, 55), (8, 5, 20), (8, 4.5, -60), (7, 5, 90), (8, 5, -10), (5, 4, 30), (5, 3.6, -45)]
 
 
 def ore_sheet():
-    """Columns 0-3 are full looks, columns 4-7 the outer corners of a vein."""
-    sheet = blank(128, 128)
+    """One row of lumps for each of the eight ores."""
+    sheet = blank(LUMP * len(LUMPS), LUMP * len(ORES))
     for row, (name, colours) in enumerate(ORES):
-        for look in range(8):
-            cell, gems = np.zeros((16, 16, 4), np.uint8), name in GEMS
-            places = corner_places(look - 4, gems) if look >= 4 else (CLUSTERS if gems else HEAPS)[look]
-            if gems:
-                for place in places:
-                    crystal(cell, *place, colours)
+        colours = [blend(colours[0], colours[1], 0.4), *colours[1:]]  # a soft outline: they are part of the wall
+        for look, (width, height) in enumerate(LUMPS):
+            cell = np.zeros((LUMP, LUMP, 4), np.uint8)
+            if name in GEMS:
+                crystal(cell, LUMP / 2 - 0.5, LUMP / 2 - 0.5, *SPLINTERS[look], colours)
             else:
-                for i, place in enumerate(places):
-                    chunk(cell, *place, colours, seed=row * 100 + look * 10 + i, rough=name in ROUGH)
-            close_gaps(cell, colours[0])
-            sheet.paste(Image.fromarray(cell), (look * 16, row * 16))
+                chunk(cell, (LUMP - width) // 2, (LUMP - height) // 2, width, height, colours, seed=row * 100 + look, rough=name in ROUGH)
+            sheet.paste(Image.fromarray(cell), (look * LUMP, row * LUMP))
     return sheet
+
+
+def blend(one, other, share):
+    """A colour between two, as text."""
+    return "".join(f"{round(int(one[i:i + 2], 16) * (1 - share) + int(other[i:i + 2], 16) * share):02x}" for i in (0, 2, 4))
 
 
 def nugget_sheet():
@@ -426,7 +391,63 @@ def jungle_ground():
 GROUNDS = {"desert": desert_ground, "frozen": frozen_ground, "jungle": jungle_ground}
 
 
+def stone_shapes():
+    """The outline of every single stone of every rock, for the holes through which ore is seen.
+
+    Each region gets a picture with one solid shape per stone, joints included, so that two
+    missing neighbours leave one hole. Where each shape is, and where its stone lies in the
+    128x128 texture, goes into src/render/stones.js: a page opened from disk cannot measure
+    a picture itself.
+    """
+    lists = {}
+    for region, layers in {"grassland": LAYERS, **REGIONS}.items():
+        shapes, lists[region] = [], []
+        for layer in layers:
+            stones, _ = cobbles(layer)
+            while (stones < 0).any():  # the joints go to the stones beside them
+                for turn in ((0, 1), (1, 1), (0, -1), (1, -1)):
+                    beside = np.roll(stones, turn[1], turn[0])
+                    stones = np.where((stones < 0) & (beside >= 0), beside, stones)
+            found = []
+            for number in np.unique(stones):
+                ys, xs = np.nonzero(stones == number)
+                # A stone over the edge of the texture goes on at the other side.
+                xs, ys = (np.where(at < SIZE / 2, at + SIZE, at) if at.min() == 0 and at.max() == SIZE - 1 else at for at in (xs, ys))
+                shape = np.zeros((ys.max() - ys.min() + 1, xs.max() - xs.min() + 1), bool)
+                shape[ys - ys.min(), xs - xs.min()] = True
+                found.append([int(xs.min()), int(ys.min()), shape.shape[1], shape.shape[0], 0, 0])
+                shapes.append((shape, found[-1]))
+            lists[region].append(found)
+        x = y = tall = 0
+        for shape, entry in sorted(shapes, key=lambda pair: -pair[0].shape[0]):  # in rows, the tall ones first
+            if x + entry[2] > 512:
+                x, y, tall = 0, y + tall, 0
+            entry[4:] = [x, y]
+            x, tall = x + entry[2], max(tall, entry[3])
+        sheet = np.zeros((y + tall, 512, 4), np.uint8)
+        for shape, (_, _, width, height, x, y) in shapes:
+            sheet[y:y + height, x:x + width][shape] = rgba("ffffff")
+        save(Image.fromarray(sheet), f"tiles/{'grasslands' if region == 'grassland' else region}/stones.png")
+    rows = ",\n".join(f"    {region}: {json.dumps(layers, separators=(',', ':'))}" for region, layers in lists.items())
+    STONES.write_text(STONES_HEAD + rows + ",\n  });\n\n  Object.assign(PocketMiner, { STONES });\n})();\n", encoding="utf-8", newline="\n")
+
+
+STONES = Path(__file__).resolve().parents[2] / "src" / "render" / "stones.js"
+STONES_HEAD = """"use strict";
+
+// Where every stone of every rock texture lies. Made by tools/art/make-tiles.py; do not edit.
+//
+// STONES[region][layer] is a list of [x, y, width, height, sheetX, sheetY]: its box in the
+// 128x128 texture (it may reach over the edge and go on at the other side) and where its
+// shape is in stones.png of the region. terrain.js takes some of them out of the wall to
+// show the ore behind it.
+(() => {
+  const STONES = Object.freeze({
+"""
+
+
 if __name__ == "__main__":
+    stone_shapes()
     save(stack([rock(layer) for layer in LAYERS]), "tiles/grasslands/rock.png")
     save(stack([rock(wall_layer(layer)) for layer in LAYERS]), "tiles/grasslands/wall.png")
     save(ore_sheet(), "tiles/ore.png")

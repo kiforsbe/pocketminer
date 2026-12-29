@@ -9,17 +9,25 @@
 //
 // A chunk is built from three layers:
 //   1. the back wall, seen through every opening
-//   2. solid rock as if nothing had ever been dug, with blended rock borders
+//   2. solid rock as if nothing had ever been dug, with blended rock borders, and with
+//      the ore behind it where stones are missing
 //   3. the quarters that are still there, cut out of 2 with the shapes from
-//      src/render/edges.js, plus ore, outlines and light
+//      src/render/edges.js, plus outlines and light
 // The first two never change, so they are kept and digging stays cheap.
 (() => {
-  const { BLOCK, EDGE_PERIOD, FILLET, ORES, QUARTER, layerCoverage, oreLook, quarterShape, regional } = PocketMiner;
+  const { BLOCK, EDGE_PERIOD, FILLET, ORES, QUARTER, layerCoverage, openStones, oreLumps, quarterShape, regional } = PocketMiner;
 
   const CHUNK_BLOCKS = 8;
   const CHUNK = CHUNK_BLOCKS * BLOCK;
   const TEXTURE = 128; // rock textures repeat after this many pixels
   const ORE_ROWS = Object.freeze(Object.keys(ORES)); // row order in ore.png
+  const LUMP = 18; // pixels of a cell in ore.png
+  const HOLLOW = "rgba(14, 7, 18, 0.55)"; // darkens the rock behind the lumps
+  const MARGIN = 4; // pixels around a chunk that its shadows depend on
+  // The shadow of the wall on the ore: pixels to the right and down, and how strong.
+  const WALL_SHADOW = Object.freeze([[0, 1, 0.55], [1, 1, 0.35], [2, 3, 0.4]]);
+  const ROCK_TINT = 0.2; // how much of the colour of the rock a lump takes on
+  const UNTINTED = "coal"; // hard enough to see on dark rock as it is
   const KEEP_CHUNKS = 90; // a full screen needs about 25; the rest are for coming back
 
   // Used until the textures have loaded, and as the colours of flying debris.
@@ -48,7 +56,7 @@
     // Everything that can change how a chunk looks, folded into one number.
     // The border of one block matters too, because edges depend on neighbours.
     function checksum(mine, chunkX, chunkY) {
-      let sum = ["rock", "wall", "ore", "ladder", "backdrop"].reduce((bits, name) => bits * 2 + Number(art.ready(regional(name, mine.region))), 1);
+      let sum = ["rock", "wall", "stones", "ore", "ladder", "backdrop"].reduce((bits, name) => bits * 2 + Number(art.ready(regional(name, mine.region))), 1);
       for (let row = chunkY * CHUNK_BLOCKS - 1; row <= (chunkY + 1) * CHUNK_BLOCKS; row += 1) {
         for (let column = chunkX * CHUNK_BLOCKS - 1; column <= (chunkX + 1) * CHUNK_BLOCKS; column += 1) {
           if (mine.inside(column, row)) {
@@ -75,8 +83,9 @@
         chunks.set(key, chunk);
       }
       const place = { firstColumn: chunkX * CHUNK_BLOCKS, firstRow: chunkY * CHUNK_BLOCKS };
-      if (!chunk.rock && art.ready(regional("rock", mine.region)) && art.ready(regional("wall", mine.region))) {
+      if (!chunk.rock && art.ready(regional("rock", mine.region)) && art.ready(regional("wall", mine.region)) && art.ready("ore") && art.ready(regional("stones", mine.region))) {
         chunk.rock = paintLayers(art, regional("rock", mine.region), mine, place);
+        paintOre(chunk.rock.getContext("2d"), art, mine, place);
         chunk.wall = paintLayers(art, regional("wall", mine.region), mine, place);
       }
       chunk.sum = sum;
@@ -196,7 +205,6 @@
         if (mine.isSolid(qx, qy)) {
           const index = mine.indexOf(qx >> 1, qy >> 1);
           copyRock(rock, source, mine.rocks[index], qx * QUARTER, qy * QUARTER, QUARTER, QUARTER);
-          paintOre(rock, art, mine, qx, qy, mine.ores[index]);
           cutEdges(rock, mine, qx, qy);
         } else {
           paintShade(picture, mine, qx, qy);
@@ -259,13 +267,68 @@
     }
   }
 
-  function paintOre(context, art, mine, qx, qy, ore) {
-    if (ore && art.ready("ore")) {
-      // A vein keeps its shape while it is dug: what counts is where ore was, not what is left.
-      const hasOre = (x, y) => mine.inside(x >> 1, y >> 1) && mine.ores[mine.indexOf(x >> 1, y >> 1)] === ore;
-      const look = oreLook(hasOre, qx, qy);
-      context.drawImage(art.images.ore, look * QUARTER, ORE_ROWS.indexOf(ore) * QUARTER, QUARTER, QUARTER, qx * QUARTER, qy * QUARTER, QUARTER, QUARTER);
+  // Opens the undug rock of a chunk where there is ore. A vein keeps its shape while it is dug:
+  // what counts is where ore was, not what is left.
+  function paintOre(context, art, mine, { firstColumn, firstRow }) {
+    const inMine = (list) => (column, row) => (mine.inside(column, row) ? list[mine.indexOf(column, row)] : null);
+    paintVeins(context, art, { region: mine.region, rockAt: inMine(mine.rocks), oreAt: inMine(mine.ores) }, firstColumn * BLOCK, firstRow * BLOCK, CHUNK);
+  }
+
+  // Shows the ore behind a square of wall of `size` pixels, its corner at left, top. From back
+  // to front: a dark hollow, the lumps with a hint of the colour of the rock, and the shadow
+  // of the wall on them. All that is then cut to the holes that missing stones leave.
+  function paintVeins(context, art, { region, rockAt, oreAt }, left, top, size) {
+    const [x0, y0, wide] = [left - MARGIN, top - MARGIN, size + MARGIN * 2];
+    const open = openStones(PocketMiner.STONES[region] ?? PocketMiner.STONES.grassland, rockAt, oreAt, x0, y0, wide);
+    if (open.length === 0) {
+      return;
     }
+    const [holes, ore, shade] = Array.from({ length: 3 }, () => newCanvas(wide));
+    const [cut, picture, shadow] = [holes, ore, shade].map((canvas) => canvas.getContext("2d"));
+    const shapes = art.images[regional("stones", region)];
+    open.forEach(({ x, y, shape: [, , width, height, sheetX, sheetY] }) => cut.drawImage(shapes, sheetX, sheetY, width, height, x - x0, y - y0, width, height));
+
+    // One colour of the rock of every block: 0 is the middle one, 1 the dark one.
+    const fillRock = (onto, shadeOfRock) => {
+      for (let y = Math.floor(y0 / BLOCK) * BLOCK; y < y0 + wide; y += BLOCK) {
+        for (let x = Math.floor(x0 / BLOCK) * BLOCK; x < x0 + wide; x += BLOCK) {
+          onto.fillStyle = rockColours(region, rockAt(x / BLOCK, y / BLOCK) ?? 0)[shadeOfRock];
+          onto.fillRect(x - x0, y - y0, BLOCK, BLOCK);
+        }
+      }
+    };
+    const lumps = oreLumps(oreAt, x0, y0, wide);
+    const lay = (chosen) => chosen.forEach(({ ore: kind, look, x, y }) => {
+      picture.drawImage(art.images.ore, look * LUMP, ORE_ROWS.indexOf(kind) * LUMP, LUMP, LUMP, x - LUMP / 2 - x0, y - LUMP / 2 - y0, LUMP, LUMP);
+    });
+    lay(lumps);
+    picture.globalCompositeOperation = "source-atop";
+    picture.globalAlpha = ROCK_TINT;
+    fillRock(picture, 0);
+    picture.globalAlpha = 1;
+    picture.globalCompositeOperation = "source-over";
+    lay(lumps.filter(({ ore: kind }) => kind === UNTINTED));
+    picture.globalCompositeOperation = "destination-over"; // behind the lumps: first the shade, then the rock
+    picture.fillStyle = HOLLOW;
+    picture.fillRect(0, 0, wide, wide);
+    fillRock(picture, 1);
+    picture.globalCompositeOperation = "source-over";
+
+    // The light comes from the top left, so the wall is dark on what lies below and right of it.
+    for (const [right, down, strength] of WALL_SHADOW) {
+      shadow.globalCompositeOperation = "source-over";
+      shadow.clearRect(0, 0, wide, wide);
+      shadow.fillStyle = OUTLINE;
+      shadow.fillRect(0, 0, wide, wide);
+      shadow.globalCompositeOperation = "destination-out";
+      shadow.drawImage(holes, right, down);
+      picture.globalAlpha = strength;
+      picture.drawImage(shade, 0, 0);
+    }
+    picture.globalAlpha = 1;
+    picture.globalCompositeOperation = "destination-in";
+    picture.drawImage(holes, 0, 0);
+    context.drawImage(ore, MARGIN, MARGIN, size, size, 0, 0, size, size);
   }
 
   // Cuts the worn edge and rounded corners out of a quarter that faces air, and
@@ -383,5 +446,5 @@
     }
   }
 
-  Object.assign(PocketMiner, { ORE_ROWS, ROCK_COLOURS, createTerrain, rockColours });
+  Object.assign(PocketMiner, { ORE_ROWS, ROCK_COLOURS, createTerrain, paintVeins, rockColours });
 })();

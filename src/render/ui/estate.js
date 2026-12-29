@@ -355,18 +355,18 @@
 
   function regionPicture(art, region, width, height) {
     const nameOf = (part) => regional(part, region);
-    const key = `${region} ${width}x${height} ${PREVIEW_PARTS.filter((part) => art.ready(nameOf(part))).length} ${art.ready("ore")}`;
+    const key = `${region} ${width}x${height} ${PREVIEW_PARTS.filter((part) => art.ready(nameOf(part))).length} ${art.ready("ore") && art.ready(nameOf("stones"))}`;
     if (!previews.has(key)) {
       const canvas = document.createElement("canvas");
       Object.assign(canvas, { width, height });
       const parts = Object.fromEntries(PREVIEW_PARTS.map((part) => [part, art.ready(nameOf(part)) ? art.images[nameOf(part)] : null]));
-      paintRegion(canvas.getContext("2d"), art, parts, width, height);
+      paintRegion(canvas.getContext("2d"), art, region, parts, width, height);
       previews.set(key, canvas);
     }
     return previews.get(key);
   }
 
-  function paintRegion(context, art, { mountains, tree, pine, bush, grass, rock, wall }, width, height) {
+  function paintRegion(context, art, region, { mountains, tree, pine, bush, grass, rock, wall }, width, height) {
     const ground = Math.max(54, Math.round(height * 0.42));
     SKY.forEach((color, band) => box(context, color, 0, Math.round((band * ground) / 3), width, Math.ceil(ground / 3)));
     if (mountains) {
@@ -392,12 +392,12 @@
       }
     };
     fill(rock, 0, ground, width, height - ground);
-    if (art.ready("ore")) { // a little gold and copper, as in any honest advertisement
-      [[1, 10, 5, 0], [2, 10, 5, 1], [1, 26, 1, 2], [8, 44, 5, 3], [9, 44, 5, 0], [9, 60, 4, 1], [3, 74, 6, 2]].forEach(([column, y, kind, look]) => {
-        if (ground + y + 16 < height) {
-          context.drawImage(art.images.ore, look * 16, kind * 16, 16, 16, column * 16, ground + y, 16, 16);
-        }
-      });
+    if (art.ready("ore") && art.ready(regional("stones", region))) { // a little gold and copper, as in any honest advertisement
+      const blocks = { "0,0": "gold", "1,0": "gold", "0,1": "copper", "4,1": "gold", "4,2": "silver", "1,2": "ruby" }; // by column and row
+      const canvas = document.createElement("canvas");
+      [canvas.width, canvas.height] = [width, height - ground];
+      PocketMiner.paintVeins(canvas.getContext("2d"), art, { region, rockAt: () => 0, oreAt: (column, row) => blocks[`${column},${row}`] ?? null }, 0, 0, Math.max(width, height - ground)); // read late: terrain.js comes after this file
+      context.drawImage(canvas, 0, ground);
     }
     // A tunnel with uneven ends, so it looks dug and not cut out.
     const tunnel = { x: Math.round(width * 0.42), y: ground + 12, width: Math.round(width * 0.44) };

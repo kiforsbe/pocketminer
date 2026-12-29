@@ -17,7 +17,7 @@ EXPECTED = {
     "miner-walk": (96, 80, 32, 40), "miner-dig-side": (256, 64, 64, 64), "miner-dig-up": (256, 64, 64, 64),
     "miner-dig-down": (256, 64, 64, 64), "miner-climb": (128, 40, 32, 40), "miner-jump": (64, 40, 32, 40),
     "bailiff": (40, 56), "grub": (192, 32), "shopkeeper": (160, 288, 80, 72), "nuggets": (96, 48), "icons": (288, 24),
-    "rock": (128, 512), "wall": (128, 512), "ore": (128, 128), "cracks": (48, 16), "ladder": (32, 32),
+    "rock": (128, 512), "wall": (128, 512), "ore": (252, 144), "cracks": (48, 16), "ladder": (32, 32),
     "shaft": (64, 64), "lift": (64, 64), "headframe": (128, 112), "grass": (64, 16), "mountains": (256, 80),
     "cloud": (80, 32), "title": (768, 432), "panel": (48, 48), "counter": (64, 32), "lantern": (16, 32),
     "goods": (528, 48), "goods-big": (1056, 96), "chest": (128, 24), "tooth": (24, 24), "skills": (320, 64), "skill-icons": (120, 24),
@@ -94,7 +94,7 @@ def faint_ores(folder):
     for layer in range(4):
         stone = rock[layer * 128:layer * 128 + 128].reshape(-1, 4)[:, :3]
         for row in range(8):
-            lump = ore[row * 16:row * 16 + 16].reshape(-1, 4)
+            lump = ore[row * 18:row * 18 + 18].reshape(-1, 4)
             lump = lump[lump[:, 3] > 0][:, :3]
             inner = lump[brightness(lump) > np.percentile(brightness(lump), 30)]  # without the outline
             light = abs(brightness(inner).mean() - brightness(stone).mean())
