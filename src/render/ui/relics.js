@@ -1,35 +1,33 @@
 "use strict";
 
-// The page with everything from golden chests: fourteen relics in pairs, and below each pair
-// what the two become when they melt together. What he has not found yet is a dark shape,
-// so there is always something to wonder about. It only shows; nothing can be bought here.
+// The shelf with everything from golden chests: fourteen relics in pairs, and beside each
+// pair what the two become when they melt together. What he has not found yet is a dark
+// shape, so there is always something to wonder about. The rest of the page is in shop.js.
 (() => {
-  const { COLOURS, FUSIONS, RELICS, TITLE_STYLE, box, canFuse, drawBackWall, drawBrackets, drawButton, drawFusion, drawPageHeading, drawPlate, drawRelic, drawText, fusionOf, hasFusion, partnerOf, relicLevel, textWidth, wrapText } = PocketMiner;
+  const { COLOURS, FUSIONS, RELICS, TITLE_STYLE, box, canFuse, drawBrackets, drawFusion, drawPlate, drawRelic, drawText, fusionOf, hasFusion, partnerOf, relicLevel } = PocketMiner;
 
-  const LINE = 15;
-
-  function drawRelicPage(context, view) {
-    const { art, items, session, time, width, height } = view;
+  // Each recipe on a line: one relic, a plus, the other, an arrow and what they become. The
+  // signs are gold once they have melted, green when they are ready to.
+  function drawRecipes(context, { art, session, time }, cards) {
     const { economy } = session;
-    drawBackWall(context, art, 2, width, height); // the Basalt Forge's
-    drawPageHeading(context, view, "Things nobody sells", "Found in golden chests. Two of a pair melt into something ridiculous.");
-    const things = items.filter((item) => item.relic || item.fusion);
-    things.filter((item) => item.fusion).forEach((item) => drawJoint(context, economy, item, things));
-    for (const item of things) {
-      drawThing(context, art, economy, item, { selected: item.id === session.selected, time });
+    for (const { fusion, x, y, height } of cards.filter((card) => card.fusion)) {
+      const [first, second] = FUSIONS[fusion].parts.map((part) => cards.find(({ relic }) => relic === part));
+      const color = hasFusion(economy, fusion) ? COLOURS.gold : canFuse(economy, fusion) ? COLOURS.good : "#7a6a9a";
+      const middle = y + height / 2 - 6;
+      drawText(context, "+", Math.round((first.x + first.width + second.x) / 2), middle, { align: "center", bold: true, color });
+      drawText(context, "→", Math.round((second.x + second.width + x) / 2), middle, { align: "center", bold: true, color });
     }
-    const last = things.at(-1);
-    const button = items.find((item) => item.label);
-    drawDetails(context, economy, things.find((item) => item.id === session.selected) ?? things[0], last.y + last.height + 6, button.y - 6, width);
-    drawButton(context, button, { selected: button.id === session.selected, time });
+    for (const card of cards) {
+      drawThing(context, art, economy, card, { selected: card.id === session.selected, time });
+    }
+    const found = [...Object.keys(RELICS).filter((id) => relicLevel(economy, id)), ...Object.keys(FUSIONS).filter((id) => hasFusion(economy, id))].length;
+    const last = cards.reduce((lowest, card) => (card.y > lowest.y || (card.y === lowest.y && card.x > lowest.x) ? card : lowest));
+    const place = { x: last.x + last.width + RECIPE_WIDTH / 2, y: last.y + last.height / 2 };
+    drawText(context, `${found} of ${Object.keys(RELICS).length + Object.keys(FUSIONS).length}`, place.x, place.y - 14, { ...TITLE_STYLE, scale: 2, align: "center" });
+    drawText(context, "found so far", place.x, place.y + 8, { align: "center", color: COLOURS.quiet });
   }
 
-  // The lines from both relics of a pair down to their fusion; gold once they have met.
-  function drawJoint(context, economy, { fusion, x, y, width }, things) {
-    const middle = x + Math.floor(width / 2);
-    const [first] = things.filter((thing) => FUSIONS[fusion].parts.includes(thing.relic));
-    box(context, hasFusion(economy, fusion) ? COLOURS.gold : canFuse(economy, fusion) ? COLOURS.good : "#4a3a66", middle - 2, first.y + first.height, 4, y - first.y - first.height);
-  }
+  const RECIPE_WIDTH = 264;
 
   function drawThing(context, art, economy, { relic, fusion, x, y, width, height }, { selected, time }) {
     const owned = relic ? relicLevel(economy, relic) > 0 : hasFusion(economy, fusion);
@@ -57,45 +55,6 @@
     }
   }
 
-  // What the chosen thing is and does, as [text, style] lines.
-  function describe(economy, { relic, fusion }) {
-    if (fusion) {
-      const { label, joke, parts, tell } = FUSIONS[fusion];
-      const known = parts.map((part) => (relicLevel(economy, part) ? RELICS[part].label : "???")).join(" + ");
-      if (hasFusion(economy, fusion)) {
-        return [[label, "name"], [tell, "good"], [joke, "text"]];
-      }
-      return canFuse(economy, fusion)
-        ? [[label, "name"], [`${known}: ready to melt together!`, "good"], ["The next golden chest will do it.", "text"]]
-        : [["A fusion", "name"], [known, "good"], ["One at level 3, the other at any level. Then find a golden chest.", "text"]];
-    }
-    const level = relicLevel(economy, relic);
-    if (!level) {
-      return [["Not found yet", "name"], ["It lies in some golden chest, feeling lonely.", "text"]];
-    }
-    const { label, joke, levels, tell } = RELICS[relic];
-    const next = levels[level] === undefined ? [] : [[`Level ${level + 1}: ${tell(levels[level])}`, "good"]];
-    const partner = partnerOf(relic);
-    const melts = hasFusion(economy, fusionOf(relic)) ? `Part of: ${FUSIONS[fusionOf(relic)].label}` : `Melts together with: ${relicLevel(economy, partner) ? RELICS[partner].label : "???"}`;
-    return [[`${label}, level ${level}`, "name"], [tell(levels[level - 1]), "bold"], ...next, [melts, "gold"], [joke, "text"]];
-  }
-
-  const STYLES = Object.freeze({
-    name: { ...TITLE_STYLE, scale: 2 }, good: { bold: true, color: COLOURS.good }, bold: { bold: true, color: COLOURS.text }, gold: { color: COLOURS.gold }, text: { color: COLOURS.quiet },
-  });
-
-  function drawDetails(context, economy, thing, top, bottom, width) {
-    let y = top;
-    for (const [text, style] of describe(economy, thing)) {
-      for (const line of wrapText(text, width - 40, STYLES[style])) {
-        if (y + LINE - 3 <= bottom) { // the joke is the first to go when room is short
-          drawText(context, line, width / 2, y, { ...STYLES[style], align: "center" });
-        }
-        y += style === "name" ? 20 : LINE;
-      }
-    }
-  }
-
   // Which partner a relic melts together with, for its card in the chest. Null while he
   // does not own that partner: it stays a surprise.
   function meltHint(economy, relic) {
@@ -103,7 +62,5 @@
     return relicLevel(economy, partner) && !hasFusion(economy, fusionOf(relic)) ? `Melts with ${RELICS[partner].label}` : null;
   }
 
-  const relicPageTexts = (economy, thing) => describe(economy, thing).map(([text, style]) => ({ text, width: textWidth(text, STYLES[style]) }));
-
-  Object.assign(PocketMiner, { drawRelicPage, meltHint, relicPageTexts });
+  Object.assign(PocketMiner, { drawRecipes, meltHint });
 })();

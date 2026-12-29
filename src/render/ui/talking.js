@@ -124,7 +124,8 @@
     const y = Math.max(top, bottom - height);
     drawBubbleBody(context, { x: middle - width / 2, y, width, height });
     if (about) {
-      drawText(context, about.name, middle, y + BUBBLE_TOP, { align: "center", bold: true, scale: 2, outline: null, color: "#8a3d08" });
+      const scale = textWidth(about.name, { bold: true, scale: 2 }) <= width - 8 ? 2 : 1; // some names are long
+      drawText(context, about.name, middle, y + BUBBLE_TOP + (scale === 2 ? 0 : 3), { align: "center", bold: true, scale, outline: null, color: "#8a3d08" });
       drawText(context, about.level, middle, y + 28, { align: "center", outline: null, color: INK_TONES.quiet });
       strong.forEach(({ text, color }, index) => drawText(context, text, middle, y + 46 + index * BUBBLE_LINE, { align: "center", bold: true, outline: null, color }));
       box(context, "#d5d3e6", middle - width / 2 + 14, y + headHeight + 2, width - 28, 1);

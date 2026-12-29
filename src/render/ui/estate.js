@@ -1,13 +1,11 @@
 "use strict";
 
 // Selling the mine, as it looks: the Bailiff who has to stamp "PAID", the estate agent with
-// his three offers and his contract, and the page with the permanent upgrades. Prices,
-// offers and perks come from src/game/estate.js, places of buttons and cards from
+// his three offers and his contract. Prices and offers come from src/game/estate.js, places of buttons and cards from
 // src/game/menus.js; nothing here changes the game.
 (() => {
   const {
-    CLEARED_SHOW, COLOURS, PERKS, REGIONS, TITLE_STYLE, TWISTS, box, bubbleRoom, counterPlace, drawBeam, drawBolt, drawBrackets, drawButton, drawCounter, drawPageHeading, drawPaper, drawPlate, drawPricePlate,
-    drawStage, drawTalkBubble, drawTalker, drawText, drawTooth, estateLayout, formatCount, formatFullMoney, formatMoney, isPerkMaxed, keeperPose, lettersSaid, mouthOpen, paintCaveWall, perkPriceOf, regional, salePrice,
+    CLEARED_SHOW, COLOURS, REGIONS, TITLE_STYLE, TWISTS, box, bubbleRoom, counterPlace, drawBeam, drawBolt, drawBrackets, drawButton, drawCounter, drawPaper, drawPlate,     drawTalkBubble, drawTalker, drawText, drawTooth, estateLayout, formatCount, formatFullMoney, formatMoney, keeperPose, lettersSaid, mouthOpen, paintCaveWall, regional, salePrice,
     speckle, teethFor, textWidth, wrapText,
   } = PocketMiner;
 
@@ -20,7 +18,7 @@
   const chosenLast = (list, session) => [...list].sort((a, b) => Number(a.id === session.selected) - Number(b.id === session.selected)); // so it lies on top
 
   function drawPlainButtons(context, { items, session, time }) {
-    for (const item of chosenLast(items.filter((each) => !each.offer && !each.perk), session)) {
+    for (const item of chosenLast(items.filter((each) => !each.offer), session)) {
       drawButton(context, item, { selected: item.id === session.selected, time });
     }
   }
@@ -386,91 +384,5 @@
     drawText(context, "Small print: there is no way back.", (left + right) / 2, paper.y + paper.height - 18, { ...QUIET_INK, align: "center" });
   }
 
-  // --- The perks --------------------------------------------------------------------
-
-  const PERK_IDS = Object.keys(PERKS);
-  const EMBLEM = 80;
-  const NICHE = 92;
-  const FLASH_SECONDS = 0.5;
-  const WALL = 128;
-
-  const bought = { shownAt: null, levels: {}, at: {} };
-
-  // Remembers when each perk was bought while the page is open, for the flash.
-  function noticePurchases({ economy, shownAt, time }) {
-    if (bought.shownAt !== shownAt) {
-      Object.assign(bought, { shownAt, levels: { ...economy.perkLevels }, at: {} });
-    }
-    for (const id of PERK_IDS) {
-      if (economy.perkLevels[id] > bought.levels[id]) {
-        bought.at[id] = time;
-      }
-      bought.levels[id] = economy.perkLevels[id];
-    }
-  }
-
-  // The line under the heading: the news of the sale right after it, later what this is.
-  const perkNews = ({ sale }) => (sale
-    ? `Sold for ${formatMoney(sale.price)}! He paid ${formatCount(sale.teeth)} gold ${sale.teeth === 1 ? "tooth. It is" : "teeth. Some are"} still warm.`
-    : "Paid in teeth. Yours in every mine, for ever.");
-
-  function drawPerks(context, view) {
-    const { art, items, session, time, width, height } = view;
-    const { economy } = session;
-    noticePurchases(session);
-    box(context, "#0e1a16", 0, 0, width, height);
-    const wall = regional("wall", "jungle");
-    for (let y = 0; art.ready(wall) && y < height; y += WALL) {
-      for (let x = 0; x < width; x += WALL) {
-        context.drawImage(art.images[wall], 0, WALL, WALL, WALL, x, y, WALL, WALL); // green, because no other page is
-      }
-    }
-    box(context, "rgba(6, 18, 14, 0.5)", 0, 0, width, height);
-    const cards = items.filter((item) => item.perk);
-    drawPageHeading(context, view, "Family matters", perkNews(session), Boolean(session.sale));
-    for (const card of chosenLast(cards, session)) {
-      drawPerkCard(context, art, economy, card, { selected: card.id === session.selected, time, since: session.time - (bought.at[card.perk] ?? -Infinity) });
-    }
-    drawPlainButtons(context, view);
-  }
-
-  function drawPerkCard(context, art, economy, card, { selected, time, since }) {
-    const { perk: id, x, width, height } = card;
-    const y = card.y - (selected ? 2 : 0);
-    const { effect, joke, label, show } = PERKS[id];
-    const level = economy.perkLevels[id];
-    const maxed = isPerkMaxed(economy, id);
-    const middle = x + Math.round(width / 2);
-    drawPlate(context, x, y, width, height, COLOURS.ink);
-    drawPlate(context, x + 1, y + 1, width - 2, height - 2, selected ? "#1f6a55" : level ? "#17473c" : "#122a26");
-    drawText(context, label, middle, y + 8, { align: "center", bold: true, color: selected ? COLOURS.gold : COLOURS.text });
-    const stage = { x: x + 5, y: y + 24, width: width - 10, height: NICHE };
-    drawStage(context, stage, { owned: level > 0, selected, time });
-    if (art.ready("perks")) {
-      context.drawImage(art.images.perks, PERK_IDS.indexOf(id) * EMBLEM, 0, EMBLEM, EMBLEM, middle - EMBLEM / 2, stage.y + (NICHE - EMBLEM) / 2, EMBLEM, EMBLEM);
-    }
-    let at = y + 122;
-    const write = (text, options, more = 0) => {
-      for (const line of wrapText(text, width - 10, options)) {
-        drawText(context, line, middle, at, { align: "center", ...options });
-        at += LINE;
-      }
-      at += more;
-    };
-    write(level ? `Level ${level}` : "Not yet", { bold: true, color: level ? COLOURS.gold : COLOURS.quiet }, 3);
-    write(joke, { color: COLOURS.text }, 6);
-    write(show(effect(level)), { color: COLOURS.quiet });
-    if (!maxed) {
-      write(`→ ${show(effect(level + 1))}`, { bold: true, color: COLOURS.good });
-    }
-    drawPricePlate(context, art, maxed ? null : { teeth: perkPriceOf(id, level) }, !card.disabled, middle, y + height - 34);
-    if (selected) {
-      drawBrackets(context, x, y, width, height, time);
-    }
-    if (since < FLASH_SECONDS) {
-      drawPlate(context, x, y, width, height, `rgba(255, 246, 190, ${((1 - since / FLASH_SECONDS) * 0.7).toFixed(2)})`);
-    }
-  }
-
-  Object.assign(PocketMiner, { agentWords, bailiffWords, contractTerms, drawAgent, drawCleared, drawPerks, perkNews });
+  Object.assign(PocketMiner, { agentWords, bailiffWords, contractTerms, drawAgent, drawCleared });
 })();

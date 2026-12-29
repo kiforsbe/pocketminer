@@ -51,7 +51,8 @@
   const semitones = (steps) => 2 ** (steps / 12);
   // Who speaks on which screen: his voice in speech.js, and the function that knows his words.
   const TALKERS = Object.freeze({
-    shop: { voice: "mole", words: "keeperWords" }, agent: { voice: "agent", words: "agentWords" }, cleared: { voice: "bailiff", words: "bailiffWords" },
+    ...Object.fromEntries(["shop", "skills", "bombs", "relics", "perks"].map((page) => [page, { voice: "mole", words: "keeperWords" }])),
+    agent: { voice: "agent", words: "agentWords" }, cleared: { voice: "bailiff", words: "bailiffWords" },
   });
   const NEAR_BAILIFF = 260; // his heartbeat is felt from this far
 
@@ -62,7 +63,7 @@
     let trackShift = null; // the shift that tune belongs to
     let inNewLayer = 0;
     let untilHeartbeat = 0;
-    let spokenAbout = null; // the button somebody last talked about
+    let spokenAbout = null; // what somebody last talked about
 
     // Small changes in pitch keep the hundredth hit from sounding like the first.
     const varied = (spread = 0.12) => 1 - spread + Math.random() * spread * 2;
@@ -246,7 +247,7 @@
     // them stutter.
     function letThemTalk(session) {
       const talker = TALKERS[session.screen];
-      const about = talker && session.selected ? `${session.screen} ${session.selected}` : null;
+      const about = talker && session.selected ? PocketMiner.speechTopic(session) : null;
       if (about === spokenAbout) {
         return;
       }

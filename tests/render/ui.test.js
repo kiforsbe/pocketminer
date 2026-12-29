@@ -5,10 +5,10 @@ import assert from "node:assert/strict";
 import { loadGame } from "../helpers/loadGame.js";
 
 const {
-  MINE_NAMES, PERKS, REGIONS, priceOf, priceTagWidth, TWISTS, agentWords, bailiffWords, contractTerms, isWelcome, mineOffers, newGameLoses, perkNews, rockOnMap, speechPlan,
-  BOMBS, BOMB_STAGE, BUTTON_MARKS, bigCardRoom, bigCardWords, bombFacts, SKILLS, aboutUpgrade, billWords, buttonScale, createEconomy, bubbleRoom, keeperPose, measureTalkBubble,
+  MINE_NAMES, PERKS, REGIONS, priceOf, priceTagWidth, TWISTS, agentWords, bailiffWords, contractTerms, isWelcome, mineOffers, newGameLoses, rockOnMap, speechPlan,
+  BOMBS, BUTTON_MARKS, SKILLS, aboutWare, billWords, buttonScale, createEconomy, bubbleRoom, keeperPose, measureTalkBubble,
   LAYERS, MAP_COLOURS, Mine, ORES, UPGRADES, chooseInMenu, countedMoney, createSession, formatClock, formatFullMoney, formatMoney, fullMapLayout, hasLetter, haulValue, hintLines, hudHints,
-  keeperWords, liftPointer, mapMark, menuItems, miniMapView, nextMilestone, paymentLines, placeBubble, saidLines, shopLayout, smoothInk, textHeight, textWidth, upgradeFacts, wrapText,
+  keeperWords, liftPointer, mapMark, menuItems, miniMapView, nextMilestone, paymentLines, placeBubble, saidLines, shopLayout, smoothInk, textHeight, textWidth, wareFacts, speechTopic, pricePlateWidth, wrapText,
 } = loadGame();
 
 // The three shapes from src/engine/screen.js.
@@ -154,10 +154,10 @@ test("labels and upgrade texts fit on their buttons and cards", () => {
       assert.ok(textWidth(label) <= layout.cardWidth, label);
       assert.ok(textWidth(label, { bold: true, scale: 2 }) <= bubbleWidth - 8, label);
       for (let level = 0; level <= maxLevel; level += 1) {
-        const looking = { selected: `buy:${id}`, economy: { levels: { [id]: level }, money: 0 } };
-        const facts = upgradeFacts(looking);
+        const looking = { screen: "shop", selected: `buy:${id}`, economy: { levels: { [id]: level }, money: 0 } };
+        const facts = wareFacts(looking);
         assert.equal(facts.length, level === UPGRADES[id].maxLevel ? 1 : 2);
-        const about = aboutUpgrade(looking);
+        const about = aboutWare(looking);
         assert.ok(textWidth(about.level) <= bubbleWidth - 8, about.level);
         const bubble = measureTalkBubble({ words: keeperWords(looking), facts, about }, bubbleWidth);
         assert.ok(top + bubble.height <= bottom, `the bubble about ${label} ${level} covers his hat at ${height}`);
@@ -177,21 +177,78 @@ test("the mortgage box has room for its words beside the buttons", () => {
   assert.ok(textWidth("Seized: lamp, trousers") <= ledgerText);
 });
 
-test("everything on a card for a skill or a bomb fits above its price", () => {
-  const session = newSession();
-  for (const [screen, kind, table, stage] of [["skills", "skill", SKILLS, 84], ["bombs", "bomb", BOMBS, BOMB_STAGE]]) {
-    session.screen = screen;
-    for (const card of menuItems(session, ...PICTURES[0]).filter((item) => item[kind])) {
-      const id = card[kind];
-      const { label, joke, effect, maxLevel, show } = table[id];
-      assert.ok(textWidth(label, { bold: true }) <= card.width - 8, label);
-      for (let level = 0; level <= maxLevel; level += 1) {
-        const facts = kind === "bomb" ? bombFacts({ bombs: { [id]: level } }, id)
-          : { joke, now: level ? show(effect(level)) : null, next: level < maxLevel ? show(effect(level + 1)) : null };
-        assert.ok(bigCardWords(facts, card.width) <= bigCardRoom(card.height, stage), `${label} at level ${level}: ${bigCardWords(facts, card.width)}`);
+// Every thing on the special shelves, at every level it can have, with an empty purse.
+function* wares() {
+  const { FUSIONS, RELICS } = globalThis.PocketMiner;
+  const empty = () => ({ ...createEconomy(), money: 0, teeth: 0, minesSold: 1 });
+  const lists = [["skills", "skill", SKILLS, "skills"], ["bombs", "bomb", BOMBS, "bombs"], ["perks", "perk", PERKS, "perkLevels"], ["relics", "relic", RELICS, "relics"]];
+  for (const [screen, kind, table, levels] of lists) {
+    for (const [id, { maxLevel = 30, levels: steps }] of Object.entries(table)) {
+      for (let level = 0; level <= (steps?.length ?? maxLevel); level += 1) {
+        const economy = empty();
+        economy[levels] = { ...economy[levels], [id]: level };
+        if (kind === "relic") { // the longest words: his partner is known too
+          Object.keys(RELICS).filter((other) => other !== id).forEach((other) => { economy.relics[other] = 1; });
+        }
+        yield { screen, selected: `${kind}:${id}`, economy };
       }
     }
   }
+  for (const id of Object.keys(FUSIONS)) {
+    for (const [has, level] of [[false, 0], [false, 1], [false, 3], [true, 3]]) {
+      const economy = empty();
+      Object.keys(RELICS).forEach((relic) => { economy.relics[relic] = level; });
+      economy.fusions = has ? { [id]: true } : {};
+      yield { screen: "relics", selected: `fusion:${id}`, economy };
+    }
+  }
+}
+
+test("what the shopkeeper says about skills, bombs, perks and relics fits above his hat", () => {
+  const [width, height] = PICTURES[0];
+  const { keeper, header } = shopLayout(width, height);
+  const { top, bottom } = bubbleRoom(header, height);
+  const room = keeper.width - 16;
+  for (const looking of wares()) {
+    const about = aboutWare(looking);
+    const where = `${looking.selected} (${about.level})`;
+    assert.ok(textWidth(about.name, { bold: true }) <= room - 8, where);
+    assert.ok(textWidth(about.level) <= room - 8, where);
+    const { height: tall } = measureTalkBubble({ words: keeperWords(looking), facts: wareFacts(looking), about }, room);
+    assert.ok(top + tall <= bottom, `${where}: ${tall} of ${bottom - top}`);
+  }
+});
+
+test("names, levels and prices fit on the cards with emblems", () => {
+  const session = newSession();
+  session.economy.minesSold = 1;
+  for (const [screen, kind, table] of [["skills", "skill", SKILLS], ["bombs", "bomb", BOMBS], ["perks", "perk", PERKS]]) {
+    session.screen = screen;
+    for (const card of menuItems(session, ...PICTURES[0]).filter((item) => item[kind])) {
+      assert.ok(textWidth(table[card[kind]].label, { bold: true }) <= card.width - 8, card.id);
+      for (const { selected, economy } of [...wares()].filter((ware) => ware.selected === card.id)) {
+        for (const grade of [0, 6]) {
+          const { level, price } = aboutWare({ selected, economy: { ...economy, grade } });
+          const badge = textWidth("Lv 30", { bold: true });
+          assert.ok(!price || pricePlateWidth(price) + badge + 22 <= card.width, `${card.id} ${level} in mine ${grade + 1}: ${pricePlateWidth(price)} + ${badge}`);
+        }
+      }
+    }
+  }
+});
+
+test("somebody who only looks gets talked to, and is left alone in the end", () => {
+  const looking = { screen: "shop", selected: "buy:power", economy: createEconomy(), selectedAt: 100, time: 100 };
+  const first = keeperWords(looking);
+  const topics = new Set();
+  const said = new Set();
+  for (let time = 100; time < 400; time += 1) {
+    topics.add(speechTopic({ ...looking, time }));
+    said.add(keeperWords({ ...looking, time }));
+  }
+  assert.ok(said.size > 4 && said.has(first));
+  assert.equal(topics.size, said.size, "each remark is a new topic for his voice");
+  assert.equal(keeperWords({ ...looking, time: 399 }), first);
 });
 
 test("the shop's buttons have room for their words once there are perks", () => {
@@ -211,20 +268,6 @@ test("price tags stay as wide as their card, even in the twelfth mine", () => {
         const text = formatMoney(priceOf(id, level, grade));
         assert.ok(priceTagWidth(text, 1, 20) <= shopLayout(...PICTURES[0]).cardWidth, text);
       }
-    }
-  }
-});
-
-test("everything on a perk card fits above its price", () => {
-  const session = newSession();
-  session.screen = "perks";
-  for (const card of menuItems(session, ...PICTURES[0]).filter((item) => item.perk)) {
-    const { label, joke, effect, maxLevel = 30, show } = PERKS[card.perk];
-    const rows = (text, options) => wrapText(text, card.width - 10, options).length;
-    assert.ok(textWidth(label, { bold: true }) <= card.width - 2, label);
-    for (let level = 0; level < maxLevel; level += 1) {
-      const lines = 1 + rows(joke) + rows(show(effect(level))) + rows(`→ ${show(effect(level + 1))}`, { bold: true });
-      assert.ok(122 + 9 + lines * 15 <= card.height - 34, `${label} at level ${level}`);
     }
   }
 });
@@ -286,9 +329,10 @@ test("everybody who speaks has a voice of his own, and a line for every button",
 test("a new game says what is lost, and the news of a sale is told once", () => {
   assert.equal(newGameLoses({ minesSold: 0, money: 300, teeth: 0 }), "every upgrade and all 300€.");
   assert.match(newGameLoses({ minesSold: 2, money: 300, teeth: 5 }), /all teeth and all perks/);
-  assert.match(perkNews({ sale: { price: 2e6, teeth: 9 } }), /2M€.*9 gold teeth/);
-  assert.match(perkNews({ sale: { price: 2e4, teeth: 1 } }), /1 gold tooth\./);
-  assert.doesNotMatch(perkNews({ sale: null }), /Sold/);
+  const news = (sale) => keeperWords({ screen: "perks", selected: "nextShift", economy: createEconomy(), sale });
+  assert.match(news({ price: 2e6, teeth: 9 }), /2M€.*9 gold teeth/);
+  assert.match(news({ price: 2e4, teeth: 1 }), /1 gold tooth\./);
+  assert.doesNotMatch(news(null), /Sold/);
 });
 
 test("a new mine introduces itself in its first seconds only", () => {
@@ -435,16 +479,3 @@ test("the shopkeeper breathes, looks up, twitches and cheers after a sale", () =
   assert.equal(keeperPose(3, 0.1).row, 3);
 });
 
-test("the relic page can say everything about a relic in one line each", () => {
-  const { FUSIONS: fusions, RELICS: relics, createEconomy, relicPageTexts } = globalThis.PocketMiner;
-  const things = [...Object.keys(relics).map((relic) => ({ relic })), ...Object.keys(fusions).map((fusion) => ({ fusion }))];
-  for (const level of [0, 1, 3]) {
-    const economy = createEconomy();
-    Object.keys(relics).forEach((id) => { economy.relics[id] = level; });
-    for (const thing of things) {
-      for (const { text, width } of relicPageTexts(economy, thing)) {
-        assert.ok(width <= 768 - 40, `${text}: ${width}`);
-      }
-    }
-  }
-});

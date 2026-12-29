@@ -147,23 +147,105 @@
     ];
   }
 
-  const PERK_CARD = Object.freeze({ width: 121, height: 300, gap: 5 });
+  // --- The other pages of the shop -------------------------------------------------------
 
-  // One card for every perk, like the big skills, with the ways out below them.
-  function perkItems({ economy }, width, height) {
-    const ids = Object.keys(PERKS);
-    const total = ids.length * (PERK_CARD.width + PERK_CARD.gap) - PERK_CARD.gap;
-    const left = Math.round((width - total) / 2);
-    const top = Math.round((height - PERK_CARD.height) / 2) + 8;
-    const bottom = { y: top + PERK_CARD.height + 9, height: 36 };
-    return [
-      ...ids.map((id, index) => ({
-        id: `perk:${id}`, perk: id, disabled: isPerkMaxed(economy, id) || economy.teeth < perkPriceOf(id, economy.perkLevels[id]),
-        x: left + index * (PERK_CARD.width + PERK_CARD.gap), y: top, width: PERK_CARD.width, height: PERK_CARD.height,
-      })),
-      { id: "toShop", label: "To the shop", x: left, width: 220, ...bottom },
-      { id: "nextShift", label: "Go dig!", important: true, x: left + total - 220, width: 220, ...bottom },
-    ];
+  const HEADING = 28; // the heading of a page, below the tabs
+  const EMBLEMS = Object.freeze({ columns: 3, rows: 2, gap: 4 });
+
+  // The part of the shop's right side between the heading and the ways out.
+  function shelfPlace(width, height) {
+    const { left, inside, header, exits } = shopLayout(width, height);
+    const top = header + HEADING;
+    return { left, inside, top, tall: exits - 8 - top, exits };
+  }
+
+  // Two rows of three cards; a last row that is not full stands in the middle. An item's id
+  // is "<kind>:<id>", and it carries the id under the name of its kind too.
+  function emblemCards(kind, ids, canBuy, width, height) {
+    const { left, inside, top, tall } = shelfPlace(width, height);
+    const { columns, rows, gap } = EMBLEMS;
+    const wide = Math.floor((inside - gap * (columns - 1)) / columns);
+    const high = Math.floor((tall - gap * (rows - 1)) / rows);
+    return ids.map((id, index) => {
+      const row = Math.floor(index / columns);
+      const missing = columns - Math.min(columns, ids.length - row * columns);
+      return {
+        id: `${kind}:${id}`, [kind]: id, disabled: !canBuy(id),
+        x: left + Math.floor((missing * (wide + gap)) / 2) + (index % columns) * (wide + gap), y: top + row * (high + gap), width: wide, height: high,
+      };
+    });
+  }
+
+  // The ways out below a page: [{ id, label, width }]; the way into the mine gets the rest.
+  function waysOut(ways, width, height) {
+    const { left, inside, exits } = shelfPlace(width, height);
+    const place = { y: exits, height: EXIT.height };
+    let x = left;
+    const buttons = ways.map((way) => {
+      const button = { ...way, x, ...place };
+      x += way.width + EXIT.gap;
+      return button;
+    });
+    return [...buttons, { id: "nextShift", label: "Go dig!", important: true, x, width: left + inside - x, ...place }];
+  }
+
+  const TO_SHOP = Object.freeze({ id: "toShop", label: "Back to the shop", width: 150 });
+  const TO_RELICS = Object.freeze({ id: "toRelics", label: "Relics", width: 90 });
+
+  const skillItems = ({ economy }, width, height) => [
+    ...emblemCards("skill", Object.keys(SKILLS), (id) => canBuySkill(economy, id), width, height), ...waysOut([TO_SHOP, TO_RELICS], width, height),
+  ];
+
+  const bombItems = ({ economy }, width, height) => [
+    ...emblemCards("bomb", Object.keys(BOMBS), (id) => canBuyBomb(economy, id), width, height), ...waysOut([TO_SHOP, TO_RELICS], width, height),
+  ];
+
+  const perkItems = ({ economy }, width, height) => [
+    ...emblemCards("perk", Object.keys(PERKS), (id) => !isPerkMaxed(economy, id) && economy.teeth >= perkPriceOf(id, economy.perkLevels[id]), width, height), ...waysOut([TO_SHOP], width, height),
+  ];
+
+  const RECIPE = Object.freeze({ relic: 70, sign: 16, fusion: 88, columns: 2, rows: 4, gap: 4 });
+
+  // Every line is a recipe: two relics and what they melt into; two of them beside each
+  // other. The relics do nothing when pressed; looking at them is enough. During a break in
+  // the mine the only way out is back.
+  function relicItems({ relicsFrom }, width, height) {
+    const { relic: small, sign, fusion: big, columns, rows, gap } = RECIPE;
+    const { left, inside, top, tall } = shelfPlace(width, height);
+    const pitch = Math.floor(tall / rows);
+    const cell = { height: pitch - gap };
+    const things = Object.keys(FUSIONS).flatMap((id, index) => {
+      const x = left + (index % columns) * Math.floor(inside / columns);
+      const y = top + Math.floor(index / columns) * pitch;
+      const [first, second] = FUSIONS[id].parts;
+      return [
+        { id: `relic:${first}`, relic: first, x, y, width: small, ...cell },
+        { id: `relic:${second}`, relic: second, x: x + small + sign, y, width: small, ...cell },
+        { id: `fusion:${id}`, fusion: id, x: x + (small + sign) * 2, y, width: big, ...cell },
+      ];
+    });
+    const ways = waysOut([{ id: "leaveRelics", label: "Back", width: 150 }], width, height);
+    return [...things, ...(relicsFrom === "pause" ? ways.slice(0, 1) : ways)];
+  }
+
+  const PRIZE_CARD = Object.freeze({ width: 214, height: 230, gap: 14 });
+
+  // Where the three cards of a golden chest lie, side by side.
+  function prizeCards(options, width, height) {
+    const total = options.length * (PRIZE_CARD.width + PRIZE_CARD.gap) - PRIZE_CARD.gap;
+    return options.map((option, index) => ({
+      id: `pick:${index}`, prize: option,
+      x: Math.round((width - total) / 2) + index * (PRIZE_CARD.width + PRIZE_CARD.gap),
+      y: Math.round((height - PRIZE_CARD.height) / 2) + 16,
+      width: PRIZE_CARD.width, height: PRIZE_CARD.height,
+    }));
+  }
+
+  // On a lucky day there is nothing to choose, only one button to enjoy.
+  function chestItems({ shift: { choice } }, width, height) {
+    const cards = prizeCards(choice.options, width, height);
+    const below = cards[0].y + PRIZE_CARD.height + 12;
+    return choice.all ? [{ id: "pick:all", label: "Take them ALL", important: true, x: Math.round(width / 2) - 120, y: below, width: 240, height: 34 }] : cards;
   }
 
   const MENUS = {
@@ -186,76 +268,6 @@
     relics: relicItems,
     cleared: clearedItems, agent: agentItems, perks: perkItems,
   };
-
-  const SKILL_CARD = Object.freeze({ width: 146, height: 300, gap: 5 });
-
-  function skillItems({ economy }, width, height) {
-    return bigCards("skill", Object.keys(SKILLS), (id) => canBuySkill(economy, id), width, height);
-  }
-
-  function bombItems({ economy }, width, height) {
-    return bigCards("bomb", Object.keys(BOMBS), (id) => canBuyBomb(economy, id), width, height);
-  }
-
-  // Five large cards side by side, for skills or bombs, and the ways out below them. An
-  // item's id is "skill:<id>" or "bomb:<id>", and it carries the id under that name too.
-  function bigCards(kind, ids, canBuy, width, height) {
-    const total = ids.length * (SKILL_CARD.width + SKILL_CARD.gap) - SKILL_CARD.gap;
-    const left = Math.round((width - total) / 2);
-    const top = Math.round((height - SKILL_CARD.height) / 2) + 8; // the tabs, the heading and a line of text above
-    const bottom = { y: top + SKILL_CARD.height + 9, height: 36 };
-    return [
-      ...ids.map((id, index) => ({
-        id: `${kind}:${id}`, [kind]: id, disabled: !canBuy(id),
-        x: left + index * (SKILL_CARD.width + SKILL_CARD.gap), y: top, width: SKILL_CARD.width, height: SKILL_CARD.height,
-      })),
-      { id: "toShop", label: "Back to the shop", x: left, width: 220, ...bottom },
-      { id: "toRelics", label: "Relics", x: Math.round(width / 2) - 110, width: 220, ...bottom },
-      { id: "nextShift", label: "Go dig!", important: true, x: left + total - 220, width: 220, ...bottom },
-    ];
-  }
-
-  const RELIC_CELL = Object.freeze({ width: 98, height: 66, fusion: 84, gap: 8, apart: 4, joint: 8 });
-
-  // Seven columns: a pair of relics above each other and their fusion below. The relics do
-  // nothing when pressed; looking at them is enough.
-  function relicItems(session, width, height) {
-    const { width: wide, height: tall, fusion: big, gap, apart, joint } = RELIC_CELL;
-    const ids = Object.keys(FUSIONS);
-    const left = Math.round((width - ids.length * (wide + gap) + gap) / 2);
-    const top = 73 + Math.round((height - 432) / 6);
-    const at = (index) => left + index * (wide + gap);
-    const relics = [0, 1].flatMap((row) => ids.map((id, index) => {
-      const relic = FUSIONS[id].parts[row];
-      return { id: `relic:${relic}`, relic, x: at(index), y: top + row * (tall + apart), width: wide, height: tall };
-    }));
-    const below = top + 2 * tall + apart + joint;
-    return [
-      ...relics,
-      ...ids.map((id, index) => ({ id: `fusion:${id}`, fusion: id, x: at(index), y: below, width: wide, height: big })),
-      { id: "leaveRelics", label: "Back", x: Math.round(width / 2) - 90, y: height - 36, width: 180, height: 30 },
-    ];
-  }
-
-  const PRIZE_CARD = Object.freeze({ width: 214, height: 230, gap: 14 });
-
-  // Where the three cards of a golden chest lie, side by side.
-  function prizeCards(options, width, height) {
-    const total = options.length * (PRIZE_CARD.width + PRIZE_CARD.gap) - PRIZE_CARD.gap;
-    return options.map((option, index) => ({
-      id: `pick:${index}`, prize: option,
-      x: Math.round((width - total) / 2) + index * (PRIZE_CARD.width + PRIZE_CARD.gap),
-      y: Math.round((height - PRIZE_CARD.height) / 2) + 16,
-      width: PRIZE_CARD.width, height: PRIZE_CARD.height,
-    }));
-  }
-
-  // On a lucky day there is nothing to choose, only one button to enjoy.
-  function chestItems({ shift: { choice } }, width, height) {
-    const cards = prizeCards(choice.options, width, height);
-    const below = cards[0].y + PRIZE_CARD.height + 12;
-    return choice.all ? [{ id: "pick:all", label: "Take them ALL", important: true, x: Math.round(width / 2) - 120, y: below, width: 240, height: 34 }] : cards;
-  }
 
   const menuItems = (session, width, height) => MENUS[session.screen]?.(session, width, height) ?? [];
 

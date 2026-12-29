@@ -70,7 +70,7 @@
       offers: null, chosenOffer: null, sale: null,
       selected: null, holding: null,
       idle: 0, time: 0, endingIn: 0, shownAt: 0,
-      relicsFrom: "skills",
+      relicsFrom: "skills", selectedAt: 0,
       confirmingNewGame: false,
       waitForRelease: false, // see show
       events: [], sounds: [], picture: { width: 768, height: 432 },
@@ -429,7 +429,15 @@
 
   // Moves the game on by one STEP. The input is what createInput().poll returns, with
   // the mouse already in picture pixels.
-  function updateSession(session, { controls, menu, pause, map, anyPressed, mouse = null }) {
+  function updateSession(session, input) {
+    const looking = `${session.screen} ${session.selected}`;
+    stepSession(session, input);
+    if (`${session.screen} ${session.selected}` !== looking) {
+      session.selectedAt = session.time; // somebody who waits too long gets talked to, see keeper.js
+    }
+  }
+
+  function stepSession(session, { controls, menu, pause, map, anyPressed, mouse = null }) {
     session.time += STEP;
     session.events = [];
     session.sounds = [];
