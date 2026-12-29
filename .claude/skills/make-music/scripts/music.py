@@ -11,7 +11,9 @@ longer version made later would be a different piece of music. So what is approv
 what the game gets.
 """
 import argparse
+import contextlib
 import json
+import msvcrt
 import os
 from pathlib import Path
 import shutil
@@ -32,15 +34,63 @@ os.environ.update(HF_HUB_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1", TOKENIZERS_P
                   ACESTEP_VAE_DECODE_CHUNK_SIZE="256")  # smaller pieces when the sound is written out: less memory at once
 
 
+class Busy(Exception):
+    """The band is playing for somebody else."""
+
+
+@contextlib.contextmanager
+def band(wait=True):
+    """The band plays one round at a time. Claude's rounds and the orders from the page use the
+    same card and the same files, so whoever comes second waits here, or gets Busy. Windows
+    lets go of the lock by itself when a program ends, however it ends."""
+    TAKES.mkdir(parents=True, exist_ok=True)
+    with (TAKES / "band.lock").open("a+b") as door:
+        while True:
+            try:
+                door.seek(0)
+                msvcrt.locking(door.fileno(), msvcrt.LK_NBLCK, 1)
+                break
+            except OSError:
+                if not wait:
+                    raise Busy("The band is still playing.") from None
+                time.sleep(1)
+        try:
+            yield
+        finally:
+            door.seek(0)
+            msvcrt.locking(door.fileno(), msvcrt.LK_UNLCK, 1)
+
+
+def put_in_place(target, text):
+    """Writes a file that somebody else may be reading: they get the old one or the new one."""
+    fresh = target.with_suffix(".new")
+    fresh.write_text(text, encoding="utf-8")
+    for _ in range(40):
+        try:
+            return fresh.replace(target)
+        except PermissionError:  # it is being read this very moment
+            time.sleep(0.05)
+
+
+def save_takes(folder, takes):
+    put_in_place(folder / "takes.json", json.dumps(takes, indent=1))
+
+
+SHOWING = threading.Lock()  # the memory gauge writes the same file from a thread of its own
+
+
 def show(folder, state):
     """Tells the listening page what there is. It loads this file again and again."""
-    fresh = folder / "state.new"
-    fresh.write_text(f"show({json.dumps(state)});", encoding="utf-8")
-    for _ in range(20):
-        try:
-            return fresh.replace(folder / "state.js")
-        except PermissionError:  # the page is reading it this very moment
-            time.sleep(0.05)
+    with SHOWING:
+        put_in_place(folder / "state.js", f"show({json.dumps(state)});")
+
+
+def last_state(folder):
+    """What show() last said about a round, or None."""
+    try:
+        return json.loads((folder / "state.js").read_text(encoding="utf-8")[5:-2])
+    except (OSError, ValueError):
+        return None
 
 
 def go_to(folder, state, stage, doing=None):
@@ -88,7 +138,7 @@ def load_models():
         sys.exit("No NVIDIA card found.")
     free = torch.cuda.mem_get_info()[0] / 2**30
     if free < 12:
-        sys.exit(f"Only {free:.1f} GB of graphics memory are free, 12 are needed. Close games and other big programs.")
+        sys.exit(f"Only {free:.1f} GB of graphics memory are free, 12 are needed. Close games and other big programs, and free the card with: flash.py stop")
     dit, planner = AceStepHandler(), LLMHandler()
     message, good = dit.initialize_service(project_root=str(ACE), config_path="acestep-v15-turbo", device="cuda", offload_to_cpu=False, offload_dit_to_cpu=False)
     if not good:
@@ -112,6 +162,12 @@ def wishes_from(args):
 
 
 def render(args):
+    with band():
+        render_all(args)
+
+
+def render_all(args):
+    from master import put_down
     wishes = wishes_from(args)
     folder = TAKES / args.name
     folder.mkdir(parents=True, exist_ok=True)
@@ -131,7 +187,7 @@ def render(args):
 
     import torch
     for index, wish in enumerate(wishes):
-        number = len(state["takes"]) + 1
+        number = max((take["number"] for take in state["takes"]), default=0) + 1
         go_to(folder, state, "plan", f"Take {number}{': ' + wish['title'] if wish['title'] else ''}")
 
         def report(_=None, desc="", **__):  # the program's own progress messages
@@ -145,17 +201,16 @@ def render(args):
             state["doing"] = None
             show(folder, state)
             sys.exit(error)
-        target = folder / f"take-{number}.flac"
-        source.replace(target)
-        encode(target, folder / f"take-{number}.mp3")
-        take = {**wish, "number": number, "seed": seed, "file": f"take-{number}.mp3"}
+        source.replace(folder / f"take-{number}-raw.flac")
+        take = {**wish, "number": number, "seed": seed, "file": f"take-{number}.mp3", **put_down(folder, number)}
         state["takes"].append(take)
         state["coming"].pop(0)
+        save_takes(folder, state["takes"])
         go_to(folder, state, "loop")  # it can be heard now; looking for the loop takes longer than playing
-        cut = find_loop(target)
+        cut = find_loop(folder / f"take-{number}.flac")
         if cut:
             take.update(cut)
-        (folder / "takes.json").write_text(json.dumps(state["takes"], indent=1), encoding="utf-8")
+        save_takes(folder, state["takes"])
         show(folder, state)
         print(f"take {number}: {time.time() - began:.0f} s, {f"loop {cut['from']:.1f} to {cut['to']:.1f} s, likeness {cut['likeness']:.2f}" if cut else 'no loop found'}, seed {seed}", flush=True)
     state["doing"] = None
@@ -190,8 +245,11 @@ def find_loop(path):
     import soundfile
     info = soundfile.info(path)
     looper = shutil.which("pymusiclooper") or str(Path.home() / ".local" / "bin" / "pymusiclooper")
-    found = subprocess.run([looper, "export-points", "--path", str(path), "--alt-export-top", "40", "--no-read-tags",
-                            "--min-loop-duration", str(round(info.duration * 0.4)), "--max-loop-duration", str(round(info.duration * 0.85))], capture_output=True, text=True)
+    try:
+        found = subprocess.run([looper, "export-points", "--path", str(path), "--alt-export-top", "40", "--no-read-tags",
+                                "--min-loop-duration", str(round(info.duration * 0.4)), "--max-loop-duration", str(round(info.duration * 0.85))], capture_output=True, text=True)
+    except OSError:  # it is not installed; the take is still a good take
+        return None
     # Each line: start and end in samples, difference in notes, difference in loudness, score.
     points = [line.split() for line in found.stdout.splitlines() if len(line.split()) == 5 and line.split()[0].isdigit()]
     if not points:

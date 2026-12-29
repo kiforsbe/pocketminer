@@ -3,115 +3,210 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <title>Rehearsal</title>
-<!-- The rehearsal room: shows what the band is doing, plays the takes and takes the votes.
-     rehearsal.py serves it. music.py writes state.js, which this page loads again and again.
-     The shaft on the left is the work, floor by floor. Every take is a vein in the rock: grey
-     is intro and ending, gold is the part that loops, and the lamp is where it is playing. -->
+<!-- The rehearsal room: a list of the takes, newest first, with a player below.
+     rehearsal.py serves it. music.py and flash.py write state.js, which this page loads again and
+     again; /orders tells what is waiting. A tune that is still to come has a placeholder of the
+     same size, exactly where the finished tune will be, so nothing jumps.
+     The shaft on the left is the work, floor by floor. In a waveform grey is intro and ending,
+     gold is the part that loops, orange is what is about to be changed. -->
 <style>
-  :root { --rock: #241b4a; --deep: #17103a; --seam: #3a2d70; --dust: #a99fd6; --paper: #fdf3d8; --gold: #ffbf2b; --ore: #ff7d4d; --moss: #6fe08a; --no: #ff5d6c; }
+  :root { --rock: #15101f; --deep: #0e0a17; --lift: #231b34; --seam: #352a4d; --dust: #a49bbd; --paper: #f7f1e3; --gold: #ffbf2b; --ore: #ff7d4d; --moss: #6fe08a; --no: #ff5d6c; }
   * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; background: var(--rock); color: var(--paper); font: 16px/1.55 "Segoe UI Variable Text", "Segoe UI", sans-serif; display: grid; grid-template-columns: 270px minmax(0, 1fr); }
-  h1, h2, .floor b, .clock, button { font-family: Bahnschrift, "DIN Alternate", sans-serif; font-stretch: condensed; }
-  aside { background: var(--deep); padding: 1.6rem 1.4rem; position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
-  h1 { font-size: 2.5rem; line-height: .95; margin: 0 0 1.4rem; font-weight: 700; }
-  .shaft { position: relative; flex: 1; min-height: 300px; max-height: 480px; padding-left: 46px; display: grid; grid-auto-rows: 1fr; }
-  .shaft::before { content: ""; position: absolute; left: 8px; top: 0; bottom: 0; width: 24px; background: repeating-linear-gradient(#0000 0 22px, var(--seam) 22px 25px), linear-gradient(90deg, #8a4a1f 0 3px, #0d0826 3px 21px, #8a4a1f 21px); }
+  [hidden] { display: none !important; }
+  body { margin: 0; min-height: 100vh; background: var(--rock); color: var(--paper); font: 16px/1.5 "Segoe UI Variable Text", "Segoe UI", sans-serif; display: grid; grid-template-columns: 250px minmax(0, 1fr); }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; }
+  button:disabled { opacity: .4; cursor: default; }
+  h1, h2, .floor b, .clock { font-family: Bahnschrift, "DIN Alternate", sans-serif; font-stretch: condensed; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+  aside { background: var(--deep); padding: 1.4rem 1.3rem 7.5rem; position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+  aside a { color: var(--dust); text-decoration: none; margin-bottom: .5rem; }
+  aside a:hover { color: var(--paper); }
+  h1 { font-size: 2.2rem; line-height: 1; margin: 0 0 1.3rem; font-weight: 700; overflow-wrap: anywhere; }
+  .shaft { position: relative; flex: 1; min-height: 240px; max-height: 430px; padding-left: 44px; display: grid; grid-auto-rows: 1fr; }
+  .shaft::before { content: ""; position: absolute; left: 8px; top: 0; bottom: 0; width: 24px; background: repeating-linear-gradient(#0000 0 22px, var(--seam) 22px 25px), linear-gradient(90deg, #8a4a1f 0 3px, #07050c 3px 21px, #8a4a1f 21px); }
   .cage { position: absolute; left: 5px; width: 30px; height: 34px; border-radius: 4px; background: radial-gradient(circle at 50% 60%, #fff3b8 0 5px, var(--gold) 6px 9px, #7a4312 10px); box-shadow: 0 0 34px 8px #ffbf2b55; top: 0; transition: top .9s cubic-bezier(.5, .1, .3, 1); }
   .cage.idle { box-shadow: none; filter: saturate(.5) brightness(.7); }
-  .floor { color: var(--dust); align-self: center; line-height: 1.25; }
-  .floor b { display: block; font-size: 1.15rem; font-weight: 600; }
-  .floor span { font-size: .85rem; }
-  .floor.now { color: var(--paper); }
+  .floor { color: var(--dust); align-self: center; }
+  .floor b { font-size: 1.1rem; font-weight: 600; }
   .floor.now b { color: var(--gold); }
-  .floor.past b { color: var(--moss); }
-  .clock { font-size: 1.5rem; margin-top: 1.2rem; font-variant-numeric: tabular-nums; }
-  .memory { height: 10px; border-radius: 5px; background: var(--seam); overflow: hidden; margin: .5rem 0 .3rem; }
-  .memory i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--moss), var(--gold) 70%, var(--no)); background-size: 220px; transition: width .8s; }
+  .clock { font-size: 1.25rem; margin-top: 1rem; font-variant-numeric: tabular-nums; }
+  .memory { height: 8px; border-radius: 4px; background: var(--seam); overflow: hidden; margin: .5rem 0 .3rem; }
+  .memory i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .8s; }
   aside small { color: var(--dust); }
-  main { padding: 1.6rem clamp(1rem, 4vw, 3.5rem) 7rem; max-width: 1150px; }
-  .take { padding: 1.6rem 0 2rem; border-top: 2px solid var(--seam); }
-  .take:first-child { border: 0; padding-top: .3rem; }
-  .take header { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
-  h2 { font-size: 2rem; margin: 0; font-weight: 600; line-height: 1.1; }
-  .facts { color: var(--dust); }
-  .stage { display: flex; gap: 1rem; align-items: center; margin: .8rem 0 .4rem; }
-  .play { flex: none; width: 76px; height: 76px; border-radius: 50%; border: 0; background: var(--gold); cursor: pointer; display: grid; place-items: center; }
-  .play:hover { background: #ffd56b; }
-  .play svg { width: 34px; fill: var(--deep); }
-  canvas { flex: 1; width: 100%; height: 130px; min-width: 0; cursor: pointer; border-radius: 14px; background: var(--deep); touch-action: none; }
-  .tools { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
-  .tools time { font-variant-numeric: tabular-nums; min-width: 6.5rem; color: var(--dust); margin-left: 92px; }
-  .pill { font-size: 1rem; padding: .4rem 1rem; border-radius: 99px; border: 2px solid var(--seam); background: none; color: var(--paper); cursor: pointer; }
-  .pill:hover { border-color: var(--gold); }
-  .pill[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--deep); }
-  .likeness { color: var(--dust); }
-  .likeness b { color: var(--moss); }
-  .likeness.poor b { color: var(--ore); }
-  .words { max-width: 72ch; color: #d9d0f3; margin: 1rem 0; }
-  .vote { display: flex; gap: .7rem; }
-  .thumb { width: 64px; height: 52px; border-radius: 12px; border: 2px solid var(--seam); background: none; cursor: pointer; display: grid; place-items: center; transition: transform .15s, background .15s; }
-  .thumb svg { width: 28px; fill: var(--dust); }
+  #rest { align-self: start; margin-top: .6rem; }
+
+  main { padding: 1.3rem clamp(1rem, 3vw, 2.5rem) 9rem; max-width: 1000px; width: 100%; }
+  .bar { display: flex; align-items: center; gap: 1rem; margin-bottom: .8rem; min-height: 44px; }
+  .bar span { color: var(--dust); margin-left: auto; text-align: right; }
+  .strong { background: var(--paper); color: var(--deep); font-weight: 600; border-radius: 99px; padding: .5rem 1.2rem; }
+  .strong:hover:not(:disabled) { background: #fff; }
+  .pill { background: var(--lift); border-radius: 99px; padding: .4rem .95rem; white-space: nowrap; }
+  .pill:hover:not(:disabled) { background: var(--seam); }
+  .pill[aria-pressed="true"] { background: var(--gold); color: var(--deep); }
+
+  .row { position: relative; display: grid; grid-template-columns: 84px minmax(0, 1fr) 48px; gap: 1rem; align-items: center; padding: .7rem .7rem .7rem 1.3rem; border-radius: 14px; min-height: 108px; }
+  .row:hover, .row.here { background: #1d162b; }
+  .row.fresh::before { content: ""; position: absolute; left: .4rem; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: #ff4f9a; }
+  .cover { position: relative; width: 84px; height: 84px; border-radius: 12px; overflow: hidden; padding: 0; background: var(--lift); }
+  .cover canvas { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+  .cover time { position: absolute; right: 5px; bottom: 5px; font-size: .8rem; line-height: 1; padding: 4px 6px; border-radius: 7px; background: #0e0a17cc; font-variant-numeric: tabular-nums; }
+  .cover svg { position: absolute; left: 26px; top: 26px; width: 32px; fill: #fff; opacity: 0; filter: drop-shadow(0 1px 4px #000); transition: opacity .12s; }
+  .cover:hover svg, .cover:focus-visible svg, .here .cover svg { opacity: 1; }
+  .name { display: flex; gap: .7rem; align-items: baseline; min-width: 0; }
+  h2 { font-size: 1.2rem; line-height: 1.3; margin: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: .01em; }
+  .here h2 { color: var(--gold); }
+  .model { color: var(--dust); font-size: .8rem; white-space: nowrap; }
+  .about { display: flex; gap: .5rem; color: var(--dust); font-size: .93rem; white-space: nowrap; margin: .05rem 0 .4rem; min-width: 0; }
+  .about > :first-child { overflow: hidden; text-overflow: ellipsis; }
+  .about .how { color: var(--paper); flex: none; }
+  .about .loop { flex: none; }
+  .about .poor { color: var(--ore); }
+  .deeds { display: flex; gap: .5rem; align-items: center; }
+  .thumb { flex: none; width: 36px; height: 34px; border-radius: 99px; background: var(--lift); display: grid; place-items: center; }
+  .thumb:hover { background: var(--seam); }
+  .thumb svg { width: 17px; fill: var(--paper); }
   .thumb.no svg { transform: rotate(180deg); }
-  .thumb:hover { border-color: var(--paper); }
-  .thumb:active { transform: scale(.88); }
-  .thumb.on { background: var(--moss); border-color: var(--moss); }
-  .thumb.no.on { background: var(--no); border-color: var(--no); }
+  .thumb.on { background: var(--moss); }
+  .thumb.no.on { background: var(--no); }
   .thumb.on svg { fill: var(--deep); }
-  input[type=text] { flex: 1; min-width: 0; font: inherit; padding: 0 1rem; border-radius: 12px; border: 2px solid var(--seam); background: var(--deep); color: inherit; }
-  input::placeholder { color: var(--dust); }
-  :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
-  .next { padding: 1.6rem 0; color: var(--dust); border-top: 2px dashed var(--seam); }
-  .next h2 { color: var(--dust); font-size: 1.5rem; }
-  footer { position: fixed; right: 0; bottom: 0; left: 270px; padding: .9rem clamp(1rem, 4vw, 3.5rem); background: var(--deep); display: flex; gap: 1.2rem; align-items: center; }
-  footer button { font-size: 1.15rem; padding: .7rem 1.6rem; border: 0; border-radius: 12px; background: var(--gold); color: var(--deep); font-weight: 700; cursor: pointer; }
-  footer button:hover { background: #ffd56b; }
-  footer label { margin-left: auto; color: var(--dust); display: flex; gap: .6rem; align-items: center; }
-  input[type=range] { accent-color: var(--gold); width: 130px; }
-  @media (max-width: 800px) { body { display: block; } aside { position: static; height: auto; } .shaft { min-height: 330px; } footer { left: 0; flex-wrap: wrap; } .tools time { margin-left: 0; } .stage .play { width: 58px; height: 58px; } }
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  .note { flex: 1; min-width: 0; max-width: 460px; height: 34px; padding: 0 1rem; border-radius: 99px; border: 0; background: var(--lift); }
+  input::placeholder, textarea::placeholder { color: #8b82a3; }
+  .more { width: 48px; height: 48px; border-radius: 50%; background: var(--lift); font-size: 1.3rem; line-height: 1; letter-spacing: 1px; }
+  .more:hover { background: var(--seam); }
+
+  .menu { position: absolute; right: .7rem; top: 82px; z-index: 5; width: 290px; padding: .4rem; border-radius: 14px; background: #2c2240; box-shadow: 0 14px 40px #000a; display: grid; }
+  .menu button { text-align: left; padding: .5rem .8rem; border-radius: 9px; }
+  .menu button:hover, .menu button:focus-visible { background: #40335c; }
+  .menu small { display: block; color: var(--dust); line-height: 1.3; }
+
+  .panel { margin: .2rem .7rem 1.2rem 1.3rem; padding: 1rem 1.1rem 1.1rem; border-radius: 14px; background: #1d162b; }
+  .panel p { margin: 0 0 .8rem; color: #d6cde8; max-width: 70ch; overflow-wrap: anywhere; }
+  .panel canvas { display: block; width: 100%; height: 96px; border-radius: 10px; background: var(--deep); cursor: text; touch-action: none; margin-bottom: .8rem; }
+  .fields { display: flex; gap: .8rem; flex-wrap: wrap; align-items: end; }
+  .panel label { display: grid; gap: .2rem; color: var(--dust); font-size: .9rem; }
+  .panel label.wide { flex: 1 1 100%; }
+  .panel input, .panel textarea { font-size: 1rem; color: var(--paper); background: var(--deep); border: 1px solid var(--seam); border-radius: 9px; padding: .45rem .7rem; width: 100%; }
+  .panel textarea { min-height: 110px; resize: vertical; line-height: 1.45; }
+  .panel .short { width: 104px; }
+  .trouble { color: var(--no); }
+  .panel .trouble { color: var(--no); margin: .7rem 0 0; }
+
+  .ghost .cover { background: linear-gradient(110deg, var(--lift) 35%, #40335c 50%, var(--lift) 65%) 0 0 / 300% 100%; }
+  .ghost.now .cover { animation: shine 1.7s linear infinite; }
+  .ghost h2 { color: var(--dust); }
+  .ghost.now h2 { color: var(--paper); }
+  .ghost .track { height: 6px; width: min(100%, 300px); border-radius: 3px; background: var(--lift); overflow: hidden; }
+  .ghost .track i { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--gold); transition: width .9s; }
+  @keyframes shine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+  .empty { color: var(--dust); padding: 2rem 1.3rem; }
+
+  footer { position: fixed; z-index: 9; inset: auto 0 0; height: 92px; padding: 0 1.3rem; background: #0a0711; border-top: 1px solid var(--seam); display: grid; grid-template-columns: 230px auto minmax(0, 1fr) auto; gap: 1.2rem; align-items: center; }
+  .now-playing { display: flex; gap: .8rem; align-items: center; min-width: 0; }
+  .now-playing canvas { flex: none; width: 56px; height: 56px; border-radius: 9px; image-rendering: pixelated; background: var(--lift); }
+  .now-playing b, .now-playing span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .now-playing div { min-width: 0; }
+  .now-playing span { color: var(--dust); font-size: .85rem; font-variant-numeric: tabular-nums; }
+  .keys { display: flex; gap: .3rem; align-items: center; }
+  .keys button { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; }
+  .keys button:hover { background: var(--lift); }
+  .keys svg { width: 20px; fill: var(--paper); }
+  .keys #play { width: 52px; height: 52px; background: var(--paper); }
+  .keys #play:hover { background: #fff; }
+  .keys #play svg { width: 24px; fill: var(--deep); }
+  #wave { width: 100%; height: 62px; min-width: 0; cursor: pointer; border-radius: 9px; touch-action: none; }
+  .ends { display: flex; gap: .5rem; align-items: center; }
+  input[type=range] { accent-color: var(--gold); width: 90px; }
+  @media (max-width: 1050px) { .ends #jump, .now-playing canvas { display: none; } footer { grid-template-columns: 150px auto minmax(0, 1fr) auto; } }
+  @media (max-width: 800px) { body { display: block; } aside { position: static; height: auto; padding-bottom: 1rem; } .shaft { display: none; } footer { grid-template-columns: minmax(0, 1fr) auto; height: 118px; gap: .3rem 1rem; } #wave { grid-row: 2; grid-column: 1 / -1; height: 44px; } .ends { display: none; } main { padding-inline: .4rem; } .about .loop { display: none; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 <aside>
+  <a href="/">All rounds</a>
   <h1 id="name">Rehearsal</h1>
   <div class="shaft" id="shaft"><div class="cage idle" id="cage"></div></div>
   <div class="clock" id="clock"></div>
   <div class="memory"><i id="memory"></i></div>
   <small id="memoryWords">Graphics memory</small>
+  <button class="pill" id="rest" hidden>Free the memory</button>
 </aside>
-<main id="takes"></main>
-<footer><button id="done">Done, tell Claude</button><span id="count" role="status"></span><label>Volume <input type="range" id="volume" min="0" max="1" step="0.01" value="0.7"></label></footer>
+<main>
+  <div class="bar"><button class="strong" id="done">Done, tell Claude</button><span id="count" role="status"></span></div>
+  <div id="list"></div>
+</main>
+<footer>
+  <div class="now-playing"><canvas id="art" width="28" height="28"></canvas><div><b id="title">Nothing playing</b><span id="time">Choose a song</span></div></div>
+  <div class="keys"><button id="before" aria-label="Song above"></button><button id="play" aria-label="Play"></button><button id="after" aria-label="Song below"></button></div>
+  <canvas id="wave" tabindex="0" role="slider" aria-label="Place in the song"></canvas>
+  <div class="ends"><button class="pill" id="raw" aria-pressed="false" title="Before the equaliser, compressor and limiter, equally loud">Original</button><button class="pill" id="loop" aria-pressed="false">Loop forever</button><button class="pill" id="jump">Hear the jump</button><input type="range" id="volume" aria-label="Volume" min="0" max="1" step="0.01" value="0.7"></div>
+</footer>
 <script>
   const $ = (id) => document.getElementById(id);
-  const FLOORS = [["load", "Wake the band", "Loading the models onto the card"], ["plan", "Plan the tune", "Working out melody and form"], ["play", "Play it", "Turning the plan into sound"], ["write", "Write it down", "Writing out the recording"], ["loop", "Find the loop", "Looking for two places that sound alike"]];
-  const ICONS = { play: "M7 4v24l20-12z", pause: "M7 4h7v24H7zM18 4h7v24h-7z", thumb: "M3 14h5v14H3zM10 14 16 3c2.4 0 4 1.7 4 4l-1.2 5H27c1.8 0 3 1.5 2.6 3.3l-2 9.700A3.8 3.8 0 0 1 24 28H13l-3-1.5z" };
+  const FLOORS = [["load", "Wake the band"], ["plan", "Plan the tune"], ["play", "Play it"], ["write", "Write it down"], ["loop", "Find the loop"]];
+  const ICONS = {
+    play: "M8 4v24l19-12z", pause: "M7 4h7v24H7zM18 4h7v24h-7z", before: "M6 5h4v22H6zM27 5v22L11 16z", after: "M22 5h4v22h-4zM5 5v22l16-11z",
+    thumb: "M3 14h5v14H3zM10 14 16 3c2.4 0 4 1.7 4 4l-1.2 5H27c1.8 0 3 1.5 2.6 3.3l-2 9.700A3.8 3.8 0 0 1 24 28H13l-3-1.5z",
+  };
   const icon = (name) => `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
-  const make = (kind, className, html = "") => Object.assign(document.createElement(kind), { className, innerHTML: html });
-  const says = (kind, className, words) => Object.assign(document.createElement(kind), { className, textContent: words });
+  // Words from outside only ever go in as text, never as HTML.
+  const make = (kind, className = "", words = "") => Object.assign(document.createElement(kind), { className, textContent: words });
+  const picture = (button, name) => { button.innerHTML = icon(name); return button; };
   const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+  const exactly = (seconds) => { const tenths = Math.round(seconds * 10); return `${Math.floor(tenths / 600)}:${((tenths % 600) / 10).toFixed(1).padStart(4, "0")}`; };
+  const seconds = (words) => words.trim().split(":").reduce((sum, part) => sum * 60 + (part.trim() === "" ? NaN : Number(part.replace(",", "."))), 0);
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const HEARD = `heard ${location.pathname}`;
+  const heard = new Set(JSON.parse(localStorage.getItem(HEARD) ?? "[]"));
 
-  // --- The shaft ---------------------------------------------------------------
-  const floors = FLOORS.map(([, title, words]) => $("shaft").appendChild(make("div", "floor", `<b>${title}</b><span>${words}</span>`)));
-  let work = null; // the latest state
+  let work = null; // the latest state.js
+  let orders = []; // what the page has asked for and is not done
+  let band = "away";
+  let votes = {};
+  const takes = new Map(); // by number
+  const ghosts = new Map(); // the placeholders, by key
 
-  function showWork() {
-    const at = FLOORS.findIndex(([id]) => id === work.stage);
-    const busy = Boolean(work.doing);
-    floors.forEach((floor, index) => { floor.className = `floor ${busy && index === at ? "now" : !busy || index < at ? "past" : ""}`; });
-    const target = floors[busy && at >= 0 ? at : floors.length - 1];
-    $("cage").style.top = `${target.offsetTop + target.offsetHeight / 2 - 17}px`;
-    $("cage").classList.toggle("idle", !busy);
-    if (work.card) {
-      $("memory").style.width = `${(work.card / work.cardTotal) * 100}%`;
-      $("memoryWords").textContent = `Graphics memory: ${work.card.toFixed(1)} of ${work.cardTotal.toFixed(0)} GB`;
+  // --- Covers --------------------------------------------------------------------
+  // A little cave for every tune, 28 by 28 pixels. The title chooses the colours, so takes of
+  // one tune look related, and the seed everything else.
+  const CAVES = [["#1d2b53", "#29507a", "#3f7fa0", "#8fd3c7", "#ffd166"], ["#3b1c32", "#6a2140", "#a63d40", "#e9724c", "#ffe08a"], ["#14342b", "#1f5a45", "#3d8b5f", "#94c973", "#fff1a8"], ["#2d1e4f", "#4b2e83", "#7d4fc2", "#c58cf0", "#ffd9f2"], ["#3a2412", "#6b3f1d", "#a8682f", "#e0a458", "#fff0c2"], ["#101f33", "#234a63", "#2f7f86", "#f26d5b", "#ffe5b4"]];
+  function drawCover(canvas, { title = "", seed = 1 }) {
+    canvas.width = canvas.height = 28;
+    let state = seed || 1;
+    const chance = () => { state = (Math.imul(state ^ (state >>> 15), 2246822519) + 0x9e3779b9) >>> 0; return state / 2 ** 32; };
+    const colours = CAVES[[...title].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) >>> 0, 7) % CAVES.length];
+    const context = canvas.getContext("2d");
+    const dot = (colour, x, y, wide = 1, high = 1) => { context.fillStyle = colour; context.fillRect(x, y, wide, high); };
+    dot(colours[2], 0, 0, 28, 28);
+    const [sunX, sunY, size] = [5 + Math.floor(chance() * 18), 5 + Math.floor(chance() * 6), 3 + Math.floor(chance() * 2)];
+    for (let y = -size; y <= size; y += 1) {
+      const half = Math.floor(Math.sqrt(size * size + 1 - y * y));
+      dot(colours[4], sunX - half, sunY + y, half * 2 + 1);
+    }
+    for (const [colour, from] of [[colours[3], 12], [colours[1], 17], [colours[0], 21]]) { // ranges of hills, the nearest is darkest
+      let height = from;
+      for (let x = 0; x < 28; x += 1) {
+        height = Math.max(from - 4, Math.min(from + 3, height + Math.floor(chance() * 3) - 1));
+        dot(colour, x, height, 1, 28 - height);
+      }
+    }
+    for (let lump = 0; lump < 5; lump += 1) {
+      const [x, y] = [1 + Math.floor(chance() * 25), 22 + Math.floor(chance() * 5)];
+      dot(colours[4], x, y);
+      dot(colours[3], x + 1, y);
     }
   }
-  setInterval(() => {
-    $("clock").textContent = !work ? "" : !work.doing ? "The band is having a break" : work.since ? `${clock(Math.max(0, Date.now() / 1000 - work.since))} on this floor` : work.doing;
-  }, 250);
 
-  // --- Sound -------------------------------------------------------------------
-  let audio = null; // { context, volume, ear }
+  // --- Sound -----------------------------------------------------------------------
+  let audio = null; // { context, volume, ear, levels }
   let playing = null; // { take, source, startedAt, from, loops }
+  let chosen = null; // the take in the player
+  let looping = false;
+  let wanted = null; // the latest wish to hear something, while its sound is still loading
+  let frame = 0;
+  let original = false; // the sound before the mastering
+  const loaded = []; // takes with their sound in memory, the oldest first; each is some 40 MB
+
   function room() {
     if (!audio) {
       const context = new AudioContext();
@@ -126,13 +221,41 @@
   }
   $("volume").oninput = () => { if (audio) audio.volume.gain.value = $("volume").value ** 2; };
 
+  async function soundOf(take) {
+    take.failed = false;
+    take.loading ??= fetch(original && take.data.raw ? take.data.raw : take.data.file).then((answer) => { if (!answer.ok) throw new Error(answer.status); return answer.arrayBuffer(); })
+      .then((bytes) => new OfflineAudioContext(2, 1, 44100).decodeAudioData(bytes));
+    const { loading } = take;
+    paintPlayer();
+    try {
+      const sound = await loading;
+      if (take.loading !== loading) { // the switch to the other sound was pressed meanwhile
+        return soundOf(take);
+      }
+      take.sound = sound;
+    } catch {
+      Object.assign(take, { loading: null, failed: true });
+      paintPlayer();
+      return;
+    }
+    if (!loaded.includes(take)) {
+      loaded.push(take);
+      const old = loaded.length > 4 && loaded.find((each) => each !== chosen && each !== take && !each.panel);
+      if (old) {
+        loaded.splice(loaded.indexOf(old), 1);
+        Object.assign(old, { sound: null, loading: null });
+      }
+    }
+  }
+  const lengthOf = (take) => take.sound?.duration ?? take.data.length ?? take.data.seconds;
+
   function placeOf(take) {
     if (playing?.take !== take) {
       return take.at;
     }
     let place = playing.from + audio.context.currentTime - playing.startedAt;
-    if (playing.loops && place > take.to) {
-      place = take.from + ((place - take.from) % (take.to - take.from));
+    if (playing.loops && place > take.data.to) {
+      place = take.data.from + ((place - take.data.from) % (take.data.to - take.data.from));
     }
     return Math.min(place, take.sound.duration);
   }
@@ -143,113 +266,109 @@
       playing = null;
       source.onended = null;
       source.stop();
-      take.paint();
+      paint();
     }
   }
-  function start(take, at = take.at) {
+  function choose(take) {
+    if (chosen !== take) {
+      chosen = take;
+      drawCover($("art"), take.data);
+      paint();
+    }
+  }
+  async function start(take, at = take.at) {
+    room();
+    stop();
+    choose(take);
+    take.at = at;
+    const mine = wanted = { take };
+    await soundOf(take);
+    if (wanted !== mine) { // the last click counts
+      return;
+    }
+    wanted = null;
     if (!take.sound) {
       return;
     }
-    const { context, volume } = room();
-    stop();
-    const source = context.createBufferSource();
+    const source = audio.context.createBufferSource();
     source.buffer = take.sound;
-    const loops = take.looping && take.to > 0;
-    const from = at >= take.sound.duration - 0.1 ? 0 : at;
+    const loops = looping && take.data.to > 0;
+    const from = at >= take.sound.duration - 0.1 ? 0 : loops && at > take.data.to ? take.data.from : at;
     if (loops) {
-      Object.assign(source, { loop: true, loopStart: take.from, loopEnd: take.to });
+      Object.assign(source, { loop: true, loopStart: take.data.from, loopEnd: take.data.to });
     }
-    source.connect(volume);
+    // Everything is heard equally loud, or the louder one would always seem better.
+    const level = audio.context.createGain();
+    level.gain.value = 10 ** ((-16 - ((original && take.data.raw ? take.data.rawLoudness : take.data.loudness) ?? -16)) / 20);
+    source.connect(level).connect(audio.volume);
     source.start(0, from);
-    source.onended = () => { playing = null; take.at = 0; take.paint(); };
-    playing = { take, source, from, startedAt: context.currentTime, loops };
-    take.paint();
-    requestAnimationFrame(follow);
+    source.onended = () => { playing = null; take.at = 0; paint(); };
+    playing = { take, source, from, startedAt: audio.context.currentTime, loops };
+    if (!heard.has(take.data.number)) {
+      heard.add(take.data.number);
+      localStorage.setItem(HEARD, JSON.stringify([...heard]));
+    }
+    paint();
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(tick);
   }
-  function follow() {
+  function tick() {
     if (playing) {
-      playing.take.paint();
-      requestAnimationFrame(follow);
+      paintPlayer();
+      if (playing.take.panel?.canvas) paintWave(playing.take.panel.canvas, playing.take);
+      frame = requestAnimationFrame(tick);
     }
   }
-
-  // --- A take ------------------------------------------------------------------
-  let votes = {};
-  const takes = new Map();
-
-  function addTake(data) {
-    const take = { ...data, at: 0, looping: false, sound: null, bars: [] };
-    const title = data.title || `Take ${data.number}`;
-    const box = make("section", "take");
-    const header = make("header", "");
-    header.append(says("h2", "", title), says("span", "facts", `Take ${data.number}, ${data.bpm} beats a minute${data.key ? `, ${data.key}` : ""}`));
-    const button = make("button", "play", icon("play"));
-    button.setAttribute("aria-label", `Play ${title}`);
-    const canvas = make("canvas", "");
-    Object.assign(canvas, { tabIndex: 0 });
-    canvas.setAttribute("role", "slider");
-    canvas.setAttribute("aria-label", `Place in ${title}`);
-    const stage = make("div", "stage");
-    stage.append(button, canvas);
-    const time = says("time", "", "0:00");
-    const loop = says("button", "pill", "Loop forever");
-    const jump = says("button", "pill", "Hear the jump");
-    const likeness = says("span", "likeness", "The loop is still being looked for");
-    const tools = make("div", "tools");
-    tools.append(time, loop, jump, likeness);
-    box.append(header, stage, tools, says("p", "words", data.caption), voting(data.number));
-
-    button.onclick = () => (playing?.take === take ? stop() : start(take));
-    loop.onclick = () => {
-      take.looping = !take.looping;
-      loop.setAttribute("aria-pressed", take.looping);
-      const at = placeOf(take);
-      if (playing?.take === take) {
-        start(take, take.looping && at > take.to ? take.from : at);
-      }
-    };
-    jump.onclick = () => {
-      take.looping = true;
-      loop.setAttribute("aria-pressed", true);
-      start(take, take.to - 4);
-    };
-    const seek = (at) => { take.at = Math.max(0, Math.min(take.sound?.duration ?? 0, at)); playing?.take === take ? start(take, take.at) : take.paint(); };
-    canvas.onpointerdown = (event) => { seek((event.offsetX / canvas.clientWidth) * (take.sound?.duration ?? 0)); if (playing?.take !== take) start(take, take.at); };
-    canvas.onkeydown = (event) => {
-      const step = { ArrowLeft: -5, ArrowRight: 5 }[event.key];
-      if (step) seek(placeOf(take) + step);
-    };
-
-    take.update = (fresh) => {
-      Object.assign(take, { from: fresh.from ?? 0, to: fresh.to ?? 0 });
-      loop.hidden = jump.hidden = !take.to;
-      if (take.to) {
-        likeness.innerHTML = `${Math.round(take.to - take.from)} seconds of loop, <b>${Math.round(fresh.likeness * 100)}%</b> alike`;
-        likeness.classList.toggle("poor", fresh.likeness < 0.85);
-      }
-      take.paint();
-    };
-    take.paint = () => {
-      const here = playing?.take === take;
-      const at = take.sound ? placeOf(take) : 0;
-      if (button.dataset.here !== String(here)) {
-        button.dataset.here = here;
-        button.innerHTML = icon(here ? "pause" : "play");
-        button.setAttribute("aria-label", `${here ? "Pause" : "Play"} ${title}`);
-      }
-      time.textContent = take.sound ? `${clock(at)} of ${clock(take.sound.duration)}` : "Getting it...";
-      canvas.setAttribute("aria-valuetext", time.textContent);
-      paintVein(canvas, take, at, here);
-    };
-    takes.set(data.number, take);
-    $("takes").insertBefore(box, $("takes").firstChild);
-    take.update(data);
-    new ResizeObserver(() => { take.bars = []; take.paint(); }).observe(canvas);
-    fetch(data.file).then((answer) => answer.arrayBuffer()).then((bytes) => new OfflineAudioContext(2, 1, 44100).decodeAudioData(bytes)).then((sound) => { take.sound = sound; take.bars = []; take.paint(); });
+  function toggle(take) {
+    if (playing?.take === take) {
+      stop();
+    } else if (wanted?.take === take) {
+      wanted = null;
+    } else {
+      start(take);
+    }
   }
+  const seek = (take, at) => { take.at = Math.max(0, Math.min(lengthOf(take), at)); playing?.take === take || wanted?.take === take ? start(take, take.at) : paint(); };
+  const inOrder = () => [...takes.values()].sort((a, b) => b.data.number - a.data.number); // newest first
+  const neighbour = (step) => { const list = inOrder(); const next = list[list.indexOf(chosen) + step]; if (next) { next.at = 0; start(next); } };
 
-  // The loudest moment of every little piece, so one bar is one lump of ore.
-  function measure({ sound }, count) {
+  picture($("before"), "before").onclick = () => neighbour(-1);
+  picture($("after"), "after").onclick = () => neighbour(1);
+  picture($("play"), "play").onclick = () => { const take = chosen ?? inOrder()[0]; if (take) toggle(take); };
+  function setLoop(on) {
+    const at = playing && placeOf(playing.take);
+    looping = on;
+    $("loop").setAttribute("aria-pressed", on);
+    if (playing) start(playing.take, at);
+  }
+  $("loop").onclick = () => setLoop(!looping);
+  $("raw").onclick = () => { // the same place in the other sound
+    original = !original;
+    $("raw").setAttribute("aria-pressed", original);
+    const at = playing && placeOf(playing.take);
+    const was = playing?.take ?? wanted?.take;
+    stop();
+    for (const take of takes.values()) {
+      Object.assign(take, { sound: null, loading: null, shapes: null });
+    }
+    loaded.length = 0;
+    if (was) start(was, at ?? was.at);
+    paint();
+  };
+  $("jump").onclick = () => { looping = true; $("loop").setAttribute("aria-pressed", true); start(chosen, Math.max(0, chosen.data.to - 4)); };
+  $("wave").onpointerdown = (event) => { if (chosen) start(chosen, (event.offsetX / $("wave").clientWidth) * lengthOf(chosen)); };
+  $("wave").onkeydown = (event) => { const step = { ArrowLeft: -5, ArrowRight: 5 }[event.key]; if (step && chosen) seek(chosen, placeOf(chosen) + step); };
+  addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeMenu(true);
+    if (event.code === "Space" && !/^(INPUT|BUTTON|TEXTAREA|A)$/.test(event.target.tagName)) {
+      event.preventDefault();
+      $("play").click();
+    }
+  });
+
+  // --- Waveforms -------------------------------------------------------------------
+  // The loudness of every little piece, so one bar is one lump of ore.
+  function measure(sound, count) {
     const data = sound.getChannelData(0);
     const size = data.length / count;
     const bars = Array.from({ length: count }, (_, bar) => {
@@ -263,66 +382,370 @@
     return bars.map((bar) => bar / most);
   }
 
-  function paintVein(canvas, take, at, here) {
-    const ratio = devicePixelRatio;
-    const [width, height] = [canvas.clientWidth, canvas.clientHeight];
+  function paintWave(canvas, take) {
+    const [width, height, ratio] = [canvas.clientWidth, canvas.clientHeight, devicePixelRatio];
     if (!width) {
       return;
     }
-    if (canvas.width !== Math.round(width * ratio)) {
+    if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
     }
     const context = canvas.getContext("2d");
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     context.clearRect(0, 0, width, height);
-    if (!take.sound) {
+    if (!take) {
       return;
     }
-    const pitch = 6;
-    if (!take.bars.length) {
-      take.bars = measure(take, Math.floor(width / pitch));
+    const pitch = 5;
+    const count = Math.max(1, Math.floor(width / pitch));
+    take.shapes ??= new Map(); // two canvases show it in different widths
+    if (take.sound && !take.shapes.has(count)) {
+      take.shapes.set(count, measure(take.sound, count));
     }
-    const { duration } = take.sound;
-    const lamp = (at / duration) * width;
-    let loud = 0;
-    if (here) {
+    const bars = take.shapes.has(count) ? take.shapes.get(count) : Array(count).fill(0.04);
+    const duration = lengthOf(take);
+    const lamp = (placeOf(take) / duration) * width;
+    const mark = canvas === take.panel?.canvas ? take.panel.mark : null;
+    if (playing?.take === take && !calm) {
       audio.ear.getByteFrequencyData(audio.levels);
-      loud = audio.levels.slice(0, 40).reduce((sum, level) => sum + level, 0) / 40 / 255;
-      const reach = 90 + (calm ? 0 : loud * 170);
-      const light = context.createRadialGradient(lamp, height / 2, 0, lamp, height / 2, reach);
-      light.addColorStop(0, "rgba(255, 214, 110, .5)");
+      const loud = audio.levels.slice(0, 40).reduce((sum, level) => sum + level, 0) / 40 / 255;
+      const light = context.createRadialGradient(lamp, height / 2, 0, lamp, height / 2, 60 + loud * 140);
+      light.addColorStop(0, "rgba(255, 214, 110, .4)");
       light.addColorStop(1, "rgba(255, 214, 110, 0)");
       context.fillStyle = light;
       context.fillRect(0, 0, width, height);
     }
-    take.bars.forEach((bar, index) => {
+    if (mark) {
+      context.fillStyle = "rgba(255, 125, 77, .22)";
+      context.fillRect((mark.from / duration) * width, 0, ((mark.to - mark.from) / duration) * width, height);
+    }
+    bars.forEach((bar, index) => {
       const x = index * pitch + 1;
       const second = (x / width) * duration;
-      const inLoop = take.to && second >= take.from && second < take.to;
-      const near = here && !calm ? Math.max(0, 1 - Math.abs(x - lamp) / 70) * loud : 0;
-      const tall = Math.max(4, bar * (height - 34) * (0.86 + near * 0.6));
-      context.globalAlpha = x <= lamp ? 1 : 0.42;
-      context.fillStyle = inLoop ? (near > 0.2 ? "#ffe08a" : "#ffbf2b") : "#8b7fc4";
-      context.beginPath();
-      context.roundRect(x, (height - tall) / 2, 4, tall, 2);
-      context.fill();
+      const tall = Math.max(3, bar * (height - 12));
+      context.globalAlpha = mark || x <= lamp ? 1 : 0.45;
+      context.fillStyle = mark && second >= mark.from && second < mark.to ? "#ff7d4d" : take.data.to && second >= take.data.from && second < take.data.to ? "#ffbf2b" : "#8b7fc4";
+      context.fillRect(x, (height - tall) / 2, 3, tall);
     });
     context.globalAlpha = 1;
-    if (at > 0 || here) {
-      context.fillStyle = "#fdf3d8";
-      context.fillRect(lamp - 1, 6, 2, height - 12);
-    }
+    context.fillStyle = "#f7f1e3";
+    context.fillRect(Math.min(width - 2, lamp), 2, 2, height - 4);
   }
 
-  // --- Votes -------------------------------------------------------------------
+  function paintPlayer() {
+    paintWave($("wave"), chosen);
+    if (chosen) {
+      const words = `${clock(placeOf(chosen))} of ${clock(lengthOf(chosen))}`;
+      $("time").textContent = chosen.failed ? "This song could not be loaded" : chosen.sound || !chosen.loading ? words : "Getting it...";
+      $("wave").setAttribute("aria-valuetext", words);
+    }
+  }
+  function paint() {
+    const here = Boolean(playing);
+    if ($("play").dataset.here !== String(here)) {
+      $("play").dataset.here = here;
+      picture($("play"), here ? "pause" : "play").setAttribute("aria-label", here ? "Pause" : "Play");
+    }
+    $("title").textContent = chosen?.data.title || (chosen ? `Take ${chosen.data.number}` : "Nothing playing");
+    $("loop").disabled = $("jump").disabled = !chosen?.data.to;
+    $("raw").disabled = !chosen?.data.raw;
+    const list = inOrder();
+    $("before").disabled = !chosen || list[0] === chosen;
+    $("after").disabled = !chosen || list.at(-1) === chosen;
+    for (const take of takes.values()) {
+      take.paint();
+    }
+    paintPlayer();
+  }
+
+  // --- A row for a take --------------------------------------------------------------
+  function addTake(data) {
+    const title = data.title || `Take ${data.number}`;
+    const take = { data, at: 0, sound: null, panel: null };
+    const box = make("section");
+    const row = box.appendChild(make("div", "row"));
+    const cover = row.appendChild(make("button", "cover"));
+    const art = make("canvas");
+    drawCover(art, data);
+    const symbol = make("span");
+    const length = make("time");
+    cover.append(art, symbol, length);
+    cover.onclick = () => toggle(take);
+
+    const middle = row.appendChild(make("div"));
+    middle.style.minWidth = 0;
+    const name = middle.appendChild(make("div", "name"));
+    name.append(make("h2", "", title), make("span", "model", `${data.madeWith?.replace("ACE Music ", "") ?? "ACE-Step 1.5"}, take ${data.number}`));
+    const about = middle.appendChild(make("div", "about"));
+    const caption = make("span", "", data.caption);
+    caption.title = data.caption;
+    const loop = make("span", "loop");
+    about.append(caption, ...(data.madeFrom ? [make("span", "how", `Take ${data.madeFrom}, ${data.how}`)] : []), loop);
+    middle.append(voting(data.number));
+
+    const more = row.appendChild(make("button", "more", "..."));
+    more.setAttribute("aria-label", `Change ${title}, take ${data.number}`);
+    more.setAttribute("aria-haspopup", "true");
+    more.onclick = (event) => { event.stopPropagation(); openMenu(take, row, more); };
+
+    take.element = box;
+    take.paint = () => {
+      const here = playing?.take === take;
+      row.classList.toggle("here", chosen === take);
+      row.classList.toggle("fresh", !heard.has(data.number));
+      if (cover.dataset.here !== String(here)) {
+        cover.dataset.here = here;
+        picture(symbol, here ? "pause" : "play");
+        cover.setAttribute("aria-label", `${here ? "Pause" : "Play"} ${title}, take ${data.number}`);
+      }
+      length.textContent = clock(lengthOf(take));
+      const { from, to, likeness } = take.data;
+      loop.textContent = to ? `${Math.round(likeness * 100)}% loop` : work?.doing && work.stage === "loop" && work.takes.at(-1)?.number === data.number ? "Finding the loop" : "No loop";
+      loop.title = to ? `The loop is ${Math.round(to - from)} seconds long. Below 85% the jump may be heard.` : "";
+      loop.classList.toggle("poor", to > 0 && likeness < 0.85);
+      if (take.panel?.canvas) paintWave(take.panel.canvas, take);
+    };
+    takes.set(data.number, take);
+    return take;
+  }
+
+  // --- Changing a take ----------------------------------------------------------------
+  const CHANGES = [
+    ["part", "Redo a part", "Mark a few seconds, the rest stays"],
+    ["rest", "Redo from a point on", "Keep the beginning"],
+    ["cut", "Cut a part out", "The two sides are joined"],
+    ["remix", "Same melody, new style", "A remix"],
+    ["like", "New tune like this", "Starts from its description"],
+    ["again", "Another try", "Same description, new luck"],
+  ];
+  let menu = null; // { box, opener }
+
+  function closeMenu(focus = false) {
+    if (menu) {
+      menu.box.remove();
+      menu.opener.setAttribute("aria-expanded", false);
+      if (focus) menu.opener.focus();
+      menu = null;
+    }
+  }
+  function openMenu(take, row, opener) {
+    const again = menu?.opener === opener;
+    closeMenu();
+    if (again) {
+      return;
+    }
+    const box = make("div", "menu");
+    const entry = (words, small, run) => {
+      const button = box.appendChild(make("button", "", words));
+      button.append(make("small", "", small));
+      button.onclick = () => { closeMenu(); run(); };
+    };
+    if (take.data.madeWith?.startsWith("ACE Music")) {
+      for (const [kind, words, small] of CHANGES) {
+        entry(words, small, () => (kind === "again" ? ask(take, { kind }).then((wrong) => { if (wrong) $("count").textContent = wrong; }) : openPanel(take, kind, words)));
+      }
+    }
+    entry("Description", "What the band was asked for", () => openPanel(take, "about", "Description"));
+    box.onclick = (event) => event.stopPropagation();
+    box.onkeydown = (event) => {
+      const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+      if (step) {
+        event.preventDefault();
+        const buttons = [...box.children];
+        buttons[(buttons.indexOf(document.activeElement) + step + buttons.length) % buttons.length].focus();
+      }
+    };
+    row.append(box);
+    opener.setAttribute("aria-expanded", true);
+    menu = { box, opener };
+    box.firstChild.focus();
+    const hidden = box.getBoundingClientRect().bottom - (innerHeight - 104);
+    if (hidden > 0) scrollBy({ top: hidden, behavior: calm ? "auto" : "smooth" });
+  }
+  addEventListener("click", () => closeMenu());
+
+  async function post(where, what) {
+    const answer = await fetch(where, { method: "POST", body: JSON.stringify(what) }).catch(() => null);
+    const said = await answer?.json().catch(() => null);
+    return answer?.ok ? said : { trouble: said?.trouble ?? "The rehearsal room is closed. Ask Claude to open it again." };
+  }
+  // Orders a change. Returns what is wrong with it, or nothing.
+  async function ask(take, what) {
+    const said = await post("orders", { take: take.data.number, ...what });
+    if (said.trouble) {
+      return said.trouble;
+    }
+    ({ orders, band } = said);
+    arrange();
+    look();
+    scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }); // its placeholder is up there
+  }
+
+  function closePanel(take) {
+    take.panel?.box.remove();
+    take.panel = null;
+  }
+
+  function openPanel(take, kind, heading) {
+    closePanel(take);
+    const { data } = take;
+    const box = take.element.appendChild(make("form", "panel"));
+    const panel = take.panel = { box, canvas: null, mark: null };
+    const fields = make("div", "fields");
+    const field = (label, value, className = "short", tag = "input") => {
+      const wrap = fields.appendChild(make("label", tag === "textarea" || className === "wide" ? "wide" : "", label));
+      const input = Object.assign(make(tag, className === "wide" ? "" : className), { value: value ?? "" });
+      wrap.append(input);
+      return input;
+    };
+    const close = Object.assign(make("button", "pill", "Close"), { type: "button", onclick: () => closePanel(take) });
+    const send = Object.assign(make("button", "strong", heading), { type: "submit" });
+    const trouble = make("p", "trouble");
+    trouble.setAttribute("role", "alert");
+    trouble.hidden = true;
+    let what = () => ({});
+
+    if (kind === "about") {
+      box.append(make("p", "", data.caption), make("p", "", `${data.bpm} beats a minute${data.key ? `, ${data.key}` : ""}. ${(data.structure ?? "").replace(/\s*\n+\s*/g, " ")}`), close);
+      return;
+    }
+    if (kind === "part" || kind === "cut" || kind === "rest") {
+      const end = lengthOf(take);
+      const least = kind === "cut" ? 0 : 1; // new music needs something to go on from
+      const here = Math.max(least, Math.min(placeOf(take), end - 8));
+      const mark = panel.mark = { from: kind === "rest" ? Math.max(1, Math.min(end - 1, placeOf(take) || end / 2)) : here, to: kind === "rest" ? end : Math.min(end, here + 8) };
+      box.append(make("p", "", kind === "rest" ? "Click where the new music should begin." : "Drag over the part, or type its times."));
+      panel.canvas = box.appendChild(make("canvas"));
+      const from = field("From", exactly(mark.from));
+      const to = kind === "rest" ? null : field("To", exactly(mark.to));
+      const set = (first, second) => {
+        mark.from = Math.max(least, Math.min(first, second));
+        mark.to = kind === "rest" ? lengthOf(take) : Math.max(first, second);
+        from.value = exactly(mark.from);
+        if (to) to.value = exactly(mark.to);
+        paintWave(panel.canvas, take);
+      };
+      const typed = () => {
+        const [first, second] = [seconds(from.value), to ? seconds(to.value) : lengthOf(take)];
+        if (first >= 0 && second > first) {
+          Object.assign(mark, { from: first, to: Math.min(second, lengthOf(take)) });
+          paintWave(panel.canvas, take);
+        }
+      };
+      from.oninput = typed;
+      if (to) to.oninput = typed;
+      const at = (event) => Math.max(0, Math.min(1, (event.clientX - panel.canvas.getBoundingClientRect().left) / panel.canvas.clientWidth)) * lengthOf(take);
+      let anchor = null;
+      panel.canvas.onpointerdown = (event) => { anchor = at(event); panel.canvas.setPointerCapture(event.pointerId); if (kind === "rest") set(anchor, anchor); };
+      panel.canvas.onpointermove = (event) => { if (anchor !== null) kind === "rest" ? set(at(event), at(event)) : Math.abs(at(event) - anchor) > 0.3 && set(anchor, at(event)); };
+      panel.canvas.onpointerup = panel.canvas.onpointercancel = () => { anchor = null; };
+      const listen = Object.assign(make("button", "pill", "Listen from there"), { type: "button", onclick: () => start(take, Math.max(0, mark.from - 2)) });
+      fields.append(send, listen, close);
+      what = () => ({ from: seconds(from.value), ...(to ? { to: seconds(to.value) } : {}) });
+      soundOf(take).then(() => { if (take.panel === panel) paintWave(panel.canvas, take); });
+      new ResizeObserver(() => paintWave(panel.canvas, take)).observe(panel.canvas);
+    } else {
+      const title = kind === "like" ? field("Title", data.title, "wide") : null;
+      const caption = field(kind === "remix" ? "The new style: drums, bass, lead instrument, and what should be gone" : "How it should sound", kind === "like" ? data.caption : "", "", "textarea");
+      caption.placeholder = "Dark synthwave with gated drums, a deep pulsing bass and a glassy synth lead. No banjo.";
+      const bpm = field("Beats a minute", data.bpm);
+      const key = kind === "like" ? field("Key", data.key) : null;
+      const long = kind === "like" ? field("Seconds", data.seconds) : null;
+      fields.append(send, close);
+      what = () => ({ caption: caption.value, bpm: bpm.value.trim(), ...(key ? { title: title.value, key: key.value, seconds: long.value } : {}) });
+      setTimeout(() => caption.focus());
+    }
+    box.append(fields, trouble);
+    box.onsubmit = async (event) => {
+      event.preventDefault();
+      send.disabled = true;
+      const wrong = await ask(take, { kind, ...what() });
+      send.disabled = false;
+      trouble.hidden = !wrong;
+      trouble.textContent = wrong ?? "";
+      if (!wrong) closePanel(take);
+    };
+    box.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
+  }
+
+  // --- Placeholders --------------------------------------------------------------------
+  function ghostFor(key, { title, words, now, failed, forget, fixed }) {
+    let ghost = ghosts.get(key);
+    if (!ghost) {
+      const element = make("section");
+      const row = element.appendChild(make("div", "row ghost"));
+      const middle = make("div");
+      const [name, about, track] = [make("h2"), make("div", "about"), make("div", "track")];
+      const line = make("span");
+      const bar = make("i");
+      about.append(line);
+      track.append(bar);
+      middle.append(name, about, track);
+      row.append(make("div", "cover"), middle);
+      ghost = { element, row, name, line, track, bar };
+      if (forget) {
+        const drop = row.appendChild(make("button", "more", "\u00d7"));
+        drop.setAttribute("aria-label", `Take ${title} off the list`);
+        drop.onclick = async () => { const said = await post("orders", { forget }); if (said.trouble) $("count").textContent = said.trouble; else { ({ orders, band } = said); arrange(); } };
+        ghost.drop = drop;
+      }
+      ghosts.set(key, ghost);
+    }
+    const at = FLOORS.findIndex(([id]) => id === work?.stage);
+    ghost.row.classList.toggle("now", now);
+    ghost.name.textContent = title;
+    ghost.line.textContent = words;
+    ghost.line.classList.toggle("trouble", Boolean(failed));
+    ghost.track.hidden = Boolean(failed);
+    ghost.bar.style.width = now ? `${((at + 1) / (FLOORS.length + 1)) * 100}%` : "0";
+    if (ghost.drop) ghost.drop.hidden = now || Boolean(fixed);
+    return ghost;
+  }
+
+  // Everything from newest to oldest: first what is still to come, the last in line on top,
+  // then the takes. The next one to be finished is always right above the newest take, so it
+  // becomes a take without moving.
+  function arrange() {
+    if (!work) {
+      return;
+    }
+    const floor = FLOORS.find(([id]) => id === work.stage)?.[1] ?? "";
+    const coming = work.doing ? work.coming ?? [] : [];
+    const here = new Set(work.takes.map(({ order }) => order).filter(Boolean));
+    const waiting = orders.filter(({ token }) => !here.has(token)).sort((a, b) => Number(a.state === "failed") - Number(b.state === "failed")); // what failed goes on top, out of the way
+    const line = [
+      ...coming.map((title, index) => ["round " + (work.takes.length + index), { title, now: index === 0, words: index === 0 ? floor : "Waiting" }]),
+      ...waiting.map((order) => {
+        const now = order.state === "playing" && Boolean(work.doing) && coming.length === 0;
+        return [order.token, { title: order.title, now, failed: order.state === "failed", forget: order.id, fixed: order.state === "playing", words: order.state === "failed" ? `It did not work. ${order.trouble}` : `From take ${order.take}: ${order.how}. ${now ? floor : "Waiting"}` }];
+      }),
+    ];
+    const keys = new Set(line.map(([key]) => key));
+    for (const [key, ghost] of ghosts) {
+      if (!keys.has(key)) {
+        ghost.element.remove();
+        ghosts.delete(key);
+      }
+    }
+    const wanted = [...line.map(([key, about]) => ghostFor(key, about).element).reverse(), ...inOrder().map(({ element }) => element)];
+    wanted.forEach((element, index) => { if ($("list").children[index] !== element) $("list").insertBefore(element, $("list").children[index] ?? null); });
+    if (!wanted.length && !$("list").firstChild) {
+      $("list").append(make("p", "empty", "No songs yet. Tell Claude what you would like to hear."));
+    } else if (wanted.length) {
+      $("list").querySelector(".empty")?.remove();
+    }
+    $("rest").hidden = band !== "ready" || waiting.some(({ state }) => state !== "failed") || Boolean(work.doing);
+  }
+
+  // --- Votes ----------------------------------------------------------------------------
   async function send(what) {
-    const answer = await fetch("votes", { method: "POST", body: JSON.stringify(what) }).catch(() => null);
-    if (!answer?.ok) {
-      $("count").textContent = "Not saved: the rehearsal room is closed. Ask Claude to open it again.";
+    const said = await post("votes", what);
+    if (said.trouble) {
+      $("count").textContent = `Not saved. ${said.trouble}`;
       return false;
     }
-    votes = (await answer.json()).takes;
+    votes = said.takes;
     countVotes();
     return true;
   }
@@ -331,66 +754,90 @@
     $("count").textContent = `${voted} of ${takes.size} voted`;
   }
   function voting(number) {
-    const row = make("div", "vote");
-    const [up, down] = [make("button", "thumb", icon("thumb")), make("button", "thumb no", icon("thumb"))];
+    const row = make("div", "deeds");
+    const [up, down] = [picture(make("button", "thumb"), "thumb"), picture(make("button", "thumb no"), "thumb")];
     up.setAttribute("aria-label", "Thumbs up");
     down.setAttribute("aria-label", "Thumbs down");
-    const note = Object.assign(make("input", ""), { type: "text", placeholder: "What do you like, what not?" });
+    const note = Object.assign(make("input", "note"), { type: "text", placeholder: "What do you like, what not?", maxLength: 500 });
+    note.setAttribute("aria-label", "Remark");
     const mine = () => votes[number] ?? { vote: 0, note: "" };
-    const paint = () => [[up, 1], [down, -1]].forEach(([thumb, value]) => { thumb.classList.toggle("on", mine().vote === value); thumb.setAttribute("aria-pressed", mine().vote === value); });
-    const vote = async (value) => { await send({ take: number, vote: mine().vote === value ? 0 : value, note: note.value }); paint(); };
+    const paintVotes = () => [[up, 1], [down, -1]].forEach(([thumb, value]) => { thumb.classList.toggle("on", mine().vote === value); thumb.setAttribute("aria-pressed", mine().vote === value); });
+    const vote = async (value) => { await send({ take: number, vote: mine().vote === value ? 0 : value, note: note.value }); paintVotes(); };
     up.onclick = () => vote(1);
     down.onclick = () => vote(-1);
     note.onchange = () => send({ take: number, vote: mine().vote, note: note.value });
     note.value = mine().note;
-    paint();
+    paintVotes();
     row.append(up, down, note);
     return row;
   }
   $("done").onclick = async () => {
-    document.activeElement.blur(); // a remark still being written is saved first
     if (await send({ done: true })) {
       $("count").textContent = "Claude has been told";
     }
   };
+  $("rest").onclick = async () => {
+    $("rest").disabled = true;
+    const said = await post("orders", { rest: true });
+    $("rest").disabled = false;
+    if (said.trouble) $("count").textContent = said.trouble;
+    else { band = said.band; arrange(); showWork(); }
+  };
 
-  // --- News from the band --------------------------------------------------------
-  function show(state) {
+  // --- News from the band ------------------------------------------------------------------
+  const floors = FLOORS.map(([, title]) => { const floor = $("shaft").appendChild(make("div", "floor")); floor.append(make("b", "", title)); return floor; });
+
+  function showWork() {
+    const at = FLOORS.findIndex(([id]) => id === work.stage);
+    const busy = Boolean(work.doing);
+    floors.forEach((floor, index) => { floor.className = `floor ${busy && index === at ? "now" : ""}`; });
+    const target = floors[busy && at >= 0 ? at : floors.length - 1];
+    $("cage").style.top = `${target.offsetTop + target.offsetHeight / 2 - 17}px`;
+    $("cage").classList.toggle("idle", !busy);
+    const known = work.card && (busy || band !== "away"); // the last figure is old once the models are gone
+    $("memory").style.width = known ? `${(work.card / work.cardTotal) * 100}%` : "0";
+    $("memoryWords").textContent = known ? `Graphics memory: ${work.card.toFixed(1)} of ${work.cardTotal.toFixed(0)} GB` : "The models are not loaded";
+  }
+  setInterval(() => {
+    $("clock").textContent = !work ? "" : !work.doing ? (band === "away" ? "The band is asleep" : "The band is waiting") : `${FLOORS.find(([id]) => id === work.stage)?.[1] ?? "Working"}, ${clock(Math.max(0, Date.now() / 1000 - (work.since ?? Date.now() / 1000)))}`;
+  }, 250);
+
+  function show(state) { // state.js calls this
     work = state;
     $("name").textContent = state.name.replaceAll("_", " ");
     document.title = `${state.name.replaceAll("_", " ")}, rehearsal`;
+    let news = false;
     for (const data of state.takes) {
       const known = takes.get(data.number);
       if (!known) {
         addTake(data);
-        countVotes();
-      } else if (data.to && !known.to) {
-        known.update(data);
+        news = true;
+      } else {
+        Object.assign(known.data, data); // its loop is found later
       }
     }
-    document.querySelectorAll(".next").forEach((old) => old.remove());
-    (state.coming ?? []).forEach((title) => {
-      const box = make("section", "next");
-      box.append(says("h2", "", title), says("span", "", "Still to be played"));
-      $("takes").append(box);
-    });
-    showWork();
-    setTimeout(load, state.doing ? 1000 : 6000);
-  }
-  function load() {
-    const script = document.createElement("script");
-    script.src = `state.js?${Date.now()}`;
-    script.onload = () => script.remove();
-    script.onerror = () => { script.remove(); setTimeout(load, 2000); };
-    document.body.append(script);
-  }
-  addEventListener("keydown", (event) => {
-    if (event.code === "Space" && !/INPUT|BUTTON/.test(event.target.tagName)) {
-      event.preventDefault();
-      playing ? stop() : start([...takes.values()].at(-1));
+    if (news) {
+      countVotes();
     }
-  });
-  addEventListener("resize", () => work && showWork());
-  fetch("votes").then((answer) => answer.json()).then((all) => { votes = all.takes; }).finally(load);
+    arrange();
+    showWork();
+    paint();
+  }
+  let next = 0;
+  function look() {
+    clearTimeout(next);
+    fetch("orders").then((answer) => answer.json()).then((said) => { ({ orders, band } = said); }).catch(() => {}).finally(() => {
+      const script = document.createElement("script");
+      script.src = `state.js?${Date.now()}`;
+      script.onload = script.onerror = () => {
+        script.remove();
+        clearTimeout(next);
+        next = setTimeout(look, work?.doing || orders.some(({ state }) => state !== "failed") ? 1000 : 5000);
+      };
+      document.body.append(script);
+    });
+  }
+  addEventListener("resize", () => { if (work) { showWork(); paint(); } });
+  fetch("votes").then((answer) => answer.json()).then((all) => { votes = all.takes; }).catch(() => {}).finally(look);
 </script>
 </html>

@@ -393,6 +393,6 @@ localStorage.removeItem("pocket-miner");      // forget the save, then reload
 
 ## Putting it online
 
-`.github/workflows/deploy-pages.yml` publishes the folder to GitHub Pages exactly as it is. It runs when a release is published on GitHub, or by hand: *Actions → Deploy To GitHub Pages → Run workflow*. It does not run on an ordinary push. In the repository's settings, *Pages* must have *GitHub Actions* as its source.
+`.github/workflows/deploy-pages.yml` publishes `index.html`, `src/` and `assets/` to GitHub Pages; nothing else is needed to play. If the game ever loads a file from another folder, add it there. It runs when a release is published on GitHub, or by hand: *Actions → Deploy To GitHub Pages → Run workflow*. It does not run on an ordinary push. In the repository's settings, *Pages* must have *GitHub Actions* as its source.
 
-Any other web host works too: upload the folder. File names must match exactly, capitals included, because most web servers care about that and Windows does not.
+Any other web host works too: upload those three. File names must match exactly, capitals included, because most web servers care about that and Windows does not.

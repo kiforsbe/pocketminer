@@ -36,6 +36,17 @@ The user says what they want to hear. You do everything else: write the prompt, 
    It writes intro, loop and outro to `tools/audio/loops`, a `.json` with the settings beside them, and the packed tune to `assets/music`.
 6. **Let the game play it.** Add the name to `TUNES` in `tools/audio/pack-music.mjs`, and use it: `track` in `src/game/blocks.js` for a layer, `MUSIC` or `BOSS_MUSIC` in `src/game/feedback.js` for screens and bosses. Run `node --test tests/game/files.test.js tests/engine`. Add it to the documents where tunes are listed.
 
+## What the page can do
+
+- Newest take on top. A tune that is still to come has a placeholder in its place.
+- **"..." on a take by ACE Music:** redo a part, redo from a point on, cut a part out, same melody in a new style, a new tune like it, or another try. These orders do not need you: `rehearsal.py` keeps them in a line and `flash.py order` plays them. They become takes of the same round, with `madeFrom` and `how` in `takes.json`, and `votes` tells them too.
+- **Original** switches to the sound before the mastering, at the same place and equally loud.
+- **Free the memory** unloads the models when nothing is being played.
+
+## Mastering
+
+`master.py` treats every new take by itself: a careful equaliser, bass to the middle, a light compressor and a limiter. What it does and why stands at its top. The untouched sound stays beside it as `take-<n>-raw.flac`. After a change to it, `master.py --name Round_2 --again` treats a round again. If the owner likes an original better, say so in *Tried here*.
+
 ## Good to know
 
 - **Nothing goes over the internet.** The script forbids it once the models are there.

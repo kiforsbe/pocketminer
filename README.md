@@ -6,6 +6,11 @@ You bought a mine. The bank would like its money back.
 
 Pocket Miner is a comic digging game. Take the lift down, dig out ore, haul it home before the siren, and spend the money on a better pick, bigger pockets and stronger legs. Then go deeper, where the rock is tougher and the ore is worth far more. All the while a mortgage of 500,000€ is waiting, and so is the Bailiff.
 
+| | |
+| --- | --- |
+| ![Digging a tunnel beside the lift](docs/screenshots/digging.png) | ![The shop, with the mole explaining what he sells](docs/screenshots/shop.png) |
+| ![The estate agent and all the mines](docs/screenshots/mines.png) | ![The shelf with bombs](docs/screenshots/bombs.png) |
+
 > **Work in progress.** This branch (`prototype/escape`) is a complete rebuild of the game. Things will change, and a new version may not be able to read your old save. The older game is on the `main` branch.
 
 ## Start the game
@@ -183,6 +188,10 @@ The browser plays no sound until you have clicked or pressed a key once. Gamepad
 ## The demo
 
 Leave the title screen alone for 30 seconds and the miner goes to work without you. He talks to himself. Press anything to take over. The demo never touches your save.
+
+## Who made it
+
+People and programs, both: see [CREDITS.md](CREDITS.md).
 
 ## Making changes
 

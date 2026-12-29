@@ -59,7 +59,7 @@ Comic, warm, a little shabby, and nostalgic like the 16-bit days, but played by 
 
 ## Only with ACE Music v1 Flash
 
-From the makers' [prompting guide](https://github.com/ACE-Music/ACE-Music-V1-Flash/blob/main/docs/PROMPTING.md) and [their own skill](https://github.com/ACE-Music/ACE-Music-V1-Flash/tree/main/skills/acemusic). Not tried here yet, unless *Tried here* says so.
+From the makers' [prompting guide](https://github.com/ACE-Music/ACE-Music-V1-Flash/blob/main/docs/PROMPTING.md) and [their own skill](https://github.com/ACE-Music/ACE-Music-V1-Flash/tree/main/skills/acemusic). Replace, retake, remix and cutting were tried on 29 December 2026 and work; a part of eight seconds took about five seconds. The page has a button for each.
 
 - Prose and lists of tags both work. Their examples have about 350 characters. Say "instrumental"; a structure of tags alone gives no singing.
 - Tempo, key and beat are fixed by the settings. The command line has none for them, which is why `flash.py` talks to the service directly.
@@ -68,7 +68,7 @@ From the makers' [prompting guide](https://github.com/ACE-Music/ACE-Music-V1-Fla
   - `acemusic replace ID --from 28 --to 33` writes only that part again.
   - `acemusic retake ID --at 30` keeps the beginning and writes the rest again.
   - `acemusic remix ID "new style" --instrumental` keeps the melody and changes the style.
-  - `acemusic run "..." --style ID` takes the style of another tune, so that several sound like one band.
+  - `acemusic run "..." --style ID` takes the style of another tune. **Do not use it for the game:** it needs an extra model that its authors allow for research, learning and personal use only. Start from the description of the tune instead (*New tune like this* on the page).
 - `acemusic examples` lists 200 captions of the makers, 40 of them instrumental.
 
 ## Tried here

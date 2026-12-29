@@ -28,10 +28,14 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
+      # Only what the game loads. The sources of the pictures are ten times as large.
+      - name: Collect the game
+        run: mkdir site && cp -r index.html .nojekyll src assets site/
+
       - name: Upload Artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: site
 
       - name: Deploy
         id: deployment

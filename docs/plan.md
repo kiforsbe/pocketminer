@@ -14,6 +14,7 @@ Most of phases 1 to 7 can be played, from the first shift to selling the mine an
 - **Creatures:** ore grubs, a family of four giant grubs, and small animals that only live there.
 - **Selling the mine:** the Bailiff has to stamp the papers, a weasel offers three mines with odd twists, and six perks last for ever.
 - **Four regions:** grasslands, desert, frozen peaks and fungal jungle. Each has its own rock, plants, ruins, animals, pools, falls and three large landmarks.
+- **All your mines:** sold mines are kept and can be visited, and the agent shows the next offers in advance.
 - **The shop:** the Mole stands beside every page and explains what he sells. He is ticklish.
 
 **Changed from the plan**
@@ -29,7 +30,7 @@ Most of phases 1 to 7 can be played, from the first shift to selling the mine an
 - Crews that earn while you are away.
 - A rule of its own for each region.
 - The ending at the bank, achievements and collections.
-- New music. The first tracks made with ACE-Step 1.5 were rejected: they sound tinny.
+- New music. ACE-Step 1.5 was rejected because it sounds tinny. ACE Music v1 Flash sounds much better to the owner; its first tunes are being judged.
 - Playtests by people. The pace has only been measured with a simulated player.
 
 ## Verdict: a solid base, but not fun yet
