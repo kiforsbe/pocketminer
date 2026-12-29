@@ -41,6 +41,7 @@
 //   squish        { x, y, count }       he stepped on a blob, the count-th in this shift
 //   squishPrize   { x, y, count }       every tenth one
 //   unsquish      { x, y }              a blob got up again
+//   hotFeet       { x, y }              he stepped into lava and jumps
 //   scurry        { x, y, kind }        a small animal ran away
 //   batWakes      { x, y }
 //   siren, tick   {}                    tick: once a second at the very end

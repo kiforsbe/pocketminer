@@ -1,0 +1,14 @@
+# Result: assets/tiles/frozen/landmarks.png 1 (source/frozen-landmark-1.png)
+# Image 1: two pieces of assets/tiles/ruins.png and the miner on magenta, enlarged 8 times
+# Model: gpt-6.3-astra
+# Afterwards: make-region-frozen.py landmarks
+# Outcome: Used, at the first try.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image with ONE big showpiece scene for a comic pixel art mining game, a free-standing cut-out seen straight from the side.
+Image 1: PIXEL SIZE AND STYLE REFERENCE from the same game. Genuine pixel art enlarged, every block is ONE pixel; the miner is 31 blocks tall. Match the block size, the thin one-block dark outline and the shading. Do not draw its characters or its objects.
+Primary request: a huge block of clear light-blue ice with a complete woolly mammoth frozen inside, seen from the side: brown shaggy fur, long curved ivory tusks, trunk raised, one eye wide open looking surprised at us, a half-eaten daisy in the trunk. The ice is an angular faceted boulder with white shining edges, diagonal light reflections and a few cracks over the mammoth, some of the fur seen through it is tinted blue. Snow lies on top and at the foot, small ice crystals and icicles at the edges.
+The whole scene is 216 blocks wide and about 122 blocks high on a perfectly even square pixel grid (one block is about 8 image pixels). It fills the picture nearly from side to side. Flat foot: everything stands on one straight ground line at the bottom. No floor slab below it, no cave, no wall behind it.
+Outlines one block thick, near-black. Four to five shades per material, clean clusters, light from the top left, bold readable shapes, crisp and rich detail. About 36 flat colours.
+Constraints: one flat colour per block, no half blocks, no anti-aliasing, no blur, no soft glow or halo, no light rays, no text, no letters, no shadow on the ground, no miner.
+Background: flat solid magenta #FF00FF everywhere around, so no pink, magenta or reddish purple in the figures.

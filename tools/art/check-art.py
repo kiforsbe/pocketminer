@@ -30,6 +30,7 @@ EXPECTED = {
     "moss": (128, 36), "rails": (128, 8), "decor-floor": (128, 256), "decor-ceiling": (128, 160), "ruins": (576, 64), "fusion-icons": (168, 24),
     "bombs-big": (480, 96, 96, 96), "bomb-icons": (120, 24), "bombs": (96, 120), "melon-slice": (48, 12),
     "dolly": (480, 80, 48, 40), "blast": (384, 64, 64, 64),
+    "landmarks": (672, 128), "flow": (128, 64), "pool": (128, 32), "backdrop": (384, 192),  # for each region
     "miner-drill-side": (128, 64, 64, 64), "miner-drill-up": (128, 64, 64, 64), "miner-drill-down": (128, 64, 64, 64),
     "agent": (160, 288, 80, 72), "bailiff-stamp": (240, 72, 80, 72), "perk-icons": (168, 24), "perks": (480, 80), "for-sale": (34, 42),
 }

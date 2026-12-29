@@ -1,0 +1,14 @@
+# Result: assets/tiles/frozen/landmarks.png 2 (source/frozen-landmark-2.png)
+# Image 1: two pieces of assets/tiles/ruins.png and the miner on magenta, enlarged 8 times
+# Model: gpt-6.3-astra
+# Afterwards: make-region-frozen.py landmarks
+# Outcome: Used, at the first try. The steam stands apart, so the whole picture is cut as one figure.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image with ONE big showpiece scene for a comic pixel art mining game, a free-standing cut-out seen straight from the side.
+Image 1: PIXEL SIZE AND STYLE REFERENCE from the same game. Genuine pixel art enlarged, every block is ONE pixel; the miner is 31 blocks tall. Match the block size, the thin one-block dark outline and the shading. Do not draw its characters or its objects.
+Primary request: a cosy hot spring in an ice cave: a wide round pool of bright turquoise steaming water held by a rim of snowy grey-blue boulders; in the water a red-faced snow monkey with cream-grey fur bathes up to the chest with closed blissful eyes and a folded white towel on its head; beside it a small penguin with a towel on its head too, sitting in the water; three chunky stylised curls of white steam in solid blocks rise; at the right a small wooden bucket and a wooden stool with a yellow rubber duck; at both ends ice crystals and snow.
+The whole scene is 216 blocks wide and about 122 blocks high on a perfectly even square pixel grid (one block is about 8 image pixels). It fills the picture nearly from side to side. Flat foot: everything stands on one straight ground line at the bottom. No floor slab below it, no cave, no wall behind it.
+Outlines one block thick, near-black. Four to five shades per material, clean clusters, light from the top left, bold readable shapes, crisp and rich detail. About 36 flat colours.
+Constraints: one flat colour per block, no half blocks, no anti-aliasing, no blur, no soft glow or halo, no light rays, no text, no letters, no shadow on the ground, no miner.
+Background: flat solid magenta #FF00FF everywhere around, so no pink, magenta or reddish purple in the figures.

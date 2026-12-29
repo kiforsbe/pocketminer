@@ -177,3 +177,54 @@ The small bombs, their icons, the melon slices and Dolly in the mine are written
 | [blast-too-coarse](blast-too-coarse.txt) | no game file; Image 1 of blast.txt | Right look, but only 40 blocks wide instead of 62. |
 | [blast](blast.txt) | assets/sprites/blast.png (source/blast.png) | Used. Showing the coarse one again with a finer reference gave the right size. |
 | [dolly-big](dolly-big.txt) | assets/sprites/bombs-big.png 2 (source/dolly-big.png) | Used. "Three times as fine, 94 blocks instead of 31" worked at once. |
+
+## Jungle and grasslands below ground
+
+All of these worked at the first try with a crop of `ruins.png` (big) or `icons.png` (small) as Image 1. Violet things stand on green. Ground cover, webs, spores, water, lava, far backgrounds and animals are drawn by `make-region-jungle.py` and `make-region-grasslands.py`.
+
+| Prompt | Result | What happened |
+| --- | --- | --- |
+| [jungle-landmark-1](jungle-landmark-1.txt) | assets/tiles/jungle/landmarks.png 1 (source/jungle-landmark-1.png) | Used, at the first try. |
+| [jungle-landmark-2](jungle-landmark-2.txt) | assets/tiles/jungle/landmarks.png 2 (source/jungle-landmark-2.png) | Used, at the first try. |
+| [jungle-landmark-3](jungle-landmark-3.txt) | assets/tiles/jungle/landmarks.png 3 (source/jungle-landmark-3.png) | Used, at the first try. |
+| [grasslands-landmark-1](grasslands-landmark-1.txt) | assets/tiles/grasslands/landmarks.png 1 (source/grasslands-landmark-1.png) | Used, at the first try. On green, because the crystals are violet. |
+| [grasslands-landmark-2](grasslands-landmark-2.txt) | assets/tiles/grasslands/landmarks.png 2 (source/grasslands-landmark-2.png) | Used, at the first try. |
+| [grasslands-landmark-3](grasslands-landmark-3.txt) | assets/tiles/grasslands/landmarks.png 3 (source/grasslands-landmark-3.png) | Used. The washing line came out as dark as an outline; bright_line() gives it the colour of rope. |
+| [jungle-ruins-1](jungle-ruins-1.txt) | assets/tiles/jungle/ruins.png 1 to 3 (source/jungle-ruins-1.png) | Used, at the first try. |
+| [jungle-ruins-2](jungle-ruins-2.txt) | assets/tiles/jungle/ruins.png 4 to 6 (source/jungle-ruins-2.png) | Used. Two small sleeping signs over the hammock were not asked for and stayed. |
+| [jungle-floor-1](jungle-floor-1.txt) | assets/tiles/jungle/decor-floor.png rows 1 and 2 (source/jungle-floor-1.png) | Used. Gaps of only 2 or 3 blocks: figures() must join parts by 6 pixels, not 14. |
+| [jungle-floor-2](jungle-floor-2.txt) | assets/tiles/jungle/decor-floor.png rows 4 and 5 (source/jungle-floor-2.png) | Used. Narrow gaps as in jungle-floor-1. |
+| [jungle-floor-3](jungle-floor-3.txt) | assets/tiles/jungle/decor-floor.png rows 6 and 7 (source/jungle-floor-3.png) | Used. Came with white bars at the top and bottom, which figures() leaves out; emerald() calms the pure green. |
+| [jungle-floor-4](jungle-floor-4.txt) | assets/tiles/jungle/decor-floor.png row 8 (source/jungle-floor-4.png) | Used, at the first try. |
+| [jungle-floor-5](jungle-floor-5.txt) | assets/tiles/jungle/decor-floor.png row 3 (source/jungle-floor-5.png) | Used, at the first try. On green, because the mushrooms are violet. |
+| [jungle-ceiling-1](jungle-ceiling-1.txt) | assets/tiles/jungle/decor-ceiling.png rows 1 and 2 (source/jungle-ceiling-1.png) | Used, at the first try. |
+| [jungle-ceiling-2](jungle-ceiling-2.txt) | assets/tiles/jungle/decor-ceiling.png row 3 (source/jungle-ceiling-2.png) | Used, at the first try. |
+
+## Desert and frozen peaks below ground
+
+Image 1 was two pieces of `ruins.png` with the miner (big) or `icons.png` (small). Ground cover, cobwebs, falls, pools, far backgrounds and animals are drawn by `make-region-desert.py` and `make-region-frozen.py`.
+
+| Prompt | Result | What happened |
+| --- | --- | --- |
+| [desert-floor-1](desert-floor-1.txt) | assets/tiles/desert/decor-floor.png rows 1 and 2 (source/desert-floor-1.png) | Used, at the first try. Came with white bars above and below, which eight() leaves out. |
+| [desert-floor-2](desert-floor-2.txt) | assets/tiles/desert/decor-floor.png rows 3 and 4 (source/desert-floor-2.png) | Used, at the first try. Narrow gaps: figures() must join parts by 9 pixels, not 14. without_pink() cleans the sand. |
+| [desert-floor-3](desert-floor-3.txt) | assets/tiles/desert/decor-floor.png rows 5 and 6 (source/desert-floor-3.png) | Used, at the first try. |
+| [desert-floor-4](desert-floor-4.txt) | assets/tiles/desert/decor-floor.png rows 7 and 8 (source/desert-floor-4.png) | Used, at the first try. |
+| [desert-ceiling-1](desert-ceiling-1.txt) | assets/tiles/desert/decor-ceiling.png rows 1 and 2 (source/desert-ceiling-1.png) | Used, at the first try. |
+| [desert-ceiling-2](desert-ceiling-2.txt) | assets/tiles/desert/decor-ceiling.png rows 3 and 5 (source/desert-ceiling-2.png) | Used, at the first try. |
+| [desert-ruins-1](desert-ruins-1.txt) | assets/tiles/desert/ruins.png 1 to 3 (source/desert-ruins-1.png) | Used, at the first try. |
+| [desert-ruins-2](desert-ruins-2.txt) | assets/tiles/desert/ruins.png 4 to 6 (source/desert-ruins-2.png) | Used, at the first try. |
+| [desert-landmark-1](desert-landmark-1.txt) | assets/tiles/desert/landmarks.png 1 (source/desert-landmark-1.png) | Used, at the first try. The gap between the doors fell between two pixels; landmarks() redraws it. |
+| [desert-landmark-2](desert-landmark-2.txt) | assets/tiles/desert/landmarks.png 2 (source/desert-landmark-2.png) | Used, at the first try. |
+| [desert-landmark-3](desert-landmark-3.txt) | assets/tiles/desert/landmarks.png 3 (source/desert-landmark-3.png) | Used, at the first try. Finer blocks than asked for, but it still snaps well. |
+| [frozen-floor-1](frozen-floor-1.txt) | assets/tiles/frozen/decor-floor.png rows 1 and 2 (source/frozen-floor-1.png) | Used, at the first try. |
+| [frozen-floor-2](frozen-floor-2.txt) | assets/tiles/frozen/decor-floor.png rows 3 and 4 (source/frozen-floor-2.png) | Used, at the first try. |
+| [frozen-floor-3](frozen-floor-3.txt) | assets/tiles/frozen/decor-floor.png rows 5 and 6 (source/frozen-floor-3.png) | Used, at the first try. The blue crystals were pure screen blue; softer_blue() calms them. |
+| [frozen-floor-4](frozen-floor-4.txt) | assets/tiles/frozen/decor-floor.png rows 7 and 8 (source/frozen-floor-4.png) | Used, at the first try. Narrow gaps as in desert-floor-2. |
+| [frozen-ceiling-1](frozen-ceiling-1.txt) | assets/tiles/frozen/decor-ceiling.png rows 1 and 2 (source/frozen-ceiling-1.png) | Used, at the first try. |
+| [frozen-ceiling-2](frozen-ceiling-2.txt) | assets/tiles/frozen/decor-ceiling.png rows 3 and 5 (source/frozen-ceiling-2.png) | Used, at the first try. The threads of the drops were black; light_threads() makes them visible. |
+| [frozen-ruins-1](frozen-ruins-1.txt) | assets/tiles/frozen/ruins.png 1 to 3 (source/frozen-ruins-1.png) | Used, at the first try. |
+| [frozen-ruins-2](frozen-ruins-2.txt) | assets/tiles/frozen/ruins.png 4 to 6 (source/frozen-ruins-2.png) | Used, at the first try. |
+| [frozen-landmark-1](frozen-landmark-1.txt) | assets/tiles/frozen/landmarks.png 1 (source/frozen-landmark-1.png) | Used, at the first try. |
+| [frozen-landmark-2](frozen-landmark-2.txt) | assets/tiles/frozen/landmarks.png 2 (source/frozen-landmark-2.png) | Used, at the first try. The steam stands apart, so the whole picture is cut as one figure. |
+| [frozen-landmark-3](frozen-landmark-3.txt) | assets/tiles/frozen/landmarks.png 3 (source/frozen-landmark-3.png) | Used, at the first try. |

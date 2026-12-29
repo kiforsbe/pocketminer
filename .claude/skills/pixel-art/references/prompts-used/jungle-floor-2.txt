@@ -1,0 +1,13 @@
+# Result: assets/tiles/jungle/decor-floor.png rows 4 and 5 (source/jungle-floor-2.png)
+# Image 1: assets/sprites/icons.png on magenta, enlarged 10 times
+# Model: gpt-6.3-astra
+# Afterwards: make-region-jungle.py floor
+# Outcome: Used. Narrow gaps as in jungle-floor-1.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image with EIGHT separate small jungle cave decorations for a game in ONE row, wide equal gaps between them, nothing touching.
+Image 1: PIXEL SIZE AND STYLE REFERENCE. Genuine low-resolution pixel art enlarged, each block is ONE pixel. Draw with blocks of this size and with this thin dark outline. Do not draw these subjects.
+Primary request, left to right: 1 to 4 four different jungle orchids with green leaves: one white with yellow middle, one bright orange, one yellow with red dots, one sky blue; 5 to 8 four different low heaps of knotted brown tree roots coming out of the ground: a loop, a knot like a pretzel, a stump with toes, two arches, with some green moss on them.
+Each is about 28 blocks wide or high, never more than 30, on a perfectly even square pixel grid. All stand on the same ground line with a flat foot.
+Clear simple bold shapes with lush colours that stand out from dark rock. One-block very dark outline, about 12 flat colours each, light from the top left. No half blocks, no anti-aliasing, no soft glow, no text, no shadow, no ground slab.
+Background: flat solid magenta #FF00FF everywhere, also in every hole and gap, so no pink, magenta or reddish purple in the figure.

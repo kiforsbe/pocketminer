@@ -7,11 +7,12 @@
 // in docs/art-guide.md; change that page together with this list.
 (() => {
   const REGIONS_WITH_ART = ["desert", "frozen", "jungle"]; // the grasslands use the plain names
-  const REGION_PICTURES = ["rock", "wall", "grass", "tree", "pine", "bush", "mountains"];
+  const REGION_PICTURES = ["rock", "wall", "grass", "tree", "pine", "bush", "mountains", "decorFloor", "decorCeiling", "moss", "ruins", "critters", "landmarks", "flow", "pool", "backdrop"];
+  const FILE_NAMES = Object.freeze({ decorFloor: "decor-floor", decorCeiling: "decor-ceiling" }); // where it is not simply the name
 
   // The pictures that look different per region, as "rock:desert" and so on. They have the
   // sizes and layouts of the plain ones below.
-  const regionPictures = Object.fromEntries(REGIONS_WITH_ART.flatMap((region) => REGION_PICTURES.map((name) => [`${name}:${region}`, `assets/tiles/${region}/${name}.png`])));
+  const regionPictures = Object.fromEntries(REGIONS_WITH_ART.flatMap((region) => REGION_PICTURES.map((name) => [`${name}:${region}`, `assets/tiles/${region}/${FILE_NAMES[name] ?? name}.png`])));
 
   // The name of a picture in a region. Pictures without versions of their own keep it.
   const regional = (name, region) => (REGIONS_WITH_ART.includes(region) && REGION_PICTURES.includes(name) ? `${name}:${region}` : name);
@@ -83,6 +84,10 @@
     decorCeiling: "assets/tiles/decor-ceiling.png", // 4 looks across, 5 kinds down (CEILING_KINDS), hanging from the first row
     moss: "assets/tiles/moss.png", // 4 looks of 32x12, rows green, grey-blue, violet; row 4 lies on the floor line
     ruins: "assets/tiles/ruins.png", // 6x1 cells of 96x64 (RUIN_KINDS)
+    landmarks: "assets/tiles/grasslands/landmarks.png", // 3x1 cells of 224x128, one for each layer, standing on the last row
+    backdrop: "assets/tiles/grasslands/backdrop.png", // 384x192, solid, far away behind a landmark
+    flow: "assets/tiles/grasslands/flow.png", // 4x1 frames of 32x64, repeats downwards; each frame is 16 rows further down
+    pool: "assets/tiles/grasslands/pool.png", // 4x1 frames of 32x32, repeats sideways, surface at row 10
     rails: "assets/tiles/rails.png", // 4 looks of 32x8
     lift: "assets/tiles/lift.png", // 64x64 cage, see-through middle, floor on the bottom rows
     headframe: "assets/tiles/headframe.png", // 128x112 tower over the shaft

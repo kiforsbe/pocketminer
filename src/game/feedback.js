@@ -151,6 +151,7 @@
       },
       squishPrize: () => audio.play("chest", { rate: 1.4 }),
       unsquish: () => audio.play("blob", { rate: 1.7, volume: 0.35 }),
+      hotFeet: () => audio.play("squeak", { rate: varied() * 0.6, volume: 0.6 }),
       scurry: ({ kind }) => kind === "mouse" && audio.play("squeak", { rate: varied() }),
       batWakes: () => audio.play("flutter", { rate: varied() }),
       pop: () => audio.play("explode", { rate: 1.6 + Math.random() * 0.5, volume: 0.45 }),

@@ -1,0 +1,14 @@
+# Result: assets/tiles/desert/landmarks.png 1 (source/desert-landmark-1.png)
+# Image 1: two pieces of assets/tiles/ruins.png and the miner on magenta, enlarged 8 times
+# Model: gpt-6.3-astra
+# Afterwards: make-region-desert.py landmarks
+# Outcome: Used, at the first try. The gap between the doors fell between two pixels; landmarks() redraws it.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image with ONE big showpiece scene for a comic pixel art mining game, a free-standing cut-out seen straight from the side.
+Image 1: PIXEL SIZE AND STYLE REFERENCE from the same game. Genuine pixel art enlarged, every block is ONE pixel; the miner is 31 blocks tall. Match the block size, the thin one-block dark outline and the shading. Do not draw its characters or its objects.
+Primary request: the grand entrance of an ancient Egyptian-like tomb: in the middle a tall double door of polished gold covered with simple relief (a winged sun, a scarab, eyes), in a heavy carved sandstone frame with a wide lintel; at each side a burning torch on a bronze stand with an orange flame; outside them two sitting black-and-gold jackal statues on stone blocks facing the door; at both ends a thick sandstone column with painted turquoise and red bands. A little blown sand lies in front. One funny detail: a tiny doormat and a small doorbell button beside the door.
+The whole scene is 216 blocks wide and about 122 blocks high on a perfectly even square pixel grid (one block is about 8 image pixels). It fills the picture nearly from side to side. Flat foot: everything stands on one straight ground line at the bottom. No floor slab below it, no cave, no wall behind it.
+Outlines one block thick, near-black. Four to five shades per material, clean clusters, light from the top left, bold readable shapes, crisp and rich detail. About 36 flat colours.
+Constraints: one flat colour per block, no half blocks, no anti-aliasing, no blur, no soft glow or halo, no light rays, no text, no letters, no shadow on the ground, no miner.
+Background: flat solid magenta #FF00FF everywhere around, so no pink, magenta or reddish purple in the figures.
