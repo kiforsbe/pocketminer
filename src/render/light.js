@@ -92,7 +92,7 @@
             const shade = SHADES[Math.min(SHADES.length - 1, Math.floor(step + pattern))];
             // Full light gets a breath of warm yellow; the siren reddens the dark.
             const lit = shade === 0 && daylight < 0.5;
-            data[offset] = lit ? 255 : 8 + danger * 120;
+            data[offset] = lit ? 255 : 8 + danger * 90;
             data[offset + 1] = lit ? 190 : 5;
             data[offset + 2] = lit ? 90 : 28 - danger * 12;
             data[offset + 3] = lit ? 11 : shade * 255;

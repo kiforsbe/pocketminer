@@ -223,7 +223,7 @@ Say, a button on the result screen that goes back to the title.
    toTitle: backToTitle,
    ```
 
-It then works with gamepad, keyboard and mouse. Check that it fits on the smallest picture, about 768 × 480.
+It then works with gamepad, keyboard and mouse. Check that it fits on the smallest picture, 600 × 300.
 
 For a new screen: add its buttons to `MENUS`, draw it in `src/render/ui/screens.js`, and go there with `show(session, "name")`. If it has a way back, add it to `BACK`.
 

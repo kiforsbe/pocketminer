@@ -89,14 +89,14 @@
     }
   }
 
-  // Grass hangs over the edge of every block of topsoil that is still there.
+  // Its blades are the top 3 rows of the picture and stand above the ground. Grass hangs over the edge of every block of topsoil that is still there.
   function drawGrass(context, art, mine, view) {
     if (view.y > 16 || !art.ready("grass")) {
       return;
     }
     for (let qx = Math.max(0, Math.floor(view.x / 16)); qx < Math.min(mine.columns * 2, (view.x + view.width) / 16); qx += 1) {
       if (mine.isSolid(qx, 0)) {
-        context.drawImage(art.images.grass, (qx % 4) * 16, 0, 16, 16, qx * 16, -6, 16, 16);
+        context.drawImage(art.images.grass, (qx % 4) * 16, 0, 16, 16, qx * 16, -3, 16, 16);
       }
     }
   }

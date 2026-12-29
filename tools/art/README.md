@@ -38,10 +38,22 @@ Arguments: input, output, columns x rows, cell size, then optionally the number 
 
 The importer never stretches a pose. It lines the heads up, stands every pose on the bottom row, and stops with a message if a pose does not fit or no steady pixel grid is found. In both cases, use a larger cell or generate again.
 
+### Separate figures
+
+Icons, props and single figures don't sit in equal cells. Ask for a flat magenta `#FF00FF` background and use:
+
+```powershell
+python tools/art/snap-figures.py icons.png out-folder --colours 20
+```
+
+It cuts out every figure, finds the size of its blocks and saves `0.png`, `1.png` and so on. If a figure looks mushy, zoom in on the original, measure one block and pass it with `--pitch 12.4`. Snapped figures that the scripts use are kept in `tools/art/source`.
+
 ## 3. Check
 
 Play the frames in order at game size, and fix stray pixels by hand.
 
 Whole scenes and tile sets do not import well. Use generated scenes as mood pictures. Terrain needs the 47-tile blob set, whose edges must match exactly, so it should be assembled from one seamless texture instead of generated tile by tile.
+
+Sizes, palettes and the scripts that draw the rest are described in [docs/art-guide.md](../../docs/art-guide.md).
 
 The grid is found by [@xprite/pixelate](https://www.npmjs.com/package/@xprite/pixelate) (MIT).

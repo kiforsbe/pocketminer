@@ -75,3 +75,19 @@ test("a key tapped between two looks at the keyboard still counts once", () => {
   assert.equal(input.poll(1 / 60).controls.jump, false);
   delete globalThis.window;
 });
+
+test("keyboard buttons still work while the gamepad is being used", () => {
+  const listeners = {};
+  const target = { addEventListener: (type, listener) => { (listeners[type] ??= []).push(listener); } };
+  const realNavigator = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+  Object.defineProperty(globalThis, "navigator", { configurable: true, value: { getGamepads: () => [{ ...pad({ axes: [1, 0, 0, 0] }), connected: true }] } });
+  globalThis.window = target;
+  const input = createInput(target);
+  input.poll(1 / 60);
+  listeners.keydown.forEach((listener) => listener({ code: "KeyM", preventDefault() {} }));
+  const result = input.poll(1 / 60);
+  assert.equal(result.map, true);
+  assert.equal(result.controls.moveX, 1, "the stick still steers");
+  delete globalThis.window;
+  Object.defineProperty(globalThis, "navigator", realNavigator);
+});

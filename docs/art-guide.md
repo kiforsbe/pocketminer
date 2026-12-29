@@ -1,0 +1,104 @@
+# Art guide
+
+How the pictures in Pocket Miner are made, and how to add one. The list of pictures the game loads is `src/render/art.js`; keep that file and this page in step.
+
+## The rules
+
+- One art pixel is one image pixel. The game does the enlarging.
+- A pixel is either solid or fully transparent. No soft edges, glows or blur.
+- Use few colours: 8 to 24 for one figure. The title picture has 96.
+- Light comes from the top left. Highlights sit there, shadows at the bottom right.
+- Characters, props and ore have a dark outline. Rock, clouds and mountains do not.
+- Rock must stay calm, so that the miner and the ore stand out.
+- Anything that repeats must join up without a seam. Avoid single striking details in it, because they show up as a grid.
+- `assets/tiles/terrain-atlas.png` and `.af` are drawn by hand. Never overwrite them, and don't copy props from them: they have white edges.
+
+## Sizes
+
+Sizes are in pixels. Cells are read left to right, then top to bottom.
+
+| Picture | Size | Cells and notes |
+| --- | --- | --- |
+| `sprites/miner-walk` | 96x80 | 3x2 of 32x40, frame 2 (counted from 0) also stands still |
+| `sprites/miner-dig-side`, `-up`, `-down` | 256x64 | 4x1 of 64x64: raised, coming down, hit, pulling back |
+| `sprites/miner-climb` | 128x40 | 4x1 of 32x40, seen from behind |
+| `sprites/miner-jump` | 64x40 | 2x1 of 32x40: rising, falling |
+| `sprites/miner-*-bare` | same | The same frames without trousers |
+| `sprites/bailiff` | 40x56 | One picture |
+| `sprites/grub` | 192x32 | 4x1 of 48x32 |
+| `sprites/shopkeeper` | 160x72 | 2x1 of 80x72: mouth closed, mouth open |
+| `sprites/nuggets` | 96x48 | 8 ores across, 4 looks down, 12x12 each |
+| `sprites/icons` | 264x24 | 11x1 of 24x24: pick, coffee, bag, haggling, boots, ladder, goat, gloves, clock, lift, coin |
+| `tiles/rock`, `tiles/wall` | 128x512 | Four seamless 128x128 textures: topsoil, shale, basalt, abyss |
+| `tiles/ore` | 128x128 | 8 columns of 16x16, 8 ores down (see below) |
+| `tiles/cracks` | 48x16 | 3x1 of 16x16, light to heavy |
+| `tiles/ladder` | 32x32 | Repeats downwards |
+| `tiles/shaft` | 64x64 | Repeats downwards, posts are 8 wide |
+| `tiles/lift` | 64x64 | See-through middle, the floor is rows 60 to 63 |
+| `tiles/headframe` | 128x112 | The opening is columns 32 to 95, like the shaft |
+| `tiles/grass` | 64x16 | Repeats sideways. Blades are rows 0 to 2, turf hangs from row 3 |
+| `tiles/tree`, `pine`, `bush`, `hut` | 52x60, 35x62, 35x18, 83x63 | No empty margin, they stand on their last row |
+| `tiles/mountains` | 256x80 | Repeats sideways |
+| `tiles/cloud` | 80x32 | |
+| `title-pixel` | 512x341 | Made from `title.png` |
+| `ui/panel` | 48x48 | Nine pieces of 16x16; the middle pieces repeat |
+| `ui/counter` | 64x32 | Repeats sideways |
+| `ui/lantern` | 16x32 | Hangs from row 0 |
+
+Ore rows are coal, copper, tin, iron, silver, gold, ruby, sapphire. Columns 0 to 3 are four full looks that can be mixed freely. Columns 4 to 7 are the rounded outer corners of a vein: top left, top right, bottom left, bottom right. A 32x32 block is made of four such 16x16 quarters.
+
+## How the miner stands
+
+- He faces right and is about 31 pixels tall and 18 to 20 wide. Keep it that way in every sheet.
+- In 32x40 cells he stands on the bottom row, 39.
+- In 64x64 dig cells the middle of his body is at x = 32 and his soles are on row 51. The 12 rows below are for the pick when he digs down.
+- His head is the same in every walk and dig frame. Only the body, arms and pick change.
+
+## Colours
+
+| What | From dark to light |
+| --- | --- |
+| Topsoil | `56301f` `6f4027` `87512f` `a0673b` `bb834e` |
+| Shale | `2c3858` `3b4a6e` `4c5d84` `61739a` `8092b6` |
+| Basalt | `292237` `372e49` `463b5a` `594d6f` `72658a` |
+| Abyss | `140d1e` `1d132b` `281a39` `35234a` `493062`, magma `4c121e` `7a261c` |
+| Wood | `1e0d0a` `6b3212` `a55a1a` `d57f22` `f5ad48` |
+| Iron | `0d0e1a` `3e4560` `717a96` `a5aec4` `e6ebf5` |
+| Miner | outline `030101`, red `d7241e` `f44226`, blue `0a4eba` `0e62da`, skin `f89a47` `fcbf71`, boots `bd5906` `d67821` |
+| Inside panels | `141226` |
+
+Ore and mortar colours are at the top of their sections in `tools/art/make-tiles.py`. Wood and iron are in `tools/art/pixels.py`.
+
+## Changing a picture
+
+Most pictures are drawn by scripts that always give the same result. They need Python with Pillow and numpy.
+
+| Script | Draws |
+| --- | --- |
+| `tools/art/make-tiles.py` | Rock, wall, ore, nuggets, cracks, ladder, shaft, lift, grass |
+| `tools/art/make-miner.py` | Dig, climb, jump and all `-bare` sheets |
+| `tools/art/make-props.py` | Icons, shopkeeper, screen parts, scenery, title |
+
+Change the script and run it. A picture edited by hand is overwritten the next time its script runs, so remove its `save` line if you want to keep hand edits. `miner-walk`, `bailiff` and `grub` have no script.
+
+After changing `miner-walk.png`, run `make-miner.py`: heads and colours come from it.
+
+## Making a new picture
+
+- **Tiles and simple props:** draw them in a script.
+- **Characters and detailed props:** generate a picture and turn it into real pixels. [tools/art/README.md](../tools/art/README.md) explains how.
+
+Two things about generated figures: they often change size between sheets, so reuse the head from the walk sheet; and the smallest details of a figure decide how coarse it gets, so show the generator a reference with small blocks.
+
+## Checking it
+
+1. Run `python tools/art/check-art.py preview.png`. It checks sizes, transparency, cells and soles, and draws everything four times enlarged.
+2. Look at the preview, and at repeating pictures next to themselves.
+3. Look at it in the game, in the dark as well as in the light.
+
+## Adding it to the game
+
+1. Save it below `assets/`.
+2. Add a name and path to `PICTURES` in `src/render/art.js`, with its layout in a comment.
+3. Add its size to `EXPECTED` in `tools/art/check-art.py` and to the table above.
+4. Draw it with `art.images.<name>`, after asking `art.ready("<name>")`.

@@ -5,10 +5,12 @@
 // onto the page's canvas, and the picture is never read back: a page opened as a
 // file is not allowed to read pixels once an image has been drawn.
 (() => {
-  // At least this much of the mine is visible: 24 by 15 blocks. Windows too small
-  // for that get scale 1 and see less.
-  const LEAST_WIDTH = 24 * 32;
-  const LEAST_HEIGHT = 15 * 32;
+  // At least this much is visible, close to what a 16-bit console showed, so the miner
+  // is big enough to enjoy from a sofa. The common screens (720p, 1080p, 1440p and 4K)
+  // all become exactly 640x360. Menus must fit in this size too. Windows too small for
+  // it get scale 1 and see less.
+  const LEAST_WIDTH = 600;
+  const LEAST_HEIGHT = 300; // leaves room for browser toolbars on a 1080p screen
 
   // The largest whole-number enlargement that still shows enough of the mine.
   // Takes real screen pixels, returns { scale, width, height } of the small picture.

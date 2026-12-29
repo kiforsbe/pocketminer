@@ -104,6 +104,16 @@
     return best?.id ?? selected;
   }
 
+  // Buttons count from both devices, whichever was used last. Steering comes from one of
+  // them only, or a stick that rests a little off centre would disturb the keyboard.
+  function combine(fromPad, fromKeyboard, padSteers) {
+    if (!fromPad) {
+      return fromKeyboard;
+    }
+    const buttons = Object.keys(fromPad).filter((name) => typeof fromPad[name] === "boolean");
+    return { ...(padSteers ? fromPad : fromKeyboard), ...Object.fromEntries(buttons.map((name) => [name, fromPad[name] || fromKeyboard[name]])) };
+  }
+
   // Starts listening and returns { device, poll(seconds) }. Call poll once per
   // simulation step, or a press could count twice. It returns:
   //   controls     see the top of this file
@@ -193,7 +203,7 @@
           device = "keyboard";
         }
         activeKeyboard = false;
-        const now = device === "gamepad" && fromPad ? fromPad : readKeyboard();
+        const now = combine(fromPad, readKeyboard(), device === "gamepad");
         const pressed = (name) => now[name] && !previous[name];
         const result = {
           controls: { moveX: now.moveX, moveY: now.moveY, aimX: now.aimX, aimY: now.aimY, dig: now.dig, jump: now.jump, use: pressed("use"), ladder: now.ladder },

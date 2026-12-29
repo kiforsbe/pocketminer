@@ -151,7 +151,8 @@
     }
     const blocked = mine.quarters[cellKey(mine, next)] !== 0;
     if (dx !== 0) {
-      const tooLow = miner.position.y + miner.size.height > (next.row + 1) * BLOCK + 2; // he still has to get up to this row
+      // A step of one quarter he climbs by just walking; only more than that needs a ladder.
+      const tooLow = miner.position.y + miner.size.height > (next.row + 1) * BLOCK + QUARTER + 2; // he still has to get up to this row
       return tooLow && dy <= 0 ? climb(shift, here, false) : press({ moveX: dx, aimX: dx, dig: blocked });
     }
     if (dy > 0) {
