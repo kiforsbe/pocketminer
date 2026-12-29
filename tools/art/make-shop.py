@@ -168,12 +168,13 @@ def cut_out(name, box):
     return pixels[area][..., :3], solid[area]
 
 
-def snapped(pixels, solid, width, height, colours):
+def snapped(pixels, solid, width, height, colours, purple=False):
     """Exactly width x height real pixels with few colours and hard edges.
 
     Works like painting() in make-props.py: the steps of the generated picture are not
     quite even, so every pixel takes the colour of the patch under it that is closest to
     all the others. Nearly always that is the commonest one, and never a blend.
+    `purple`: the figure wears purple, so only a very strong magenta tint is taken off.
     """
     flat = Image.fromarray(pixels[solid][None])  # the background must not use up colours
     flat = flat.quantize(colours, Image.Quantize.MAXCOVERAGE, kmeans=3, dither=Image.Dither.NONE)
@@ -181,7 +182,8 @@ def snapped(pixels, solid, width, height, colours):
     # Edges blended with the magenta behind them: dark ones are outline, light ones lose the tint.
     # (Real purple has much more blue than red and dark red much more red than blue.)
     for colour in palette:
-        if min(colour[0], colour[2]) - colour[1] > 12 and colour[2] * 0.8 < colour[0] < colour[2] * 1.7:
+        limit = colour.max() * 0.5 if purple else 12
+        if min(colour[0], colour[2]) - colour[1] > limit and colour[2] * 0.8 < colour[0] < colour[2] * 1.7:
             if colour.sum() < 200:
                 colour[:] = rgba(OUTLINE)[:3]
             else:

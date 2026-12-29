@@ -19,7 +19,7 @@ SOURCE = Path(__file__).resolve().parent / "source"
 CELL = (240, 216)
 
 
-def cells(names, block, left, bottom, colours=40):
+def cells(names, block, left, bottom, purple=False):
     """The pictures in real pixels, all cut alike and with the same colours.
 
     `block`: pixels of the picture for one of ours. `left`: where the cell begins.
@@ -33,7 +33,7 @@ def cells(names, block, left, bottom, colours=40):
         parts.append(np.array(part))
     strip = np.hstack(parts)
     solid = ~shop.background_mask(np.dstack([strip, np.full(strip.shape[:2], 255, np.uint8)]), (255, 0, 255))
-    result = no_specks(shop.snapped(strip, solid, CELL[0] * len(names), CELL[1], colours))
+    result = no_specks(shop.snapped(strip, solid, CELL[0] * len(names), CELL[1], 40, purple))
     return [result.crop((i * CELL[0], 0, (i + 1) * CELL[0], CELL[1])) for i in range(len(names))]
 
 
@@ -63,3 +63,78 @@ def sheet(rows):
         for x, cell in enumerate(row):
             image.paste(cell, (x * CELL[0], y * CELL[1]))
     return image
+
+
+def places(block, left, bottom):
+    """Turns rectangles measured in a generated picture into rectangles in the cell."""
+    def place(x0, y0, x1, y1):
+        across = [min(CELL[0], max(0, round((x - left) / block))) for x in (x0, x1)]
+        down = [min(CELL[1], max(0, round(CELL[1] - (bottom - y) / block))) for y in (y0, y1)]
+        return across[0], down[0], across[1], down[1]
+    return place
+
+
+def nose_up(cell, pixels=3):
+    """The shopkeeper's nose goes up a little; what was below it fills the space."""
+    before = np.array(cell)
+    ys, xs = np.mgrid[0:CELL[1], 0:CELL[0]]
+    nose = (np.abs((xs - 149) / 15.9) ** 2.6 + np.abs((ys - 112.5) / 11.6) ** 2.6 <= 1) & (before[..., 3] > 0)
+    after = before.copy()
+    for x in np.nonzero(nose.any(0))[0]:
+        last = np.nonzero(nose[:, x])[0][-1]
+        after[last - pixels + 1:last + 1, x] = before[last + 1, x]
+    y, x = np.nonzero(nose)
+    after[y - pixels, x] = before[y, x]
+    return Image.fromarray(after)
+
+
+def shopkeeper():
+    """Columns: mouth closed, mouth open. Rows: smiling, nose twitch, eyes open, hand up."""
+    cut = 5.42, 2, 1182
+    place = places(*cut)
+    closed, opened, look, hand = cells(["big-keeper", "big-keeper-open", "big-keeper-look", "big-keeper-hand"], *cut)
+    columns = closed, with_part(closed, opened, place(560, 765, 830, 905))
+    return sheet([
+        columns,
+        [nose_up(cell) for cell in columns],
+        [with_part(cell, look, place(490, 540, 735, 640), place(490, 640, 620, 690)) for cell in columns],
+        [with_part(cell, hand, place(850, 600, 1322, 1182)) for cell in columns],
+    ])
+
+
+def agent():
+    """Columns: mouth closed, mouth open. Rows: smiling, winking, looking at you, coins in his eyes."""
+    cut = 5.52, -10, 1179
+    place = places(*cut)
+    closed, opened, wink, look, coins = cells(["big-agent", "big-agent-open", "big-agent-wink", "big-agent-look", "big-agent-coins"], *cut)
+    columns = closed, with_part(closed, opened, place(380, 480, 860, 770))
+    return sheet([
+        columns,
+        [with_part(cell, wink, place(430, 270, 690, 465)) for cell in columns],
+        [with_part(cell, look, place(465, 255, 860, 475)) for cell in columns],
+        [with_part(cell, coins, place(440, 205, 860, 480), place(862, 520, 1323, 1179)) for cell in columns],
+    ])
+
+
+def bailiff():
+    """Stamp raised, coming down, pressed on the paper."""
+    cut = 5.65, -21, 1190
+    place = places(*cut)
+    raised, halfway, pressed = cells(["big-bailiff", "big-bailiff-halfway", "big-bailiff-pressed"], *cut, purple=True)
+    # Beside the hat, beside the monocle, and everything from his shoulder down to the desk.
+    arm = place(906, 100, 1323, 440), place(862, 440, 1323, 600), place(740, 600, 1323, 1190)
+    return sheet([[
+        raised,
+        with_part(raised, halfway, *arm),
+        with_part(raised, pressed, *arm),
+    ]])
+
+
+if __name__ == "__main__":
+    wanted = sys.argv[1:] or ["keeper", "agent", "bailiff"]
+    if "keeper" in wanted:
+        save(shopkeeper(), "sprites/shopkeeper-huge.png")
+    if "agent" in wanted:
+        save(agent(), "sprites/agent-big.png")
+    if "bailiff" in wanted:
+        save(bailiff(), "sprites/bailiff-stamp-big.png")

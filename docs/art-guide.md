@@ -23,9 +23,21 @@ Sizes are in pixels. Cells are read left to right, then top to bottom.
 | `sprites/miner-climb` | 128x40 | 4x1 of 32x40, seen from behind |
 | `sprites/miner-jump` | 64x40 | 2x1 of 32x40: rising, falling |
 | `sprites/miner-*-bare` | same | The same frames without trousers |
+| `sprites/miner-punch` | 256x64 | 4x1 of 64x64: fist back, further back, flying 1, flying 2 |
+| `sprites/miner-flop` | 192x64 | 3x1 of 64x64: arms wide, falling 1, falling 2 |
+| `sprites/miner-shout` | 192x64 | 3x1 of 64x64: deep breath, shouting 1, shouting 2 |
+| `sprites/miner-drill-side`, `-up`, `-down` | 128x64 | 2x1 of 64x64, the bit turns between the two |
 | `sprites/bailiff` | 40x56 | One picture |
 | `sprites/grub` | 192x32 | 4x1 of 48x32 |
 | `sprites/shopkeeper` | 160x288 | 2x4 of 80x72: mouth closed, mouth open; rows smiling, nose twitch, eyes open, hand up |
+| `sprites/shopkeeper-big`, `-huge` | 320x576, 480x864 | The same 2x4 in cells of 160x144 and 240x216 |
+| `sprites/agent-big` | 480x864 | 2x4 of 240x216: mouth closed, mouth open; rows smiling, winking, looking at you, coins in his eyes |
+| `sprites/bailiff-stamp-big` | 720x216 | 3x1 of 240x216: stamp raised, coming down, pressed |
+| `sprites/goods`, `goods-big` | 480x48, 960x96 | The ten upgrades in the order of `icons`, standing on the last row |
+| `sprites/chest` | 128x24 | 4x1 of 32x24: wooden closed, open, golden closed, open |
+| `sprites/boss` | 864x432 | 6x4 of 144x108: walk 1, walk 2, crouch, leap, dizzy, asleep; rows Gary, Dad, Mum, Grandma |
+| `sprites/tooth` | 24x24 | Gold tooth |
+| `sprites/skills`, `skill-icons` | 320x64, 120x24 | 5x1: flop, punch, pick, shout, drill |
 | `sprites/nuggets` | 96x48 | 8 ores across, 4 looks down, 12x12 each |
 | `sprites/icons` | 264x24 | 11x1 of 24x24: pick, coffee, bag, haggling, boots, ladder, goat, gloves, clock, lift, coin |
 | `tiles/rock`, `tiles/wall` | 128x512 | Four seamless 128x128 textures: topsoil, shale, basalt, abyss |
@@ -43,6 +55,7 @@ Sizes are in pixels. Cells are read left to right, then top to bottom.
 | `ui/panel` | 48x48 | Nine pieces of 16x16; the middle pieces repeat |
 | `ui/counter` | 64x32 | Repeats sideways |
 | `ui/lantern` | 16x32 | Hangs from row 0 |
+| `ui/counter-big`, `ui/lantern-big` | 128x64, 32x64 | The same two, drawn larger |
 
 Ore rows are coal, copper, tin, iron, silver, gold, ruby, sapphire. Columns 0 to 3 are four full looks that can be mixed freely. Columns 4 to 7 are the rounded outer corners of a vein: top left, top right, bottom left, bottom right. A 32x32 block is made of four such 16x16 quarters.
 
@@ -77,6 +90,9 @@ Most pictures are drawn by scripts that always give the same result. They need P
 | `tools/art/make-tiles.py` | Rock, wall, ore, nuggets, cracks, ladder, shaft, lift, grass |
 | `tools/art/make-miner.py` | Dig, climb, jump and all `-bare` sheets |
 | `tools/art/make-props.py` | Icons, shopkeeper, screen parts, scenery, title |
+| `tools/art/make-shop.py` | Chests, goods, `shopkeeper-big`, big lantern and counter |
+| `tools/art/make-people.py` | `shopkeeper-huge`, `agent-big`, `bailiff-stamp-big` |
+| `tools/art/make-skills.py` | Bosses, tooth, skill emblems, the miner's punch, flop, shout and drill sheets |
 
 Change the script and run it. A picture edited by hand is overwritten the next time its script runs, so remove its `save` line if you want to keep hand edits. `miner-walk`, `bailiff` and `grub` have no script.
 
