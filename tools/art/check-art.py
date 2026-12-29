@@ -22,6 +22,7 @@ EXPECTED = {
     "cloud": (80, 32), "title": (768, 432), "panel": (48, 48), "counter": (64, 32), "lantern": (16, 32),
     "goods": (480, 48), "goods-big": (960, 96), "chest": (128, 24), "tooth": (24, 24), "skills": (320, 64), "skill-icons": (120, 24),
     "shopkeeper-big": (320, 576, 160, 144), "shopkeeper-huge": (480, 864, 240, 216), "agent": (480, 864, 240, 216),
+    "bailiff-bald": (240, 216), "bailiff-hat": (108, 68),
     "bailiff-stamp": (720, 216, 240, 216), "boss": (864, 432, 144, 108), "counter-big": (128, 64), "lantern-big": (32, 64),
     "miner-punch": (256, 64, 64, 64), "miner-flop": (192, 64, 64, 64), "miner-shout": (192, 64, 64, 64),
     "relics": (896, 64, 64, 64), "relic-icons": (336, 24), "chest-big": (640, 144, 160, 144), "kevin": (128, 32, 32, 32),

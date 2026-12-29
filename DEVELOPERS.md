@@ -314,7 +314,7 @@ For a new screen: add its buttons to `MENUS`, draw it in `src/render/ui/screens.
 
 ### Add something to say
 
-What the shopkeeper says is in `src/render/ui/keeper.js`: `OTHER_WORDS` for buttons, `IDLE_WORDS` for customers who only look. A test checks that his bubble never covers his hat.
+What the shopkeeper says is in `src/render/ui/keeper.js`: `OTHER_WORDS` for buttons, `IDLE_WORDS` for customers who only look, for everybody behind a counter. A test checks that his bubble never covers his hat.
 
 Lines for the demo are in `LINES` in `src/ai/demo.js`. Add a line to any group and it will be used. To react to another event, add a group, and connect the event to it in `REACTIONS`:
 

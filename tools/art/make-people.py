@@ -132,6 +132,35 @@ def bailiff():
     ]])
 
 
+def hatless(sheet_image):
+    """The Bailiff with the stamp pressed, taken apart: (him with his bald head, his hat)."""
+    cell = np.array(sheet_image.crop((480, 0, 720, 216)))
+    rows, columns = np.mgrid[:216, :240]
+    red, green, blue, solid = (cell[..., channel].astype(int) for channel in range(4))
+    skin = (green > red + 14) & (green > 70)
+    # The brim hangs lower on the left. Ear, eyebrow and monocle are just below it.
+    below_brim = np.where(columns < 79, 80, np.where(columns < 140, 70, 69))
+    hat = (solid > 0) & ~skin & (rows < below_brim) & (columns > 58) & (columns < 166)
+    lost = np.zeros_like(cell)
+    lost[hat] = cell[hat]
+    bald = cell.copy()
+    bald[hat] = 0
+    # A dome where the hat was, lit from the top left like the rest of him.
+    ink, dark, middle, light, shine = (10, 6, 12), (47, 110, 116), (95, 184, 176), (150, 230, 214), (218, 250, 238)
+    across, down = (columns - 115) / 35, (rows - 72) / 34
+    far = np.hypot(across, down)
+    free = (bald[..., 3] == 0) & (rows < 74)
+    for limit, colour in ((1.0, ink), (0.955, dark), (0.87, middle)):
+        bald[free & (far < limit)] = (*colour, 255)
+    bald[free & (np.hypot(across + 0.12, down + 0.1) < 0.66)] = (*light, 255)
+    bald[free & (np.hypot((columns - 101) / 9, (rows - 50) / 4.5) < 1)] = (*shine, 255)
+    # Three hairs, of which he is proud.
+    for start, lean in ((109, -1), (115, 0), (121, 1)):
+        for step in range(9):
+            bald[38 - step, start + round(lean * step * step / 14)] = (*middle, 255)
+    return Image.fromarray(bald), Image.fromarray(lost[14:82, 58:166])
+
+
 if __name__ == "__main__":
     wanted = sys.argv[1:] or ["keeper", "agent", "bailiff"]
     if "keeper" in wanted:
@@ -139,4 +168,8 @@ if __name__ == "__main__":
     if "agent" in wanted:
         save(agent(), "sprites/people/agent.png")
     if "bailiff" in wanted:
-        save(bailiff(), "sprites/people/bailiff-stamp.png")
+        stamping = bailiff()
+        save(stamping, "sprites/people/bailiff-stamp.png")
+        bald, hat = hatless(stamping)
+        save(bald, "sprites/people/bailiff-bald.png")
+        save(hat, "sprites/people/bailiff-hat.png")

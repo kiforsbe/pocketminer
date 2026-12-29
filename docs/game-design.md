@@ -354,9 +354,11 @@ Nothing can hurt them and they hurt nobody. Every tenth blob of a shift pays a g
 
 ## The people behind the counters
 
-The shopkeeper stands beside every page of the shop. He says what a thing does now, what it would do next, and what he thinks of it. After 15 seconds without a choice he starts to make remarks, six in all, and then gives up. A mouse visits the counter every 23 seconds.
+The shopkeeper stands beside every page of the shop. He says what a thing does now, what it would do next, and what he thinks of it. A mouse visits the counter every 23 seconds.
 
-He is ticklish (`src/game/tickle.js`). So is the Bailiff, who denies it, while the agent sends a bill. Each poke gets the next line; after 9 seconds of peace they start over. It costs and earns nothing.
+After 15 seconds without a choice he, the agent and the Bailiff start to make remarks, six each, and then give up.
+
+He is ticklish (`src/game/tickle.js`). So is the Bailiff, who denies it, while the agent sends a bill. Each poke gets the next line; after 9 seconds of peace they start over. The last line comes with a show of 5.6 seconds: the Mole laughs himself off his chair (7 pokes), the agent loses his gold tooth and the Bailiff his hat (6 each). It costs and earns nothing.
 
 ## Tuning
 

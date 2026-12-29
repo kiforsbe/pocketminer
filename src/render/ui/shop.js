@@ -9,7 +9,7 @@
   const {
     BOMBS, COLOURS, GOODS_SIZE, PERKS, SKILLS, TITLE_STYLE, UPGRADES, aboutWare, bombLevel, bombPrice, box, bubbleRoom, counterPlace, drawBar, drawBeam, drawBolt, drawBomb, drawBrackets, drawButton, drawCounter, drawEmblemCard, drawGoods, drawHint, drawIcon, drawPageTurns, drawPlaceName,
     drawPanel, drawPlate, drawRecipes, drawSkill, drawTalkBubble, drawTalker, drawText, drawTooth, formatCount, formatFullMoney, formatMoney, isMaxed, isPerkMaxed, keeperPose, keeperWords, lettersSaid, mouthOpen, nextPayment, paintCaveWall, perkPriceOf,
-    salePrice, shopLayout, skillLevel, skillPrice, speechTopic, squirm, teethFor, tickled, textWidth, upgradePrice, wareFacts,
+    salePrice, shopLayout, skillLevel, skillPrice, showTime, speechTopic, squirm, teethFor, tickled, textWidth, upgradePrice, wareFacts,
   } = PocketMiner;
 
   const FLASH_SECONDS = 0.45;
@@ -281,13 +281,38 @@
       const pose = keeperPose(time, time - Math.max(-Infinity, ...Object.values(memory.boughtAt)));
       const giggles = tickled(session) && time - tickled(session).at < 1.4;
       const watching = mouseAt(time) !== null && pose.row !== 3;
-      drawTalker(context, art.images[name], middle + squirm(session), floor, giggles ? { row: 3, breath: Math.floor(time / 0.09) % 2 } : watching ? { ...pose, row: 2 } : pose, talking);
+      const fallen = fallenBy(showTime(session));
+      drawTalker(context, art.images[name], middle + squirm(session), floor + fallen, giggles ? { row: 3, breath: Math.floor(time / 0.09) % 2 } : watching ? { ...pose, row: 2 } : pose, talking);
     } else {
       drawPlainKeeper(context, middle - 80, floor - 144, talking);
     }
     drawCounter(context, art, width, counterY);
     drawMouse(context, art, counterY, time);
+    drawSpilledCoins(context, art, middle, counterY, showTime(session));
     drawTalkBubble(context, { words, letters, facts: wareFacts(session), about: aboutWare(session) }, layout.keeper, bubbleRoom(layout.header, height));
+  }
+
+  const FALL = Object.freeze({ starts: 0.7, down: 1, up: 3.4, stands: 4.4, deep: 176 });
+
+  // He laughs himself off his chair: how many pixels he is below his place, `since` seconds
+  // after he lost control, or 0 when `since` is null.
+  function fallenBy(since) {
+    if (since === null || since < FALL.starts || since > FALL.stands) {
+      return 0;
+    }
+    const part = since < FALL.down ? ((since - FALL.starts) / (FALL.down - FALL.starts)) ** 2 : since < FALL.up ? 1 : 1 - (since - FALL.up) / (FALL.stands - FALL.up);
+    return Math.round(FALL.deep * part);
+  }
+
+  // The change from his pockets, thrown up where he hit the floor.
+  function drawSpilledCoins(context, art, middle, counterY, since) {
+    const age = since === null ? -1 : since - FALL.down;
+    for (let coin = 0; coin < 9 && age >= 0; coin += 1) {
+      const y = counterY - (190 + (coin * 47) % 90) * age + 260 * age * age;
+      if (y < counterY - 8) { // then it is behind the counter
+        drawIcon(context, art, "coin", Math.round(middle - 12 + (coin - 4) * 26 * age), Math.round(y - 12));
+      }
+    }
   }
 
   const PORTRAIT = Object.freeze({ x: 22, y: 58, width: 64, height: 58 });

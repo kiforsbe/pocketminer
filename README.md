@@ -156,7 +156,7 @@ Blasts do not hurt you. They do throw you through the air, and some people use t
 
 ## The Mole
 
-He runs the shop and tells you what everything does. Stand around long enough and he will tell you about his son as well. He is ticklish. The others say they are not.
+He runs the shop and tells you what everything does. Stand around long enough and he will tell you about his son as well. He is ticklish. The others say they are not. Do not give up too early.
 
 ## Tips
 

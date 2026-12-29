@@ -48,6 +48,7 @@ Sizes are in pixels. Cells are read left to right, then top to bottom.
 | `sprites/people/shopkeeper-big`, `-huge` | 320x576, 480x864 | The same 2x4 in cells of 160x144 and 240x216 |
 | `sprites/people/agent` | 480x864 | 2x4 of 240x216: mouth closed, mouth open; rows smiling, winking, looking at you, coins in his eyes |
 | `sprites/people/bailiff-stamp` | 720x216 | 3x1 of 240x216: stamp raised, coming down, pressed |
+| `sprites/people/bailiff-bald`, `bailiff-hat` | 240x216, 108x68 | The last of those cells taken apart, for when he laughs his hat off. The hat belongs at column 58, row 14 |
 | `sprites/shop/goods`, `goods-big` | 480x48, 960x96 | The ten upgrades in the order of `icons`, standing on the last row |
 | `sprites/things/chest` | 128x24 | 4x1 of 32x24: wooden closed, open, golden closed, open |
 | `sprites/creatures/boss` | 864x432 | 6x4 of 144x108: walk 1, walk 2, crouch, leap, dizzy, asleep; rows Gary, Dad, Mum, Grandma |

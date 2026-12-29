@@ -68,6 +68,8 @@
     shopkeeperHuge: "assets/sprites/people/shopkeeper-huge.png", // the same cells as shopkeeperBig at 240x216
     shopkeeperBig: "assets/sprites/people/shopkeeper-big.png", // 2x4 cells of 160x144: mouth closed, open; rows smiling, nose twitch, eyes open, hand up
     agent: "assets/sprites/people/agent.png", // 2x4 cells of 240x216 like the shopkeeper: mouth closed, open; rows smiling, winking, looking at you, coins in his eyes
+    bailiffBald: "assets/sprites/people/bailiff-bald.png", // 240x216, the stamp pressed, without his hat
+    bailiffHat: "assets/sprites/people/bailiff-hat.png", // 108x68, its place on him begins at 58, 14
     bailiffStamp: "assets/sprites/people/bailiff-stamp.png", // 3x1 cells of 240x216: stamp raised, coming down, pressed
     perks: "assets/sprites/shop/perks.png", // 6x1 cells of 80x80 in the order of PERKS
     perkIcons: "assets/sprites/shop/perk-icons.png", // 7x1 cells of 24x24: the six perks in the order of PERKS, then a perk itself

@@ -5,8 +5,8 @@
 // src/game/menus.js; nothing here changes the game.
 (() => {
   const {
-    CLEARED_SHOW, COLOURS, REGIONS, TITLE_STYLE, TWISTS, box, bubbleRoom, counterPlace, drawBeam, drawBolt, drawBrackets, drawButton, drawCounter, drawPaper, drawPlaceName, drawPlate,     drawTalkBubble, drawTalker, drawText, drawTooth, estateLayout, formatCount, formatFullMoney, formatMoney, keeperPose, lettersSaid, mouthOpen, paintCaveWall, regional, salePrice,
-    speckle, squirm, teethFor, tickleWords, textWidth, wrapText,
+    CLEARED_SHOW, COLOURS, REGIONS, TITLE_STYLE, TWISTS, box, bubbleRoom, counterPlace, drawBeam, drawBolt, drawBrackets, drawButton, drawCounter, drawPaper, drawPlaceName, drawPlate,     drawTalkBubble, drawTalker, drawText, drawTooth, estateLayout, idleWords, formatCount, formatFullMoney, formatMoney, keeperPose, lettersSaid, mouthOpen, paintCaveWall, regional, salePrice, showTime,
+    speckle, speechTopic, squirm, teethFor, tickleWords, textWidth, wrapText,
   } = PocketMiner;
 
   const LINE = 15; // from one line of text to the next
@@ -49,7 +49,7 @@
   const speaking = { shownAt: null, about: null, since: 0 };
 
   function secondsSpeaking(session, time) {
-    const about = PocketMiner.speechTopic(session); // in keeper.js, which loads later
+    const about = speechTopic(session);
     if (speaking.about !== about || speaking.shownAt !== session.shownAt) {
       Object.assign(speaking, { about, shownAt: session.shownAt, since: time });
     }
@@ -66,7 +66,7 @@
     toAgent: "Hrrrng... paid. In full. I have never been so disappointed.",
     toShop: "You want to STAY? Then I shall keep visiting. Out of habit.",
   });
-  const bailiffWords = (session) => tickleWords(session) ?? BAILIFF_WORDS[session.selected] ?? BAILIFF_WORDS.toAgent;
+  const bailiffWords = (session) => tickleWords(session) ?? idleWords(session) ?? BAILIFF_WORDS[session.selected] ?? BAILIFF_WORDS.toAgent;
 
   function drawCleared(context, view) {
     const { art, session, time, width, height } = view;
@@ -76,12 +76,35 @@
     context.drawImage(officePicture(art, layout, width, height), 0, 0);
     drawPlaceName(context, "The Bank");
     drawBeam(context, 0, height - FLOOR, width, FLOOR);
-    drawStamping(context, art, layout.keeper.width / 2 - DESK.width / 2 + squirm(session), height - FLOOR - DESK.height + 2 + jolt, since);
+    const [deskX, deskY] = [layout.keeper.width / 2 - DESK.width / 2 + squirm(session), height - FLOOR - DESK.height + 2 + jolt];
+    if (!drawHatOff(context, art, deskX, deskY, showTime(session))) {
+      drawStamping(context, art, deskX, deskY, since);
+    }
     const words = bailiffWords(session);
     const letters = lettersSaid(words, secondsSpeaking(session, time), "bailiff");
     drawTalkBubble(context, { words, letters, facts: [], about: null }, layout.keeper, { top: layout.header + 14, bottom: height - FLOOR - DESK.height + 4 });
     drawReceipt(context, session.economy, { x: layout.left + 10, y: 26 + jolt, width: layout.inside - 20, height: layout.exits - 26 - 18 }, since);
     drawPlainButtons(context, view);
+  }
+
+  const HAT = Object.freeze({ x: 58, y: 14, leaves: 0.35, gone: 1.6, returns: 3.9, lands: 4.25 });
+
+  // He laughs his hat off: it sails up and away, and a good while later it falls back onto his
+  // head. `since` is null while he is serious; returns whether anything was drawn.
+  function drawHatOff(context, art, x, y, since) {
+    if (since === null || since < HAT.leaves || since > HAT.lands || !art.ready("bailiffBald") || !art.ready("bailiffHat")) {
+      return false;
+    }
+    const shake = since < HAT.returns ? Math.floor(since / 0.07) % 2 : 0; // with laughter
+    context.drawImage(art.images.bailiffBald, x, y + shake);
+    if (since < HAT.gone) {
+      const age = since - HAT.leaves;
+      context.drawImage(art.images.bailiffHat, Math.round(x + HAT.x + Math.sin(age * 7) * 9), Math.round(y + HAT.y - age * 260));
+    } else if (since > HAT.returns) {
+      const left = (HAT.lands - since) / (HAT.lands - HAT.returns);
+      context.drawImage(art.images.bailiffHat, x + HAT.x, Math.round(y + HAT.y - left * 260));
+    }
+    return true;
   }
 
   // His arm shakes while he fights it, comes down in no time and then will not let go.
@@ -186,7 +209,7 @@
   // What the agent says about the thing being looked at.
   function agentWords(session) {
     const { selected, offers } = session;
-    const protest = tickleWords(session);
+    const protest = tickleWords(session) ?? idleWords(session);
     if (protest) {
       return protest;
     }
@@ -198,6 +221,9 @@
   // for every mine he praises. Otherwise he is as restless as the mole.
   function agentPose(session, time, seconds) {
     const { selected } = session;
+    if (showTime(session) !== null) {
+      return { row: 0, breath: 0 }; // a grin with a hole in it, see drawLostTooth
+    }
     const { row, breath } = keeperPose(time, Infinity);
     if (selected === "sign" || tickleWords(session)) { // both mean money
       return { row: 3, breath: Math.floor(time / 0.3) % 2 };
@@ -217,9 +243,10 @@
     const words = agentWords(session);
     const { counterY, floor } = counterPlace(height);
     if (art.ready("agent")) {
-      drawTalker(context, art.images.agent, layout.keeper.width / 2 + squirm(session), floor, agentPose(session, time, seconds), mouthOpen(words, seconds, "agent"));
+      drawTalker(context, art.images.agent, layout.keeper.width / 2 + squirm(session), floor, agentPose(session, time, seconds), showTime(session) === null && mouthOpen(words, seconds, "agent"));
     }
     drawCounter(context, art, width, counterY);
+    drawLostTooth(context, art, layout.keeper.width / 2, floor, counterY, showTime(session));
     drawTalkBubble(context, { words, letters: lettersSaid(words, seconds, "agent"), facts: [], about: null }, layout.keeper, { ...bubbleRoom(layout.header, height), bottom: floor - AGENT_TALL });
     if (session.chosenOffer === null) {
       drawPrice(context, art, session.economy, layout);
@@ -230,6 +257,25 @@
       drawContract(context, art, session, { x: layout.left + 6, y: 18, width: layout.inside - 12, height: layout.exits - 18 - 14 });
     }
     drawPlainButtons(context, view);
+  }
+
+  // His gold tooth in the first cell of his picture, and what happens to it: it jumps out,
+  // hops along the counter, waits, and flies back in.
+  const TOOTH = Object.freeze({ x: 112, y: 97, width: 13, height: 17, leaves: 0.3, rests: 1.8, returns: 4.6, back: 5 });
+
+  function drawLostTooth(context, art, middle, floor, counterY, since) {
+    if (since === null || since < TOOTH.leaves || since > TOOTH.back || !art.ready("agent")) {
+      return;
+    }
+    const { x, y, width, height } = TOOTH;
+    const [homeX, homeY] = [middle - 120 + x, floor - 216 + y];
+    const [restX, restY] = [homeX + 58, counterY - height + 3];
+    box(context, "#1a0a08", homeX, homeY, width, height);
+    const age = Math.min(1, (since - TOOTH.leaves) / (TOOTH.rests - TOOTH.leaves));
+    const home = Math.max(0, (since - TOOTH.returns) / (TOOTH.back - TOOTH.returns));
+    const hop = Math.abs(Math.sin(age * Math.PI * 2.5 + Math.PI / 2)) * (1 - age) * 70; // lower each time
+    const place = home > 0 ? [restX + (homeX - restX) * home, restY + (homeY - restY) * home] : [homeX + (restX - homeX) * age, restY - (age < 1 ? hop : 0)];
+    context.drawImage(art.images.agent, x, y, width, height, Math.round(place[0]), Math.round(place[1]), width, height);
   }
 
   // What he gives for the old mine, in money and in the currency he really pays in.

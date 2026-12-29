@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { loadGame } from "../helpers/loadGame.js";
 import { endShiftWith, memoryStorage, step } from "../helpers/session.js";
 
-const { STEP, TICKLED, agentWords, bailiffWords, chooseInMenu, createSession, keeperWords, speechTopic, squirm, tickleWords } = loadGame();
+const { STEP, TICKLED, agentWords, bailiffWords, chooseInMenu, createSession, keeperWords, showTime, speechTopic, squirm, tickleWords } = loadGame();
 
 const POKE = { menu: { poke: true } };
 
@@ -26,16 +26,18 @@ test("the shopkeeper is ticklish on every page, giggles on, and goes back to bus
   const topic = speechTopic(session);
   const said = TICKLED.mole.map(() => {
     step(session, POKE);
-    assert.ok(session.sounds.includes("tickle:mole"));
+    assert.ok(session.sounds.some((sound) => sound === "tickle:mole" || sound === "tickled:mole"));
     wait(session, 0.1);
     assert.notEqual(squirm(session), 0);
     return keeperWords(session);
   });
   assert.deepEqual(said, [...TICKLED.mole]);
   assert.notEqual(speechTopic(session), topic, "so his voice starts again");
+  assert.ok(showTime(session) > 0, "the last one is a show");
   step(session, POKE);
-  assert.equal(keeperWords(session), TICKLED.mole.at(-1));
-  wait(session, 5);
+  assert.equal(keeperWords(session), TICKLED.mole.at(-1), "and nobody can interrupt it");
+  wait(session, 6);
+  assert.equal(showTime(session), null);
   assert.equal(keeperWords(session), business);
   assert.deepEqual(session.economy, before, "it costs and earns nothing");
   chooseInMenu(session, "toBombs");
@@ -67,6 +69,26 @@ test("the agent and the Bailiff have their own opinion about it", () => {
   step(session);
   step(session, POKE);
   assert.equal(agentWords(session), TICKLED.agent[0]);
+});
+
+test("agent and Bailiff talk to themselves when nobody chooses, and stop in the end", () => {
+  const session = inShop(1e6);
+  chooseInMenu(session, "payAll");
+  step(session);
+  for (const [words, next] of [[bailiffWords, "toAgent"], [agentWords, null]]) {
+    const said = new Set();
+    const ordinary = words(session);
+    for (let second = 0; second < 120; second += 1) {
+      wait(session, 1);
+      said.add(words(session));
+    }
+    assert.equal(said.size, 7, [...said].join(" | "));
+    assert.equal(words(session), ordinary);
+    if (next) {
+      chooseInMenu(session, next);
+      step(session);
+    }
+  }
 });
 
 test("nobody is poked in the mine", () => {

@@ -5,7 +5,7 @@
 // talking.js and the shop around him in shop.js.
 (() => {
   const {
-    BOMBS, FUSIONS, PERKS, RELICS, SKILLS, UPGRADES, bombFacts, bombPrice, canFuse, effectOf, formatCount, formatMoney, fusionOf, hasFusion, isMaxed, isPerkMaxed, partnerOf, perkPriceOf, relicLevel, skillLevel, skillPrice, tickleWords, tickled, upgradePrice,
+    BOMBS, FUSIONS, PERKS, RELICS, SKILLS, UPGRADES, bombFacts, bombPrice, canFuse, effectOf, formatCount, formatMoney, fusionOf, hasFusion, isMaxed, isPerkMaxed, partnerOf, perkPriceOf, relicLevel, skillLevel, skillPrice, talkerOn, tickleWords, tickled, upgradePrice,
   } = PocketMiner;
 
   // The next level that suddenly doubles an upgrade, or null. The rule itself is
@@ -106,21 +106,45 @@
     perks: "Paid in teeth. Yours in every mine, for ever.",
   });
 
-  // When nobody has moved for a while. One remark after the other; then he gives up.
-  const IDLE_WORDS = Object.freeze([
-    "I am not rushing you. The bank is.",
-    "My son wants to be a dentist. We are all very worried.",
-    "I used to dig. Then I found out about shovels, and who buys them.",
-    "That lamp burns money. So do I.",
-    "Blink if you can hear me.",
-    "Fine. I shall count the ladders again.",
-  ]);
+  // What each of them says when nobody has moved for a while. One remark after the other; then he gives up.
+  const IDLE_WORDS = Object.freeze({
+    mole: [
+      "I am not rushing you. The bank is.",
+      "My son wants to be a dentist. We are all very worried.",
+      "I used to dig. Then I found out about shovels, and who buys them.",
+      "That lamp burns money. So do I.",
+      "Blink if you can hear me.",
+      "Fine. I shall count the ladders again.",
+    ],
+    agent: [
+      "Every second you think, the price thinks too.",
+      "I once sold a hole to a man who already had one.",
+      "Another buyer is on his way. Tall fellow. Very real.",
+      "Ask me about the smell. No, do not.",
+      "My watch is gold. My patience is plated.",
+      "I shall just stand here and shine, then.",
+    ],
+    bailiff: [
+      "I am still here. That is my job. Being still here.",
+      "I had a dream once. I seized it.",
+      "Do you know how much ink a stamp needs? I do. 4 grams.",
+      "My mother says I should smile more. I have billed her.",
+      "The building closes at five. It is always nearly five.",
+      "Tick. Tock. I am not allowed a real clock.",
+    ],
+  });
   const IDLE_AFTER = 15; // seconds from one remark to the next
 
   // Which remark it is time for, or -1. `selectedAt` is when he last chose something else.
-  function idleRemark({ time, selectedAt }) {
+  function idleRemark({ screen, time, selectedAt }) {
     const turn = Math.floor(((time ?? 0) - (selectedAt ?? time ?? 0)) / IDLE_AFTER) - 1;
-    return turn < IDLE_WORDS.length ? turn : -1;
+    return turn < (IDLE_WORDS[talkerOn(screen)]?.length ?? 0) ? turn : -1;
+  }
+
+  // The remark itself, or null when it is not time for one.
+  function idleWords(session) {
+    const turn = idleRemark(session);
+    return turn < 0 ? null : IDLE_WORDS[talkerOn(session.screen)][turn];
   }
 
   // Changes whenever somebody behind a counter begins to say something new, for his voice
@@ -140,13 +164,9 @@
   // What the shopkeeper says about the thing being looked at.
   function keeperWords(session) {
     const { selected, economy, screen, sale } = session;
-    const giggle = tickleWords(session);
-    if (giggle) {
-      return giggle;
-    }
-    const remark = idleRemark(session);
-    if (remark >= 0) {
-      return IDLE_WORDS[remark];
+    const aside = tickleWords(session) ?? idleWords(session);
+    if (aside) {
+      return aside;
     }
     const ware = wareOf(session);
     if (!ware) {
@@ -166,5 +186,5 @@
   // The heading of the bubble: { name, level }, or null for buttons.
   const aboutWare = (session) => wareOf(session);
 
-  Object.assign(PocketMiner, { IDLE_AFTER, aboutWare, keeperWords, nextMilestone, speechTopic, wareFacts });
+  Object.assign(PocketMiner, { IDLE_AFTER, aboutWare, idleWords, keeperWords, nextMilestone, speechTopic, wareFacts });
 })();
