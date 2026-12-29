@@ -136,19 +136,24 @@ Everything that moves in a shift is an *entity*: a plain object. Its properties 
 | `bailiff` | | | | ● | |
 | `looseRock` | | | | | ● |
 
-Chests have `position`, `velocity`, `size`, `contact` and `treasure`; bosses the same with `boss` instead. Lit bombs have `bomb`, Dolly also has `sheep`, and small creatures have `critter`. While the miner performs a big skill he also has `stunt`.
+Chests have `position`, `velocity`, `size`, `contact` and `treasure`; bosses the same with `boss` instead. Lit bombs have `bomb`, Dolly also has `sheep`, small creatures have `critter`, and those that mean him harm `monster`. Whatever hurts him calls `hurt` in `systems/health.js`, so mercy, hearts and cheats have one place. While the miner performs a big skill he also has `stunt`.
 
 The systems run in this order, once per step (`SYSTEMS` in `game/shift.js`):
 
 | System | Works on | Does |
 | --- | --- | --- |
 | `clockSystem` | the shift | Counts down, sounds the siren, wakes the Bailiff |
+| `healthSystem` | the miner, `shift.hearts` | Counts down the moment of mercy after a hit, and passing out |
+| `mishapSystem` | the miner | Changes his controls while he is out cold, stuck or full of spores |
 | `ladderSystem` | the miner | Places ladders |
 | `stuntSystem` | the miner, `stunt` | Starts and carries out the big skills |
 | `movementSystem` | `controls` + `walker` | Walking, jumping, climbing, the lift |
+| `trapSystem` | `shift.traps`, and the miner | Springs what he steps on |
+| `findSystem` | `mine.decor`, and the miner | Pays for what he picks up |
 | `diggingSystem` | `controls` + `digger` | Aims and swings the pick |
 | `grubSystem` | `grub` | Crawls and eats |
 | `chestSystem` | `treasure` | Lets chests fall |
+| `monsterSystem` | `monster`, `seed`, and the miner | Slugs, rats, flowers, false chests and ghosts |
 | `bossSystem` | `boss`, and the miner | Sleeps, walks, leaps, bumps |
 | `bombSystem` | `bomb`, `sheep`, and the miner | Throws bombs, moves them and lets them go off; Dolly wanders |
 | `nuggetSystem` | `nugget`, and those with a `bag` | Bounces, floats, gets collected |
@@ -190,10 +195,10 @@ shift.emit("grubPop", { ...at, count: ores.length });
 The settings are saved on their own, under `pocket-miner-settings`, because they can change in the middle of a shift. The mines he has left are under `pocket-miner-mines`, about 35 KB each, and are written only when he sells or travels. The game itself is one JSON text in the browser's `localStorage` under `pocket-miner`, written after a shift and after every purchase:
 
 ```js
-{ version, economy, mine: { seed, region, twist, grade, columns, rows, liftStop, blocks, opened, beaten } }
+{ version, economy, mine: { seed, region, twist, grade, columns, rows, liftStop, blocks, opened, beaten, taken, oldShafts } }
 ```
 
-The rock is not stored. It is built again from the seed. `blocks` has one letter per block for what has changed: which quarters are left, whether there is a ladder, whether it is on the map. That makes about 35 KB. `opened` and `beaten` list the chests and bosses that are done with, by their place in the mine's lists.
+The rock is not stored. It is built again from the seed. `blocks` has one letter per block for what has changed: which quarters are left, whether there is a ladder, whether it is on the map. That makes about 35 KB. `opened` and `beaten` list the chests and bosses that are done with, by their place in the mine's lists. `taken` lists the blocks where a find was picked up or a trap sprung. `oldShafts` is missing in mines from before there were traps; they are built without the shafts under rotten boards, so their rock stays as it was.
 
 It is written after every shift, purchase, payment and changed setting. A save that cannot be read counts as no save. What to do when the format changes is in [DEVELOPERS.md](../DEVELOPERS.md#saves).
 
@@ -209,7 +214,7 @@ The game must start with a double-click on `index.html`, without a server. A pag
 The price is that order matters: a script can only use what was loaded before it. The order in `index.html` is:
 
 1. `engine/`
-2. `game/`: blocks, generate, mine, economy, skills, relics, estate
+2. `game/`: blocks, generate, decor, hazards, mine, economy, skills, relics, estate
 3. `game/systems/`: collision first, as it holds `STEP` and the helpers for bodies
 4. `game/shift.js`
 5. `ai/`
@@ -228,6 +233,7 @@ The price is that order matters: a script can only use what was loaded before it
 | `surface.js` | Sky, trees, grass, the tower over the shaft |
 | `characters.js` | Miner, Bailiff, grubs, bosses, chests, nuggets, lift |
 | `nature.js` | Landmarks, pools and what pours into them, plants, ruins, small creatures, fireflies, drops of water and eyes in the dark |
+| `hazards.js` | Traps, lost things, monsters, and what they do to him |
 | `stunts.js` | Fire, rings and sparks of the big skills |
 | `bombs.js` | Lit bombs and Dolly |
 | `effects.js` | Explosions, particles, floating words, screen shake |

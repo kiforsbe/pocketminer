@@ -10,7 +10,10 @@ Most of phases 1 to 7 can be played, from the first shift to selling the mine an
 
 - **The shift:** lift, bag, siren, Bailiff, quarters, ladders, mini-map, map and the self-playing demo.
 - **Things to find:** ore in veins and clusters, wooden and golden chests, 14 relics, and 7 fusions of two relics each.
-- **Power:** ten upgrades, five big skills and five bombs. Dolly is one of them and goes where she likes.
+- **Danger:** three hearts, more in the shop. Five monsters and four traps can slow him down or make him pass out, which ends the shift.
+- **Lost things:** wallets, watches and other finds that pay at once.
+- **Credits and cheat codes.** The title screen has rolling credits with the whole cast; the codes are in the README.
+- **Power:** eleven upgrades, five big skills and five bombs. Dolly is one of them and goes where she likes.
 - **Creatures:** ore grubs, a family of four giant grubs, and small animals that only live there.
 - **Selling the mine:** the Bailiff has to stamp the papers, a weasel offers three mines with odd twists, and six perks last for ever.
 - **Four regions:** grasslands, desert, frozen peaks and fungal jungle. Each has its own rock, plants, ruins, animals, pools, falls and three large landmarks.
@@ -22,7 +25,7 @@ Most of phases 1 to 7 can be played, from the first shift to selling the mine an
 - **Gold teeth replace deeds.** There is one rare currency. Bosses, golden chests and the estate agent pay in it, and it buys skills and perks.
 - **The first mortgage is 500,000€**, not 15,000€. Chests and relics made the ground much richer, and the simulated player was done after 6 shifts. Now it takes about 24.
 - **Upgrade prices grow by 35 to 40% a level**, not 15%, for the same reason.
-- **There is no helmet health.** Hits cost ore or time, never the shift.
+- **There are hearts after all.** Three hits end the shift, but never cost more than half the bag.
 - **The regions differ in looks and twists only.** Pouring sand, slippery ice and bouncing mushrooms are not built yet.
 
 **Still to do**
@@ -30,7 +33,7 @@ Most of phases 1 to 7 can be played, from the first shift to selling the mine an
 - Crews that earn while you are away.
 - A rule of its own for each region.
 - The ending at the bank, achievements and collections.
-- New music. ACE-Step 1.5 was rejected because it sounds tinny. ACE Music v1 Flash sounds much better to the owner; its first tunes are being judged.
+- New music. ACE Music v1 Flash sounds good to the owner. Two tunes for every layer of every region are being made and judged; they will take turns.
 - Playtests by people. The pace has only been measured with a simulated player.
 
 ## Verdict: a solid base, but not fun yet

@@ -138,6 +138,7 @@ Relics he already owns come up twice as often as new ones, so that a fusion is w
 | Climbing gloves | 600 × 2.5^L | 1: climb rock walls at 70% of the ladder speed, hang on and dig from there. 2: jump off walls too | 2 |
 | Shift length | 20 × 1.4^L | 60 + 3 L seconds | 20 |
 | Lift depth | 250 × 6.5^L | the next stop | 8 |
+| Hearts | 90 × 4^L | 3 + L hearts at the start of every shift | 5 |
 
 **D** doubles at levels 10, 25 and 50: it is 1, then 2, 4 and 8.
 
@@ -310,17 +311,61 @@ Top walking speed: 92 pixels (2.9 blocks) per second at boots 0, 129 (4.0) at le
 
 ## Creatures and danger
 
+**Hearts** (`systems/health.js`). Three at the start of every shift, one more for each level of *Hearts*. A hit takes one, stuns him for 0.35 seconds and pushes him away; after that nothing can hurt him for 1.6 seconds. In the lift and in the middle of a big skill he is safe. Without hearts he passes out: a sad tune, 2.6 seconds on the ground, and the shift is over. Like missing the lift it costs half of what is in the bag, and never money or anything he owns. Blasts of his own bombs do not hurt him.
+
 **Grubs** (`systems/grubs.js`). Seven per shift, 5 to 44 blocks from the shaft. They crawl at 20 pixels per second, eat a quarter of ore in 1.6 seconds and hold up to 12. Three hits pop one, whatever the pick. It drops 1.5 times what it ate, rounded up, plus one.
 
-**Bosses** (`systems/boss.js`): Gary, Gary's Dad, Gary's Mum and Grandma Gary, one in a lair in each layer, 20 to 46 blocks from the shaft. A boss sleeps until he comes within 6.5 blocks. Then it walks at him for 1.5 seconds, crouches for 0.55, leaps, and is dizzy for 1.3 seconds, in which it takes double damage. Its health is 26 × the toughness of its layer. Touching it throws him back and shakes 3 nuggets out of the bag, which can be picked up again. Being on the ground near its landing stuns him; whoever jumps feels nothing. It falls asleep, healed, when he is 15 blocks away. Beaten once, it is gone for good and leaves 16 nuggets and gold teeth.
+**Bosses** (`systems/boss.js`): Gary, Gary's Dad, Gary's Mum and Grandma Gary, one in a lair in each layer, 20 to 46 blocks from the shaft. A boss sleeps until he comes within 6.5 blocks. Then it walks at him for 1.5 seconds, crouches for 0.55, leaps, and is dizzy for 1.3 seconds, in which it takes double damage. Its health is 26 × the toughness of its layer. Walking into it throws him back; being under its leap costs a heart as well. Both shake 3 nuggets out of the bag, which can be picked up again. Being on the ground near its landing stuns him; whoever jumps feels nothing. It falls asleep, healed, when he is 15 blocks away. Beaten once, it is gone for good and leaves 16 nuggets and gold teeth.
 
 **The siren** (`systems/siren.js`) sounds 15 seconds before the end, however long the shift is. The last 5 seconds tick.
 
 **The Bailiff** starts 340 pixels away, on the far side from the lift. He walks 48 pixels per second and gains 3 every second, so about 93 at the very end. Being caught costs half of the bag and a stun of 0.35 seconds. Then he gloats for 2.6 seconds.
 
-**Loose rocks** fall about every 1.1 seconds during the siren, after 0.65 seconds of dust. They stun for 0.35 seconds.
+**Loose rocks** fall about every 1.1 seconds during the siren, after 0.65 seconds of dust. One on the head costs a heart.
 
 **Too late?** Whoever is not in the lift at the end loses half of the bag. What was unloaded is always safe.
+
+### Monsters
+
+`systems/monsters.js`. Up to 14 in the first layer and 16 in each of the others, at least 5 blocks apart and 6 from the lift, and none at all in the very first shift of a game. They are there again every shift. Each has a warning and an answer:
+
+| Monster | Layers | Does | Answer |
+| --- | --- | --- | --- |
+| Slug | 1–3 | Drops from the ceiling onto his head: 55% of the speed and 80% of the jump, for 9 seconds | Three jumps shake it off |
+| Rat | All | Runs at him when he carries ore, takes 30% of the bag (at least 6), flees at 116 pixels per second and digs itself in after 8 seconds | One blow: it drops everything and half as much again |
+| Spitting flower | All | Takes a breath for 0.65 seconds, then spits a seed along its tunnel. A hit costs a heart | Swing at the seed, jump, or two blows |
+| False chest | All | Looks like a wooden chest with one thing wrong. Wakes when he is 30 pixels away, hops after him for 7 seconds and bites: a heart | Four blows, or walk away |
+| Ghost | 3–4 | Comes nearer only while he looks the other way, faster and faster (26 to 62 pixels per second). Its touch costs a heart | Look at it. Bombs and big skills drive it off |
+
+One that is beaten drops ore of its layer: 1, 1, 3, 6 and 4 nuggets.
+
+### Traps
+
+`src/game/hazards.js` puts them there, `systems/traps.js` springs them. They lie on paths, never within 7 blocks of the lift or next to each other, and can be seen and jumped over. A sprung trap stays sprung, also in the save.
+
+| Trap | In each layer, from the top | Does |
+| --- | --- | --- |
+| Rotten boards | 2, 2, 2, 2 | Creak for 0.42 seconds, then drop him down an old shaft of 4 to 8 blocks. Whoever runs gets across. At the bottom lies what the last one lost |
+| Loose stone | 3, 5, 6, 6 | Four rocks fall from the ceiling, 0.4 seconds later and one after the other. One on the head costs a heart |
+| Puffball | 5, 5, 4, 6 | Spores: left and right are swapped for 4 seconds. Full again after 20 seconds |
+| Bear trap | 3, 4, 4, 4 | Holds him for 2.4 seconds. Every press of jump saves half a second |
+
+### Lost things
+
+Whatever he walks over is his, and the money is paid at once. Worth is counted in nuggets of the layer's medium ore, so a find is welcome at any depth.
+
+| Find | Worth | How often |
+| --- | ---: | ---: |
+| Loose change | 3 | 6 |
+| Wallet | 8 | 3 |
+| Pocket watch | 12 | 2 |
+| Spoon | 4 | 4 |
+| Portrait of the Bailiff | 9 | 2 |
+| Second-hand teeth | 6 | 3 |
+| Rubber duck | 20 | 1 |
+| Sandwich | a heart, if one is missing | 3 |
+
+They lie on 14% of the paths. Two things that grow there anyway can be picked up too: crystals (2) and old bones (1.5).
 
 ## Life in the mine
 
@@ -335,7 +380,7 @@ Harmless, there to look at and to startle. Every region has its own plants, ruin
 | Frozen peaks | Mammoth in ice, hot spring with bathers, gate of ice | Warm springs, from the second layer down |
 | Fungal jungle | Shrine of the golden miner, giant mushroom, root with eyes | Green water |
 
-**Pools** lie in level floors without ore, 3 to 5 blocks long; there are about 7 to 10 in the grasslands and 10 to 20 elsewhere. If the ceiling is at most 9 blocks up, something pours down in the middle, until somebody digs away the rock it comes from. He wades through all of them. Lava is hot: he hops (290 pixels per second upwards) and complains, and loses nothing.
+**Pools** lie in level floors without ore, 3 to 5 blocks long; there are about 7 to 10 in the grasslands and 10 to 20 elsewhere. If the ceiling is at most 9 blocks up, something pours down in the middle, until somebody digs away the rock it comes from. He wades through all of them. Lava is hot: he hops (290 pixels per second upwards) and loses a heart.
 
 **Old tunnels** (`src/game/decor.js`). Three in every layer, 10 to 20 blocks long and two high, with timber frames, rails, minecarts, signs and a skeleton who never clocked out. In the desert there are columns and a mummy instead, in the ice sledges and an explorer, in the jungle pillars and a hammock. One or two places have caved in, and there may be ore in the rubble.
 
@@ -393,6 +438,8 @@ Advice:
 | `mine.test.js` | A mine has no big cave (60 blocks), too little or too much ore (5–20%), fewer than 12 coal blocks near the lift, or a blocked shaft; or a save comes back changed |
 | `shift.test.js` | The first hop clears a whole block, or Strong Legs 5 does not; ladders, gloves, lift, siren or Bailiff break their rules; someone ends up inside rock |
 | `nuggets.test.js` | Ore does not tumble first, or takes more than 1.8 seconds to reach the bag |
+| `hazards.test.js` | Hearts, passing out, a trap, a monster or a find breaks its rules; a layer has too few traps or finds; or two tunes of a layer do not take turns |
+| `cheats.test.js`, `credits.test.js` | A code gives the wrong thing or presses buttons, or the credits differ from `CREDITS.md` |
 | `grubs.test.js` | Grubs leave their cave, or give back the wrong amount |
 | `treasure.test.js` | A layer lacks one of its four ores, a chest floats, or a chest gives the wrong thing |
 | `relics.test.js` | A relic does not do what its card says |

@@ -77,6 +77,16 @@ Grubs are harmless, slow and greedy. They eat ore. Three hits pop one, and you g
 
 You are not alone down there. Mushrooms glow, water drips, bats sleep in rows and would like to go on doing so. Old tunnels lead to places where somebody once had a good idea and no timber left. Every layer hides a hall with something enormous in it. Lava is hot, and you will notice. The small green blobs do not mind being stepped on. Much. Ten in one shift are worth something.
 
+### Watch your step
+
+You have three hearts, and the shop sells more. Some things down there would like one: a flower that spits, a chest that is not a chest, a ghost that only moves when you look away. Slugs drop onto your head, and rats go for your bag. Every one of them warns you first.
+
+People have left things behind as well. Rotten boards lie over old shafts, loose stones hold up the ceiling, some mushrooms are full of spores, and somebody set bear traps. Look at the floor, and jump.
+
+Without hearts you pass out. The shift is over and half of your bag is gone, but you wake up in the shop with everything you own.
+
+They also lost wallets, watches and one rubber duck. Walk over them and the money is yours. A sandwich gives a heart back.
+
 ### Treasure
 
 Something sparkles in the dark? Dig there. Wooden chests are full of ore, much of it from deeper down. Golden chests hide in closed rooms: they hold a gold tooth and let you pick one of three relics. With some luck you may keep all three.
@@ -87,13 +97,13 @@ Every relic also has a partner. Bring one of the two to level 3, own the other, 
 
 ### Gary
 
-Somewhere in every layer sleeps a very large grub. The first is called Gary. Gary has a family. They walk at you, crouch and leap: jump when they land, and hit them while they are dizzy. Being hit costs a few nuggets, which you can pick up again. Beat one and its gold teeth are yours, and so is the golden chest it had swallowed.
+Somewhere in every layer sleeps a very large grub. The first is called Gary. Gary has a family. They walk at you, crouch and leap: jump when they land, and hit them while they are dizzy. Being under a leap costs a heart, and a few nuggets that you can pick up again. Beat one and its gold teeth are yours, and so is the golden chest it had swallowed.
 
 ### The Bailiff
 
 When the siren sounds, the Bailiff comes to collect. He walks straight through rock and gets faster all the time. If he catches you, he takes half of your bag. He cannot touch you in the lift.
 
-Loose rocks also start to fall. Dust comes first as a warning. A rock only stuns you for a moment.
+Loose rocks also start to fall. Dust comes first as a warning. A rock on the head costs a heart.
 
 ## The mortgage
 
@@ -142,6 +152,7 @@ Teeth also unlock big skills, and those you keep too.
 | Climbing gloves | Climb bare rock: push against a wall and hold up. You can hang there and dig. The second pair also jumps off walls |
 | Shift length | More time |
 | Lift depth | The lift goes deeper |
+| Hearts | Take one more hit before you pass out |
 
 Levels 10, 25 and 50 double the effect of pick power, bag size and haggling. Hold the button to buy many levels quickly.
 
@@ -214,6 +225,10 @@ Type them on any screen, with less than three quarters of a second between two k
 The letters keep their usual meaning while you type, so in the mine he may dance a little. New bombs, a deeper lift and a longer shift arrive with the next shift.
 
 </details>
+
+## Licence
+
+Copyright (C) 2026 kiforsbe. The game is free software under the [GNU Affero General Public License, version 3](LICENSE): use it, change it and pass it on, but whoever gets it from you, or plays it on your website, must be able to get your source as well. It comes without any warranty. For music and pictures made with AI services, the terms of those services apply too; see [CREDITS.md](CREDITS.md).
 
 ## Making changes
 

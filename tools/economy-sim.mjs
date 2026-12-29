@@ -22,7 +22,7 @@ const MOST_SHIFTS = 150;
 // What he buys, and how good each is for its price. The AI never jumps on purpose and
 // takes ladders where a person would climb, so legs and both levels of the gloves help it
 // little; it buys them all the same, only later, because every person will.
-const USEFUL = { power: 1, speed: 1, bag: 1, value: 1, time: 1, boots: 1, ladders: 1, jump: 0.5, gloves: 0.5 };
+const USEFUL = { power: 1, speed: 1, bag: 1, value: 1, time: 1, boots: 1, ladders: 1, jump: 0.5, gloves: 0.5, hearts: 0.5 };
 const LIFT_IS_WORTH = 6; // a stop of the lift is as good as something this many times cheaper
 const DIG_SECONDS = 4; // he goes deeper only if a block there takes no longer than this
 const DEAR = 0.08; // an upgrade that costs more than this part of the mortgage is dear

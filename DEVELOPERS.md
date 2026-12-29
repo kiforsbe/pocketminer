@@ -118,7 +118,7 @@ Never rename the key of an upgrade: it is stored in saves.
 
 1. Put `Name-intro.mp3`, `Name-loop.mp3` and `Name-outro.mp3` into `tools/audio/loops`. The loop must fit to itself.
 2. Add the name to `TUNES` in `tools/audio/pack-music.mjs` and run it.
-3. Use the name in `src/game/feedback.js`, or as the `track` of a layer.
+3. Use the name in `MUSIC` in `src/game/feedback.js` for a screen, or in `tunes` of a region in `src/game/estate.js` for a layer. A layer with several tunes plays another one every shift.
 
 ### Add a perk
 
@@ -134,7 +134,7 @@ Add an entry to `TWISTS` in `src/game/estate.js`: what the agent says, what is t
 
 ### Add a region
 
-1. `src/game/estate.js`: a label and four layer names in `REGIONS`.
+1. `src/game/estate.js`: a label, four layer names and the tunes of the four layers in `REGIONS`.
 2. The same sixteen pictures as in `assets/tiles/grasslands/`, with the same names and layout, in a folder of its own, and its name in `REGIONS_WITH_ART` in `src/render/art.js`.
 3. Colours: `REGION_ROCK_COLOURS` in `src/render/terrain.js` and `MAP_ROCK` in `src/render/ui/map.js`.
 4. What the agent says about it: `REGION_WORDS` in `src/render/ui/estate.js`, when he sells it, and in `src/render/ui/mines.js`, in his album.
@@ -178,7 +178,7 @@ Eight seeds are the least that says anything: luck with chests makes one mine tw
 ### Add a layer
 
 1. `src/game/blocks.js`: add it to `LAYERS`, from top to bottom. Give the layer above it a real `toRow`; the last one keeps `Infinity`. The mine is 180 rows deep, so make room or raise `rows` in `src/game/mine.js`.
-2. Pick a `hitSound` from `SOUNDS` in `src/game/feedback.js` and a `track` from `tools/audio/loops/`, without `-loop.mp3`.
+2. Pick a `hitSound` from `SOUNDS` in `src/game/feedback.js`, and give every region tunes for it (`tunes` in `src/game/estate.js`).
 3. Pictures: one more 128 × 128 texture in `assets/tiles/grasslands/rock.png` and `wall.png`, at the same place in the order.
 4. Colours: `ROCK_COLOURS` in `src/render/terrain.js` and the `rock` colours in `MAP_COLORS`.
 5. Give it ore, and perhaps a stop in `LIFT_STOPS` (`src/game/mine.js`). For one more stop, also raise `maxLevel` of the `lift` upgrade.
@@ -236,6 +236,14 @@ Then:
 
 Reuse components before you invent new ones. Anything with `position`, `size`, `velocity` and `contact` can use the collision helpers.
 
+### Add a monster, a trap or a find
+
+- **Monster**: add its size and health to `KINDS`, its layers to `HOMES` and what it does to `LIVES` in `src/game/systems/monsters.js`. Give it a warning and an answer. It hurts him with `hurt(shift, { x, by })` and nothing else. Draw it in `drawMonsters` in `src/render/hazards.js`.
+- **Trap**: how many per layer in `TRAPS` in `src/game/hazards.js`, what it does in `STEPS_ON` and `REACH` in `src/game/systems/traps.js`, its picture in `traps.png`.
+- **Find**: a line at the end of `FINDS` in `src/game/hazards.js` and a picture at the end of `finds.png`.
+
+Sounds are in `src/game/feedback.js`, words and particles in `src/render/effects.js`. Add a test to `tests/game/hazards.test.js` and a row to `docs/game-design.md`. Adding a trap or a find moves those in saved mines, but no rock.
+
 ### Add a plant, a stone or a small animal
 
 - **Plant or stone**: add its name to `FLOOR_KINDS` or `CEILING_KINDS` in `src/game/decor.js` and to the layers in `FLOOR_LIFE` or `CEILING_LIFE`, and a row of four looks to `decor-floor.png` or `decor-ceiling.png` in the folder of every region (`tools/art/make-life.py`, `make-region-*.py`). Put it in `GLOWING` if it shines.
@@ -290,7 +298,7 @@ Add it to `SYSTEMS` in `src/game/shift.js`. **The order matters**: the clock com
 
 3. Play it with `audio.play("footstep")`. `rate` makes it higher or lower, `volume` is multiplied with the one above.
 
-Music is a file `tools/audio/loops/<name>-loop.mp3`. Use the name as the `track` of a layer or in `MUSIC`.
+Music is a file `tools/audio/loops/<name>-loop.mp3`. Use the name as in [Add or change a tune](#add-or-change-a-tune).
 
 ### Add a menu button
 
