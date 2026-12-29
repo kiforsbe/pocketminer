@@ -3,12 +3,16 @@
 // Aiming and swinging the pick. The aim follows the right stick, else the
 // walking direction, else the way the miner faces.
 (() => {
-  const { BLOCK, QUARTER, STEP, approach, centreOf, dropNugget, effectOf, hitGrub, overlapsRock } = PocketMiner;
+  const { BLOCK, QUARTER, STEP, approach, centreOf, dropNugget, effectOf, hasSkill, hitBoss, hitChest, hitGrub, isBusy, isDrilling, overlapsRock, skillEffect } = PocketMiner;
 
   const REACH = 24; // pixels from his body
   const EIGHTH = Math.PI / 4; // of a full turn, in radians
   const MIN_ALIGNMENT = 0.6; // for diagonal aim: 1 is dead ahead, 0 is sideways
   const MAX_QUARTERS_PER_SWING = 4; // keeps a very strong pick from drilling far ahead
+
+  // The Drill, see stunts.js: many small bites instead of a few big ones.
+  const DRILL_SWINGS = 14; // a second, or twice his usual speed if that is more
+  const DRILL_POWER = 1.6;
 
   const LINE_UP_SPEED = 50; // gentle enough to feel like his own step
 
@@ -78,11 +82,12 @@
       } else {
         digger.aim = { x: walker.facing, y: 0 };
       }
-      if (controls.dig && digger.aim.x === 0) {
+      if ((controls.dig || isDrilling(entity)) && digger.aim.x === 0) {
         lineUp(shift.mine, entity);
       }
       digger.target = findDigTarget(shift.mine, entity, digger.aim);
-      digger.active = controls.dig && walker.stun === 0;
+      const drilling = isDrilling(entity);
+      digger.active = (controls.dig || drilling) && walker.stun === 0 && !isBusy(entity);
       digger.cooldown = Math.max(0, digger.cooldown - STEP);
       digger.swing = Math.max(0, digger.swing - STEP * 5); // a swing is shown for a fifth of a second
       if (digger.active && digger.cooldown === 0) {
@@ -102,20 +107,23 @@
     }
   }
 
-  // One blow: a grub in the way takes it, otherwise the rock does.
+  // One blow: a grub, chest or boss in the way takes it, otherwise the rock does.
   function swing(shift, entity) {
     const { digger, walker } = entity;
     const { levels } = shift.economy;
-    digger.cooldown = 1 / effectOf("speed", levels.speed);
+    const drilling = isDrilling(entity);
+    digger.cooldown = 1 / (drilling ? Math.max(DRILL_SWINGS, effectOf("speed", levels.speed) * 2) : effectOf("speed", levels.speed));
     digger.swing = 1;
     if (digger.aim.x) {
       walker.facing = digger.aim.x;
     }
-    if (hitGrub(shift, entity)) {
+    if (hitGrub(shift, entity) || hitChest(shift, entity) || hitBoss(shift, entity)) {
       return;
     }
     // Power left over from one quarter carries on into the next.
-    let power = effectOf("power", levels.power);
+    const strength = effectOf("power", levels.power) * (drilling ? DRILL_POWER : 1);
+    const first = findDigTarget(shift.mine, entity, digger.aim);
+    let power = strength;
     for (let bite = 0; bite < MAX_QUARTERS_PER_SWING && power > 0; bite += 1) {
       const target = findDigTarget(shift.mine, entity, digger.aim);
       if (!target) {
@@ -129,6 +137,23 @@
         dropNugget(shift, ore, x, y);
       }
       power = leftover;
+    }
+    if (first && hasSkill(shift.economy, "pick")) {
+      hitAround(shift, first, strength * skillEffect(shift.economy, "pick"));
+    }
+  }
+
+  // The Big Pick also hits the four quarters beside the one he aimed at.
+  function hitAround(shift, { qx, qy }, power) {
+    for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      if (shift.mine.canDig(qx + x, qy + y)) {
+        const at = { x: (qx + x) * QUARTER + QUARTER / 2, y: (qy + y) * QUARTER + QUARTER / 2 };
+        const { broken, rock, ore } = shift.mine.hit(qx + x, qy + y, power);
+        shift.emit(broken ? "break" : "hit", { ...at, rock, ore, order: 1 });
+        if (broken && ore) {
+          dropNugget(shift, ore, at.x, at.y);
+        }
+      }
     }
   }
 

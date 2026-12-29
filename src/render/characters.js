@@ -4,7 +4,7 @@
 // lumps, falling rocks and the Bailiff. It only looks at the entities'
 // components and never changes them.
 (() => {
-  const { BLOCK, ORE_ROWS, ROCK_COLOURS, effectOf } = PocketMiner;
+  const { BLOCK, ORE_ROWS, ROCK_COLOURS, effectOf, stuntPose } = PocketMiner;
 
   const WALK_FRAME_LENGTH = 7; // pixels walked per picture; longer looks like skating
   const STANDING_FRAME = 2;
@@ -45,7 +45,12 @@
     return aim.y < 0 ? "minerDigUp" : "minerDigDown";
   }
 
-  function minerPose({ walker, digger, contact, velocity, position }, swingsPerSecond) {
+  function minerPose(miner, swingsPerSecond) {
+    const { walker, digger, contact, velocity, position } = miner;
+    const stunt = stuntPose(miner);
+    if (stunt) {
+      return stunt;
+    }
     if (digger.active) {
       return { sheet: digSheet(digger), frame: digFrame(digger, swingsPerSecond), width: DIG_CELL, height: DIG_CELL, feet: DIG_FEET };
     }
@@ -151,6 +156,84 @@
     }
   }
 
+  const CHEST_CELL = Object.freeze({ width: 32, height: 24 });
+  const CHEST_LOOKS = Object.freeze({ wood: { cell: 0, body: "#9a5a26", lid: "#c47a34" }, gold: { cell: 2, body: "#d99a1a", lid: "#ffe27a" } });
+
+  function drawChests(context, art, { entities }) {
+    for (const { position, size, treasure } of entities.with("treasure")) {
+      const { cell, body, lid } = CHEST_LOOKS[treasure.chest.kind];
+      const jolt = treasure.flash > 0.4 ? (Math.floor(treasure.flash * 20) % 2) * 2 - 1 : 0;
+      const x = Math.round(position.x + size.width / 2 - CHEST_CELL.width / 2) + jolt;
+      const y = Math.round(position.y + size.height - CHEST_CELL.height);
+      if (art.ready("chest")) {
+        drawCell(context, art.images.chest, CHEST_CELL.width, CHEST_CELL.height, cell, x, y);
+      } else {
+        context.fillStyle = "#160d14";
+        context.fillRect(x + 3, y + 6, 26, 18);
+        context.fillStyle = body;
+        context.fillRect(x + 4, y + 13, 24, 10);
+        context.fillStyle = lid;
+        context.fillRect(x + 4, y + 7, 24, 5);
+      }
+    }
+  }
+
+  const GLINT_EVERY = 2.4; // seconds between two sparkles of one chest
+  const GLINT_SECONDS = 0.5;
+
+  // Drawn after the darkness: a sparkle in the dark tells that digging there is worth it.
+  // Golden chests sparkle in gold and with a bigger star.
+  function drawChestGlints(context, { entities }, time) {
+    for (const { position, size, treasure } of entities.with("treasure")) {
+      const gold = treasure.chest.kind === "gold";
+      const age = (time + treasure.chest.column * 0.37) % GLINT_EVERY; // not all at once
+      if (age > GLINT_SECONDS) {
+        continue;
+      }
+      const arm = Math.round(Math.sin((age / GLINT_SECONDS) * Math.PI) * (gold ? 5 : 3));
+      const x = Math.round(position.x + size.width / 2) + (treasure.chest.row % 2 ? 6 : -6);
+      const y = Math.round(position.y) + 3;
+      context.fillStyle = gold ? "#ffd84a" : "#ffe9b8";
+      context.fillRect(x - arm, y, arm * 2 + 1, 1);
+      context.fillRect(x, y - arm, 1, arm * 2 + 1);
+      context.fillStyle = "#ffffff";
+      context.fillRect(x - 1, y, 3, 1);
+      context.fillRect(x, y - 1, 1, 3);
+    }
+  }
+
+  const BOSS_CELL = Object.freeze({ width: 144, height: 108 });
+  const BOSS_FRAMES = Object.freeze({ crouching: 2, leaping: 3, dizzy: 4, asleep: 5 });
+
+  function drawBosses(context, art, { entities }, time) {
+    for (const { position, size, contact, boss } of entities.with("boss")) {
+      const jolt = boss.flash > 0.4 ? (Math.floor(boss.flash * 20) % 2) * 4 - 2 : 0;
+      const x = Math.round(position.x + size.width / 2 - BOSS_CELL.width / 2) + jolt;
+      const y = Math.round(position.y + size.height + contact.stepOffset - BOSS_CELL.height) + 1;
+      const frame = BOSS_FRAMES[boss.mood] ?? Math.floor(boss.walked / 9) % 2;
+      if (art.ready("boss")) {
+        drawCell(context, art.images.boss, BOSS_CELL.width, BOSS_CELL.height, boss.layer * 6 + frame, x, y, boss.facing < 0);
+      } else {
+        context.fillStyle = "#160d14";
+        context.fillRect(x + 25, y + 41, 95, 67);
+        context.fillStyle = boss.flash > 0.5 ? "#ffffff" : "#ffe9b8";
+        context.fillRect(x + 26, y + 42, 93, 65);
+      }
+      if (boss.mood === "asleep") {
+        drawSnoring(context, x + BOSS_CELL.width / 2 + boss.facing * 44, y + 34, time);
+      }
+    }
+  }
+
+  // Letters that float up from a sleeper.
+  function drawSnoring(context, x, y, time) {
+    for (let mark = 0; mark < 3; mark += 1) {
+      const age = (time * 0.5 + mark / 3) % 1;
+      const sway = Math.round(Math.sin(time * 3 + mark * 2.1) * 2);
+      PocketMiner.drawText(context, "z", x + mark * 5 + sway, y - Math.round(age * 24), { color: "#cfe0ff" });
+    }
+  }
+
   function drawLooseRocks(context, { entities, mine }) {
     for (const { position, looseRock } of entities.with("looseRock")) {
       const shake = looseRock.warning > 0 ? Math.floor(looseRock.warning * 30) % 2 : 0;
@@ -189,5 +272,5 @@
     }
   }
 
-  Object.assign(PocketMiner, { digFrame, drawMiner, drawShaft, drawDelivered, drawLump, drawNuggets, drawGrubs, drawLooseRocks, drawBailiff });
+  Object.assign(PocketMiner, { digFrame, drawMiner, drawShaft, drawDelivered, drawLump, drawNuggets, drawGrubs, drawBosses, drawChests, drawChestGlints, drawLooseRocks, drawBailiff });
 })();

@@ -55,6 +55,10 @@
       repossessed: [], // belongings the Bailiff holds now
       shiftsWorked: 0,
       depthRecord: 0, // block rows
+      teeth: 0, // gold teeth from bosses and golden chests, see skills.js
+      skills: {}, // { id: level } of the big skills he has unlocked
+      chosenSkill: null, // the one on the skill button
+      skillUsed: false, // he has found the skill button; until then it is explained
     };
   }
 

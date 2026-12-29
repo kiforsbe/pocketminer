@@ -3,7 +3,7 @@
 // Puts the picture of the mine together: asks the camera where to look, then draws sky,
 // rock, creatures, darkness and effects from back to front.
 (() => {
-  const { BLOCK, SIREN_SECONDS, centreOf, createBetween, createCamera, createEffects, createLight, createSnap, createTerrain, drawBailiff, drawDelivered, drawGrass, drawGrubs, drawHeadframe, drawLooseRocks, drawMiner, drawNuggets, drawShaft, drawSky, drawYard, lampReach } = PocketMiner;
+  const { BLOCK, SIREN_SECONDS, centreOf, createBetween, createCamera, createEffects, createLight, createSnap, createTerrain, drawBailiff, drawBosses, drawChestGlints, drawChests, drawDelivered, drawGrass, drawGrubs, drawHeadframe, drawLooseRocks, drawMiner, drawNuggets, drawShaft, drawSky, drawStuntBehind, drawStuntLight, drawYard, lampReach } = PocketMiner;
 
   const SKY_HEIGHT = 230; // how far above the grass the camera may look
   const LIFT_LIGHT = 104;
@@ -82,7 +82,8 @@
           shift = null;
           return;
         }
-        if (session.screen === "shift" || session.screen === "demo") {
+        // Behind the choice of a golden chest its sparks go on flying.
+        if (session.screen === "shift" || session.screen === "demo" || session.screen === "chest") {
           effects.react(session.events, shift);
           effects.update(seconds);
           camera.follow(shift.miner, seconds);
@@ -112,13 +113,18 @@
         drawHeadframe(context, art, shift.mine);
         drawShaft(context, art, shift, view);
         drawDelivered(context, art, shift);
+        drawChests(context, art, shift);
         drawGrubs(context, art, shift);
+        drawBosses(context, art, shift, time);
         drawLooseRocks(context, shift);
+        drawStuntBehind(context, shift, time);
         drawMiner(context, art, shift);
         drawNuggets(context, art, shift, time);
         effects.drawParticles(context, art);
         const danger = shift.timeLeft < SIREN_SECONDS && !shift.over ? 0.6 + Math.sin(time * 6) * 0.4 : 0;
         light.draw(context, { mine: shift.mine, view, lights: lightsNow(), danger, seconds });
+        drawChestGlints(context, shift, time);
+        drawStuntLight(context, shift, time);
         drawBailiff(context, art, shift, time);
         effects.drawTexts(context);
         context.restore();

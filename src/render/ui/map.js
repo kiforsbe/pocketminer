@@ -21,6 +21,7 @@
     rock0: "#76492d", rock1: "#465583", rock2: "#4e4258", rock3: "#5e2450",
     coal: "#979dbb", copper: "#ff8b45", tin: "#a9e0d4", iron: "#e0614a",
     silver: "#eef3ff", gold: "#ffd92e", ruby: "#ff3560", sapphire: "#4fb0ff",
+    chest: "#ff4fd8", boss: "#a6f03c",
   });
 
   // He squeezes past half a block, so on the map such a block is already a tunnel.
@@ -97,12 +98,33 @@
     const rows = Math.min(view.rows - skyRows, mine.rows - fromRow);
     context.drawImage(canvas, view.column, fromRow, view.columns, rows, x, y + skyRows * zoom, view.columns * zoom, rows * zoom);
 
-    // A mark one block big would be lost, so both are a little larger.
+    // A mark one block big would be lost, so all of these are a little larger.
     const place = (worldX, worldY) => ({
       x: x + Math.floor((worldX / BLOCK - view.column) * zoom),
       y: y + Math.floor((worldY / BLOCK - view.row) * zoom),
     });
     const inView = (spot) => spot.x > x + 2 && spot.y > y + 2 && spot.x < x + view.columns * zoom - 4 && spot.y < y + view.rows * zoom - 4;
+    for (const { position, size } of shift.entities.with("treasure")) {
+      const x = position.x + size.width / 2;
+      const y = position.y + size.height / 2;
+      const spot = place(x, y);
+      if (mine.seen[mine.indexOf(Math.floor(x / BLOCK), Math.floor(y / BLOCK))] && inView(spot)) {
+        box(context, COLOURS.ink, spot.x - 2, spot.y - 2, 5, 5);
+        box(context, MAP_COLOURS.chest, spot.x - 1, spot.y - 1, 3, 3);
+      }
+    }
+    // A boss he has met is worth coming back for.
+    for (const { position, size } of shift.entities.with("boss")) {
+      const x = position.x + size.width / 2;
+      const y = position.y + size.height / 2;
+      const spot = place(x, y);
+      if (mine.seen[mine.indexOf(Math.floor(x / BLOCK), Math.floor(y / BLOCK))] && inView(spot)) {
+        box(context, COLOURS.ink, spot.x - 4, spot.y - 3, 8, 7);
+        box(context, MAP_COLOURS.boss, spot.x - 3, spot.y - 2, 6, 5);
+        box(context, COLOURS.ink, spot.x - 2, spot.y - 1, 1, 2);
+        box(context, COLOURS.ink, spot.x + 1, spot.y - 1, 1, 2);
+      }
+    }
     const cage = place((mine.shaft.left + 1) * BLOCK, lift.floor - 1);
     if (inView(cage)) {
       box(context, COLOURS.ink, cage.x - zoom - 1, cage.y - zoom, zoom * 2 + 2, zoom + 3);
@@ -232,7 +254,7 @@
   // Only ore he has seen is named; the rest is something to look forward to.
   function drawLegend(context, width, y) {
     const entries = [
-      ["open", "tunnel"], ["ladder", "ladder"], ["shaft", "lift shaft"],
+      ["open", "tunnel"], ["ladder", "ladder"], ["shaft", "lift shaft"], ["chest", "chest"], ["boss", "big grub"],
       ...Object.entries(ORES).map(([ore, { label }]) => (painted.ores.has(ore) ? [ore, label.toLowerCase()] : ["unseen", "???"])),
     ];
     const gap = 8;

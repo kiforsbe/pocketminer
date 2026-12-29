@@ -88,6 +88,15 @@ Say, a magnet that pulls in ore from further away.
 
 Never rename the key of an upgrade: it is stored in saves.
 
+### Add a big skill
+
+1. `src/game/skills.js`: add an entry to `SKILLS` with its price in teeth, its money price, recharge time, effect and joke.
+2. `src/game/systems/stunts.js`: give it a wind-up time and a force, and say in `carryOn` what happens every step.
+3. `src/render/stunts.js`: its light and fire, and in `stuntPose` which picture he has. `SHOUTS` in `src/render/effects.js`: what he yells.
+4. Add its emblem at the end of `skills.png` and `skill-icons.png`, in the order of `SKILLS`.
+5. `WORTH_IT` in `src/ai/autopilot.js`: when the demo miner should use it.
+6. Add a test to `tests/game/skills.test.js`.
+
 ### Add an ore
 
 1. `src/game/blocks.js`: add it at the end of `ORES`.
@@ -235,7 +244,7 @@ Say, a button on the result screen that goes back to the title.
    toTitle: backToTitle,
    ```
 
-It then works with gamepad, keyboard and mouse. Check that it fits all three picture shapes: 640 × 360, 640 × 400 and 640 × 480.
+It then works with gamepad, keyboard and mouse. Check that it fits all three picture shapes: 960 × 540, 960 × 600 and 960 × 720.
 
 For a new screen: add its buttons to `MENUS`, draw it in `src/render/ui/screens.js`, and go there with `show(session, "name")`. If it has a way back, add it to `BACK`.
 

@@ -179,21 +179,68 @@ o     p     q     r    s    t    u     v     w       x     y     z
   // Big letters carry a thicker outline, or it would look thin beside them.
   const outlineWidth = ({ outline, scale }) => (outline ? Math.max(1, scale - 1) : 0);
 
+  // The ink of a whole line as rows of true and false, enlarged by `scale` with rounded
+  // steps instead of big blocks. Every pixel of the game has the same size, so big letters
+  // need real detail. This is the known Scale2x rule: a corner between two neighbours of
+  // the same kind is filled or cut. Scale 3 works the same way on thirds.
+  function smoothInk(text, style) {
+    const width = textWidth(text, { bold: style.bold }) + 1;
+    const small = Array.from({ length: LETTER_HEIGHT + BELOW_LINE }, () => Array(width).fill(false));
+    eachRun(text, style, ({ x, y, length }) => small[y].fill(true, x, x + length));
+    const at = (x, y) => small[y]?.[x] ?? false;
+    const { scale } = style;
+    const square = squareColumns(text, style);
+    const rounds = scale === 2 || scale === 3;
+    return Array.from({ length: small.length * scale }, (_, bigY) => Array.from({ length: width * scale }, (__, bigX) => {
+      const [x, y] = [Math.floor(bigX / scale), Math.floor(bigY / scale)];
+      const [partX, partY] = [bigX % scale, bigY % scale];
+      const inMiddle = scale === 3 && (partX === 1 || partY === 1);
+      if (!rounds || inMiddle || square.has(x)) {
+        return at(x, y);
+      }
+      const side = at(x + (partX ? 1 : -1), y);
+      const otherSide = at(x + (partX ? -1 : 1), y);
+      const upright = at(x, y + (partY ? 1 : -1));
+      const otherUpright = at(x, y + (partY ? -1 : 1));
+      return side === upright && side !== otherUpright && upright !== otherSide ? side : at(x, y);
+    }));
+  }
+
+  // Rounding fills the corners of a plus until it looks like an arrow, so it stays square.
+  function squareColumns(text, { bold }) {
+    const columns = new Set();
+    let left = 0;
+    for (const character of text) {
+      const advance = advanceOf(character, bold);
+      for (let x = left; character === "+" && x < left + advance; x += 1) {
+        columns.add(x);
+      }
+      left += advance;
+    }
+    return columns;
+  }
+
+  // The same ink as runs {x, y, length}, now in real pixels.
+  function bigRuns(text, style) {
+    return smoothInk(text, style).flatMap((row, y) => inkRuns(row.map((ink) => (ink ? "#" : ".")).join(""), y));
+  }
+
   function paintString(text, style, canvas) {
     const { color, shade, outline, scale, bold } = style;
     const edge = outlineWidth(style);
     canvas.width = textWidth(text, style) + edge * 2;
     canvas.height = (LETTER_HEIGHT + BELOW_LINE) * scale + edge * 2;
     const context = canvas.getContext("2d");
+    const runs = bigRuns(text, style);
     if (outline) {
       context.fillStyle = outline;
-      eachRun(text, style, ({ x, y, length }) => context.fillRect(x * scale, y * scale, length * scale + edge * 2, scale + edge * 2));
+      runs.forEach(({ x, y, length }) => context.fillRect(x, y, length + edge * 2, 1 + edge * 2));
     }
-    eachRun(text, style, ({ x, y, length }) => {
+    for (const { x, y, length } of runs) {
       // `shade` colours the lower half, like the game's logo.
-      context.fillStyle = shade && y >= LETTER_HEIGHT / 2 ? shade : color;
-      context.fillRect(x * scale + edge, y * scale + edge, length * scale, scale);
-    });
+      context.fillStyle = shade && y >= (LETTER_HEIGHT * scale) / 2 ? shade : color;
+      context.fillRect(x + edge, y + edge, length, 1);
+    }
     return { canvas, edge };
   }
 
@@ -251,5 +298,5 @@ o     p     q     r    s    t    u     v     w       x     y     z
 
   const hasLetter = (character) => LETTERS.has(character);
 
-  Object.assign(PocketMiner, { drawText, textWidth, textHeight, wrapText, hasLetter, formatMoney, formatFullMoney });
+  Object.assign(PocketMiner, { drawText, textWidth, textHeight, smoothInk, wrapText, hasLetter, formatMoney, formatFullMoney });
 })();

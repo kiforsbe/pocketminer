@@ -5,7 +5,8 @@
 // the drawing code reads the session. Nothing here draws, plays sound or touches
 // the page, so the tests can play whole games without a browser.
 //
-// Screens: title, options, shift, pause, map, result, shop, demo. The diagram in
+// Screens: title, options, shift, pause, map, chest, result, shop, skills,
+// demo. The diagram in
 // docs/architecture.md shows how they lead to each other.
 //
 // What is saved, as JSON under SAVE_KEY:
@@ -13,7 +14,7 @@
 // It is written after every shift, purchase, payment and changed setting, once
 // there is a mine to save.
 (() => {
-  const { LAYERS, LIFT_STOPS, Mine, STEP, autopilotControls, bankHaul, buyUpgrade, createDemo, createEconomy, createShift, demoSpeech, menuItems, moveSelection, nextPayment, payMortgage, settlePayment, updateShift } = PocketMiner;
+  const { LAYERS, LIFT_STOPS, Mine, STEP, autopilotControls, bankHaul, buySkill, buyUpgrade, createDemo, createEconomy, createShift, demoSpeech, menuItems, moveSelection, nextPayment, payMortgage, settlePayment, takeChestPrize, updateShift } = PocketMiner;
 
   const SAVE_KEY = "pocket-miner";
   const SETTINGS_KEY = "pocket-miner-settings"; // apart from the game, see saveSettings
@@ -23,6 +24,7 @@
   const DEMO_AFTER_SECONDS = 30;
   const DEMO_ENDING_SECONDS = 2.5; // the last picture of a demo shift stays this long
   // Seconds between purchases while the button is held, at first and at the fastest.
+  const CHOICE_PAUSE = 0.6; // seconds before a golden chest accepts an answer
   const FIRST_REPEAT = 0.32;
   const FASTEST_REPEAT = 0.035;
 
@@ -37,7 +39,7 @@
   //   result               what the result screen shows, see endShift
   //   holding              the upgrade being bought while the button is held
   //   idle, endingIn       seconds until the demo starts, or starts over
-  //   time                 seconds since the page opened
+  //   time, shownAt        seconds since the page opened, now and when this screen appeared
   //   events               the shift events of this step, see shift.js
   //   sounds               what the menus want heard this step: move, choose, buy,
   //                        refuse, pay. "fullScreen" is a request, not a sound: only
@@ -55,7 +57,7 @@
       settings: loadSettings(storage),
       shift: null, demo: null, speech: null, result: null,
       selected: null, holding: null,
-      idle: 0, time: 0, endingIn: 0,
+      idle: 0, time: 0, endingIn: 0, shownAt: 0,
       confirmingNewGame: false,
       waitForRelease: false, // see show
       events: [], sounds: [], picture: { width: 960, height: 540 },
@@ -120,6 +122,7 @@
     session.selected = null;
     session.holding = null;
     session.idle = 0;
+    session.shownAt = session.time;
   }
 
   // Starts the next shift in the same mine, or in a new mine in a new game.
@@ -184,6 +187,7 @@
       show(session, "shift");
     },
     toTitle: backToTitle, // the game was saved after the shift and after every purchase
+    toSkills: (session) => show(session, "skills"),
     toShop: (session) => show(session, "shop"),
     nextShift: startShift,
     payNext: (session) => pay(session, nextPayment(session.economy)),
@@ -196,8 +200,8 @@
     save(session);
   }
 
-  // Does what a button does. Besides ACTIONS there are "buy:<upgrade>" and
-  // "toggle:<setting>". Returns false only when a purchase was refused.
+  // Does what a button does. Besides ACTIONS there are "buy:<upgrade>", "skill:<id>",
+  // "toggle:<setting>" and "pick:<0, 1 or 2>" for a golden chest. Returns false only when a purchase was refused.
   function chooseInMenu(session, id) {
     if (id.startsWith("buy:")) {
       const bought = buyUpgrade(session.economy, id.slice(4));
@@ -206,6 +210,20 @@
         save(session);
       }
       return bought;
+    }
+    if (id.startsWith("skill:")) {
+      const bought = buySkill(session.economy, id.slice(6));
+      session.sounds.push(bought ? "buy" : "refuse");
+      if (bought) {
+        save(session);
+      }
+      return bought;
+    }
+    if (id.startsWith("pick:")) {
+      takeChestPrize(session.shift, Number(id.slice(5)));
+      session.sounds.push("buy");
+      show(session, "shift"); // saved with the rest when the shift is over
+      return true;
     }
     if (id.startsWith("toggle:")) {
       const setting = id.slice(7);
@@ -269,7 +287,7 @@
   }
 
   // Where the back button leads, for screens that have a way back.
-  const BACK = { options: "closeOptions", pause: "resume" };
+  const BACK = { options: "closeOptions", pause: "resume", skills: "toShop" };
 
   // Moves the game on by one STEP. The input is what createInput().poll returns, with
   // the mouse already in picture pixels.
@@ -287,6 +305,8 @@
           session.events = updateShift(session.shift, freshPresses(session, controls));
           if (session.shift.over) {
             endShift(session);
+          } else if (session.shift.choice) {
+            show(session, "chest");
           }
         }
         break;
@@ -297,6 +317,15 @@
         break;
       case "demo":
         updateDemo(session, anyPressed);
+        break;
+      case "chest":
+        // It opens in the middle of the action, so a button pressed just now was meant
+        // for the pick.
+        if (session.time - session.shownAt > CHOICE_PAUSE) {
+          updateMenu(session, menu, mouse);
+        } else {
+          updateMenu(session, { x: menu.x, y: menu.y }, null);
+        }
         break;
       default:
         if (BACK[session.screen] && (pause || menu.back)) {
@@ -311,8 +340,8 @@
   // Only the title screen waits; every other screen may be left alone safely.
   // Hides the action buttons from the shift until all of them have been let go.
   function freshPresses(session, controls) {
-    if (session.waitForRelease && (controls.jump || controls.dig || controls.ladder || controls.use)) {
-      return { ...controls, jump: false, dig: false, ladder: false, use: false };
+    if (session.waitForRelease && (controls.jump || controls.dig || controls.ladder || controls.use || controls.skill)) {
+      return { ...controls, jump: false, dig: false, ladder: false, use: false, skill: false };
     }
     session.waitForRelease = false;
     return controls;
@@ -339,6 +368,9 @@
       return;
     }
     session.events = updateShift(demo.shift, autopilotControls(demo.pilot, demo.shift));
+    if (demo.shift.choice) {
+      takeChestPrize(demo.shift, 0); // nobody is there to choose
+    }
     session.speech = demoSpeech(demo, session.events, STEP);
   }
 

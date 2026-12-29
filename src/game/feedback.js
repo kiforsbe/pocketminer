@@ -27,7 +27,7 @@
     start: sfx("intro-start", 0.4),
   });
 
-  const MUSIC = Object.freeze({ title: "Pocket Miner Theme", options: "Pocket Miner Theme", demo: "Pocket Miner Theme 2", result: "Pickaxe_Waltz", shop: "Underground_Hearth" });
+  const MUSIC = Object.freeze({ title: "Pocket Miner Theme", options: "Pocket Miner Theme", demo: "Pocket Miner Theme 2", result: "Pickaxe_Waltz", skills: "Underground_Hearth", shop: "Underground_Hearth" });
   const SIREN_MUSIC_RATE = 1.22; // the same tune, but now he is in a hurry
   const TRACK_CHANGE_SECONDS = 3; // in a new layer, before its music starts
 
@@ -85,6 +85,41 @@
       grubPop(_, shake) {
         audio.play("chest", { rate: 1.2 });
         shake(0.6, 0.8, 200);
+      },
+      chestHit(_, shake) {
+        audio.play("miningHitSoft", { rate: varied(0.06) * 0.8, volume: 1.4 });
+        shake(0.3, 0.4, 70);
+      },
+      chestOpen({ kind }, shake) {
+        audio.play("chest", { rate: kind === "gold" ? 0.9 : 1, volume: 1.4 });
+        shake(0.7, 0.9, kind === "gold" ? 400 : 220);
+      },
+      stunt: () => audio.play("countdown", { rate: 1.5 }),
+      stuntGo({ id }, shake) {
+        audio.play("explode", { rate: { flop: 0.8, punch: 1.1, shout: 0.6, drill: 1.8 }[id], volume: 1.3 });
+        shake(1, 0.8, id === "drill" ? 200 : 380);
+      },
+      skillChosen: () => audio.play("tick", { rate: 1.5 }),
+      notReady: () => audio.play("miningHitSoft", { rate: 0.5, volume: 0.6 }),
+      bonk(_, shake) {
+        audio.play("miningHit", { rate: 0.5, volume: 2 });
+        shake(1, 0.3, 220);
+      },
+      bossWake: () => audio.play("caught", { rate: 0.6 }),
+      bossLeap: () => audio.play("jump", { rate: 0.4, volume: 2 }),
+      bossLand(_, shake) {
+        audio.play("explode", { rate: 0.7 });
+        shake(1, 0.4, 260);
+      },
+      bossHit: ({ weak }) => audio.play("miningHitSoft", { rate: weak ? 1.5 : 1.1, volume: 1.3 }),
+      bossBump(_, shake) {
+        audio.play("caught", { rate: 1.3, volume: 0.8 });
+        shake(0.9, 0.9, 260);
+      },
+      bossDown(_, shake) {
+        audio.play("explode", { rate: 0.6, volume: 1.5 });
+        audio.play("chest", { rate: 0.8, volume: 1.5 });
+        shake(1, 1, 700);
       },
       siren(_, shake) {
         audio.play("siren");

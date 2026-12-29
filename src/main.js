@@ -6,7 +6,7 @@
   const { SOUNDS, STEP, createArt, createAudio, createFeedback, createInput, createScreen, createSession, createWorldView, centreOf, drawHud, drawMapScreen, drawScreen, drawSpeechBubble, drawText, updateSession } = PocketMiner;
 
   const MOST_STEPS = 5; // after a hiccup, skip time rather than race to catch up
-  const DRAWN_OVER_WORLD = Object.freeze(["shift", "demo", "pause", "result", "map"]);
+  const DRAWN_OVER_WORLD = Object.freeze(["shift", "demo", "pause", "result", "map", "chest"]);
 
   const canvas = document.getElementById("game");
   const screen = createScreen(canvas);

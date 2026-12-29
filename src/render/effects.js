@@ -15,6 +15,9 @@
     coal: "#8fa0b8", copper: "#ff9a4d", tin: "#b8d8d8", iron: "#e08a6a", silver: "#e8f2ff", gold: "#ffdf5a", ruby: "#ff5a6e", sapphire: "#5ab4ff",
   });
 
+  // What he yells, by skill.
+  const SHOUTS = Object.freeze({ flop: "GERONIMO!", punch: "METEOR... PUNCH!", shout: "GET OFF MY ORE!", drill: "BRRRRRRR!" });
+
   function createEffects() {
     let particles = [];
     let texts = [];
@@ -82,6 +85,55 @@
         write(x, y - 18, "POP!", "#ffd84a");
         shake = Math.max(shake, 3);
       },
+      chestHit: ({ x, y }) => throwBits(x, y, { count: 7, colours: ["#d79a55", "#8a5a30", "#fff3c4"], speed: 90, size: 2, life: 0.4 }),
+      chestOpen({ x, y, kind }) {
+        const gold = kind === "gold";
+        throwBits(x, y, { count: 14, colours: ["#d79a55", "#8a5a30", "#5b3a1e"], speed: 140, size: 4, life: 0.8 });
+        throwBits(x, y, { count: gold ? 50 : 22, colours: ["#ffd84a", "#fff3c4", "#ffffff"], speed: gold ? 190 : 130, size: 3, life: 1.1, gravity: 180 });
+        write(x, y - 22, gold ? "+1 gold tooth!" : "Finders keepers!", "#ffd84a");
+        shake = Math.max(shake, gold ? 4 : 2);
+      },
+      stuntGo({ x, y, id }) {
+        const fire = id === "shout" ? ["#ffffff", "#9fe8ff", "#4fb0ff"] : ["#ffffff", "#ffe27a", "#ff9a2e", "#e0451e"];
+        throwBits(x, y, { count: 40, colours: fire, speed: 220, size: 4, life: 0.6, gravity: 0, up: 0 });
+        write(x, y - 30, SHOUTS[id], "#ffd84a");
+        shake = Math.max(shake, id === "drill" ? 2 : 5);
+      },
+      stuntEnd: ({ x, y, id }) => {
+        if (id === "flop" || id === "punch") {
+          dust(x, y + 10, 16);
+          shake = Math.max(shake, 4);
+        }
+      },
+      bonk({ x, y }) {
+        throwBits(x, y, { count: 16, colours: ["#ffd84a", "#ffffff"], speed: 150, size: 3, life: 0.5 });
+        write(x, y - 24, "CLONK!", "#ffb36a");
+        shake = Math.max(shake, 4);
+      },
+      bossWake: ({ x, y, name }) => write(x, y - 34, `${name} is awake!`, "#ff7a6a"),
+      bossLand({ x, y }) {
+        for (const side of [-1, 1]) {
+          dust(x + side * 26, y - 3, 14);
+        }
+        shake = Math.max(shake, 6);
+      },
+      bossHit({ x, y, weak }) {
+        throwBits(x, y, { count: weak ? 12 : 6, colours: ["#ffe9b8", "#e0a96a", "#ffffff"], speed: 130, size: 3, spread: 18 });
+        if (weak) {
+          write(x, y - 40, (count) => `Double! ×${count}`, "#ffd84a", "double");
+        }
+      },
+      bossBump({ x, y }) {
+        throwBits(x, y, { count: 14, colours: ["#ffd84a", "#ffffff", "#ff7a6a"], speed: 150, size: 3 });
+        write(x, y - 26, "Oof!", "#ff7a6a");
+        shake = Math.max(shake, 5);
+      },
+      bossDown({ x, y, teeth }) {
+        throwBits(x, y, { count: 90, colours: ["#ffe9b8", "#ffd84a", "#e84a4a", "#ffffff"], speed: 260, size: 5, life: 1.3, spread: 24 });
+        write(x, y - 44, `+${teeth} gold teeth!`, "#ffd84a");
+        shake = 9;
+      },
+      bailiffScared: ({ x, y }) => write(x, y - 34, "Well, I never!", "#7fe8dc"),
       caught({ x, y, lost }) {
         // Paper everywhere: he brought forms.
         throwBits(x, y, { count: 20, colours: ["#fff8e0", "#d8d0b8", "#7fe8dc"], speed: 130, size: 4, life: 1.1, gravity: 160 });

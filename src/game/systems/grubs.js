@@ -118,15 +118,20 @@
       && other.position.x + other.size.width > x
       && other.position.y < y + size.height
       && other.position.y + other.size.height > y);
-    if (!target) {
-      return false;
+    if (target) {
+      strikeGrub(shift, target, 1);
     }
-    target.health.left -= 1;
+    return Boolean(target);
+  }
+
+  // Hits a grub `blows` times at once and pops it when that was enough.
+  function strikeGrub(shift, target, blows) {
+    target.health.left -= blows;
     target.health.flash = 1;
     const at = { x: target.position.x + target.size.width / 2, y: target.position.y + target.size.height / 2 };
     if (target.health.left > 0) {
       shift.emit("grubHit", at);
-      return true;
+      return;
     }
     shift.entities.remove(target);
     const ores = popGrub(target);
@@ -134,8 +139,7 @@
       dropNugget(shift, ore, at.x, at.y);
     }
     shift.emit("grubPop", { ...at, count: ores.length });
-    return true;
   }
 
-  Object.assign(PocketMiner, { GRUB_BONUS, createGrub, spawnGrubs, grubSystem, hitGrub, popGrub });
+  Object.assign(PocketMiner, { GRUB_BONUS, createGrub, spawnGrubs, grubSystem, hitGrub, popGrub, strikeGrub });
 })();

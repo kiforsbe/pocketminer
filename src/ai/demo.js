@@ -13,6 +13,8 @@
     ladder: ["The career ladder. Finally.", "Built it myself. Don't lean on it.", "One rung closer to lunch."],
     fullBag: ["My pockets are full of regret. And coal.", "Heavy. Lovely, but heavy.", "I can hear my spine."],
     grubPop: ["Sorry, little fella. Business.", "Pop goes the savings account!"],
+    chestOpen: ["Someone else's treasure. Was.", "It was like that when I got here.", "Pirates? Down here? Lovely."],
+    bossWake: ["That is NOT a normal grub.", "Nice grub. Big grub. Leaving now."],
     creditLadder: ["Ladder on credit. What could go wrong?", "Put it on the mortgage!", "That much for a LADDER?"],
     siren: ["Lift! LIFT! Where's the lift?", "Oh no. Paperwork.", "Is that a bowler hat?"],
     caught: ["That was my lunch money!", "I want a receipt!", "He took the good half."],
@@ -26,8 +28,8 @@
   // are left out are at level 0.
   const STAGES = Object.freeze([
     { name: "First week", levels: { power: 2, speed: 1, bag: 2 }, liftStop: 0 },
-    { name: "Getting good", levels: { power: 14, speed: 10, bag: 11, boots: 6, ladders: 6, jump: 5 }, liftStop: 2 },
-    { name: "Unstoppable", levels: { power: 30, speed: 24, bag: 25, boots: 14, ladders: 14, jump: 10, gloves: 1 }, liftStop: 4 },
+    { name: "Getting good", levels: { power: 14, speed: 10, bag: 11, boots: 6, ladders: 6, jump: 5 }, skills: { flop: 3, punch: 3 }, liftStop: 2 },
+    { name: "Unstoppable", levels: { power: 30, speed: 24, bag: 25, boots: 14, ladders: 14, jump: 10, gloves: 1 }, skills: { flop: 6, punch: 8, shout: 6, drill: 6, pick: 5 }, liftStop: 4 },
   ]);
 
   // Seconds: the shortest pause between ordinary lines, the longest silence, and how long
@@ -43,13 +45,14 @@
     const stage = random.pick(STAGES);
     const economy = createEconomy();
     Object.assign(economy.levels, stage.levels, { lift: stage.liftStop });
+    economy.skills = { ...stage.skills };
     const mine = new Mine({ seed: random.whole(1, 1e9), liftStop: stage.liftStop });
     return { random, stage, economy, mine, shift: createShift({ mine, economy, seed }), pilot: createAutopilot(), sinceLine: 0, said: null, spoken: new Set() };
   }
 
   // Events the miner always comments on, and the group of LINES that fits.
   const REACTIONS = Object.freeze({
-    siren: "siren", caught: "caught", grubPop: "grubPop", creditLadder: "creditLadder",
+    siren: "siren", caught: "caught", grubPop: "grubPop", chestOpen: "chestOpen", bossWake: "bossWake", creditLadder: "creditLadder",
   });
 
   function reactionTo(event) {

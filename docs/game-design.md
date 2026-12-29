@@ -43,20 +43,35 @@ Times are toughness × 4 ÷ (power × swings per second), rounded. Power left ov
 
 ## Ores
 
-Values are `ORES` in `src/game/blocks.js`, places are `VEINS` in `src/game/generate.js`. A nugget is one quarter, so a full block gives four.
+Values are `ORES` in `src/game/blocks.js`: euros per nugget. A nugget is one quarter, so a full block gives four.
 
-| Ore | € per nugget | Rows | Veins per 1000 blocks | Steps in a vein |
-| --- | ---: | --- | ---: | --- |
-| Coal | 1 | 2–44 | 3.6 | 7–15 |
-| Copper | 2 | 14–60 | 1.9 | 6–13 |
-| Tin | 8 | 40–92 | 2.6 | 6–14 |
-| Iron | 14 | 56–112 | 1.8 | 6–13 |
-| Silver | 64 | 86–140 | 2.3 | 5–12 |
-| Gold | 110 | 104–164 | 1.5 | 5–11 |
-| Ruby | 500 | 134–179 | 2.2 | 4–10 |
-| Sapphire | 850 | 150–179 | 1.7 | 4–9 |
+| Coal | Copper | Tin | Iron | Silver | Gold | Ruby | Sapphire |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 2 | 8 | 14 | 64 | 110 | 500 | 850 |
 
-Rows are where veins start; they can wander a little further. Six extra coal veins always grow close to the lift, so the first shift finds something.
+Every layer offers four kinds (`LAYER_ORES`), so there is always something better to look out for and a taste of what lies below:
+
+| Layer | Junk | Medium | Good, from the next layer | Jackpot | € per block, on average |
+| --- | --- | --- | --- | --- | ---: |
+| Topsoil Vein | coal 6.3% | copper 3.8% | tin 1.3% | iron 0.3% | 1.2 |
+| Shale Shelf | tin 5.9% | iron 4.3% | silver 1.2% | gold 0.4% | 9 |
+| Basalt Forge | silver 5.9% | gold 4.5% | ruby 1.3% | sapphire 0.4% | 75 |
+| Abyssal Crown | ruby 5.8% | sapphire 5.7% | | | 315 |
+
+The shares are of all blocks in the layer (six mines). A few veins of the layer above also reach down.
+
+- **Junk and medium ore** grow in long veins (`growVeins` in `src/game/generate.js`).
+- **Good ore and jackpots** sit in small clusters with a shell of lesser ore (`placeClusters`): one in most areas of 13 × 9 blocks. Seeing the shell says that something better may be inside.
+- Extra coal grows close to the lift, so the first shift finds something.
+
+## Treasure chests
+
+`hideChests` in `src/game/generate.js` and `src/game/systems/chests.js`. Three hits open one, whatever the pick. A sparkle can be seen in the dark now and then. An opened chest stays open.
+
+| Chest | Where | Inside |
+| --- | --- | --- |
+| Wooden | On cave floors, one per 30 × 20 blocks at most, and in a small nook near every lift stop | 10 nuggets plus 3 per layer: 15% jackpot, 35% good, the rest medium |
+| Golden | In closed chambers, one per 48 × 34 blocks | One gold tooth, and one of three free upgrades: 2 levels plus 1 per layer, or 1 level of lift, gloves or knees |
 
 ## Upgrades
 
@@ -102,6 +117,20 @@ Effect at a level, with the price of the *next* level in brackets:
 
 A piece on credit costs 2 × 3^(lift level) and is added to the mortgage. When the mortgage is paid off, it comes out of your money instead, but never below zero.
 
+## Gold teeth and big skills
+
+`src/game/skills.js` and `src/game/systems/stunts.js`. Teeth are the rare currency: one in every golden chest and 2, 3, 4 and 5 from the bosses of the four layers. They only unlock skills. Money raises a skill's level afterwards: base price × 1.75^(level − 1).
+
+| Skill | Teeth | Base price | Levels | Effect at level L | Recharge |
+| --- | ---: | ---: | ---: | --- | ---: |
+| Belly Flop | 1 | 40€ | 12 | digs 3 + L blocks straight down | 9 s |
+| Meteor Punch | 2 | 60€ | 12 | flies through 4 + L blocks, sideways or up | 10 s |
+| The Big Pick | 2 | 80€ | 8 | every swing also hits the four quarters beside, with 30% + 10% × L | always on |
+| The Big Shout | 4 | 150€ | 10 | breaks rock within 2.6 + 0.4 L blocks and scares the Bailiff off | 15 s |
+| The Drill | 6 | 250€ | 12 | 3 + 0.5 L seconds: at least 14 swings a second at 1.6 times the power; pulls him along, also upwards | 22 s |
+
+How hard they hit depends on the pick: flop and punch deal 9 swings to each quarter, the shout 6 in the middle and 3 at its edge. So no skill opens a layer he is not ready for: rock that holds stops him with a bump.
+
 ## The mortgage
 
 It starts at 15,000€. A payment is due after every 5th shift: 40 × 3^(payments asked before) €, plus what you are behind, and never more than you owe.
@@ -116,7 +145,7 @@ It starts at 15,000€. A payment is due after every 5th shift: 40 × 3^(payment
 | 30 | 9,720 | 440 | | |
 | 35 | 440 | 0 | | |
 
-Without the lamp you see 3 blocks far instead of 6. Without trousers you are cold. Both come back as soon as you are no longer behind.
+Without the lamp you see 4 blocks far instead of 8. Without trousers you are cold. Both come back as soon as you are no longer behind.
 
 ## Movement
 
@@ -146,6 +175,8 @@ Top walking speed: 92 pixels (2.9 blocks) per second at boots 0, 129 (4.0) at le
 
 **Grubs** (`systems/grubs.js`). Seven per shift, 5 to 44 blocks from the shaft. They crawl at 20 pixels per second, eat a quarter of ore in 1.6 seconds and hold up to 12. Three hits pop one, whatever the pick. It drops 1.5 times what it ate, rounded up, plus one.
 
+**Bosses** (`systems/boss.js`): Gary, Gary's Dad, Gary's Mum and Grandma Gary, one in a lair in each layer, 20 to 46 blocks from the shaft. A boss sleeps until he comes within 6.5 blocks. Then it walks at him for 1.5 seconds, crouches for 0.55, leaps, and is dizzy for 1.3 seconds, in which it takes double damage. Its health is 26 × the toughness of its layer. Touching it throws him back and shakes 3 nuggets out of the bag, which can be picked up again. Being on the ground near its landing stuns him; whoever jumps feels nothing. It falls asleep, healed, when he is 15 blocks away. Beaten once, it is gone for good and leaves 16 nuggets and gold teeth.
+
 **The siren** (`systems/siren.js`) sounds 15 seconds before the end, however long the shift is. The last 5 seconds tick.
 
 **The Bailiff** starts 340 pixels away, on the far side from the lift. He walks 48 pixels per second and gains 3 every second, so about 93 at the very end. Being caught costs half of the bag and a stun of 0.35 seconds. Then he gloats for 2.6 seconds.
@@ -172,7 +203,7 @@ Advice:
 - **Toughness and ore values belong together.** A layer is about 4.5 times tougher than the one above, and its ore 7 to 8 times more valuable. That is what makes going deeper worth it.
 - **Prices**: change `basePrice` to move an upgrade earlier or later. Change `growth` only for upgrades with few levels.
 - **Walking and falling** must stay well below 16 pixels per step (960 per second), or bodies can pass through rock.
-- **Layers, veins and caves**: any change moves the ore in saved mines. See [Saves](../DEVELOPERS.md#saves).
+- **Layers and caves**: any change moves the rock in saved mines. See [Saves](../DEVELOPERS.md#saves).
 - **Never rename** the keys of `UPGRADES` or `ORES`. Upgrade keys are stored in saves, and ore keys name colours and rows of pictures.
 
 ### What the tests guard
@@ -185,6 +216,8 @@ Advice:
 | `shift.test.js` | The first hop clears a whole block, or knees 5 does not; ladders, gloves, lift, siren or Bailiff break their rules; someone ends up inside rock |
 | `nuggets.test.js` | Ore does not tumble first, or takes more than 1.8 seconds to reach the bag |
 | `grubs.test.js` | Grubs leave their cave, or give back the wrong amount |
+| `treasure.test.js` | A layer lacks one of its four ores, a chest floats, or a chest gives the wrong thing |
+| `skills.test.js` | A skill does not do what it says, a lair has a hole, a boss breaks its rules, or a beginner cannot beat Gary |
 | `session.test.js` | Screens, saving, buying by holding the button, or the demo break |
 
-In these first shifts the AI miner earns about 49€ on average (20 mines). It is a cautious player, so a person can do better.
+In a first shift the AI miner earns about 170€ on average (6 mines), since there are chests and better ore. *Prices and the mortgage still date from before that and will be tuned together with selling the mine.*

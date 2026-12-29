@@ -17,13 +17,25 @@
 //   land          { x, y }              came down hard
 //   grubHit, grubBite  { x, y }         a grub was hit, or ate a quarter of ore
 //   grubPop       { x, y, count }       a grub burst into count nuggets
+//   chestHit      { x, y }              a chest was struck
+//   chestOpen     { x, y, kind }        "wood" or "gold"
+//   stunt, stuntGo, stuntEnd  { id, x, y }   a big skill: run-up, action, over
+//   skillChosen   { id }                another skill is on the button
+//   notReady      {}                    the skill button did nothing
+//   bonk          { x, y }              a punch or flop hit rock that is too hard
+//   bossWake      { x, y, name }        a boss noticed him
+//   bossLeap, bossLand  { x, y }
+//   bossHit       { x, y, weak }        weak: it was dizzy and took double
+//   bossBump      { x, y, lost }        it ran into him, lost nuggets fell out
+//   bossDown      { x, y, teeth, name }
+//   bailiffScared { x, y }              by a shout
 //   siren, tick   {}                    tick: once a second at the very end
 //   caught        { lost, x, y }        the Bailiff took lost nuggets
 //   crumble       { x, y }              dust, a rock will fall here soon
 //   rockfall      { x, y, hurts }       a rock landed, hurts if on the miner
 //   over          { reason }            "home" or "missed"
 (() => {
-  const { BLOCK, bailiffSystem, clockSystem, createEntities, createRandom, diggingSystem, effectOf, grubSystem, inLift, ladderSystem, loseHalfTheBag, looseRockSystem, movementSystem, nuggetSystem, sightSystem, spawnGrubs, unloadSystem } = PocketMiner;
+  const { BLOCK, bailiffSystem, bossSystem, chestSystem, clockSystem, createEntities, createRandom, diggingSystem, effectOf, grubSystem, inLift, ladderSystem, loseHalfTheBag, looseRockSystem, movementSystem, nuggetSystem, sightSystem, spawnBosses, spawnChests, spawnGrubs, stuntSystem, unloadSystem } = PocketMiner;
 
   // What bumps into rock: his body only. The picture is 31 pixels tall and about 20
   // wide; the top of the helmet, its brim, the arms and the pick stick out, so they
@@ -32,12 +44,12 @@
 
   const GRUBS_PER_SHIFT = 7;
   // Hands off. The shape is explained in engine/input.js.
-  const NO_CONTROLS = Object.freeze({ moveX: 0, moveY: 0, aimX: 0, aimY: 0, dig: false, jump: false, use: false, ladder: false });
+  const NO_CONTROLS = Object.freeze({ moveX: 0, moveY: 0, aimX: 0, aimY: 0, dig: false, jump: false, use: false, ladder: false, skill: false, switchSkill: false });
 
   // The order matters: the clock may wake the Bailiff, then everything moves,
   // and only then is ore handed over.
   // Ladders come before movement, so a new piece can be climbed in the same step.
-  const SYSTEMS = [clockSystem, ladderSystem, movementSystem, diggingSystem, grubSystem, nuggetSystem, unloadSystem, bailiffSystem, looseRockSystem, sightSystem];
+  const SYSTEMS = [clockSystem, ladderSystem, stuntSystem, movementSystem, diggingSystem, grubSystem, chestSystem, bossSystem, nuggetSystem, unloadSystem, bailiffSystem, looseRockSystem, sightSystem];
 
   // The miner's components. Any entity with `controls`, `walker`, `contact`,
   // `velocity` and a body can walk; add `digger` to dig and `bag` to carry.
@@ -75,6 +87,8 @@
   //   ladders              own pieces left
   //   delivered            { ore: count } safely in the lift
   //   deepestRow           block row the feet have reached
+  //   choice               what a golden chest offers, { options: [{ id, levels }] }, or null
+  //   recharge             { id: seconds } until each big skill can be used again
   //   over, result         result is { reason, lost, haul } once it is over
   //   emit(type, details)  adds an event
   function createShift({ mine, economy, seed = Date.now() }) {
@@ -89,10 +103,12 @@
       lift: { floor, unloading: 0 },
       duration, timeLeft: duration, untilRock: 1, untilLadder: 0,
       ladders: effectOf("ladders", economy.levels.ladders),
-      delivered: {}, deepestRow: 0, over: false, result: null,
+      delivered: {}, deepestRow: 0, choice: null, recharge: {}, over: false, result: null,
       emit: (type, details = {}) => events.push({ type, ...details }),
     };
     spawnGrubs(shift, GRUBS_PER_SHIFT);
+    spawnChests(shift);
+    spawnBosses(shift);
     return shift;
   }
 

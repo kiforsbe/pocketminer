@@ -7,12 +7,10 @@
 // and ladder. Quarters (qx, qy) are 16 pixels and are what gets dug: block
 // (c, r) holds quarters (2c, 2r) to (2c+1, 2r+1). Row 0 is just under the grass.
 (() => {
-  const { LAYERS, generateMine } = PocketMiner;
+  const { LAYERS, LIFT_STOPS, generateMine, openLair } = PocketMiner;
 
   const BLOCK = 32; // pixels
   const QUARTER = 16; // pixels
-  // Rows the shaft reaches down to, one per level of the lift upgrade.
-  const LIFT_STOPS = Object.freeze([10, 22, 36, 52, 70, 90, 112, 136, 162]);
   const WHOLE = 0b1111; // all four quarters of a block
   const ORE_TOUGHNESS = 1.4; // ore is a bit harder than the rock around it
   const SAVE_BASE = 48; // the character "0"
@@ -41,6 +39,8 @@
       this.ladders = new Uint8Array(columns * rows);
       this.seen = new Uint8Array(columns * rows); // for the map
       this.damage = new Map();
+      this.chests = []; // see hideChests in generate.js
+      this.lairs = []; // see digLairs in generate.js
       this.liftStop = liftStop;
       this.version = 0; // goes up when the rock changes, so drawings can be reused (ladders and damage do not count)
       generateMine(this);
@@ -211,12 +211,12 @@
       for (let index = 0; index < this.quarters.length; index += 1) {
         blocks += String.fromCharCode(SAVE_BASE + this.quarters[index] + this.ladders[index] * 16 + this.seen[index] * 32);
       }
-      return { seed: this.seed, columns: this.columns, rows: this.rows, liftStop: this.liftStop, blocks };
+      return { seed: this.seed, columns: this.columns, rows: this.rows, liftStop: this.liftStop, blocks, opened: this.chests.flatMap((chest, index) => (chest.opened ? [index] : [])), beaten: this.lairs.flatMap((lair, index) => (lair.beaten ? [index] : [])) };
     }
 
     // Rebuilds a mine from toSave(). Blocks of the wrong length are ignored, which
     // gives an undug mine instead of a crash.
-    static fromSave({ blocks, ...options }) {
+    static fromSave({ blocks, opened, beaten, ...options }) {
       const mine = new Mine(options);
       if (blocks?.length === mine.quarters.length) {
         for (let index = 0; index < blocks.length; index += 1) {
@@ -226,9 +226,41 @@
           mine.seen[index] = (value >> 5) & 1;
         }
       }
+      if (opened) {
+        opened.forEach((index) => { mine.chests[index].opened = true; });
+      } else {
+        mine.fitChests();
+      }
+      if (beaten) {
+        beaten.forEach((index) => { mine.lairs[index].beaten = true; });
+      } else {
+        mine.fitLairs();
+      }
       return mine;
+    }
+
+    // The same for bosses: a lair cannot appear where he has already been.
+    fitLairs() {
+      for (const lair of this.lairs) {
+        lair.beaten = [...lair.room, ...lair.floor].some((index) => this.seen[index]);
+        if (!lair.beaten) {
+          openLair(this, lair);
+        }
+      }
+    }
+
+    // For mines saved before there were chests. Where he has never looked, a room is
+    // hollowed out for the chest as if it had always been there. A chest in a part he
+    // knows is left out: it cannot appear out of nowhere.
+    fitChests() {
+      for (const chest of this.chests) {
+        chest.opened = chest.room.some((index) => this.seen[index]) || !this.quarters[this.indexOf(chest.column, chest.row + 1)];
+        if (!chest.opened) {
+          chest.room.forEach((index) => { this.quarters[index] = 0; });
+        }
+      }
     }
   }
 
-  Object.assign(PocketMiner, { BLOCK, QUARTER, LIFT_STOPS, Mine });
+  Object.assign(PocketMiner, { BLOCK, QUARTER, Mine });
 })();
