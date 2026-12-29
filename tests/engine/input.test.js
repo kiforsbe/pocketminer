@@ -91,3 +91,37 @@ test("keyboard buttons still work while the gamepad is being used", () => {
   delete globalThis.window;
   Object.defineProperty(globalThis, "navigator", realNavigator);
 });
+
+// The real shop, because its buttons differ so much in width.
+test("in the shop the stick goes where the eye expects", () => {
+  const { createSession, menuItems } = globalThis.PocketMiner;
+  const session = createSession({ storage: { getItem: () => null, setItem() {} }, seed: 5 });
+  session.screen = "shop";
+  session.economy.money = 1000;
+  const [left, right, up, down] = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+  for (const height of [360, 400, 480]) {
+    const items = menuItems(session, 640, height);
+    const go = (from, [dx, dy]) => moveSelection(items, from, dx, dy);
+    const expect = (from, direction, to) => assert.equal(go(from, direction), to, `from ${from} by ${direction} at height ${height}`);
+    expect("nextShift", left, "toTitle");
+    expect("toTitle", right, "nextShift");
+    expect("toTitle", up, "payNext");
+    expect("payNext", right, "payAll");
+    expect("payAll", left, "payNext");
+    expect("payAll", down, "nextShift");
+    expect("payNext", down, "toTitle");
+    expect("nextShift", right, "nextShift");
+    expect("buy:boots", right, "buy:boots"); // the end of the shelf, not a jump to the counter
+    expect("buy:power", right, "buy:speed");
+    expect("buy:power", down, "buy:ladders");
+    expect("buy:lift", up, "buy:boots");
+    // Nothing is out of reach, wherever you start.
+    for (const start of items) {
+      const reached = new Set([start.id]);
+      for (const id of reached) {
+        [left, right, up, down].forEach((direction) => reached.add(go(id, direction)));
+      }
+      assert.equal(reached.size, items.length, `from ${start.id}`);
+    }
+  }
+});

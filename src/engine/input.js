@@ -79,30 +79,48 @@
     };
   }
 
+  const NEXT_ROW = 24; // pixels; a button this close above or below still counts as "beside"
+
   // The id of the menu item to go to from `selected` in direction (dx, dy). Works on
   // the items' rectangles, so any layout can be steered without extra bookkeeping.
   // Stays put at an edge; an unknown `selected` starts at the first item.
+  //
+  // Buttons in the same row (or column) always win. Distances are measured between
+  // edges: with middles, a wide neighbour would seem further away than a small button
+  // in another row.
   function moveSelection(items, selected, dx, dy) {
     const from = items.find((item) => item.id === selected);
     if (!from) {
       return items[0]?.id ?? null;
     }
+    const sideways = dx !== 0;
     let best = null;
     for (const item of items) {
-      const across = item.x + item.width / 2 - (from.x + from.width / 2);
-      const along = item.y + item.height / 2 - (from.y + from.height / 2);
-      const forward = across * dx + along * dy;
-      const sideways = Math.abs(across * dy) + Math.abs(along * dx);
-      if (item === from || forward <= 1) {
+      const [ahead, aside] = sideways ? [spanX(from, item), spanY(from, item)] : [spanY(from, item), spanX(from, item)];
+      const inDirection = ahead.offset * (dx + dy) > 1;
+      // Sideways only leads to what really is beside it, never to a button that is above
+      // or below; at the end of a row the selection stays. Up and down may cross
+      // any distance, or the lower buttons could not be reached from every column.
+      if (item === from || !inDirection || (sideways && aside.gap > 0 && (aside.gap > NEXT_ROW || ahead.gap === 0))) {
         continue;
       }
-      const score = forward + sideways * 2; // prefer straight ahead over merely near
+      const otherRow = aside.gap > 0 ? 1e6 : 0;
+      const score = otherRow + ahead.gap + aside.gap * 2 + Math.abs(aside.offset) * 0.1; // the last part only settles ties
       if (!best || score < best.score) {
         best = { id: item.id, score };
       }
     }
     return best?.id ?? selected;
   }
+
+  // How two items lie along one axis: `offset` between their middles, and the empty
+  // `gap` between their edges, 0 when they overlap.
+  const spanX = (a, b) => span(a.x, a.width, b.x, b.width);
+  const spanY = (a, b) => span(a.y, a.height, b.y, b.height);
+  const span = (from, fromSize, to, toSize) => ({
+    offset: to + toSize / 2 - (from + fromSize / 2),
+    gap: Math.max(0, to - (from + fromSize), from - (to + toSize)),
+  });
 
   // Buttons count from both devices, whichever was used last. Steering comes from one of
   // them only, or a stick that rests a little off centre would disturb the keyboard.
