@@ -16,7 +16,7 @@
 // there is a mine to save. The mines he has left are under ALBUM_KEY, as [{ here (see
 // leaveBehind), mine }], because they are large and seldom change.
 (() => {
-  const { LAYERS, LIFT_STOPS, Mine, REGIONS, STEP, TWISTS, autopilotControls, bankHaul, buyBomb, buyPerk, buySkill, buyUpgrade, canSell, createCodeListener, createDemo, createEconomy, createShift, demoSpeech, fairArrears, hearKeys, isOnTalker, leaveBehind, menuItems, mineOffers, moveInto, moveSelection, nextPayment, payMortgage, poke, rollCredits, settlePayment, signDeal, startCredits, takeChestPrize, updateShift, withoutPresses } = PocketMiner;
+  const { LAYERS, LIFT_STOPS, Mine, REGIONS, STEP, TWISTS, MOST_VOLUME, USUAL_VOLUME, volumeAt, autopilotControls, bankHaul, buyBomb, buyPerk, buySkill, buyUpgrade, canSell, createCodeListener, createDemo, createEconomy, createShift, demoSpeech, fairArrears, hearKeys, isOnTalker, leaveBehind, menuItems, mineOffers, moveInto, moveSelection, nextPayment, payMortgage, poke, PASSWORD_LENGTH, cleanPassword, readPassword, writePassword, rollCredits, settlePayment, signDeal, startCredits, takeChestPrize, updateShift, withoutPresses } = PocketMiner;
 
   const SAVE_KEY = "pocket-miner";
   const ALBUM_KEY = "pocket-miner-mines";
@@ -37,10 +37,11 @@
   const CHOICE_PAUSE = 0.3; // seconds the prizes lie there before one can be taken
   const DEAF_AFTER_SALE = 0.6;
   const NOTICE_SECONDS = 5;
+  const SHORT_NOTICE = 1.6;
   const FIRST_REPEAT = 0.32;
   const FASTEST_REPEAT = 0.035;
 
-  const DEFAULT_SETTINGS = Object.freeze({ music: true, sound: true, vibration: true, shake: true });
+  const DEFAULT_SETTINGS = Object.freeze({ music: USUAL_VOLUME, sound: USUAL_VOLUME, vibration: true, shake: true });
 
   // `storage` is localStorage or anything with getItem and setItem. The session:
   //   screen, selected     the screen showing and the id of the chosen button
@@ -61,12 +62,16 @@
   //   notice               { text, until }: a line over any screen until that time, or null
   //   codes                what was typed lately, see cheats.js
   //   unhurt               a cheat: he loses no hearts until the page is closed
+  //   password             on the screens for passwords: { own: that of this game or null, text: what
+  //                        was entered so far, problem: why it did not work, found: see
+  //                        readPassword }; else null
+  //   muted                silence until the next press of the key, or until the page is closed
   //   holding              the upgrade being bought while the button is held
   //   idle, endingIn       seconds until the demo starts, or starts over
   //   time, shownAt        seconds since the page opened, now and when this screen appeared
   //   events               the shift events of this step, see shift.js
   //   sounds               what the menus want heard this step: move, choose, buy,
-  //                        refuse, pay, stamp, sold, cheat. "fullScreen" is a request, not a sound: only
+  //                        refuse, pay, stamp, sold, cheat. "fullScreen" and "copyPassword" are requests, not sounds: only
   //                        the page can do that, and only right after a key press
   //   picture              size of the picture in pixels; main.js keeps it up to date
   //                        so the menus know where their buttons are
@@ -84,7 +89,7 @@
       album: saved ? loadAlbum(storage) : [], newAlbum: !saved, minesPage: 0,
       selected: null, holding: null,
       idle: 0, time: 0, endingIn: 0, shownAt: 0,
-      credits: null, notice: null, codes: createCodeListener(), unhurt: false,
+      credits: null, notice: null, codes: createCodeListener(), unhurt: false, muted: false, password: null,
       relicsFrom: "skills", selectedAt: 0, poked: null,
       confirmingNewGame: false,
       waitForRelease: false, // see show
@@ -94,7 +99,12 @@
 
   function loadSettings(storage) {
     try {
-      return { ...DEFAULT_SETTINGS, ...JSON.parse(storage.getItem(SETTINGS_KEY)) };
+      const settings = { ...DEFAULT_SETTINGS, ...JSON.parse(storage.getItem(SETTINGS_KEY)) };
+      for (const name of ["music", "sound"]) { // they used to be switches
+        const level = settings[name] === true ? USUAL_VOLUME : Number(settings[name]);
+        settings[name] = Number.isFinite(level) ? Math.max(0, Math.min(MOST_VOLUME, Math.round(level))) : USUAL_VOLUME;
+      }
+      return settings;
     } catch {
       return { ...DEFAULT_SETTINGS };
     }
@@ -201,6 +211,83 @@
     session.holding = null;
     session.idle = 0;
     session.shownAt = session.time;
+  }
+
+  // --- Passwords ----------------------------------------------------------------------
+
+  // The password of the mine he owns. While he visits a sold one there is none: it would
+  // give that mine back to him.
+  function toPassword(session) {
+    const { economy, mine } = session;
+    session.password = { own: mine && !economy.sold ? writePassword(economy) : null, visiting: Boolean(mine && economy.sold), text: "", problem: null, found: null };
+    show(session, "password");
+  }
+
+  function setLetters(session, text) {
+    Object.assign(session.password, { text: cleanPassword(text), problem: null });
+  }
+
+  function eraseLetter(session) {
+    setLetters(session, session.password.text.slice(0, -1));
+  }
+
+  // Looks at what was entered. A game that is there already is only replaced after a question.
+  function loadPassword(session) {
+    const { password } = session;
+    if (!password.text) {
+      session.sounds.push("refuse");
+      return;
+    }
+    if (password.text.length < PASSWORD_LENGTH) {
+      password.problem = `${PASSWORD_LENGTH - password.text.length} more to go.`;
+      session.sounds.push("refuse");
+      return;
+    }
+    password.found = readPassword(password.text);
+    if (!password.found) {
+      password.problem = "That is no password. Look at every letter again.";
+      session.sounds.push("refuse");
+      return;
+    }
+    if (session.hasSave) {
+      show(session, "replaceGame");
+    } else {
+      usePassword(session);
+    }
+  }
+
+  // Goes on with the game of the password. Like a new game it is saved at the first chance, and
+  // until then the old one is still there for whoever closes the page.
+  function usePassword(session) {
+    const { economy, seed } = session.password.found;
+    const { region, twist, grade, levels } = economy;
+    Object.assign(session, {
+      economy, mine: new Mine({ seed, region, twist, grade, liftStop: Math.min(levels.lift, LIFT_STOPS.length - 1) }),
+      album: [], newAlbum: true, offers: null, chosenOffer: null, shift: null, result: null, sale: null, password: null,
+    });
+    session.sounds.push("cheat");
+    toShop(session);
+  }
+
+  // Letters come from the keyboard, the clipboard or the block of letters on the screen. Most
+  // keys with letters also steer the menus, so while one is held only the text listens.
+  function updateLetters(session, { menu, pause, mouse, written = [], writing = false, pasted = null }) {
+    if (pasted !== null) {
+      setLetters(session, pasted);
+    }
+    for (const key of written) {
+      setLetters(session, key === "BACKSPACE" ? session.password.text.slice(0, -1) : session.password.text + key);
+    }
+    if (pasted !== null || written.length > 0) {
+      session.selected = "loadPassword"; // so that Enter does what one expects
+      session.sounds.push("move");
+    } else if (pause) {
+      chooseInMenu(session, "leaveLetters");
+    } else if (menu.back) {
+      chooseInMenu(session, session.password.text ? "eraseLetter" : "leaveLetters");
+    } else {
+      updateMenu(session, writing ? {} : menu, mouse);
+    }
   }
 
   // Shows a screen of the shop's side of the game, but first, once per mine, that the
@@ -385,6 +472,12 @@
       startShift(session);
     },
     resume: (session) => show(session, "shift"),
+    toPassword, eraseLetter, loadPassword, usePassword,
+    leavePassword(session) { session.password = null; show(session, "options"); },
+    enterPassword: (session) => show(session, "enterPassword"),
+    leaveLetters: (session) => show(session, "password"),
+    keepGame: (session) => show(session, "enterPassword"),
+    copyPassword: (session) => session.sounds.push("copyPassword"),
     giveUp(session) {
       // The shift ends itself in the next step, with the usual price for being late.
       session.shift.timeLeft = 0;
@@ -431,7 +524,7 @@
   const purchasePrefix = (id) => Object.keys(PURCHASES).find((prefix) => id.startsWith(prefix));
 
   // Does what a button does. Besides ACTIONS there are "buy:<upgrade>", "skill:<id>", "bomb:<id>",
-  // "perk:<perk>", "mine:<number>", "offer:<index>", "toggle:<setting>" and "pick:<0, 1, 2 or all>" for a
+  // "perk:<perk>", "mine:<number>", "offer:<index>", "toggle:<setting>", "volume:<music or sound>" and "pick:<0, 1, 2 or all>" for a
   // golden chest. Returns false only when a purchase was refused.
   function chooseInMenu(session, id) {
     const prefix = purchasePrefix(id);
@@ -456,6 +549,10 @@
       const setting = id.slice(7);
       session.settings[setting] = !session.settings[setting];
       saveSettings(session);
+    } else if (id.startsWith("volume:")) { // the button of a slider: one louder, and round to silence
+      setVolume(session, id, (session.settings[id.slice(7)] + 1) % (MOST_VOLUME + 1));
+    } else if (id.startsWith("letter:")) {
+      setLetters(session, session.password.text + id.slice(7));
     } else if (id.startsWith("mine:")) {
       travel(session, Number(id.slice(5)));
     } else if (id.startsWith("offer:")) {
@@ -477,7 +574,10 @@
     if (!items.some((item) => item.id === session.selected)) {
       session.selected = items.find((item) => item.id === "nextShift")?.id ?? items[0]?.id ?? null; // in the shop, "go on" is the safe first choice
     }
-    if (menu.x || menu.y) {
+    const slider = items.find((item) => item.id === session.selected && item.level !== undefined);
+    if (slider && menu.x) {
+      setVolume(session, slider.id, slider.level + Math.sign(menu.x));
+    } else if (menu.x || menu.y) {
       const next = moveSelection(items, session.selected, Math.sign(menu.x), menu.x ? 0 : Math.sign(menu.y));
       if (next !== session.selected) {
         session.selected = next;
@@ -489,6 +589,10 @@
       session.selected = under.id;
       session.sounds.push("move");
     }
+    if (under?.level !== undefined && mouse.down) {
+      setVolume(session, under.id, volumeAt(under, mouse.x));
+      return;
+    }
     const pressed = menu.confirm || Boolean(under && mouse.clicked);
     const held = menu.confirmHeld || Boolean(under && mouse.down);
     if (pressed && session.selected) {
@@ -498,6 +602,18 @@
       keepBuying(session);
     } else if (!held) {
       session.holding = null;
+    }
+  }
+
+  // `id` is "volume:music" or "volume:sound". The sound of moving tells how loud sounds are now.
+  function setVolume(session, id, level) {
+    const name = id.slice(7);
+    const next = Math.max(0, Math.min(MOST_VOLUME, level));
+    if (session.settings[name] !== next) {
+      session.settings[name] = next;
+      session.muted = false; // who turns a knob wants to hear it
+      session.sounds.push("move");
+      saveSettings(session);
     }
   }
 
@@ -519,7 +635,7 @@
 
   // Where the back button leads, for screens that have a way back.
   const BACK = {
-    options: () => "closeOptions", pause: () => "resume", shop: () => "nextShift", skills: () => "toShop", bombs: () => "toShop", relics: () => "leaveRelics",
+    options: () => "closeOptions", password: () => "leavePassword", replaceGame: () => "keepGame", pause: () => "resume", shop: () => "nextShift", skills: () => "toShop", bombs: () => "toShop", relics: () => "leaveRelics",
     cleared: () => "toShop", perks: () => "toShop", mines: () => "leaveMines",
     agent: ({ chosenOffer, agentFrom }) => (chosenOffer !== null ? "unsign" : agentFrom === "mines" ? "leaveAgent" : "toShop"),
   };
@@ -551,6 +667,10 @@
     const looking = `${session.screen} ${session.selected}`;
     const { cheat, swallow } = listenForCodes(session, input.typed);
     stepSession(session, swallow ? withoutPresses(input) : input);
+    if (input.mute && session.screen !== "enterPassword") { // there it is a letter
+      session.muted = !session.muted;
+      session.notice = { text: session.muted ? "Sound off. N turns it on again." : "Sound on.", until: session.time + SHORT_NOTICE };
+    }
     if (cheat) {
       useCheat(session, cheat);
     }
@@ -559,9 +679,10 @@
     }
   }
 
-  // In the demo any key only ends it, so a code cannot begin there. Tests may leave `typed` out.
+  // In the demo any key only ends it, and in a password letters are only letters, so a code
+  // cannot begin there. Tests may leave `typed` out.
   function listenForCodes(session, typed = []) {
-    if (session.screen === "demo") {
+    if (session.screen === "demo" || session.screen === "enterPassword") {
       session.codes = createCodeListener();
       return { cheat: null, swallow: false };
     }
@@ -593,7 +714,7 @@
     }
   }
 
-  function stepSession(session, { controls, menu, pause, map, anyPressed, mouse = null }) {
+  function stepSession(session, { controls, menu, pause, map, anyPressed, mouse = null, ...letters }) {
     session.time += STEP;
     session.events = [];
     session.sounds = [];
@@ -629,6 +750,9 @@
         } else {
           updateCredits(session, { controls, menu, mouse });
         }
+        break;
+      case "enterPassword":
+        updateLetters(session, { menu, pause, mouse, ...letters });
         break;
       default:
         if (session.screen === "cleared" && Math.round((session.time - session.shownAt) / STEP) === Math.round(CLEARED_SHOW.stamps / STEP)) {

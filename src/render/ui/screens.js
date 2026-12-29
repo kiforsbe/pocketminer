@@ -20,7 +20,7 @@
     SCREENS[session.screen]?.(context, { ...view, width, height, items });
   }
 
-  const SCREENS = { title: drawTitle, options: drawOptions, pause: drawPause, result: drawResult, shop: drawShop, chest: drawChestChoice, skills: drawSkillShelf, bombs: drawBombShelf, relics: drawRelicShelf, perks: drawPerkShelf, cleared: drawCleared, agent: drawAgent, mines: drawMines, credits: drawCredits };
+  const SCREENS = { title: drawTitle, options: drawOptions, pause: drawPause, result: drawResult, shop: drawShop, chest: drawChestChoice, skills: drawSkillShelf, bombs: drawBombShelf, relics: drawRelicShelf, perks: drawPerkShelf, cleared: drawCleared, agent: drawAgent, mines: drawMines, credits: drawCredits, password: PocketMiner.drawPassword, enterPassword: PocketMiner.drawEnterPassword, replaceGame: PocketMiner.drawReplaceGame };
 
   function drawButtons(context, { items, session, time }) {
     const buttons = [...items];
@@ -136,10 +136,11 @@
   }
 
   function drawSettings(context, view, heading, backText) {
-    const { art, device, items, width, height } = view;
+    const { art, device, items, session, width, height } = view;
     drawMenuPanel(context, art, items, heading);
     drawButtons(context, view);
-    drawHints(context, [{ action: "confirm", text: "choose" }, { action: "back", text: backText }], device, width / 2, height - 28, width);
+    const mute = device === "keyboard" ? [{ action: "mute", text: session.muted ? "sound on" : "sound off" }] : []; // the gamepad has no button left
+    drawHints(context, [{ action: "confirm", text: "choose" }, { action: "back", text: backText }, ...mute], device, width / 2, height - 28, width);
   }
 
   // --- The pay slip -----------------------------------------------------------
@@ -307,5 +308,5 @@
     }
   }
 
-  Object.assign(PocketMiner, { drawScreen, paymentLines, countedMoney, newGameLoses });
+  Object.assign(PocketMiner, { drawBackdrop, drawScreen, paymentLines, countedMoney, newGameLoses });
 })();

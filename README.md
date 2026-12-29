@@ -47,6 +47,7 @@ The game is made for a gamepad, but everything also works with keyboard and mous
 | Shop, skills, bombs, relics, perks: next and previous page | `RB` and `LB` | `E` and `Q` |
 | Poke whoever is behind the counter | `Y` | `T`, or click on him |
 | Credits: hold to roll faster, or back | `A` or down, or up | `Enter`, `↓` or left mouse button, or `↑` |
+| Sound off, and on again | In the options, with the sliders | `N` |
 | Full screen | In the options | `F11`, `Alt`+`Enter`, or in the options |
 
 Everything you can set off during a shift shows its button on the screen, for the gamepad or the keyboard, whichever you used last.
@@ -220,6 +221,20 @@ The game saves in your browser after every shift, every purchase and every payme
 The browser plays no sound until you have clicked or pressed a key once. Gamepad buttons do not count for that.
 
 *Continue* on the title screen takes you straight into the next shift. *New game* is on the title screen too, and deletes your mines, money, upgrades, teeth and perks once the first new shift is over. *Call it a day* in the shop takes you back to the title screen.
+
+## Passwords
+
+*Options*, then *Password*, shows your game as sixteen letters, such as `EFFG-YU8T-27MX-6AUA`. Write them down, take them to another computer, or give them to a friend. The normal save goes on as before; a password is something extra.
+
+| It remembers | It does not remember |
+| --- | --- |
+| Which mine you are in, its region and its twist | The holes you have dug: you get a fresh mine |
+| Your upgrades, though high levels are rounded a little | The exact level of skills and bombs: that is guessed from your pick |
+| Your money and spare teeth, rounded down | Mines you have sold |
+| Which relics, skills and bombs you own | Which perks you bought: you get their teeth back to buy them again |
+| About how much you still owe | |
+
+There is no `I`, `O`, `0` or `1` in a password, so nothing can be mixed up. Type it, paste it with `Ctrl`+`V`, or pick the letters with the gamepad. Loading one replaces your game and all your mines, so the game asks first. A mine you only visit has no password.
 
 ## The demo
 

@@ -370,6 +370,8 @@ The save is in the browser's `localStorage`, under `pocket-miner`, and the mines
 | New information per block | Extend `toSave` and `fromSave` in `src/game/mine.js` and raise `SAVE_VERSION` |
 | Renaming a key of `UPGRADES` or the economy | Do not, or raise `SAVE_VERSION` |
 
+**Passwords** (`src/game/password.js`) do not notice new things by themselves. A new upgrade, relic, skill, bomb, region or twist changes what every old password means. So whenever you add one, change `SALT`: old passwords are then refused instead of read wrongly. A new upgrade also needs a line in `FIELDS`. There is room for about 200 times as many games as there are now, and that room is what catches typing errors, so make steps coarser before you use it up.
+
 Mines are built again from their seed, so a different generator puts different rock around old tunnels.
 
 **Raising `SAVE_VERSION` throws old saves away.** That is fine for a prototype. Once people play for real, convert old saves in `load` instead.

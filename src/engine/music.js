@@ -12,18 +12,20 @@
   // Deeper in the mine there is time: the old tune plays its outro while the new one comes in.
   const OUTRO_ALONE = 1.8;
   const SLOW_FADE = 3;
+  const CROSS_FADE = 1.5; // in and out of a tune that is only its loop
   const RATE_GLIDE = 1.2; // seconds to speed up when the siren sounds
   const MOST_TUNES = 4; // decoded tunes are large, so only the latest are kept
 
   // Returns:
-  //   play(name, { rate, calm, resume, seam })  keeps this tune going; null is silence. Meant
+  //   play(name, { rate, calm, resume, seam, loopOnly })  keeps this tune going; null is silence. Meant
   //                   to be called every frame: it acts only when something changed. calm
   //                   changes tunes with an outro and a long fade, seam does so exactly
   //                   where the loop of the old one ends, and resume goes on where the new
-  //                   one was left the last time
+  //                   one was left the last time. loopOnly is for a fight: the tune fades in at
+  //                   the top of its loop and later fades out of it, without intro and outro
   //   lengthOf(name)  { intro, loop } in seconds, or null before the tune was loaded once
   //   duck(level)     lowers the music to this part of its volume; 1 is normal
-  //   setOn(on)       the switch in the options
+  //   setVolume(part)  the volume in the options: 0 is off, 1 normal
   //   blocked         true while the browser waits for a key press or click
   function createMusic() {
     const tunes = new Map(); // name -> promise of { intro, loop, outro }
@@ -34,7 +36,7 @@
     let leaving = null; // the deck before it while it still finishes its loop: { deck, outro, until }
     const lengths = new Map(); // name -> { intro, loop } in seconds
     const places = new Map(); // name -> seconds into the loop where the tune was left
-    let on = true;
+    let volume = 1; // from the options
     let level = 1;
 
     function wake() {
@@ -43,7 +45,7 @@
       }
       context = new AudioContext();
       output = context.createGain();
-      output.gain.value = on ? VOLUME * level : 0;
+      output.gain.value = VOLUME * level * volume;
       output.connect(context.destination);
       const resume = () => context.state === "suspended" && !document.hidden && context.resume();
       ["keydown", "pointerdown"].forEach((type) => window.addEventListener(type, resume));
@@ -146,7 +148,7 @@
       }
     }
 
-    async function change(name, { rate, calm, resume, seam }) {
+    async function change(name, { rate, calm, resume, seam, loopOnly }) {
       const tune = name ? await load(name).catch(() => null) : null;
       if (wanted !== name) {
         return; // something else is wanted by now
@@ -154,6 +156,15 @@
       const old = playing;
       playing = null;
       hurryOut();
+      if (tune && (loopOnly || old?.loopOnly)) {
+        if (old) {
+          rememberPlace(old);
+          fadeOut(old, CROSS_FADE);
+        }
+        playing = startDeck(name, tune, { fadeIn: CROSS_FADE, rate, place: loopOnly ? 0 : resume ? places.get(name) ?? null : null });
+        playing.loopOnly = Boolean(loopOnly);
+        return;
+      }
       if (seam && old?.steady && tune) {
         const until = endOfLoop(old);
         old.loop.stop(until);
@@ -195,11 +206,11 @@
       startLoop(deck, Math.max(now, deck.from) + left / rate);
     }
 
-    const setVolume = () => output?.gain.setTargetAtTime(on ? VOLUME * level : 0, context.currentTime, 0.12);
+    const applyVolume = () => output?.gain.setTargetAtTime(VOLUME * level * volume, context.currentTime, 0.12);
 
     return {
-      get blocked() { return on && context?.state === "suspended" && !document.hidden; },
-      play(name, { rate = 1, calm = false, resume = false, seam = false } = {}) {
+      get blocked() { return volume > 0 && context?.state === "suspended" && !document.hidden; },
+      play(name, { rate = 1, calm = false, resume = false, seam = false, loopOnly = false } = {}) {
         try {
           wake();
         } catch {
@@ -207,9 +218,9 @@
         }
         if (wanted !== name) {
           wanted = name;
-          change(name, { rate, calm, resume, seam });
+          change(name, { rate, calm, resume, seam, loopOnly });
         } else if (playing && playing.rate !== rate && leaving && context.currentTime < leaving.until) {
-          change(name, { rate }); // the siren: no time to finish a loop
+          change(name, { rate, loopOnly }); // the siren: no time to finish a loop
         } else if (playing && playing.rate !== rate) {
           setRate(playing, rate);
         }
@@ -218,13 +229,13 @@
       duck(part) {
         if (part !== level) {
           level = part;
-          setVolume();
+          applyVolume();
         }
       },
-      setOn(value) {
-        if (value !== on) {
-          on = value;
-          setVolume();
+      setVolume(value) {
+        if (value !== volume) {
+          volume = value;
+          applyVolume();
         }
       },
     };

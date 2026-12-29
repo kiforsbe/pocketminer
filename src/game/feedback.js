@@ -5,7 +5,7 @@
 // The rules of the game only leave events behind; this file decides how they
 // sound and feel. Pictures are the business of src/render/effects.js.
 (() => {
-  const { LAYERS, SIREN_SECONDS, centreOf, isFainting, layerAt, rumble, speechPlan, createPlaylist, regionOf } = PocketMiner;
+  const { LAYERS, SIREN_SECONDS, USUAL_VOLUME, centreOf, isFainting, layerAt, rumble, speechPlan, createPlaylist, regionOf } = PocketMiner;
 
   const sfx = (file, volume) => Object.freeze({ src: `assets/sfx/${file}.wav`, volume });
   const SOUNDS = Object.freeze({
@@ -49,7 +49,7 @@
     cheat: sfx("cheat-code", 0.5),
   });
 
-  const MUSIC = Object.freeze({ title: "Pocket Miner Theme", options: "Pocket Miner Theme", demo: "Pocket Miner Theme 2", result: "Pickaxe_Waltz", skills: "Underground_Hearth", bombs: "Underground_Hearth", shop: "Underground_Hearth", cleared: "Underground_Hearth", agent: "Pickaxe_Waltz", mines: "Pickaxe_Waltz", perks: "Underground_Hearth", credits: "Pocket Miner Outro" });
+  const MUSIC = Object.freeze({ title: "Pocket Miner Theme", options: "Pocket Miner Theme", password: "Pocket Miner Theme", enterPassword: "Pocket Miner Theme", replaceGame: "Pocket Miner Theme", demo: "Pocket Miner Theme 2", result: "Pickaxe_Waltz", skills: "Underground_Hearth", bombs: "Underground_Hearth", shop: "Underground_Hearth", cleared: "Underground_Hearth", agent: "Pickaxe_Waltz", mines: "Pickaxe_Waltz", perks: "Underground_Hearth", credits: "Pocket Miner Outro" });
   const BOSS_MUSIC = "Grand_Payout";
   const QUIET_SCREENS = Object.freeze(["pause", "map", "relics"]); // the tune goes on, softer
   const SIREN_MUSIC_RATE = 1.22; // the same tune, but now he is in a hurry
@@ -348,7 +348,7 @@
       const fighting = shift.entities.with("boss").some(({ boss }) => boss.mood !== "asleep");
       const rate = shift.timeLeft < SIREN_SECONDS && screen !== "demo" ? SIREN_MUSIC_RATE : 1;
       if (fighting) {
-        audio.playMusic(BOSS_MUSIC, { rate });
+        audio.playMusic(BOSS_MUSIC, { rate, loopOnly: true });
         return;
       }
       // A tune goes on where it was interrupted, by a boss, another layer or the end of the last
@@ -367,7 +367,8 @@
             rumble(gamepad, { strong, weak, milliseconds });
           }
         };
-        Object.assign(audio.settings, { sound: session.settings.sound, music: session.settings.music });
+        const loudness = (level) => (session.muted ? 0 : (level / USUAL_VOLUME) ** 1.5); // ears notice small steps at the quiet end
+        Object.assign(audio.settings, { sound: loudness(session.settings.sound), music: loudness(session.settings.music) });
         streakLeft -= seconds;
         for (const event of session.events) {
           REACTIONS[event.type]?.(event, shake);

@@ -3,7 +3,7 @@
 // Starts the game and keeps it running: reads the controls, moves the game on
 // in fixed steps, lets it be heard and felt, and draws the result.
 (() => {
-  const { SOUNDS, STEP, createArt, createAudio, createFeedback, createInput, createScreen, createSession, createWorldView, centreOf, drawHud, drawMapScreen, drawNotice, drawScreen, drawSpeechBubble, drawText, updateSession } = PocketMiner;
+  const { SOUNDS, STEP, createArt, createAudio, createFeedback, createInput, createScreen, createSession, createWorldView, centreOf, drawHud, drawMapScreen, drawNotice, drawScreen, drawSpeechBubble, drawText, inGroups, updateSession } = PocketMiner;
 
   const MOST_STEPS = 5; // after a hiccup, skip time rather than race to catch up
   const DRAWN_OVER_WORLD = Object.freeze(["shift", "demo", "pause", "result", "map", "chest"]);
@@ -39,6 +39,17 @@
     change?.catch?.(() => {}); // a gamepad press does not count as permission everywhere
   }
 
+  // Puts the password on the clipboard, if the browser lets us.
+  function copyPassword(letters) {
+    const tell = (text) => { session.notice = { text, until: session.time + 4 }; };
+    const refused = () => tell("The browser will not copy it. Paper still works.");
+    if (!navigator.clipboard?.writeText) {
+      refused();
+      return;
+    }
+    navigator.clipboard.writeText(inGroups(letters)).then(() => tell("Copied. Keep it somewhere dry."), refused);
+  }
+
   // While the mouse button is down he digs where the mouse points.
   function aimWithMouse(controls, mouse) {
     if (!mouse.down || session.screen !== "shift" || !session.camera) {
@@ -57,6 +68,9 @@
     updateSession(session, { ...latest, pause, controls: aimWithMouse(latest.controls, mouse), mouse: latest.usesMouse ? mouse : null });
     if (session.sounds.includes("fullScreen")) {
       toggleFullScreen();
+    }
+    if (session.sounds.includes("copyPassword")) {
+      copyPassword(session.password.own);
     }
     feedback.update(session, latest.gamepad, STEP);
     world.update(session, STEP);

@@ -3,10 +3,10 @@
 // Where every menu button is. A menu is a list of {id, label, x, y, width,
 // height}; gamepad, keyboard and mouse all choose from that same list, and
 // src/render/ui/screens.js draws the screen around it. Extra fields tell the
-// drawing more: `on` for a switch, `disabled` for something that cannot be
+// drawing more: `on` for a switch, `level` for a slider from 0 to MOST_VOLUME, `disabled` for something that cannot be
 // bought now, `important` for the button that moves the game on.
 (() => {
-  const { BOMBS, PERKS, FUSIONS, REGIONS, SKILLS, UPGRADES, canBuyBomb, canBuySkill, canSell, perkPriceOf, isPerkMaxed, isMaxed, nextPayment, upgradePrice } = PocketMiner;
+  const { BOMBS, PERKS, FUSIONS, REGIONS, SKILLS, UPGRADES, canBuyBomb, canBuySkill, canSell, perkPriceOf, isPerkMaxed, isMaxed, nextPayment, upgradePrice, PASSWORD_LETTERS } = PocketMiner;
 
   // Buttons below each other in the middle of the picture. `lower` moves them
   // down to make room for the heading and text the screen puts above them.
@@ -37,10 +37,17 @@
     }));
   }
 
+  const MOST_VOLUME = 10;
+  const USUAL_VOLUME = 8; // as loud as the sounds were made; above it is for noisy rooms
+  const SLIDER = Object.freeze({ width: 140, right: 16 }); // its track inside the button
+
+  // The volume a point on a slider stands for. A little beside the track still counts as its end.
+  const volumeAt = (item, x) => Math.max(0, Math.min(MOST_VOLUME, Math.round(((x - (item.x + item.width - SLIDER.right - SLIDER.width)) / SLIDER.width) * MOST_VOLUME)));
+
   const settingItems = ({ settings }) => [
     { id: "fullScreen", label: "Full screen" },
-    { id: "toggle:music", label: "Music", on: settings.music },
-    { id: "toggle:sound", label: "Sound", on: settings.sound },
+    { id: "volume:music", label: "Music", level: settings.music },
+    { id: "volume:sound", label: "Sounds", level: settings.sound },
     { id: "toggle:vibration", label: "Vibration", on: settings.vibration },
     { id: "toggle:shake", label: "Screen shake", on: settings.shake },
   ];
@@ -297,7 +304,12 @@
       }
       return titleItems(session, width, height);
     },
-    options: (session, width, height) => column([...settingItems(session), { id: "closeOptions", label: "Back" }], width, height, { lower: 10 }),
+    options: (session, width, height) => column([...settingItems(session), { id: "toPassword", label: "Password" }, { id: "closeOptions", label: "Back" }], width, height, { lower: 10 }),
+    password: (session, width, height) => column([
+      session.password.own && { id: "copyPassword", label: "Copy it" }, { id: "enterPassword", label: "Enter a password" }, { id: "leavePassword", label: "Back" },
+    ].filter(Boolean), width, height, { lower: 104 }),
+    enterPassword: letterItems,
+    replaceGame: (session, width, height) => column([{ id: "keepGame", label: "Keep my mine" }, { id: "usePassword", label: "Use the password" }], width, height, { lower: 76 }),
     // Giving up costs the same as missing the lift, so the button says so.
     pause: (session, width, height) => column([
       { id: "resume", label: "Back to work", important: true }, { id: "toRelics", label: "Relics" }, ...settingItems(session), { id: "giveUp", label: "Give up, lose half the bag" },
@@ -312,7 +324,24 @@
     cleared: clearedItems, agent: agentItems, mines: minesItems, perks: perkItems,
   };
 
+  // The letters of a password in a block, as on old consoles, and what to do with them below.
+  const LETTER = Object.freeze({ columns: 8, width: 44, height: 30, gap: 4, top: 172 });
+
+  function letterItems({ password }, width) {
+    const across = LETTER.columns * (LETTER.width + LETTER.gap) - LETTER.gap;
+    const left = Math.round((width - across) / 2);
+    const letters = [...PASSWORD_LETTERS].map((letter, index) => ({
+      id: `letter:${letter}`, label: letter, width: LETTER.width, height: LETTER.height,
+      x: left + (index % LETTER.columns) * (LETTER.width + LETTER.gap), y: LETTER.top + Math.floor(index / LETTER.columns) * (LETTER.height + LETTER.gap),
+    }));
+    const y = letters.at(-1).y + LETTER.height + 10;
+    const wide = Math.round((across - LETTER.gap * 2) / 3);
+    return [...letters, ...[
+      { id: "eraseLetter", label: "Erase", disabled: !password.text }, { id: "loadPassword", label: "Load", important: true, disabled: !password.text }, { id: "leaveLetters", label: "Back" },
+    ].map((button, index) => ({ ...button, x: left + index * (wide + LETTER.gap), y, width: wide, height: 34 }))];
+  }
+
   const menuItems = (session, width, height) => MENUS[session.screen]?.(session, width, height) ?? [];
 
-  Object.assign(PocketMiner, { estateLayout, menuItems, minesLayout, prizeCards, shopLayout });
+  Object.assign(PocketMiner, { MOST_VOLUME, SLIDER, USUAL_VOLUME, volumeAt, estateLayout, menuItems, minesLayout, prizeCards, shopLayout });
 })();

@@ -141,3 +141,24 @@ test("a tune goes on where it was left", async () => {
   assert.deepEqual([again.buffer.part, again.loop], ["loop", true]);
   assert.ok(Math.abs(again.place - 6) < 0.01);
 });
+
+test("a fight fades into the loop and out of it, without intro and outro, and the tune before goes on", async () => {
+  const { started, clock } = pretendBrowser();
+  const music = createMusic();
+  music.play("one");
+  await settle();
+  clock.now = started[1].from + 6;
+  music.play("boss", { loopOnly: true });
+  await settle();
+  const fight = started[2];
+  assert.deepEqual([fight.buffer.part, fight.loop, fight.place, started.length], ["loop", true, 0, 3]);
+  assert.ok(fight.from < started[1].until, "both are heard for a moment");
+  clock.now += 40;
+  music.play("one", { calm: true, resume: true, seam: true });
+  await settle();
+  const after = started[3];
+  assert.equal(started.length, 4, "no outro");
+  assert.equal(after.buffer.part, "loop");
+  assert.ok(Math.abs(after.place - 6) < 0.01);
+  assert.ok(fight.until > after.from && fight.until < clock.now + 3, "it does not finish its round first");
+});

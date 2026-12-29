@@ -25,7 +25,7 @@ Each part may use what is to its left. There is one exception: `game/session.js`
 | `src/render/` | Draws the current state | Change the rules' data |
 | `src/main.js` | Connects it all to the browser | Contain rules |
 
-`game/feedback.js` is the link to the ears and hands: it turns events into sound, music and rumble. `engine/audio.js` plays sound effects with plain `<audio>` elements. `engine/music.js` plays the tunes with Web Audio, because only that can loop without a gap and let one tune flow into the next: intro, loop, and an outro when he digs into another layer. That happens only once he is 5 blocks inside it and has stayed for 3 seconds, in both directions, so working along a border changes nothing. Which tune a layer plays is up to `game/playlist.js`, see [game-design.md](game-design.md#music). Web Audio needs the bytes of a file, which a page opened from disk may not read. So `tools/audio/pack-music.mjs` packs every tune into a script (`assets/music`), and scripts may be loaded.
+`game/feedback.js` is the link to the ears and hands: it turns events into sound, music and rumble. `engine/audio.js` plays sound effects with plain `<audio>` elements. `engine/music.js` plays the tunes with Web Audio, because only that can loop without a gap and let one tune flow into the next: intro, loop, and an outro when he digs into another layer. A boss gets only the loop, faded in and out (`loopOnly`). That happens only once he is 5 blocks inside it and has stayed for 3 seconds, in both directions, so working along a border changes nothing. Which tune a layer plays is up to `game/playlist.js`, see [game-design.md](game-design.md#music). Web Audio needs the bytes of a file, which a page opened from disk may not read. So `tools/audio/pack-music.mjs` packs every tune into a script (`assets/music`), and scripts may be loaded.
 
 ## The loop
 
@@ -110,6 +110,10 @@ stateDiagram-v2
 **Credits.** `game/credits.js` holds the text as a list of blocks, works out where each lies and rolls them; `session.credits` is how far they have come. `ui/credits.js` draws them, with the cast from the sheets of the game. The facts must agree with `CREDITS.md`.
 
 **Cheat codes.** `input.poll` reports in `typed` what was typed since the last poll: letters and arrows, and from the gamepad directions, A and B. `updateSession` lets `game/cheats.js` look for a code before anything else sees the input, on every screen but the demo, and takes the button presses away when they were meant for one. What a code did is shown in `session.notice`, a line that `ui/notice.js` draws over any screen until its time is up. During a shift a cheat is not saved until the shift ends.
+
+**Passwords.** `game/password.js` turns an economy into 16 letters and back. `FIELDS` lists what is in it, each a number of so many steps; together they make one large number. A check is added, and the whole is scrambled so that one more level changes every letter. About 1 wrong password in 200 is still accepted. What is not in it, `complete` derives. The mine is dug from the password as its seed. `session.password` holds what the three screens need, and `ui/password.js` draws them. While he enters one, `updateLetters` takes the typed letters from `input.poll` (`written`, `writing`, `pasted`), and mute, cheats and steering by letters are off.
+
+**Volume.** `settings.music` and `settings.sound` go from 0 to 10, and 8 is as loud as the files were made. A menu item with a `level` is a slider. `session.muted` silences both without moving the sliders and is not saved. `feedback.js` turns all of it into a loudness for `audio.settings`.
 
 **Poking.** `game/tickle.js` lets the player poke whoever stands behind a counter. It has no effect on the game.
 
@@ -218,7 +222,7 @@ The price is that order matters: a script can only use what was loaded before it
 3. `game/systems/`: collision first, as it holds `STEP` and the helpers for bodies
 4. `game/shift.js`
 5. `ai/`
-6. `game/credits.js`, `game/cheats.js`, `game/menus.js`, `game/session.js`, `game/playlist.js`, `game/feedback.js`
+6. `game/credits.js`, `game/cheats.js`, `game/password.js`, `game/menus.js`, `game/session.js`, `game/playlist.js`, `game/feedback.js`
 7. `render/`: art, then `ui/`, then the parts of the world, then `world.js`
 8. `main.js`
 
@@ -247,6 +251,7 @@ The price is that order matters: a script can only use what was loaded before it
 | `ui/mines.js` | The agent's album: all regions, and the player's own mines |
 | `ui/credits.js` | The rolling credits and their cast |
 | `ui/notice.js` | One line over any screen, such as what a cheat code did |
+| `ui/password.js` | A game as sixteen letters, and the block of letters to enter another |
 | `ui/estate.js` | The paid mortgage, the estate agent with his offers and contract |
 | `ui/hud.js`, `ui/slots.js`, `ui/map.js` | The display during a shift; in it the slots of skill, bomb and doorknob with their buttons; the map |
 | `ui/skills.js`, `ui/bombs.js`, `ui/relics.js` | The pictures and cards on the special shelves |

@@ -13,6 +13,8 @@ Most of phases 1 to 7 can be played, from the first shift to selling the mine an
 - **Danger:** three hearts, more in the shop. Five monsters and four traps can slow him down or make him pass out, which ends the shift.
 - **Lost things:** wallets, watches and other finds that pay at once.
 - **Credits and cheat codes.** The title screen has rolling credits with the whole cast; the codes are in the README.
+- **Passwords.** Besides the normal save, a game fits into sixteen letters to write down and enter elsewhere.
+- **Volume.** Sliders for music and sounds, and a key that silences both.
 - **Power:** eleven upgrades, five big skills and five bombs. Dolly is one of them and goes where she likes.
 - **Creatures:** ore grubs, a family of four giant grubs, and small animals that only live there.
 - **Selling the mine:** the Bailiff has to stamp the papers, a weasel offers three mines with odd twists, and six perks last for ever.

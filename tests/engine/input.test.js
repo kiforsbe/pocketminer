@@ -92,6 +92,28 @@ test("keyboard buttons still work while the gamepad is being used", () => {
   Object.defineProperty(globalThis, "navigator", realNavigator);
 });
 
+test("typed letters and pasted text arrive once, and N asks for silence", () => {
+  const listeners = {};
+  const target = { addEventListener: (type, listener) => { (listeners[type] ??= []).push(listener); } };
+  globalThis.window = target;
+  const input = createInput(target);
+  const send = (type, event) => listeners[type].forEach((listener) => listener({ preventDefault() {}, ...event }));
+  send("keydown", { code: "KeyN", key: "n" });
+  send("keydown", { code: "Digit7", key: "7" });
+  send("keyup", { code: "Digit7", key: "7" });
+  send("keydown", { code: "Backspace", key: "Backspace" });
+  const { written, writing, mute } = input.poll(1 / 60);
+  assert.deepEqual([written, writing, mute], [["N", "7", "BACKSPACE"], true, true]);
+  send("keyup", { code: "KeyN", key: "n" });
+  send("keyup", { code: "Backspace", key: "Backspace" });
+  send("keydown", { code: "KeyV", key: "v", ctrlKey: true });
+  send("paste", { clipboardData: { getData: () => "ABCD" } });
+  const pasting = input.poll(1 / 60);
+  assert.deepEqual([pasting.written, pasting.pasted, pasting.mute], [[], "ABCD", false]);
+  assert.equal(input.poll(1 / 60).pasted, null);
+  delete globalThis.window;
+});
+
 // The real shop, because its buttons differ so much in width.
 test("in the shop the stick goes where the eye expects", () => {
   const { createSession, menuItems } = globalThis.PocketMiner;

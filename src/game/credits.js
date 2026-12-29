@@ -33,6 +33,7 @@
     heading("Credits"),
     role("Director", KIM),
     role("Producer", KIM),
+    role("First Co-Producer", "Claude"),
     role("Co-Producer", "GitHub Copilot"),
     role("Executive Producer", KIM),
     gap(),

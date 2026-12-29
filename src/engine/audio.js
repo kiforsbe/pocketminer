@@ -14,7 +14,8 @@
   const SPEECH_VOLUME = 0.85; // the filters take away most of a grunt's strength
 
   // `sounds` maps a name to { src, volume }. Returns:
-  //   settings            { sound, music } switches; whoever owns the options sets them
+  //   settings            { sound, music }: how loud, 0 is off and 1 as they were made; whoever
+  //                       owns the options sets them
   //   preload()           makes every element now, so the first play is not late
   //   play(name, { rate, volume })   unknown names are ignored; rate also shifts the pitch
   //   stop(name)          cuts a long sound short
@@ -25,7 +26,7 @@
   function createAudio(sounds) {
     const pools = new Map();
     const music = createMusic();
-    const settings = { sound: true, music: true };
+    const settings = { sound: 1, music: 1 };
     const speech = createMumbler();
     let blocked = false;
 
@@ -49,8 +50,8 @@
 
     return {
       settings,
-      get blocked() { return (blocked && settings.sound) || music.blocked; },
-      speak: (plan) => settings.sound && speech.speak(plan),
+      get blocked() { return (blocked && settings.sound > 0) || music.blocked; },
+      speak: (plan) => settings.sound > 0 && speech.speak(plan, settings.sound),
       hush: speech.hush,
       preload: () => Object.keys(sounds).forEach(voicesFor),
       play(name, { rate = 1, volume = 1 } = {}) {
@@ -61,7 +62,7 @@
         const element = pool.elements[pool.next];
         pool.next = (pool.next + 1) % VOICES;
         element.currentTime = 0;
-        element.volume = Math.min(1, sounds[name].volume * volume);
+        element.volume = Math.min(1, sounds[name].volume * volume * settings.sound);
         element.playbackRate = rate;
         start(element); // not allowed before the first key press
       },
@@ -69,7 +70,7 @@
         pools.get(name)?.elements.forEach((element) => element.pause());
       },
       playMusic(name, options) {
-        music.setOn(settings.music);
+        music.setVolume(settings.music);
         music.play(name, options);
       },
       duckMusic: music.duck,
@@ -135,12 +136,12 @@
 
     return {
       hush,
-      speak({ grunts, snuffles }) {
+      speak({ grunts, snuffles }, volume = 1) {
         try {
           wake();
           hush();
           line = context.createGain();
-          line.gain.value = SPEECH_VOLUME;
+          line.gain.value = SPEECH_VOLUME * volume;
           line.connect(context.destination);
           const start = context.currentTime + 0.02;
           snuffles.forEach((at) => snuffle(start + at));

@@ -25,7 +25,7 @@
     jump: ["Space"], dig: ["KeyJ", "KeyX"], ladder: ["KeyL", "KeyQ"], use: ["KeyE", "Enter"],
     skill: ["KeyK", "KeyF"], switchSkill: ["KeyR"], knob: ["KeyT", "KeyC"], switchBomb: ["KeyG"],
     poke: ["KeyT", "KeyC"], pageBack: ["KeyQ", "PageUp"], pageOn: ["KeyE", "PageDown"],
-    map: ["KeyM", "Tab"], pause: ["Escape", "KeyP"], confirm: ["Enter", "Space"], back: ["Escape", "Backspace"],
+    mute: ["KeyN"], map: ["KeyM", "Tab"], pause: ["Escape", "KeyP"], confirm: ["Enter", "Space"], back: ["Escape", "Backspace"],
   });
 
   // Pushing gently walks slowly. Full strength is reached at 0.92, because many
@@ -80,6 +80,11 @@
   function typedKey({ code = "", key = "" }) {
     const letter = key.length === 1 ? key.toUpperCase() : key ? "" : /^Key([A-Z])$/.exec(code)?.[1] ?? "";
     return ARROWS[code] ?? (/^[A-Z]$/.test(letter) ? letter : letter ? "?" : null);
+  }
+
+  // What a key writes on the screen for passwords: a capital letter, a digit, "BACKSPACE", or null.
+  function writtenKey({ key = "" }) {
+    return key === "Backspace" ? "BACKSPACE" : /^[A-Za-z0-9]$/.test(key) ? key.toUpperCase() : null;
   }
 
   // The direction, A and B a gamepad holds down, in the same words, to be compared with the
@@ -165,8 +170,12 @@
   //   controls     see the top of this file
   //   menu         { x, y: -1, 0 or 1 with repeat, confirm, confirmHeld, back,
   //                poke, page: -1 or 1 to turn to the page before or after }
-  //   map, pause, anyPressed   true in the poll where it was pressed
+  //   map, pause, mute, anyPressed   true in the poll where it was pressed
   //   typed        what was typed since the last poll, in order, see typedKey; for cheat codes
+  //   written      the letters, digits and "BACKSPACE" of the keyboard since the last poll, also
+  //                while a key repeats; for passwords
+  //   writing      whether a key with a letter or digit is held; it may also be a direction
+  //   pasted       the text somebody pasted since the last poll, or null
   //   mouse        { x, y in window pixels, down, clicked, moved }
   //   usesMouse    false while the gamepad is the last device touched
   //   gamepad      the browser's Gamepad, undefined if there is none; for rumble()
@@ -174,6 +183,8 @@
     const keys = new Set();
     const tapped = new Set(); // pressed since the last poll, even if already let go
     let typed = []; // see typedKey
+    let written = []; // see writtenKey
+    let pasted = null;
     let padBefore = []; // what typedOnPad said in the last poll
     const mouse = { x: 0, y: 0, left: false, right: false, clicked: false, moved: false };
     const repeats = { up: createMenuRepeat(), down: createMenuRepeat(), left: createMenuRepeat(), right: createMenuRepeat() };
@@ -186,6 +197,7 @@
       keys.clear();
       tapped.clear();
       typed = [];
+      written = [];
       mouse.left = false;
       mouse.right = false;
     };
@@ -194,6 +206,9 @@
       const known = Object.values(KEYS).some((codes) => codes.includes(event.code));
       if (known && !event.metaKey && !event.altKey) {
         event.preventDefault();
+      }
+      if (!event.altKey && !event.ctrlKey && !event.metaKey && writtenKey(event)) {
+        written.push(writtenKey(event));
       }
       if (!event.repeat && !event.altKey) {
         keys.add(event.code);
@@ -204,6 +219,7 @@
       }
       activeKeyboard = true;
     });
+    window.addEventListener("paste", (event) => { pasted = event.clipboardData?.getData("text") ?? null; });
     window.addEventListener("keyup", (event) => keys.delete(event.code));
     window.addEventListener("blur", release);
     canvas.addEventListener("pointermove", (event) => {
@@ -244,6 +260,7 @@
         pageBack: down("pageBack"),
         pageOn: down("pageOn"),
         map: down("map"),
+        mute: down("mute"),
         pause: down("pause"),
         confirm: down("confirm"),
         back: down("back"),
@@ -281,9 +298,11 @@
             page: Number(pressed("pageOn")) - Number(pressed("pageBack")),
           },
           map: pressed("map"),
+          mute: Boolean(pressed("mute")),
           pause: pressed("pause"),
           anyPressed: pressed("any"),
           typed,
+          written, writing: [...keys].some((code) => /^(Key|Digit)/.test(code)), pasted,
           mouse: { x: mouse.x, y: mouse.y, down: mouse.left, clicked: mouse.clicked, moved: mouse.moved },
           usesMouse: device === "keyboard",
           gamepad,
@@ -292,6 +311,8 @@
         mouse.moved = false;
         tapped.clear();
         typed = [];
+        written = [];
+        pasted = null;
         previous = now;
         return result;
       },

@@ -132,13 +132,13 @@ test("the demo goes on to another shift by itself and the AI miner talks", () =>
 test("changing a setting never saves a half-finished shift, and works before the first game", () => {
   const storage = memoryStorage();
   const session = createSession({ storage, seed: 5 });
-  chooseInMenu(session, "toggle:music");
-  assert.equal(createSession({ storage }).settings.music, false);
+  chooseInMenu(session, "volume:music");
+  assert.equal(createSession({ storage }).settings.music, 9);
   chooseInMenu(session, "play");
   step(session, { pause: true });
-  chooseInMenu(session, "toggle:sound");
+  chooseInMenu(session, "toggle:shake");
   const reopened = createSession({ storage });
-  assert.equal(reopened.settings.sound, false);
+  assert.equal(reopened.settings.shake, false);
   assert.equal(reopened.hasSave, false, "the dug mine is only saved together with its ore");
 });
 

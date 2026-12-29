@@ -6,7 +6,7 @@
 // Pictures come from art.js. Any of them may be missing, so each function here
 // asks `art.ready` first and otherwise paints something simple of the same size.
 (() => {
-  const { UPGRADES, drawText, textHeight, textWidth, wrapText } = PocketMiner;
+  const { MOST_VOLUME, SLIDER, UPGRADES, drawText, textHeight, textWidth, wrapText } = PocketMiner;
 
   // One set of colours for the whole display, so the screens belong together.
   const COLOURS = Object.freeze({
@@ -239,7 +239,10 @@
     const scale = buttonScale(item);
     const textY = y + Math.round((height - depth - textHeight(scale)) / 2);
     const color = item.disabled ? "#a9a4c2" : "#ffffff";
-    if (item.on === undefined) {
+    if (item.level !== undefined) {
+      drawText(context, item.label, x + 16, textY, { bold: true, color });
+      drawSlider(context, x + width - SLIDER.right - SLIDER.width, y + Math.round((height - depth) / 2), item.level);
+    } else if (item.on === undefined) {
       drawText(context, item.label, x + width / 2, textY, { align: "center", bold: true, color, scale });
     } else {
       drawText(context, item.label, x + 16, textY, { bold: true, color });
@@ -251,6 +254,21 @@
   }
 
   const SWITCH_HEIGHT = 18;
+
+  // A volume from 0 to MOST_VOLUME: a track with a notch for every step, filled up to a knob.
+  // `y` is its middle.
+  function drawSlider(context, x, y, level) {
+    const at = Math.round((level / MOST_VOLUME) * SLIDER.width);
+    box(context, COLOURS.ink, x - 1, y - 4, SLIDER.width + 2, 8);
+    box(context, "#4b4866", x, y - 3, SLIDER.width, 6);
+    box(context, "#3fa52c", x, y - 3, at, 6);
+    for (let step = 1; step < MOST_VOLUME; step += 1) {
+      box(context, COLOURS.ink, x + Math.round((step / MOST_VOLUME) * SLIDER.width), y - 3, 1, 6);
+    }
+    box(context, COLOURS.ink, x + at - 5, y - 9, 10, 18);
+    box(context, COLOURS.metalLight, x + at - 4, y - 8, 8, 16);
+    box(context, COLOURS.metal, x + at - 4, y + 4, 8, 4);
+  }
 
   // An on/off switch, 72 pixels wide with its word: the knob moves, and the word is written beside it.
   function drawSwitch(context, x, y, on) {
@@ -274,7 +292,7 @@
       ride: [key("↑"), key("↓")], move: [key("Stick")], confirm: [round("A")], back: [round("B")], pageBack: [key("LB")], pageOn: [key("RB")],
     },
     keyboard: {
-      jump: [key("Space")], dig: [key("J"), mouse("left")], ladder: [key("Q"), mouse("right")], use: [key("E")], skill: [key("K")], switchSkill: [key("R")], knob: [key("T")], switchBomb: [key("G")], map: [key("M")], pause: [key("Esc")],
+      jump: [key("Space")], dig: [key("J"), mouse("left")], ladder: [key("Q"), mouse("right")], use: [key("E")], skill: [key("K")], switchSkill: [key("R")], knob: [key("T")], switchBomb: [key("G")], mute: [key("N")], map: [key("M")], pause: [key("Esc")],
       ride: [key("↑"), key("↓")], move: [key("WASD")], confirm: [key("Enter")], back: [key("Esc")], pageBack: [key("Q")], pageOn: [key("E")],
     },
   });

@@ -419,6 +419,7 @@ Every layer of every region has its own list of tunes, `TUNES` in `src/game/esta
 - **Otherwise it goes on where it was left**, after the shop, a boss or another layer, instead of starting from the top every shift.
 - **What comes next** is by chance, but never the same one again, and nothing twice before all have been heard once.
 - **A layer with one tune** just goes on.
+- **A boss** cuts in: his tune fades straight into its loop and, when he is beaten, straight out again. The tune of the layer then goes on where it was.
 
 ## Tuning
 
@@ -453,6 +454,7 @@ Advice:
 | `nuggets.test.js` | Ore does not tumble first, or takes more than 1.8 seconds to reach the bag |
 | `hazards.test.js` | Hearts, passing out, a trap, a monster or a find breaks its rules; a layer has too few traps or finds; or two tunes of a layer do not take turns |
 | `cheats.test.js`, `credits.test.js` | A code gives the wrong thing or presses buttons, or the credits differ from `CREDITS.md` |
+| `password.test.js`, `volume.test.js` | A password loses levels, relics or debt, makes him richer, lets typing errors through or replaces a game without asking; or sliders and mute do not do what they say |
 | `grubs.test.js` | Grubs leave their cave, or give back the wrong amount |
 | `treasure.test.js` | A layer lacks one of its four ores, a chest floats, or a chest gives the wrong thing |
 | `relics.test.js` | A relic does not do what its card says |
