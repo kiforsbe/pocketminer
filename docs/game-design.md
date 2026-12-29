@@ -223,6 +223,27 @@ Top walking speed: 92 pixels (2.9 blocks) per second at boots 0, 129 (4.0) at le
 
 **Too late?** Whoever is not in the lift at the end loses half of the bag. What was unloaded is always safe.
 
+## Life in the mine
+
+Harmless, there to look at and to startle.
+
+**Old tunnels** (`src/game/decor.js`). Three in every layer, 10 to 20 blocks long and two high, with timber frames, rails, minecarts, signs and a skeleton who never clocked out. One or two places have caved in, and there may be ore in the rubble.
+
+**Plants and stones** grow by layer: grass, ferns, mushrooms, roots and vines at the top; pale moss, glowing mushrooms and cobwebs below; crystals, stalactites and glow-worms at the bottom. They take 30% of the free places on floors and 26% on ceilings. Whatever loses the rock it stands on or hangs from is gone. Glowing ones give a little light, at most 9 at a time.
+
+**Small creatures** (`src/game/systems/critters.js`), at most 170 a shift:
+
+| Creature | Lives in | Does |
+| --- | --- | --- |
+| Blob | Everywhere | Goes *blob* when stepped on, bounces him a little, and gets up again after 3.5 seconds, offended |
+| Mouse, beetle | Upper layers | Run away; a beetle in a corner falls on its back |
+| Worm | Top | Looks out of the ground and ducks |
+| Salamander | Basalt | Runs, rests, sticks out its tongue |
+| Jelly | The bottom | Floats |
+| Bat | Everywhere | Sleeps in groups of up to three. Opens one eye when he comes near, flies up when he comes nearer or something bangs |
+
+Nothing can hurt them and they hurt nobody. Every tenth blob of a shift pays a good ore of the layer. They have their own dice, `shift.critterRandom`, so they never change what the rules throw.
+
 ## Tuning
 
 1. Change one number at a time.

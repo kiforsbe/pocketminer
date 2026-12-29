@@ -1,0 +1,14 @@
+# Result: assets/tiles/ruins.png 5 (source/skeleton.png)
+# Image 1: the standing miner of miner-walk.png three times, enlarged 16 times
+# Image 2: the skeleton of ruins-2.txt, reduced
+# Model: gpt-6.3-astra
+# Afterwards: make-life.py ruins
+# Outcome: Used. The miner as scale reference and 'only 44 large square blocks wide' gave the right size at once.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image with THREE copies side by side of the same small piece of game scenery, wide gaps between them.
+Image 1: PIXEL SIZE AND SCALE REFERENCE. Genuine very low-resolution pixel art enlarged: the miner is only 31 blocks tall, each block is ONE pixel. Draw with blocks of exactly this size and this one-block outline. Do not draw the miner.
+Image 2: SUBJECT. Redraw this scene, strongly simplified for so few pixels.
+Primary request: a funny friendly skeleton in a red miner's helmet with lamp, asleep, sitting on the ground and leaning against a small wooden crate at the left, arms crossed, legs with brown boots stretched to the right, an open grey tin lunchbox with a sandwich beside his feet at the right. The skeleton has the same helmet and head size as the miner in Image 1 and is as big as he would be sitting down.
+The whole scene is only 44 large square blocks wide and 28 high, no more. Bold simple shapes, about 14 flat colours, slightly dusty and muted, light from the top left. No half blocks, no anti-aliasing, no text, no shadow.
+Background: flat solid magenta #FF00FF everywhere.

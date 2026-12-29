@@ -7,7 +7,7 @@
 // and ladder. Quarters (qx, qy) are 16 pixels and are what gets dug: block
 // (c, r) holds quarters (2c, 2r) to (2c+1, 2r+1). Row 0 is just under the grass.
 (() => {
-  const { LAYERS, LIFT_STOPS, generateMine, openLair } = PocketMiner;
+  const { LAYERS, LIFT_STOPS, decorate, digGalleries, fitDecor, generateMine, openLair } = PocketMiner;
 
   const BLOCK = 32; // pixels
   const QUARTER = 16; // pixels
@@ -41,9 +41,13 @@
       this.damage = new Map();
       this.chests = []; // see hideChests in generate.js
       this.lairs = []; // see digLairs in generate.js
+      this.galleries = []; // these two: see decor.js
+      this.decor = [];
       this.liftStop = liftStop;
       this.version = 0; // goes up when the rock changes, so drawings can be reused (ladders and damage do not count)
       generateMine(this);
+      digGalleries(this);
+      decorate(this);
       this.applyLiftStop();
     }
 
@@ -211,12 +215,12 @@
       for (let index = 0; index < this.quarters.length; index += 1) {
         blocks += String.fromCharCode(SAVE_BASE + this.quarters[index] + this.ladders[index] * 16 + this.seen[index] * 32);
       }
-      return { seed: this.seed, columns: this.columns, rows: this.rows, liftStop: this.liftStop, blocks, opened: this.chests.flatMap((chest, index) => (chest.opened ? [index] : [])), beaten: this.lairs.flatMap((lair, index) => (lair.beaten ? [index] : [])) };
+      return { seed: this.seed, columns: this.columns, rows: this.rows, liftStop: this.liftStop, blocks, opened: this.chests.flatMap((chest, index) => (chest.opened ? [index] : [])), beaten: this.lairs.flatMap((lair, index) => (lair.beaten ? [index] : [])), decorated: true };
     }
 
     // Rebuilds a mine from toSave(). Blocks of the wrong length are ignored, which
     // gives an undug mine instead of a crash.
-    static fromSave({ blocks, opened, beaten, ...options }) {
+    static fromSave({ blocks, opened, beaten, decorated, ...options }) {
       const mine = new Mine(options);
       if (blocks?.length === mine.quarters.length) {
         for (let index = 0; index < blocks.length; index += 1) {
@@ -235,6 +239,9 @@
         beaten.forEach((index) => { mine.lairs[index].beaten = true; });
       } else {
         mine.fitLairs();
+      }
+      if (!decorated) {
+        fitDecor(mine);
       }
       return mine;
     }

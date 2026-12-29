@@ -42,6 +42,8 @@ Sizes are in pixels. Cells are read left to right, then top to bottom.
 | `sprites/chest-big` | 640x144 | 4x1 of 160x144: closed, rattling, half open, wide open; the same from row 81 down |
 | `sprites/kevin`, `kevin-pilot` | 128x32 | 4x1 of 32x32: fly 1, fly 2, biting, happy |
 | `sprites/fusions`, `fusion-icons` | 480x80, 144x24 | 6x1: Grandma's Revenge, Black Hole Cat, Meteor Boots, Kevin's Squadron, Midas Flu, the Bailiff's Day Off |
+| `sprites/critters` | 96x96 | 4x6 of 24x16, facing right. Rows: blob (crawl 1, 2, squashed, splat), beetle (run 1, 2, sitting, on its back), mouse (run 1, 2, sitting, with cheese), worm (peeking 1, 2, wiggling 1, 2), salamander (run 1, 2, sitting, tongue out), jelly (one pulse, floats in the middle of its cell) |
+| `sprites/bat` | 192x48 | 6x2 of 32x24: asleep, one eye open, wings up, level, down, startled; row 0 brown, row 1 purple. Hanging ones begin at row 0 |
 | `sprites/nuggets` | 96x48 | 8 ores across, 4 looks down, 12x12 each |
 | `sprites/icons` | 264x24 | 11x1 of 24x24: pick, coffee, bag, haggling, boots, ladder, goat, gloves, clock, lift, coin |
 | `tiles/rock`, `tiles/wall` | 128x512 | Four seamless 128x128 textures: topsoil, shale, basalt, abyss |
@@ -52,6 +54,11 @@ Sizes are in pixels. Cells are read left to right, then top to bottom.
 | `tiles/lift` | 64x64 | See-through middle, the floor is rows 60 to 63 |
 | `tiles/headframe` | 128x112 | The opening is columns 32 to 95, like the shaft |
 | `tiles/grass` | 64x16 | Repeats sideways. Blades are rows 0 to 2, turf hangs from row 3 |
+| `tiles/moss` | 128x36 | 4x3 of 32x12: green, lichen, glowing violet. Row 4 lies on the floor line. Looks join in any order |
+| `tiles/rails` | 128x8 | 4x1 of 32x8: whole, whole, bent, with a gap. Join in any order, stand on row 7 |
+| `tiles/decor-floor` | 128x256 | 4x8 of 32x32, standing on the last row: moss, brown mushrooms, glowing mushrooms, ferns, stalagmites, crystals, bones and boot, rubble |
+| `tiles/decor-ceiling` | 128x160 | 4x5 of 32x32, hanging from row 0: roots, moss and vines, stalactites, cobwebs, glow-worm threads. Cobweb 0 is for a left corner, 1 for a right corner |
+| `tiles/ruins` | 576x64 | 6x1 of 96x64, on the last row: timber frame, broken frame, fallen rock, minecart, napping skeleton, sign |
 | `tiles/tree`, `pine`, `bush`, `hut` | 52x60, 35x62, 35x18, 83x63 | No empty margin, they stand on their last row |
 | `tiles/mountains` | 256x80 | Repeats sideways |
 | `tiles/cloud` | 80x32 | |
@@ -98,6 +105,7 @@ Most pictures are drawn by scripts that always give the same result. They need P
 | `tools/art/make-people.py` | `shopkeeper-huge`, `agent-big`, `bailiff-stamp-big` |
 | `tools/art/make-skills.py` | Bosses, tooth, skill emblems, the miner's punch, flop, shout and drill sheets |
 | `tools/art/make-relics.py` | Relics, fusions and their icons, the big chest, Kevin |
+| `tools/art/make-life.py` | Critters, bats, cave plants, moss, rails, ruins |
 
 Change the script and run it. A picture edited by hand is overwritten the next time its script runs, so remove its `save` line if you want to keep hand edits. `miner-walk`, `bailiff` and `grub` have no script.
 

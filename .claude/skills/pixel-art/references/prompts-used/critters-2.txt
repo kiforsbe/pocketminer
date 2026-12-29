@@ -1,0 +1,14 @@
+# Result: none; model for mouse and worm in assets/sprites/critters.png
+# Image 1: assets/sprites/icons.png on magenta, enlarged 10 times
+# Model: gpt-6.3-astra
+# Afterwards: make-life.py critters
+# Outcome: As critters-1.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image with EIGHT separate tiny game sprites in ONE row, wide equal gaps between them, nothing touching.
+Image 1: PIXEL SIZE AND STYLE REFERENCE. Genuine very low-resolution pixel art enlarged: every figure is only about 22 blocks wide, each block is ONE pixel. Draw with blocks of exactly this coarseness and this outline style. Do not draw these subjects.
+Primary request: harmless, cute, funny background animals of a dark mine, side view, all facing RIGHT, all standing on the same ground line. Left to right:
+1 to 4 a small grey-brown mouse with big round ears and a long thin tail: 1 running, stretched; 2 running, legs together; 3 sitting up; 4 sitting up, holding a yellow crumb of cheese in its paws. 5 to 8 a fat rosy-brown earthworm with a friendly face: 5 only its head peeking out of a tiny heap of brown soil; 6 its head a little higher out of the same heap, looking around; 7 completely out on the ground, body in one wave; 8 on the ground, body in the opposite wave.
+The four frames of one animal have the same size, colours and head. Each figure is 18 to 21 blocks wide and at most 14 blocks high.
+Bold simple shapes that read when tiny in a dark cave. One-block near-black outline. About 10 flat colours per animal, light from the top left. No half blocks, no anti-aliasing, no text, no shadow, no ground.
+Background: flat solid magenta #FF00FF everywhere, so no pink, magenta or reddish purple in the figures.

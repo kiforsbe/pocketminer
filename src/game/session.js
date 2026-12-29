@@ -303,7 +303,7 @@
   // Where the back button leads, for screens that have a way back.
   const BACK = { options: "closeOptions", pause: "resume", shop: "nextShift", skills: "toShop", relics: "leaveRelics" };
 
-  // The pages the triggers leaf through, round and round. Looking at the relics during a
+  // The pages the shoulder buttons leaf through, round and round. Looking at the relics during a
   // break is not part of it.
   const PAGES = Object.freeze(["shop", "skills", "relics"]);
 

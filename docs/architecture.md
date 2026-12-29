@@ -188,6 +188,7 @@ The price is that order matters: a script can only use what was loaded before it
 | `light.js` | Darkness and lamps |
 | `surface.js` | Sky, trees, grass, the tower over the shaft |
 | `characters.js` | Miner, Bailiff, grubs, bosses, chests, nuggets, lift |
+| `nature.js` | Plants, old timber, small creatures, fireflies, drops of water and eyes in the dark |
 | `stunts.js` | Fire, rings and sparks of the big skills |
 | `effects.js` | Particles, floating words, screen shake |
 | `camera.js` | Nothing; decides which part of the mine is in view, calmly |

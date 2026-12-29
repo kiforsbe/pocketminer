@@ -37,13 +37,18 @@
 //   moreTime      { x, y, seconds }     the broken clock
 //   song          { x, y }              the canary found something
 //   bailiffFooled { x, y }
+//   squish        { x, y, count }       he stepped on a blob, the count-th in this shift
+//   squishPrize   { x, y, count }       every tenth one
+//   unsquish      { x, y }              a blob got up again
+//   scurry        { x, y, kind }        a small animal ran away
+//   batWakes      { x, y }
 //   siren, tick   {}                    tick: once a second at the very end
 //   caught        { lost, x, y }        the Bailiff took lost nuggets
 //   crumble       { x, y }              dust, a rock will fall here soon
 //   rockfall      { x, y, hurts }       a rock landed, hurts if on the miner
 //   over          { reason }            "home" or "missed"
 (() => {
-  const { BLOCK, bailiffSystem, bossSystem, chestSystem, clockSystem, createEntities, createRandom, createRelicMemory, diggingSystem, effectOf, grubSystem, inLift, ladderSystem, loseHalfTheBag, looseRockSystem, movementSystem, nuggetSystem, relicSystem, sightSystem, spawnBosses, spawnChests, spawnGrubs, stuntSystem, unloadSystem } = PocketMiner;
+  const { BLOCK, bailiffSystem, bossSystem, chestSystem, clockSystem, createEntities, createRandom, createRelicMemory, critterSystem, diggingSystem, effectOf, grubSystem, inLift, ladderSystem, loseHalfTheBag, looseRockSystem, movementSystem, nuggetSystem, relicSystem, sightSystem, spawnBosses, spawnChests, spawnCritters, spawnGrubs, stuntSystem, unloadSystem } = PocketMiner;
 
   // What bumps into rock: his body only. The picture is 31 pixels tall and about 20
   // wide; the top of the helmet, its brim, the arms and the pick stick out, so they
@@ -57,7 +62,7 @@
   // The order matters: the clock may wake the Bailiff, then everything moves,
   // and only then is ore handed over.
   // Ladders come before movement, so a new piece can be climbed in the same step.
-  const SYSTEMS = [clockSystem, ladderSystem, stuntSystem, movementSystem, diggingSystem, grubSystem, chestSystem, bossSystem, nuggetSystem, unloadSystem, bailiffSystem, looseRockSystem, sightSystem, relicSystem];
+  const SYSTEMS = [clockSystem, ladderSystem, stuntSystem, movementSystem, diggingSystem, grubSystem, chestSystem, bossSystem, nuggetSystem, unloadSystem, bailiffSystem, looseRockSystem, sightSystem, relicSystem, critterSystem];
 
   // The miner's components. Any entity with `controls`, `walker`, `contact`,
   // `velocity` and a body can walk; add `digger` to dig and `bag` to carry.
@@ -119,6 +124,7 @@
     spawnGrubs(shift, GRUBS_PER_SHIFT);
     spawnChests(shift);
     spawnBosses(shift);
+    spawnCritters(shift, seed);
     return shift;
   }
 

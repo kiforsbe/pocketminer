@@ -190,6 +190,11 @@ Then:
 
 Reuse components before you invent new ones. Anything with `position`, `size`, `velocity` and `contact` can use the collision helpers.
 
+### Add a plant, a stone or a small animal
+
+- **Plant or stone**: add its name to `FLOOR_KINDS` or `CEILING_KINDS` in `src/game/decor.js` and to the layers in `FLOOR_LIFE` or `CEILING_LIFE`, and a row of four looks to `assets/tiles/decor-floor.png` or `decor-ceiling.png` (`tools/art/make-life.py`). Put it in `GLOWING` if it shines.
+- **Small animal**: add it to `KINDS`, `HOMES` and `LIVES` in `src/game/systems/critters.js`, a row to `assets/sprites/critters.png`, and its frames to `FRAMES` in `src/render/nature.js`.
+
 ### Add a system
 
 A system is a function that takes the shift. It asks for the entities it needs, changes them, and returns nothing:

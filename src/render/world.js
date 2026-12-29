@@ -3,7 +3,7 @@
 // Puts the picture of the mine together: asks the camera where to look, then draws sky,
 // rock, creatures, darkness and effects from back to front.
 (() => {
-  const { BLOCK, SIREN_SECONDS, centreOf, createBetween, createCamera, createEffects, createLight, createSnap, createTerrain, drawBailiff, drawBosses, drawChestGlints, drawChests, drawDelivered, drawGrass, drawGrubs, drawHeadframe, drawKevin, drawLooseRocks, drawMiner, drawNuggets, drawShaft, drawSky, drawStuntBehind, drawStuntLight, drawYard, lampReach } = PocketMiner;
+  const { BLOCK, SIREN_SECONDS, centreOf, createBetween, createCamera, createEffects, createLight, createSnap, createTerrain, drawBailiff, drawBosses, drawChestGlints, drawChests, drawCritters, drawDecor, drawDelivered, drawGrass, drawGrubs, drawHeadframe, drawKevin, drawLooseRocks, drawMiner, drawNatureLights, drawNuggets, drawShaft, drawSky, drawStuntBehind, drawStuntLight, drawYard, lampReach, natureLights } = PocketMiner;
 
   const SKY_HEIGHT = 230; // how far above the grass the camera may look
   const LIFT_LIGHT = 104;
@@ -110,10 +110,12 @@
         drawYard(context, art, shift.mine, view);
         terrain.draw(context, shift.mine, view);
         drawGrass(context, art, shift.mine, view);
+        drawDecor(context, art, shift.mine, view);
         drawHeadframe(context, art, shift.mine);
         drawShaft(context, art, shift, view);
         drawDelivered(context, art, shift);
         drawChests(context, art, shift);
+        drawCritters(context, art, shift, view);
         drawGrubs(context, art, shift);
         drawBosses(context, art, shift, time);
         drawLooseRocks(context, shift);
@@ -123,7 +125,8 @@
         drawKevin(context, art, shift, time);
         effects.drawParticles(context, art);
         const danger = shift.timeLeft < SIREN_SECONDS && !shift.over ? 0.6 + Math.sin(time * 6) * 0.4 : 0;
-        light.draw(context, { mine: shift.mine, view, lights: lightsNow(), danger, seconds });
+        light.draw(context, { mine: shift.mine, view, lights: [...lightsNow(), ...natureLights(shift.mine, view)], danger, seconds });
+        drawNatureLights(context, shift, view, time);
         drawChestGlints(context, shift, time);
         drawStuntLight(context, shift, time);
         drawBailiff(context, art, shift, time);

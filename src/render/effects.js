@@ -15,6 +15,7 @@
     coal: "#8fa0b8", copper: "#ff9a4d", tin: "#b8d8d8", iron: "#e08a6a", silver: "#e8f2ff", gold: "#ffdf5a", ruby: "#ff5a6e", sapphire: "#5ab4ff",
   });
 
+  const BLOBS = Object.freeze(["blob", "blop", "splorp", "blob!", "squelch"]);
   const BANGS = Object.freeze(["BOOM!", "KABLAM!", "Oops.", "Thanks, Grandma!"]);
   // What he yells, by skill.
   const SHOUTS = Object.freeze({ flop: "GERONIMO!", punch: "METEOR... PUNCH!", shout: "GET OFF MY ORE!", drill: "BRRRRRRR!" });
@@ -133,6 +134,12 @@
         }
         write(x, y - 40, "SLURP!", "#c9a8ff");
       },
+      squish({ x, y, count }) {
+        throwBits(x, y - 2, { count: 9, colours: ["#8fd84a", "#c8f59a", "#5a9a2e"], speed: 80, size: 2, life: 0.45, up: 50 });
+        write(x, y - 34, count % 10 === 0 ? `${count} blobs!` : BLOBS[count % BLOBS.length], "#b8f58a");
+      },
+      unsquish: ({ x, y }) => write(x, y - 16, "...rude.", "#b8f58a"),
+      batWakes: ({ x, y }) => dust(x, y, 3),
       stomp({ x, y }) {
         for (const side of [-1, 1]) {
           dust(x + side * 20, y, 12);

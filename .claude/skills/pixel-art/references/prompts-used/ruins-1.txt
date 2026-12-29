@@ -1,0 +1,13 @@
+# Result: assets/tiles/ruins.png 1 to 3 (source/ruins-1.png)
+# Image 1: a crop of assets/title-pixel.png, enlarged 4 times
+# Model: gpt-6.3-astra
+# Afterwards: make-life.py ruins
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image with THREE separate scenery pieces for an old abandoned mine gallery in one row, wide equal gaps between them, nothing touching.
+Image 1: PIXEL DENSITY AND STYLE REFERENCE from the same game. Match its block size, thin dark outlines, wood and shading. Do not draw its characters.
+Primary request, left to right: 1 an intact timber frame: two thick upright posts and one thick beam across the top with iron brackets, open and completely empty in the middle so the background shows; 2 the same frame broken: the left post stands, the right post is snapped in the middle, the beam hangs down slanting from the left post to the ground, splinters, open middle; 3 a big heap of fallen grey-brown rock with three broken beams sticking out.
+Each piece is about 92 blocks wide and 62 blocks high on a perfectly even square pixel grid (one block is about 7 image pixels), all standing on the same ground line, seen straight from the side. Old, dusty, weathered: muted browns and greys, quiet background scenery, less bright than treasure. Outlines one block thick, near-black. Three to five shades per material, clean clusters, light from the top left. About 28 flat colours in total.
+Constraints: no anti-aliasing, no blur, no glow, no letters or digits, no shadow on the ground, no floor.
+Background: flat solid magenta #FF00FF everywhere, so no pink, magenta or reddish purple in the figures.

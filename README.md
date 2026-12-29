@@ -35,7 +35,7 @@ The game is made for a gamepad, but everything also works with keyboard and mous
 | Choose in a menu | `A` | `Enter`, `Space`, `E` or click |
 | Back in a menu | `B` | `Esc` or `Backspace` |
 | Go dig, from the shop | `B` | `Esc` or `Backspace` |
-| Shop, skills, relics: next and previous page | `RT` and `LT` | `R` and `Q` |
+| Shop, skills, relics: next and previous page | `RB` and `LB` | `R` and `Q` |
 | Full screen | In the options | `F11`, `Alt`+`Enter`, or in the options |
 
 Good to know:
@@ -58,6 +58,10 @@ Your tunnels and ladders stay where they are, so every shift starts with the wor
 ### Grubs
 
 Grubs are harmless, slow and greedy. They eat ore. Three hits pop one, and you get back all it has eaten and half as much again. Letting one eat first is a perfectly good business plan.
+
+### Everybody else
+
+You are not alone down there. Mushrooms glow, water drips, bats sleep in rows and would like to go on doing so. Old tunnels lead to places where somebody once had a good idea and no timber left. The small green blobs do not mind being stepped on. Much. Ten in one shift are worth something.
 
 ### Treasure
 
