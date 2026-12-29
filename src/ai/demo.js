@@ -33,7 +33,7 @@
   const STAGES = Object.freeze([
     { name: "First week", levels: { power: 2, speed: 1, bag: 2 }, liftStop: 0 },
     { name: "Getting good", levels: { power: 14, speed: 10, bag: 11, boots: 6, ladders: 6, jump: 5 }, skills: { flop: 3, punch: 3 }, relics: { kevin: 1, matches: 1 }, liftStop: 2 },
-    { name: "Unstoppable", levels: { power: 30, speed: 24, bag: 25, boots: 14, ladders: 14, jump: 10, gloves: 1 }, skills: { flop: 6, punch: 8, shout: 6, drill: 6, pick: 5 }, relics: { kevin: 3, canary: 3, echo: 3, matches: 3, magnet: 2, cat: 1 }, fusions: { squadron: true, revenge: true }, liftStop: 4 },
+    { name: "Unstoppable", levels: { power: 30, speed: 24, bag: 25, boots: 14, ladders: 14, jump: 10, gloves: 2 }, skills: { flop: 6, punch: 8, shout: 6, drill: 6, pick: 5 }, relics: { kevin: 3, canary: 3, echo: 3, matches: 3, magnet: 2, cat: 1 }, fusions: { squadron: true, revenge: true }, liftStop: 4 },
   ]);
 
   // Seconds: the shortest pause between ordinary lines, the longest silence, and how long

@@ -106,7 +106,7 @@ You get a number of free ladder pieces every shift. When they are gone, the bank
 | Boots | Walk and climb faster |
 | Ladders | More free pieces per shift |
 | Strong Legs | Jump higher, and hardly notice a full bag. At first you cannot even hop over one block |
-| Climbing gloves | Jump off walls, and hold on to them while you dig |
+| Climbing gloves | Climb bare rock: push against a wall and hold up. You can hang there and dig. The second pair also jumps off walls |
 | Shift length | More time |
 | Lift depth | The lift goes deeper |
 

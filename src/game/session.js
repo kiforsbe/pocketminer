@@ -100,7 +100,12 @@
       if (!valid) {
         return null;
       }
-      return { ...saved, economy: { ...fresh, ...saved.economy, levels: { ...fresh.levels, ...saved.economy.levels } } };
+      const levels = { ...fresh.levels, ...saved.economy.levels };
+      // Saved when one pair of gloves did everything: he keeps his wall jumps.
+      if (!saved.economy.twoGloves && levels.gloves === 1) {
+        levels.gloves = 2;
+      }
+      return { ...saved, economy: { ...fresh, ...saved.economy, twoGloves: true, levels } };
     } catch {
       return null;
     }

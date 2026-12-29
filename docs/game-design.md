@@ -133,7 +133,7 @@ Relics he already owns come up twice as often as new ones, so that a fusion is w
 | Boots | 15 × 1.15^L | 92 × (1 + 0.04 L) pixels per second, walking and climbing | 20 |
 | Ladders | 10 × 1.15^L | 12 + 3 L free pieces per shift | 30 |
 | Strong Legs | 30 × 1.5^L | 22 + 3.6 L pixels of jump. A full bag costs 12% of the walking speed, 1.5 points less per level, nothing from level 8 | 10 |
-| Climbing gloves | 600 | wall jumps and holding on | 1 |
+| Climbing gloves | 600 × 2.5^L | 1: climb rock walls at 70% of the ladder speed, hang on and dig from there. 2: jump off walls too | 2 |
 | Shift length | 20 × 1.15^L | 60 + 3 L seconds | 20 |
 | Lift depth | 60 × 3.4^L | the next stop | 8 |
 
@@ -150,7 +150,7 @@ Effect at a level, with the price of the *next* level in brackets:
 | Boots | 92 (15€) | 95.7 (18€) | 110.4 (31€) | 128.8 (61€) |
 | Ladders | 12 (10€) | 15 (12€) | 27 (21€) | 42 (41€) |
 | Strong Legs | 22 (30€) | 25.6 (45€) | 40 (228€) | 58 (sold out) |
-| Climbing gloves | no (600€) | yes (sold out) | | |
+| Climbing gloves | no (600€) | climbs (1500€) | jumps too (sold out) | |
 | Shift length | 60 s (20€) | 63 s (23€) | 75 s (41€) | 90 s (81€) |
 | Lift depth | stop 1 (60€) | stop 2 (204€) | stop 6 (27,262€) | |
 

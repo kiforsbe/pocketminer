@@ -74,7 +74,8 @@
   //   contact   grounded, climbsLedges (steps over one quarter), stepOffset (pixels
   //             the picture lags behind after a step up), sinceGround (seconds)
   //   walker    facing (-1 or 1), walked (pixels, for the walk frames), sinceStep
-  //             (pixels since a footstep), stun (seconds left), climbing (on a
+  //             (pixels since a footstep), stun (seconds left), wall (side of the rock he
+  //             climbs, -1 or 1, or 0), climbing (on a
   //             ladder), the jump and wall timers in seconds, wallSide (-1 or 1)
   //   digger    aim (one of 8 directions), target ({ qx, qy } or null), active,
   //             cooldown (seconds), swing (1 at the blow, down to 0, for drawing)
@@ -87,7 +88,7 @@
       contact: { grounded: true, climbsLedges: true, stepOffset: 0, sinceGround: 0 },
       controls: NO_CONTROLS,
       walker: {
-        facing: 1, walked: 0, sinceStep: 0, stun: 0, climbing: false,
+        facing: 1, walked: 0, sinceStep: 0, stun: 0, climbing: false, wall: 0,
         jumpHeld: false, sinceJumpPress: Infinity, sinceWall: Infinity, wallSide: 0, wallLock: 0, airJumps: 0,
       },
       digger: { aim: { x: 1, y: 0 }, target: null, active: false, cooldown: 0, swing: 0 },

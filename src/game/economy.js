@@ -50,7 +50,7 @@
     boots: { label: "Boots", joke: "Now with both soles.", basePrice: 15, maxLevel: 20, effect: (level) => BARE_FEET * (1 + level * 0.04), show: (value) => `${Math.round((value / BARE_FEET) * 100)}% speed` },
     ladders: { label: "Ladders", joke: "The real career ladder.", basePrice: 10, maxLevel: 30, effect: (level) => 12 + level * 3, show: (value) => `${value} pieces a shift` },
     jump: { label: "Strong Legs", joke: "Previous owner: a goat.", basePrice: 30, growth: 1.5, maxLevel: 10, effect: (level) => FIRST_HOP + level * HIGHER, show: showLegs },
-    gloves: { label: "Climbing gloves", joke: "Walls hate him.", basePrice: 600, maxLevel: 1, effect: (level) => level, show: (value) => (value ? "wall jumps" : "no wall jumps") },
+    gloves: { label: "Climbing gloves", joke: "Walls hate him.", basePrice: 600, growth: 2.5, maxLevel: 2, effect: (level) => level, show: (value) => ["no climbing", "climb rock: hold up at a wall", "climb rock, and jump off walls"][value] },
     time: { label: "Shift length", joke: "Unpaid overtime, but yours.", basePrice: 20, maxLevel: 20, effect: (level) => 60 + level * 3, show: (value) => `${value} seconds` },
     lift: { label: "Lift depth", joke: "Going down?", basePrice: 60, growth: 3.4, maxLevel: 8, effect: (level) => level, show: (value) => `stop ${value + 1}` },
   });
@@ -63,6 +63,7 @@
       totalEarned: 0, // euros ever banked, never goes down
       levels: Object.fromEntries(Object.keys(UPGRADES).map((id) => [id, 0])),
       mortgage: STARTING_MORTGAGE, // euros still owed
+      twoGloves: true, // made after the gloves got a second level, see load in session.js
       arrears: 0, // euros of missed payments
       paidAhead: 0, // euros already paid towards bills that are not due yet
       paymentsAsked: 0, // decides how big the next payment is

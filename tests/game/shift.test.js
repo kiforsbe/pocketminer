@@ -56,10 +56,10 @@ test("digging sideways opens a tunnel the miner can walk straight into", () => {
   assert.ok(shift.miner.position.x - start > 100, `moved ${shift.miner.position.x - start}px`);
 });
 
-test("digging down goes down, and with gloves he can wall jump back out", () => {
+test("digging down goes down, and with the second pair of gloves he can wall jump back out", () => {
   const { left } = newShift().mine.shaft;
   const column = left + 8;
-  const shift = newShift({ levels: { power: 5, gloves: 1, jump: 10 }, open: [[column, 5]] });
+  const shift = newShift({ levels: { power: 5, gloves: 2, jump: 10 }, open: [[column, 5]] });
   place(shift, column, 5);
   const top = shift.miner.position.y;
   run(shift, 5, { moveY: 1, dig: true });
@@ -113,6 +113,57 @@ test("jump upgrades get him over a whole block, and later much higher", () => {
   assert.ok(jumpHeight(10, 0.05) < jumpHeight(10) * 0.7, "a short press is a smaller jump");
 });
 
+// A one-block-wide hole of this depth with a short tunnel at its top.
+function pit(depth) {
+  const { left } = newShift().mine.shaft;
+  const open = [];
+  for (let row = 12 - depth; row <= 12; row += 1) {
+    open.push([left + 8, row]);
+  }
+  open.push([left + 9, 12 - depth], [left + 10, 12 - depth]);
+  return { open, column: left + 8, top: 12 - depth };
+}
+
+// A pit whose right wall is rock from the bottom to a tunnel at the top.
+function climbOut(gloves, controls, jump = 0) {
+  const { open, column, top } = pit(6);
+  const shift = newShift({ open, levels: { gloves, jump } });
+  place(shift, column, 12);
+  run(shift, 5, controls);
+  return { shift, column, top, row: Math.floor((shift.miner.position.y + shift.miner.size.height - 1) / 32) };
+}
+
+test("with gloves he climbs straight up a rock wall and over its edge", () => {
+  const { shift, column, top, row } = climbOut(1, { moveX: 1, moveY: -1 });
+  assert.equal(row, top);
+  assert.ok(shift.miner.position.x >= (column + 1) * 32, "stands in the tunnel at the top");
+  assert.ok(climbOut(0, { moveX: 1, moveY: -1 }).row > 11, "not without them");
+});
+
+test("on the wall he hangs still until he turns away", () => {
+  const { shift } = climbOut(1, (_, step) => (step < 90 ? { moveX: 1, moveY: -1 } : {}));
+  const hanging = shift.miner.position.y;
+  assert.ok(hanging < 12 * 32 - 20, "off the ground");
+  run(shift, 1);
+  assert.equal(shift.miner.position.y, hanging);
+  run(shift, 1, { moveX: -1 });
+  assert.ok(shift.miner.position.y > hanging + 20, "let go");
+});
+
+test("jumping off walls takes the second pair of gloves", () => {
+  const highest = (gloves) => {
+    let best = Infinity;
+    climbOut(gloves, (shift, step) => {
+      best = Math.min(best, shift.miner.position.y);
+      return { moveX: 1, jump: step % 20 < 12 };
+    }, 10);
+    return best / 32;
+  };
+  const [bare, one, two] = [0, 1, 2].map(highest);
+  assert.ok(Math.abs(one - bare) < 0.2, `one pair only climbs: ${one} and ${bare}`);
+  assert.ok(two < bare - 1.5, `two pairs jump on: ${two} and ${bare}`);
+});
+
 test("without gloves he cannot jump off walls", () => {
   const { left } = newShift().mine.shaft;
   const open = [];
@@ -124,17 +175,6 @@ test("without gloves he cannot jump off walls", () => {
   run(shift, 4, (_, step) => ({ moveX: 1, jump: step % 20 < 12 }));
   assert.ok(shift.miner.position.y > 11 * 32, "still at the bottom");
 });
-
-// A one-block-wide hole of this depth with a short tunnel at its top.
-function pit(depth) {
-  const { left } = newShift().mine.shaft;
-  const open = [];
-  for (let row = 12 - depth; row <= 12; row += 1) {
-    open.push([left + 8, row]);
-  }
-  open.push([left + 9, 12 - depth], [left + 10, 12 - depth]);
-  return { open, column: left + 8, top: 12 - depth };
-}
 
 test("holding the ladder button and up builds a ladder and climbs it", () => {
   const { open, column, top } = pit(4);
