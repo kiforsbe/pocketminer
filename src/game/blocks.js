@@ -6,15 +6,15 @@
 // so raise SAVE_VERSION in session.js with it.
 (() => {
   // toRow is the first block row that no longer belongs to the layer. hitSound names
-  // a sound, track a piece of music in tools/audio/loops.
+  // a sound. The music is in estate.js, because it depends on the region.
   // Each layer is about 4.5 times tougher than the one above, so a new layer feels
   // like a wall until the pick has been upgraded.
   // Toughness is how much digging power one 16-pixel quarter takes.
   const LAYERS = Object.freeze([
-    { name: "Topsoil Vein", toRow: 40, toughness: 10, hitSound: "miningHitDirt", track: "Morning_Shift_at_the_Quarry" },
-    { name: "Shale Shelf", toRow: 86, toughness: 45, hitSound: "miningHitSoft", track: "Iron_Throat" },
-    { name: "Basalt Forge", toRow: 134, toughness: 200, hitSound: "miningHit", track: "Vein_of_Obsidian" },
-    { name: "Abyssal Crown", toRow: Infinity, toughness: 900, hitSound: "miningHit", track: "Crucible_of_the_Deep" },
+    { name: "Topsoil Vein", toRow: 40, toughness: 10, hitSound: "miningHitDirt" },
+    { name: "Shale Shelf", toRow: 86, toughness: 45, hitSound: "miningHitSoft" },
+    { name: "Basalt Forge", toRow: 134, toughness: 200, hitSound: "miningHit" },
+    { name: "Abyssal Crown", toRow: Infinity, toughness: 900, hitSound: "miningHit" },
   ]);
 
   // Values are euros per nugget; a full block holds four nuggets. `layer` is the

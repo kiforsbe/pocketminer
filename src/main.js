@@ -3,7 +3,7 @@
 // Starts the game and keeps it running: reads the controls, moves the game on
 // in fixed steps, lets it be heard and felt, and draws the result.
 (() => {
-  const { SOUNDS, STEP, createArt, createAudio, createFeedback, createInput, createScreen, createSession, createWorldView, centreOf, drawHud, drawMapScreen, drawScreen, drawSpeechBubble, drawText, updateSession } = PocketMiner;
+  const { SOUNDS, STEP, createArt, createAudio, createFeedback, createInput, createScreen, createSession, createWorldView, centreOf, drawHud, drawMapScreen, drawNotice, drawScreen, drawSpeechBubble, drawText, updateSession } = PocketMiner;
 
   const MOST_STEPS = 5; // after a hiccup, skip time rather than race to catch up
   const DRAWN_OVER_WORLD = Object.freeze(["shift", "demo", "pause", "result", "map", "chest"]);
@@ -81,6 +81,7 @@
       const { width, height } = session.picture;
       drawText(context, "No sound yet: click once or press a key", Math.round(width / 2), height - 46, { align: "center", color: "#ffe27a" });
     }
+    drawNotice(context, session);
     canvas.style.cursor = session.screen === "shift" && input.device === "gamepad" ? "none" : "crosshair";
     screen.show();
   }

@@ -108,7 +108,7 @@ test("the full map fits every picture, twice as large or more", () => {
 
 // Each menu in the states that change its buttons.
 const MENU_STATES = {
-  title() {}, options() {}, pause() {}, result() {}, shop() {}, skills() {}, bombs() {}, relics() {}, perks() {}, cleared() {},
+  title() {}, options() {}, credits() {}, pause() {}, result() {}, shop() {}, skills() {}, bombs() {}, relics() {}, perks() {}, cleared() {},
   "title with a save": (session) => { session.screen = "title"; session.hasSave = true; },
   "new game question": (session) => { session.screen = "title"; session.confirmingNewGame = true; },
   "shop without a mortgage": (session) => { session.screen = "shop"; session.economy.mortgage = 0; },

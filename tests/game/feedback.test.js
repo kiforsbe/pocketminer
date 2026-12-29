@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { loadGame } from "../helpers/loadGame.js";
 
-const { LAYERS, STEP, createFeedback, createSession, updateSession } = loadGame();
+const { REGIONS, STEP, createFeedback, createSession, updateSession } = loadGame();
 const NOTHING = { controls: { moveX: 0, moveY: 0, aimX: 0, aimY: 0 }, menu: { x: 0, y: 0 } };
 
 // Writes down what would have been heard.
@@ -42,7 +42,7 @@ test("the music of the layer plays, faster once the siren is on", () => {
   const feedback = createFeedback(audio);
   const session = shiftSession();
   feedback.update(session, null, STEP);
-  assert.deepEqual(audio.music, { name: LAYERS[0].track, rate: 1, calm: false });
+  assert.deepEqual(audio.music, { name: REGIONS.grassland.tunes[0][0], rate: 1, calm: false });
   session.shift.timeLeft = 5;
   feedback.update(session, null, STEP);
   assert.ok(audio.music.rate > 1);

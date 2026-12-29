@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const TUNES = [
   "Pocket Miner Theme", "Pocket Miner Theme 2", "Pickaxe_Waltz", "Underground_Hearth", "Grand_Payout",
-  "Morning_Shift_at_the_Quarry", "Iron_Throat", "Vein_of_Obsidian", "Crucible_of_the_Deep",
+  "Morning_Shift_at_the_Quarry", "Iron_Throat", "Vein_of_Obsidian", "Crucible_of_the_Deep", "Pocket Miner Outro",
 ];
 
 mkdirSync(`${ROOT}assets/music`, { recursive: true });

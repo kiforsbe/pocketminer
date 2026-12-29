@@ -72,6 +72,25 @@
     };
   }
 
+  const ARROWS = Object.freeze({ ArrowUp: "UP", ArrowDown: "DOWN", ArrowLeft: "LEFT", ArrowRight: "RIGHT" });
+
+  // What a key means when somebody types: a capital letter, UP, DOWN, LEFT or RIGHT, "?" for
+  // any other character, or null for keys such as Shift. Letters go by what is printed on the
+  // key and not by its place, unlike everything in KEYS.
+  function typedKey({ code = "", key = "" }) {
+    const letter = key.length === 1 ? key.toUpperCase() : key ? "" : /^Key([A-Z])$/.exec(code)?.[1] ?? "";
+    return ARROWS[code] ?? (/^[A-Z]$/.test(letter) ? letter : letter ? "?" : null);
+  }
+
+  // The direction, A and B a gamepad holds down, in the same words, to be compared with the
+  // poll before. Of a stick held at a slant only the stronger direction counts.
+  function typedOnPad({ moveX, moveY, confirm, back }) {
+    const across = Math.abs(moveX) >= Math.abs(moveY);
+    const push = across ? moveX : moveY;
+    const direction = Math.abs(push) < 0.5 ? null : across ? (push < 0 ? "LEFT" : "RIGHT") : (push < 0 ? "UP" : "DOWN");
+    return [direction, confirm && "A", back && "B"].filter(Boolean);
+  }
+
   // Returns a function to call every poll with (held?, seconds passed). It answers
   // true on the first press, then again and again after a short wait.
   function createMenuRepeat() {
@@ -147,12 +166,15 @@
   //   menu         { x, y: -1, 0 or 1 with repeat, confirm, confirmHeld, back,
   //                poke, page: -1 or 1 to turn to the page before or after }
   //   map, pause, anyPressed   true in the poll where it was pressed
+  //   typed        what was typed since the last poll, in order, see typedKey; for cheat codes
   //   mouse        { x, y in window pixels, down, clicked, moved }
   //   usesMouse    false while the gamepad is the last device touched
   //   gamepad      the browser's Gamepad, undefined if there is none; for rumble()
   function createInput(canvas) {
     const keys = new Set();
     const tapped = new Set(); // pressed since the last poll, even if already let go
+    let typed = []; // see typedKey
+    let padBefore = []; // what typedOnPad said in the last poll
     const mouse = { x: 0, y: 0, left: false, right: false, clicked: false, moved: false };
     const repeats = { up: createMenuRepeat(), down: createMenuRepeat(), left: createMenuRepeat(), right: createMenuRepeat() };
     let previous = {};
@@ -163,6 +185,7 @@
     const release = () => {
       keys.clear();
       tapped.clear();
+      typed = [];
       mouse.left = false;
       mouse.right = false;
     };
@@ -175,6 +198,9 @@
       if (!event.repeat && !event.altKey) {
         keys.add(event.code);
         tapped.add(event.code);
+        if (!event.ctrlKey && !event.metaKey && typedKey(event)) {
+          typed.push(typedKey(event));
+        }
       }
       activeKeyboard = true;
     });
@@ -239,6 +265,9 @@
         }
         activeKeyboard = false;
         const now = combine(fromPad, readKeyboard(), device === "gamepad");
+        const onPad = fromPad ? typedOnPad(fromPad) : [];
+        typed.push(...onPad.filter((key) => !padBefore.includes(key)));
+        padBefore = onPad;
         const pressed = (name) => now[name] && !previous[name];
         const result = {
           controls: { moveX: now.moveX, moveY: now.moveY, aimX: now.aimX, aimY: now.aimY, dig: now.dig, jump: now.jump, use: pressed("use"), ladder: now.ladder, skill: pressed("skill"), switchSkill: pressed("switchSkill"), knob: now.knob, switchBomb: pressed("switchBomb") },
@@ -254,6 +283,7 @@
           map: pressed("map"),
           pause: pressed("pause"),
           anyPressed: pressed("any"),
+          typed,
           mouse: { x: mouse.x, y: mouse.y, down: mouse.left, clicked: mouse.clicked, moved: mouse.moved },
           usesMouse: device === "keyboard",
           gamepad,
@@ -261,6 +291,7 @@
         mouse.clicked = false;
         mouse.moved = false;
         tapped.clear();
+        typed = [];
         previous = now;
         return result;
       },

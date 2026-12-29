@@ -7,14 +7,18 @@
 (() => {
   const { LAYERS, LIFT_STOPS, STARTING_MORTGAGE, UPGRADES, createEconomy, createRandom, gradeScale } = PocketMiner;
 
-  // Where a mine can be. Regions differ in looks and names only: `layers` are the names
-  // of LAYERS there, from top to bottom. The keys are stored in saves and are part of
+  // The music of each layer from top to bottom, as names in assets/music. A layer with several
+  // tunes plays another one every shift.
+  const FIRST_TUNES = Object.freeze([["Morning_Shift_at_the_Quarry"], ["Iron_Throat"], ["Vein_of_Obsidian"], ["Crucible_of_the_Deep"]]);
+
+  // Where a mine can be. Regions differ in looks, names and music only: `layers` are the names
+  // of LAYERS there, from top to bottom, and `tunes` their music. The keys are stored in saves and are part of
   // the names of pictures: never rename one.
   const REGIONS = Object.freeze({
-    grassland: { label: "Grasslands", layers: LAYERS.map((layer) => layer.name) },
-    desert: { label: "Desert", layers: ["Sand, Mostly", "Sandwich Stone", "Mummy's Cellar", "The Hot Bit"] },
-    frozen: { label: "Frozen peaks", layers: ["Yellow Snow", "Permafrown", "Mammoth Freezer", "Absolute Zero"] },
-    jungle: { label: "Fungal jungle", layers: ["Mushroom Mulch", "Damp Cellar", "Spore Loser", "The Big Fungus"] },
+    grassland: { label: "Grasslands", layers: LAYERS.map((layer) => layer.name), tunes: FIRST_TUNES },
+    desert: { label: "Desert", layers: ["Sand, Mostly", "Sandwich Stone", "Mummy's Cellar", "The Hot Bit"], tunes: FIRST_TUNES },
+    frozen: { label: "Frozen peaks", layers: ["Yellow Snow", "Permafrown", "Mammoth Freezer", "Absolute Zero"], tunes: FIRST_TUNES },
+    jungle: { label: "Fungal jungle", layers: ["Mushroom Mulch", "Damp Cellar", "Spore Loser", "The Big Fungus"], tunes: FIRST_TUNES },
   });
 
   // What is odd about a mine. `pitch` is what the agent says, `truth` what it means.
@@ -209,7 +213,13 @@
     return { price, teeth };
   }
 
+  // The tune of a layer in this shift. They take turns, so none comes twice in a row.
+  function tuneFor(economy, layer) {
+    const tunes = regionOf(economy).tunes[layer];
+    return tunes[economy.shiftsWorked % tunes.length];
+  }
+
   Object.assign(PocketMiner, {
-    PERKS, MINE_NAMES, REGIONS, TWISTS, buyPerk, canSell, leaveBehind, moveInto, perkEffect, perkPriceOf, teethFor, teethFound, isPerkMaxed, mineOffers, mortgageFor, regionOf, salePrice, signDeal, twistOf,
+    PERKS, MINE_NAMES, REGIONS, TWISTS, buyPerk, canSell, leaveBehind, moveInto, perkEffect, perkPriceOf, teethFor, teethFound, isPerkMaxed, mineOffers, mortgageFor, regionOf, salePrice, signDeal, tuneFor, twistOf,
   });
 })();

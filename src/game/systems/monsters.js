@@ -381,14 +381,22 @@
     shift.emit("chestWakes", centreOf(entity));
   }
 
-  // Seeds fly straight, until they meet rock or him.
+  // Seeds fly straight, until they meet rock or him. Whoever is swinging his pick at one swats
+  // it: waiting for the very moment of a blow would be luck. Emits swat and seedBursts.
   function moveSeeds(shift) {
     for (const entity of shift.entities.with("seed")) {
       const { position, seed } = entity;
       seed.age += STEP;
       position.x += seed.speed * STEP;
       const { miner } = shift;
-      const hits = position.x > miner.position.x - 3 && position.x < miner.position.x + miner.size.width + 3 && position.y > miner.position.y && position.y < miner.position.y + miner.size.height;
+      const ahead = (position.x - centreOf(miner).x) * miner.digger.aim.x; // pixels in front of him
+      const level = position.y > miner.position.y && position.y < miner.position.y + miner.size.height;
+      if (miner.digger.active && level && ahead > 0 && ahead < miner.size.width / 2 + PICK_REACH) {
+        shift.entities.remove(entity);
+        shift.emit("swat", { ...position });
+        continue;
+      }
+      const hits = level && position.x > miner.position.x - 3 && position.x < miner.position.x + miner.size.width + 3;
       const felt = hits && hurt(shift, { x: position.x - seed.speed, by: "rudeFlower" });
       if (felt || seed.age > 4 || shift.mine.isSolid(Math.floor(position.x / QUARTER), Math.floor(position.y / QUARTER))) {
         shift.entities.remove(entity);
@@ -425,7 +433,7 @@
     shift.emit("monsterDown", { ...at, kind: monster.kind, count: monster.loot.length });
   }
 
-  // A swing of the pick at a monster or a seed within reach. Returns whether there was one,
+  // A swing of the pick at a monster within reach. Returns whether there was one,
   // so the same swing does not also hit the rock behind it.
   function hitMonster(shift, { position, size, digger }) {
     const [reachX, reachY] = [digger.aim.x * PICK_REACH, digger.aim.y * PICK_REACH];
@@ -433,12 +441,6 @@
       position: { x: position.x + Math.min(0, reachX), y: position.y + Math.min(0, reachY) },
       size: { width: size.width + Math.abs(reachX), height: size.height + Math.abs(reachY) },
     };
-    const seed = shift.entities.with("seed").find((other) => touching(area, { position: other.position, size: { width: 1, height: 1 } }));
-    if (seed) {
-      shift.entities.remove(seed);
-      shift.emit("swat", { ...seed.position });
-      return true;
-    }
     const struck = shift.entities.with("monster").find((other) => other !== shift.hat && other.monster.health !== Infinity && touching(area, other));
     if (struck) {
       strikeMonster(shift, struck, 1);

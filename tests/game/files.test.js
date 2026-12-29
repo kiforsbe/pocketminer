@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { ROOT, loadGame, scriptList } from "../helpers/loadGame.js";
 
-const { BOSS_MUSIC, LAYERS, MUSIC, PICTURES, SOUNDS } = loadGame();
+const { BOSS_MUSIC, LAYERS, MUSIC, PICTURES, REGIONS, SOUNDS } = loadGame();
 const missing = (files) => files.filter((file) => !existsSync(`${ROOT}${file}`));
 
 test("every script on the page exists, and every script is on the page", () => {
@@ -25,7 +25,7 @@ test("the page needs no web server: no modules and nothing from other sites", ()
 test("every picture, sound and tune exists", () => {
   assert.deepEqual(missing(Object.values(PICTURES)), []);
   assert.deepEqual(missing(Object.values(SOUNDS).map((sound) => sound.src)), []);
-  const tunes = [BOSS_MUSIC, ...Object.values(MUSIC), ...LAYERS.map((layer) => layer.track)];
+  const tunes = [BOSS_MUSIC, ...Object.values(MUSIC), ...Object.values(REGIONS).flatMap(({ tunes: layers }) => layers.flat())];
   assert.deepEqual(missing(tunes.map((name) => `assets/music/${name}.js`)), []);
   for (const { hitSound } of LAYERS) {
     assert.ok(SOUNDS[hitSound], hitSound);
