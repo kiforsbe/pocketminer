@@ -312,6 +312,16 @@ It then works with gamepad, keyboard and mouse. Check that it fits all three pic
 
 For a new screen: add its buttons to `MENUS`, draw it in `src/render/ui/screens.js`, and go there with `show(session, "name")`. If it has a way back, add it to `BACK`.
 
+### Add somebody to the credits
+
+Add a block to `CREDITS` in `src/game/credits.js`; the kinds are listed above it. Lines are not wrapped, so a test checks that they fit. Somebody new in the cast also needs a drawing in `FIGURES` in `src/render/ui/credits.js`. Keep `CREDITS.md` in step.
+
+### Add a cheat code
+
+Add its keys and what it does to `CHEATS` in `src/game/cheats.js`. `apply` changes the session and returns the line to show. Only codes made of directions, A and B can be entered with a gamepad. Then add it to the spoilers in `README.md` and to `tests/game/cheats.test.js`.
+
+To show a line of your own over any screen, set `session.notice = { text, until }`, with `until` in seconds of `session.time`.
+
 ### Add something to say
 
 What the shopkeeper says is in `src/render/ui/keeper.js`: `OTHER_WORDS` for buttons, `IDLE_WORDS` for customers who only look, for everybody behind a counter. A test checks that his bubble never covers his hat.

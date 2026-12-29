@@ -46,6 +46,7 @@ The game is made for a gamepad, but everything also works with keyboard and mous
 | Go dig, from the shop | `B` | `Esc` or `Backspace` |
 | Shop, skills, bombs, relics, perks: next and previous page | `RB` and `LB` | `E` and `Q` |
 | Poke whoever is behind the counter | `Y` | `T`, or click on him |
+| Credits: hold to roll faster, or back | `A` or down, or up | `Enter`, `↓` or left mouse button, or `↑` |
 | Full screen | In the options | `F11`, `Alt`+`Enter`, or in the options |
 
 Everything you can set off during a shift shows its button on the screen, for the gamepad or the keyboard, whichever you used last.
@@ -191,7 +192,28 @@ Leave the title screen alone for 30 seconds and the miner goes to work without y
 
 ## Who made it
 
-People and programs, both: see [CREDITS.md](CREDITS.md).
+People and programs, both: see [CREDITS.md](CREDITS.md), or *Credits* on the title screen, where the whole cast shows up in person.
+
+## Cheat codes
+
+<details>
+<summary>Spoilers. The Bailiff would rather you did not look.</summary>
+
+Type them on any screen, with less than three quarters of a second between two keys. They do not work in the demo.
+
+| Code | What it does |
+| --- | --- |
+| `ROSEBUD` | 10,000€ |
+| `MOTHERLODE` | 50,000€ |
+| `IDFA` | 25,000€ and 5 levels of every upgrade |
+| `IDKFA` | 25,000€, 10 levels of every upgrade, every bomb and every big skill |
+| `IDDQD` | Nothing can hurt you until you close the page. Again to switch it off |
+| `↑ ↑ ↓ ↓ ← → ← → B A` | 30 gold teeth. Also with the gamepad |
+| `↑ ↑ ↓ ↓ ← → ← → A B` | Try it |
+
+The letters keep their usual meaning while you type, so in the mine he may dance a little. New bombs, a deeper lift and a longer shift arrive with the next shift.
+
+</details>
 
 ## Making changes
 

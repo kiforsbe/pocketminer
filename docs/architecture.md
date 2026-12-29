@@ -60,6 +60,8 @@ stateDiagram-v2
   title --> shift: Play, Continue, New game
   title --> options: Options
   title --> mines: Mines
+  title --> credits: Credits
+  credits --> title: Back, or the end
   mines --> title: Back
   mines --> shop: visit a mine
   mines --> agent: What is for sale?
@@ -104,6 +106,10 @@ stateDiagram-v2
 **All his mines.** A sold mine is kept. `leaveBehind` in `estate.js` packs what belongs to a mine (money, upgrades, bombs, relics, skill levels), and `moveInto` brings back that of another; `HIS_OWN` lists what goes with the player instead. `session.album` holds the mines he has left. `economy.sold` marks one he only visits: `canSell` is false there, so it pays teeth once. The screen is `ui/mines.js`.
 
 **One shop.** Its five pages share a room: the shopkeeper on the left, tabs and purse at the top, "Call it a day" and "Go dig!" below. Only the goods on the right change, so nothing jumps when leafing. The tabs are the only way between the pages: `pageTabs` in `panels.js` places them, `menus.js` makes menu items of them (`tab`, no `label`), and Q/E or LB/RB leaf as well. What a thing does is said by him and not printed on the card. `wareOf` in `keeper.js` knows the words for every kind of thing. `speechTopic` changes whenever anybody begins to say something new; both his voice (`feedback.js`) and the letters in the bubble start again when it does.
+
+**Credits.** `game/credits.js` holds the text as a list of blocks, works out where each lies and rolls them; `session.credits` is how far they have come. `ui/credits.js` draws them, with the cast from the sheets of the game. The facts must agree with `CREDITS.md`.
+
+**Cheat codes.** `input.poll` reports in `typed` what was typed since the last poll: letters and arrows, and from the gamepad directions, A and B. `updateSession` lets `game/cheats.js` look for a code before anything else sees the input, on every screen but the demo, and takes the button presses away when they were meant for one. What a code did is shown in `session.notice`, a line that `ui/notice.js` draws over any screen until its time is up. During a shift a cheat is not saved until the shift ends.
 
 **Poking.** `game/tickle.js` lets the player poke whoever stands behind a counter. It has no effect on the game.
 
@@ -207,7 +213,7 @@ The price is that order matters: a script can only use what was loaded before it
 3. `game/systems/`: collision first, as it holds `STEP` and the helpers for bodies
 4. `game/shift.js`
 5. `ai/`
-6. `game/menus.js`, `game/session.js`, `game/feedback.js`
+6. `game/credits.js`, `game/cheats.js`, `game/menus.js`, `game/session.js`, `game/feedback.js`
 7. `render/`: art, then `ui/`, then the parts of the world, then `world.js`
 8. `main.js`
 
@@ -232,6 +238,8 @@ The price is that order matters: a script can only use what was loaded before it
 | `ui/keeper.js` | Nothing; what the shopkeeper says about everything on his shelves, and when nobody buys anything |
 | `ui/shop.js` | The shop: one room for all five pages, the shopkeeper, his wall and his visitors |
 | `ui/mines.js` | The agent's album: all regions, and the player's own mines |
+| `ui/credits.js` | The rolling credits and their cast |
+| `ui/notice.js` | One line over any screen, such as what a cheat code did |
 | `ui/estate.js` | The paid mortgage, the estate agent with his offers and contract |
 | `ui/hud.js`, `ui/slots.js`, `ui/map.js` | The display during a shift; in it the slots of skill, bomb and doorknob with their buttons; the map |
 | `ui/skills.js`, `ui/bombs.js`, `ui/relics.js` | The pictures and cards on the special shelves |
