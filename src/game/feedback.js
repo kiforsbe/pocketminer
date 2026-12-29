@@ -37,6 +37,15 @@
     jackpot: sfx("chest-jackpot", 0.6),
     stamp: sfx("stamp", 0.6),
     sold: sfx("mine-sold", 0.55),
+    faint: sfx("faint", 0.6),
+    ouch: sfx("ouch", 0.4),
+    find: sfx("find", 0.35),
+    creak: sfx("creak", 0.5),
+    puff: sfx("puff", 0.45),
+    snap: sfx("snap", 0.5),
+    spit: sfx("spit", 0.35),
+    boo: sfx("boo", 0.45),
+    giggle: sfx("giggle", 0.35),
   });
 
   const MUSIC = Object.freeze({ title: "Pocket Miner Theme", options: "Pocket Miner Theme", demo: "Pocket Miner Theme 2", result: "Pickaxe_Waltz", skills: "Underground_Hearth", bombs: "Underground_Hearth", shop: "Underground_Hearth", cleared: "Underground_Hearth", agent: "Pickaxe_Waltz", mines: "Pickaxe_Waltz", perks: "Underground_Hearth" });
@@ -208,7 +217,41 @@
         audio.play("caught");
         shake(1, 1, 450);
       },
-      over: ({ reason }) => audio.play(reason === "home" ? "cashRegister" : "caught"),
+      over: ({ reason }) => reason !== "fainted" && audio.play(reason === "home" ? "cashRegister" : "caught"), // the sad tune has been played by then
+      hurt(_, shake) {
+        audio.play("ouch", { rate: varied() });
+        shake(0.9, 0.6, 180);
+      },
+      faint: () => audio.play("faint"),
+      find: ({ heals }) => audio.play("find", { rate: heals ? 0.8 : varied(0.05) }),
+      creak: () => audio.play("creak"),
+      boardsBreak(_, shake) {
+        audio.play("blockBreak", { rate: 0.6 });
+        audio.play("creak", { rate: 1.5, volume: 0.6 });
+        shake(0.8, 0.4, 200);
+      },
+      click: () => audio.play("tick", { rate: 0.5, volume: 1.6 }),
+      spores: () => audio.play("puff"),
+      snap(_, shake) {
+        audio.play("snap");
+        shake(0.8, 0.8, 120);
+      },
+      trapOpens: () => audio.play("snap", { rate: 0.7, volume: 0.5 }),
+      hatOn: () => audio.play("blob", { rate: 0.7 }),
+      hatOff: () => audio.play("blob", { rate: 1.2 }),
+      splat: () => audio.play("blob"),
+      ratSees: () => audio.play("squeak", { rate: 1.4, volume: 1.5 }),
+      robbed: () => audio.play("giggle", { rate: 1.3 }),
+      deepBreath: () => audio.play("puff", { rate: 1.6, volume: 0.5 }),
+      spit: () => audio.play("spit", { rate: varied() }),
+      swat: () => audio.play("snap", { rate: 1.5, volume: 0.6 }),
+      chestWakes: () => audio.play("creak", { rate: 1.4 }),
+      chestHops: () => audio.play("blob", { rate: 0.6 * varied(), volume: 0.4 }),
+      bite: () => audio.play("snap", { rate: 0.8 }),
+      haunts: () => audio.play("boo", { rate: 0.8, volume: 0.6 }),
+      boo: () => { audio.play("boo"); audio.play("giggle"); },
+      monsterHit: () => audio.play("miningHitSoft", { rate: 1.3 }),
+      monsterDown: () => audio.play("orePop", { rate: 0.8 }),
     };
 
     const MENU_SOUNDS = {

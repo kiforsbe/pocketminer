@@ -147,6 +147,7 @@
   const HEADINGS = Object.freeze({
     home: ["Home in one piece!", "Look who made it!", "Paid by the lump!"],
     missed: ["You missed the lift!", "The lift says goodbye!", "Stairs cost extra!"],
+    fainted: ["Out cold!", "Lights out!", "You saw stars. Indoors."],
     walled: ["You are a wall now!", "Wrong door!", "Stuck. Literally."],
   });
 

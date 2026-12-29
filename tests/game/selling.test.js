@@ -260,7 +260,7 @@ test("a save from before mines could be sold keeps its mine, money and levels", 
   storage.setItem("pocket-miner", text);
   const { economy, mine } = createSession({ storage, seed: 1 });
   for (const [field, value] of Object.entries(old.economy)) {
-    assert.deepEqual(economy[field], value, field);
+    assert.deepEqual(economy[field], field === "levels" ? { ...value, hearts: 0 } : value, field); // hearts came later
   }
   assert.equal(economy.earnedHere, old.economy.totalEarned);
   assert.equal(economy.bestDepth, old.economy.depthRecord);

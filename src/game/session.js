@@ -316,6 +316,7 @@
       session.mine.applyLiftStop();
     }
     session.shift = createShift({ mine: session.mine, economy: session.economy, seed: session.seed + session.economy.shiftsWorked });
+    session.shift.unhurt = Boolean(session.unhurt); // a cheat
     session.result = null;
     session.sale = null;
     show(session, "shift");

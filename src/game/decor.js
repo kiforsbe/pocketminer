@@ -280,9 +280,13 @@
     }
   }
 
-  // Whether the rock a thing grows on, and the room it needs, are still as they were.
-  function decorHolds(mine, { kind, column, row }) {
+  // Whether the rock a thing grows on, and the room it needs, are still as they were, and
+  // nobody has picked it up.
+  function decorHolds(mine, { kind, what, column, row }) {
     const index = mine.indexOf(column, row);
+    if (mine.taken.has(index) && PocketMiner.findOf({ kind, what })) { // read late: hazards.js comes after this file
+      return false;
+    }
     const support = kind === "ceiling" ? index - mine.columns : index + mine.columns;
     const needed = kind === "ceiling" ? 0b1100 : 0b0011; // the half of the block that it touches
     return mine.quarters[index] === 0 && (mine.quarters[support] & needed) === needed && !mine.ladders[index];

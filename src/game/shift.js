@@ -59,11 +59,18 @@
 //   puffed, baa, sheepJump   { x, y }   Dolly is about to go off, bleats, jumps
 //   wildDolly     { x, y }              she was asleep in a chest
 //   walled        { x, y }              the knob led into solid rock
-//   over          { reason }            "home", "missed" or "walled"
+//   hurt          { x, y, by, left }    he lost a heart
+//   faint         { x, y }              the last one
+//   find          { x, y, what, label, money, heals }   he picked something up
+//   creak, boardsBreak, click, spores, snap, trapOpens   { x, y }   traps, see systems/traps.js
+//   slugDrops, splat, hatOn, hatOff, ratSees, robbed, ratGone, deepBreath, spit, seedBursts, swat,
+//   chestWakes, chestHops, bite, haunts, boo   { x, y }   monsters, see systems/monsters.js
+//   monsterHit, monsterDown   { x, y, kind }
+//   over          { reason }            "home", "missed", "fainted" or "walled"
 (() => {
   const {
-    BLOCK, bailiffSystem, bombSystem, bossSystem, chestSystem, clockSystem, createEntities, createRandom, createRelicMemory, critterSystem, diggingSystem, effectOf, grubSystem, inLift, knobSystem, ladderSystem, loseHalfTheBag, looseRockSystem, movementSystem,
-    nuggetSystem, packBombs, relicSystem, sightSystem, spawnBosses, spawnChests, spawnCritters, spawnGrubs, stuntSystem, tubeSystem, twistOf, unloadSystem,
+    BLOCK, bailiffSystem, bombSystem, bossSystem, chestSystem, clockSystem, createEntities, createHearts, createRandom, createRelicMemory, critterSystem, diggingSystem, effectOf, findSystem, grubSystem, healthSystem, inLift, isFainting, knobSystem, ladderSystem, loseHalfTheBag, looseRockSystem, mishapSystem, monsterSystem, movementSystem,
+    nuggetSystem, packBombs, relicSystem, sightSystem, spawnBosses, spawnChests, spawnCritters, spawnGrubs, spawnMonsters, spawnTraps, stuntSystem, trapSystem, tubeSystem, twistOf, unloadSystem,
   } = PocketMiner;
 
   // What bumps into rock: his body only. The picture is 31 pixels tall and about 20
@@ -77,8 +84,9 @@
 
   // The order matters: the clock may wake the Bailiff, then everything moves,
   // and only then is ore handed over.
+  // What befalls him changes the controls, so it comes before everything that reads them.
   // Ladders come before movement, so a new piece can be climbed in the same step.
-  const SYSTEMS = [clockSystem, ladderSystem, stuntSystem, movementSystem, diggingSystem, grubSystem, chestSystem, bossSystem, bombSystem, nuggetSystem, unloadSystem, tubeSystem, bailiffSystem, looseRockSystem, sightSystem, relicSystem, knobSystem, critterSystem];
+  const SYSTEMS = [clockSystem, healthSystem, mishapSystem, ladderSystem, stuntSystem, movementSystem, trapSystem, findSystem, diggingSystem, grubSystem, chestSystem, monsterSystem, bossSystem, bombSystem, nuggetSystem, unloadSystem, tubeSystem, bailiffSystem, looseRockSystem, sightSystem, relicSystem, knobSystem, critterSystem];
 
   // The miner's components. Any entity with `controls`, `walker`, `contact`,
   // `velocity` and a body can walk; add `digger` to dig and `bag` to carry.
@@ -123,7 +131,11 @@
   //                        { fusion } or { id, levels } for an upgrade, all: true if he may have them all }
   //   relics               what the relics remember, see systems/relics.js
   //   recharge             { id: seconds } until each big skill can be used again
-  //   over, result         result is { reason, lost, haul } once it is over
+  //   hearts               see systems/health.js
+  //   traps, held, woozy   see systems/traps.js
+  //   hat                  the slug on his head or null, see systems/monsters.js
+  //   found                euros from things he picked up
+  //   over, result         result is { reason, lost, haul, found } once it is over
   //   emit(type, details)  adds an event
   function createShift({ mine, economy, seed = Date.now() }) {
     const floor = mine.shaftBottomRow() * BLOCK;
@@ -139,13 +151,14 @@
       lift: { floor, unloading: 0, tubing: 0 },
       duration, timeLeft: duration, untilRock: 1, untilLadder: 0,
       ladders: effectOf("ladders", economy.levels.ladders),
-      delivered: {}, deepestRow: 0, choice: null, recharge: {}, relics: createRelicMemory(), over: false, result: null,
+      delivered: {}, deepestRow: 0, choice: null, recharge: {}, relics: createRelicMemory(), hearts: createHearts(economy), traps: spawnTraps(mine), held: 0, woozy: 0, found: 0, over: false, result: null,
       emit: (type, details = {}) => events.push({ type, ...details }),
     };
     spawnGrubs(shift, Math.round(GRUBS_PER_SHIFT * (twist.grubs ?? 1)));
     spawnChests(shift);
     spawnBosses(shift);
     spawnCritters(shift, seed);
+    spawnMonsters(shift, seed);
     return shift;
   }
 
@@ -165,6 +178,12 @@
     if (shift.over) {
       return shift.events; // the doorknob led into a wall
     }
+    if (isFainting(shift)) {
+      if (shift.hearts.fainting === 0) {
+        finishShift(shift, "fainted");
+      }
+      return shift.events;
+    }
     const home = inLift(shift, miner);
     if (shift.timeLeft <= 0 || (controls.use && home)) {
       finishShift(shift, home ? "home" : "missed");
@@ -173,7 +192,7 @@
   }
 
   // Whoever is not in the lift loses half of the bag. What was delivered is always safe.
-  // `reason` is "home", "missed" or "walled" (the doorknob put him into the rock).
+  // `reason` is "home", "missed", "fainted" or "walled" (the doorknob put him into the rock).
   function finishShift(shift, reason) {
     const lost = reason !== "home" ? loseHalfTheBag(shift.miner.bag) : 0;
     const haul = {};
@@ -183,7 +202,7 @@
       }
     }
     shift.over = true;
-    shift.result = { reason, lost, haul };
+    shift.result = { reason, lost, haul, found: shift.found };
     shift.emit("over", { reason });
   }
 

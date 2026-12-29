@@ -76,7 +76,7 @@
   }
 
   const HOT_HOP = 290; // pixels per second
-  // Lava is no danger, but nobody stands still in it.
+  // Lava costs a heart, and nobody stands still in it.
   function warmFeet(shift) {
     const { mine, miner } = shift;
     if (!miner.contact.grounded) {
@@ -88,6 +88,7 @@
       miner.velocity.y = -HOT_HOP;
       miner.contact.grounded = false;
       miner.walker.blown = true; // no button cuts this jump short
+      PocketMiner.hurt(shift, { x: at.x, by: "lava", push: 0 });
       shift.emit("hotFeet", { x: at.x, y: miner.position.y + miner.size.height });
     }
   }

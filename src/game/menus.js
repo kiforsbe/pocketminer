@@ -71,8 +71,12 @@
     };
   }
 
+  // The goods on the two shelves. The gloves are kept with the big skills, because they are
+  // bought once or twice for something he could not do before.
+  const SHELF = Object.freeze(["power", "speed", "bag", "value", "boots", "ladders", "jump", "hearts", "time", "lift"]);
+
   function shopCards(economy, layout) {
-    return Object.keys(UPGRADES).map((id, index) => ({
+    return SHELF.map((id, index) => ({
       id: `buy:${id}`, upgrade: id,
       x: layout.left + (index % COLUMNS) * (CARD.width + CARD.gap),
       y: layout.header + (Math.floor(index / COLUMNS) + 1) * layout.shelfPitch - CARD.height,
@@ -226,7 +230,10 @@
   }
 
   const skillItems = (session, width, height) => [
-    ...emblemCards("skill", Object.keys(SKILLS), (id) => canBuySkill(session.economy, id), width, height), ...waysOut(width, height), ...tabItems(session),
+    // The gloves cost money and not teeth, so their button buys an upgrade.
+    ...emblemCards("skill", [...Object.keys(SKILLS), "gloves"], (id) => (id === "gloves" ? !isMaxed(session.economy, id) && session.economy.money >= upgradePrice(session.economy, id) : canBuySkill(session.economy, id)), width, height)
+      .map((card) => (card.skill === "gloves" ? { ...card, id: "buy:gloves" } : card)),
+    ...waysOut(width, height), ...tabItems(session),
   ];
 
   const bombItems = (session, width, height) => [

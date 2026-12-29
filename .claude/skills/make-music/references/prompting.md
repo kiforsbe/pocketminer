@@ -78,6 +78,7 @@ From the makers' [prompting guide](https://github.com/ACE-Music/ACE-Music-V1-Fla
 | Gary_Stomp | A list of keywords: villain march, stomping tuba, frantic xylophone, clown horns, silly but menacing, 132 bpm | Three takes, all thrown out by the user. Too much at once, and not written as prose |
 | Round_2 | Three directions as prose: bluegrass, 16-bit rock, sneaking clarinet | All thrown out by the user: "tinny", "the audio is messed up" |
 | Flash_1 | The same prose captions, but played by ACE Music v1 Flash | "SO MUCH BETTER", said after the first tunes. So the captions were fine and the old model was the problem |
+| | Votes on that round | Fantasy RPG with chiptune: up, "decent for like jungle at night". 16-bit boss rock: up, "could work". Bluegrass: down, "nah, not my style". Sneaking in the depths: "maybe dark mines 1st level?". **So lean on 16-bit game music and chiptune blends, and leave folk bands alone** |
 
 ## Sources
 

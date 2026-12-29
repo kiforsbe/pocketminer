@@ -75,9 +75,15 @@
     return { ...small, sheet: "minerWalk", frame: walking ? Math.floor(walker.walked / WALK_FRAME_LENGTH) % 6 : STANDING_FRAME };
   }
 
-  function drawMiner(context, art, { miner, economy }) {
+  // Out cold: he staggers, tips over and stays there; now and then his tongue hangs out.
+  function faintPose({ fainting }) {
+    const since = PocketMiner.FAINT_SECONDS - fainting;
+    return { sheet: "minerFaint", frame: since < 0.45 ? 0 : since < 0.7 ? 1 : since % 1 < 0.6 ? 2 : 3, width: 48, height: 40, feet: 40 };
+  }
+
+  function drawMiner(context, art, { miner, economy, hearts }) {
     const swingsPerSecond = effectOf("speed", economy.levels.speed);
-    let pose = minerPose(miner, swingsPerSecond);
+    let pose = hearts.fainting === null ? minerPose(miner, swingsPerSecond) : faintPose(hearts);
     const bare = economy.repossessed.includes("trousers") && art.ready(`${pose.sheet}Bare`) ? "Bare" : "";
     if (!art.ready(pose.sheet)) {
       pose = { sheet: "minerWalk", frame: STANDING_FRAME, width: 32, height: 40, feet: 40 };
@@ -89,7 +95,8 @@
     // Climbing a ledge moves him at once; stepOffset lets the picture catch up.
     const x = Math.round(position.x + size.width / 2 - pose.width / 2);
     const y = Math.round(position.y + size.height + contact.stepOffset - pose.feet);
-    const blinks = walker.stun > 0 && Math.floor(walker.stun * 24) % 2 === 0;
+    const spared = hearts.fainting === null ? Math.max(walker.stun, hearts.safe) : 0; // he blinks while nothing can hurt him
+    const blinks = spared > 0 && Math.floor(spared * 14) % 2 === 0;
     if (!blinks && pose.turn) {
       drawTurned(context, art.images[pose.sheet + bare], pose, Math.round(position.x + size.width / 2), Math.round(position.y + size.height / 2));
     } else if (!blinks) {

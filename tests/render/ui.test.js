@@ -233,7 +233,7 @@ test("names, levels and prices fit on the cards with emblems", () => {
   for (const [screen, kind, table] of [["skills", "skill", SKILLS], ["bombs", "bomb", BOMBS], ["perks", "perk", PERKS]]) {
     session.screen = screen;
     for (const card of menuItems(session, ...PICTURES[0]).filter((item) => item[kind])) {
-      assert.ok(textWidth(table[card[kind]].label, { bold: true }) <= card.width - 8, card.id);
+      assert.ok(textWidth((table[card[kind]] ?? UPGRADES[card[kind]]).label, { bold: true }) <= card.width - 8, card.id);
       for (const { selected, economy } of [...wares()].filter((ware) => ware.selected === card.id)) {
         for (const grade of [0, 6]) {
           const { level, price } = aboutWare({ selected, economy: { ...economy, grade } });

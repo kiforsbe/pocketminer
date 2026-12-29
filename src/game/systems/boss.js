@@ -5,10 +5,11 @@
 //
 // A boss sleeps until somebody comes in. Then it does the same three things over and
 // over, each easy to read: it walks at him, crouches, and leaps. After a leap it is dizzy
-// for a moment and takes double damage. Being hit by one costs a few nuggets, which
-// lie around and can be picked up again, and never ends anything.
+// for a moment and takes double damage. Walking
+// into one only shoves him back; being under a leap costs a heart. Both shake loose a few
+// nuggets, which lie around and can be picked up again.
 (() => {
-  const { BLOCK, GRAVITY, LAYERS, LAYER_ORES, STEP, bagCount, centreOf, digPower, dropBossChest, dropNugget, moveSideways, moveVertically, teethFound } = PocketMiner;
+  const { BLOCK, GRAVITY, LAYERS, LAYER_ORES, STEP, bagCount, centreOf, digPower, dropBossChest, dropNugget, hurt, moveSideways, moveVertically, teethFound } = PocketMiner;
 
   const NAMES = Object.freeze(["Gary", "Gary's Dad", "Gary's Mum", "Grandma Gary"]);
   const SIZE = Object.freeze({ width: 93, height: 66 }); // about three blocks wide: he should gulp
@@ -74,7 +75,7 @@
       moveSideways(shift.mine, entity, velocity.x * STEP);
       moveVertically(shift.mine, entity, Math.min(7, velocity.y * STEP));
       if (boss.mood !== "asleep" && boss.mood !== "dizzy") {
-        touch(shift, entity, dx);
+        touch(shift, entity);
       }
     }
   }
@@ -130,7 +131,7 @@
 
   // Running into him pushes him away and shakes some ore out of his bag. A miner in the
   // middle of a punch or flop is the one who does the hitting.
-  function touch(shift, { boss, position, size }, dx) {
+  function touch(shift, { boss, position, size }) {
     const { miner } = shift;
     const apart = miner.position.x > position.x + size.width - 6 || miner.position.x + miner.size.width < position.x + 6
       || miner.position.y > position.y + size.height || miner.position.y + miner.size.height < position.y + 6;
@@ -138,10 +139,16 @@
       return;
     }
     boss.untilTouch = TOUCH_AGAIN;
-    miner.walker.stun = STUN_SECONDS;
-    miner.walker.climbing = false;
-    miner.velocity.x = (Math.sign(dx) || 1) * PUSH;
-    miner.velocity.y = -PUSH;
+    const from = position.x + size.width / 2;
+    if (boss.mood !== "leaping") { // the leap has a warning, so only the leap costs a heart
+      miner.walker.stun = STUN_SECONDS;
+      miner.walker.climbing = false;
+      miner.velocity.x = (Math.sign(centreOf(miner).x - from) || 1) * PUSH;
+      miner.velocity.y = -PUSH;
+      miner.contact.grounded = false;
+    } else if (!hurt(shift, { x: from, by: "boss", push: PUSH })) {
+      return;
+    }
     const { x, y } = centreOf(miner);
     let lost = 0;
     while (lost < SHAKEN_LOOSE && bagCount(miner.bag) > 0) {

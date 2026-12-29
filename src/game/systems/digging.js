@@ -3,7 +3,7 @@
 // Aiming and swinging the pick. The aim follows the right stick, else the
 // walking direction, else the way the miner faces.
 (() => {
-  const { BLOCK, QUARTER, STEP, approach, buzzFactor, centreOf, digPower, effectOf, hasSkill, hitBoss, hitChest, hitGrub, isBusy, isDrilling, mineOre, overlapsRock, skillEffect } = PocketMiner;
+  const { BLOCK, QUARTER, STEP, approach, buzzFactor, centreOf, digPower, effectOf, hasSkill, hitBoss, hitChest, hitGrub, hitMonster, isBusy, isDrilling, mineOre, overlapsRock, skillEffect } = PocketMiner;
 
   const REACH = 24; // pixels from his body
   const EIGHTH = Math.PI / 4; // of a full turn, in radians
@@ -107,7 +107,7 @@
     }
   }
 
-  // One blow: a grub, chest or boss in the way takes it, otherwise the rock does.
+  // One blow: a monster, grub, chest or boss in the way takes it, otherwise the rock does.
   function swing(shift, entity) {
     const { digger, walker } = entity;
     const { levels } = shift.economy;
@@ -118,7 +118,7 @@
     if (digger.aim.x) {
       walker.facing = digger.aim.x;
     }
-    if (hitGrub(shift, entity) || hitChest(shift, entity) || hitBoss(shift, entity)) {
+    if (hitMonster(shift, entity) || hitGrub(shift, entity) || hitChest(shift, entity) || hitBoss(shift, entity)) {
       return;
     }
     // Power left over from one quarter carries on into the next.

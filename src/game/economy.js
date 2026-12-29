@@ -61,6 +61,7 @@
     gloves: { label: "Climbing gloves", joke: "Walls hate him.", basePrice: 600, growth: 2.5, maxLevel: 2, effect: (level) => level, show: (value) => ["no climbing", "climb rock: hold up at a wall", "climb rock, and jump off walls"][value] },
     time: { label: "Shift length", joke: "Unpaid overtime, but yours.", basePrice: 20, maxLevel: 20, effect: (level) => 60 + level * 3, show: (value) => `${value} seconds` },
     lift: { label: "Lift depth", joke: "Going down?", basePrice: 250, growth: 6.5, maxLevel: 8, effect: (level) => level, show: (value) => `stop ${value + 1}` },
+    hearts: { label: "Extra heart", joke: "Second-hand. Beats like new.", basePrice: 90, growth: 4, maxLevel: 5, effect: (level) => 3 + level, show: (value) => `${value} hearts` },
   });
 
   // A new game. New fields need a value here: saves from before they existed get it
@@ -146,10 +147,15 @@
       .filter(([, count]) => count > 0)
       .map(([ore, count]) => ({ ore, count, money: Math.round(count * oreValue(economy, ore)) }));
     const total = lines.reduce((sum, line) => sum + line.money, 0);
-    economy.money += total;
-    economy.totalEarned += total;
-    economy.earnedHere += total;
+    earn(economy, total);
     return { lines, total };
+  }
+
+  // Money he has made in this mine, from ore or from what others have lost.
+  function earn(economy, money) {
+    economy.money += money;
+    economy.totalEarned += money;
+    economy.earnedHere += money;
   }
 
   // Pays off up to `amount`, limited to what there is and what is owed. Returns what
@@ -227,5 +233,5 @@
     return price;
   }
 
-  Object.assign(PocketMiner, { chargeLadder, digPower, gradeScale, loadSlowdown, oreValue, priceScale, upgradePrice, STARTING_MORTGAGE, PAYMENT_EVERY, UPGRADES, createEconomy, effectOf, priceOf, isMaxed, buyUpgrade, bankHaul, payMortgage, nextPayment, settlePayment });
+  Object.assign(PocketMiner, { chargeLadder, digPower, earn, gradeScale, loadSlowdown, oreValue, priceScale, upgradePrice, STARTING_MORTGAGE, PAYMENT_EVERY, UPGRADES, createEconomy, effectOf, priceOf, isMaxed, buyUpgrade, bankHaul, payMortgage, nextPayment, settlePayment });
 })();

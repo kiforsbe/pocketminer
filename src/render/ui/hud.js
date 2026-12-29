@@ -39,6 +39,7 @@
     const { width, height } = context.canvas;
     drawClock(context, shift, width, time);
     drawPurse(context, art, shift, isDemo ? null : device, time);
+    drawHearts(context, art, shift, time);
     drawPlace(context, shift, width, time);
     if (needsTheLift(shift)) {
       drawWayToLift(context, shift, session.camera, width, height, time);
@@ -55,6 +56,25 @@
       const hints = hudHints(shift);
       if (hints.length) {
         drawHintPlate(context, hints, device, width, height);
+      }
+    }
+  }
+
+  const HEART = Object.freeze({ width: 16, height: 14, pitch: 17 });
+
+  // Beside the purse. One that was just lost breaks; the last one beats.
+  function drawHearts(context, art, { hearts: { left, most, safe } }, time) {
+    const [x, y] = [EDGE + PLATE_WIDTH + 6, EDGE];
+    drawPlate(context, x - 2, y - 2, most * HEART.pitch + 7, HEART.height + 10);
+    for (let index = 0; index < most; index += 1) {
+      const breaking = index === left && safe > 1;
+      const frame = index < left ? 0 : breaking ? (safe > 1.3 ? 2 : 3) : 1;
+      const beat = left === 1 && index === 0 && time % 0.8 < 0.15 ? 1 : 0;
+      const [at, top] = [x + 3 + index * HEART.pitch, y + 3 - beat];
+      if (art.ready("hearts")) {
+        context.drawImage(art.images.hearts, frame * HEART.width, 0, HEART.width, HEART.height, at, top, HEART.width, HEART.height);
+      } else {
+        drawPlate(context, at + 1, top + 1, 13, 12, index < left ? "#e8364a" : "#3a2030");
       }
     }
   }

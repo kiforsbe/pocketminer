@@ -15,7 +15,7 @@ test("every mine has plants in all layers, and old galleries with something left
     assert.ok(mine.galleries.length >= 7, `seed ${seed}: ${mine.galleries.length} galleries`);
     assert.ok(things.some((thing) => ["minecart", "skeleton", "keepOut"].includes(thing.what)), `seed ${seed}`);
     for (const thing of things) {
-      const known = { floor: FLOOR_KINDS, ceiling: CEILING_KINDS, ruin: RUIN_KINDS, moss: ["moss"], pool: ["pool"], rail: ["rail"] }[thing.kind];
+      const known = { floor: FLOOR_KINDS, ceiling: CEILING_KINDS, ruin: RUIN_KINDS, moss: ["moss"], pool: ["pool"], rail: ["rail"], find: Object.keys(globalThis.PocketMiner.FINDS) }[thing.kind];
       assert.ok(known.includes(thing.what) && thing.look >= 0 && thing.look <= 3);
       assert.ok(decorHolds(mine, thing), `seed ${seed}: ${thing.what} at ${thing.column},${thing.row} hangs in the air`);
     }

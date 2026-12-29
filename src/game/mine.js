@@ -7,7 +7,7 @@
 // and ladder. Quarters (qx, qy) are 16 pixels and are what gets dug: block
 // (c, r) holds quarters (2c, 2r) to (2c+1, 2r+1). Row 0 is just under the grass.
 (() => {
-  const { LAYERS, LIFT_STOPS, decorate, digGalleries, digHalls, fillPools, fitDecor, fitHalls, generateMine, openLair } = PocketMiner;
+  const { LAYERS, LIFT_STOPS, decorate, digGalleries, digHalls, digOldShafts, fillPools, fitDecor, fitHalls, generateMine, openLair, placeHazards } = PocketMiner;
 
   const BLOCK = 32; // pixels
   const QUARTER = 16; // pixels
@@ -26,13 +26,14 @@
   class Mine {
     // Builds the whole mine at once. columns and rows are in blocks; liftStop is an
     // index into LIFT_STOPS. region and twist are keys of REGIONS and TWISTS in estate.js,
-    // grade is how good the mine is; without them it is the first mine. The arrays hold one value per block, see indexOf:
+    // grade is how good the mine is; without them it is the first mine. oldShafts is false for
+    // mines saved before there were any, see hazards.js. The arrays hold one value per block, see indexOf:
     //   rocks     index into LAYERS, also for dug blocks (the wall behind them)
     //   quarters  one bit per quarter that is still there, 0 when the block is empty
     //   ores      a key of ORES or null; stays after digging, so check quarters too
     //   ladders, seen   0 or 1
     //   damage    quarter -> power dealt so far; not saved, cracks are gone after a reload
-    constructor({ seed, columns = 192, rows = 180, liftStop = 0, region = "grassland", twist = "ordinary", grade = 0 }) {
+    constructor({ seed, columns = 192, rows = 180, liftStop = 0, region = "grassland", twist = "ordinary", grade = 0, oldShafts = true }) {
       const { REGIONS, TWISTS } = PocketMiner; // read late: estate.js is loaded after this file
       this.seed = seed;
       this.region = Object.hasOwn(REGIONS, region) ? region : "grassland"; // a save may come from a newer game
@@ -53,14 +54,20 @@
       this.galleries = []; // these three: see decor.js
       this.halls = [];
       this.decor = [];
+      this.oldShafts = oldShafts;
+      this.oldShaftsAt = []; // these three: see hazards.js
+      this.traps = [];
+      this.taken = new Set(); // numbers of the blocks where a find was picked up or a trap went off
       this.sign = null; // { column, row } where the Dodgy Doorknob leads, see systems/doorknob.js
       this.liftStop = liftStop;
       this.version = 0; // goes up when the rock changes, so drawings can be reused (ladders and damage do not count)
       generateMine(this);
       digGalleries(this);
       digHalls(this);
+      digOldShafts(this);
       decorate(this);
       fillPools(this);
+      placeHazards(this);
       this.applyLiftStop();
     }
 
@@ -231,15 +238,16 @@
       return {
         seed: this.seed, region: this.region, twist: this.twist, grade: this.grade, columns: this.columns, rows: this.rows, liftStop: this.liftStop, blocks,
         opened: this.chests.flatMap((chest, index) => (chest.opened ? [index] : [])), beaten: this.lairs.flatMap((lair, index) => (lair.beaten ? [index] : [])),
-        decorated: true, halls: true, sign: this.sign,
+        decorated: true, halls: true, oldShafts: this.oldShafts, taken: [...this.taken], sign: this.sign,
       };
     }
 
     // Rebuilds a mine from toSave(). Blocks of the wrong length are ignored, which
     // gives an undug mine instead of a crash.
-    static fromSave({ blocks, opened, beaten, decorated, halls, sign = null, ...options }) {
-      const mine = new Mine(options);
+    static fromSave({ blocks, opened, beaten, decorated, halls, sign = null, taken = [], oldShafts = false, ...options }) {
+      const mine = new Mine({ ...options, oldShafts });
       mine.sign = sign;
+      mine.taken = new Set(taken);
       if (blocks?.length === mine.quarters.length) {
         for (let index = 0; index < blocks.length; index += 1) {
           const value = blocks.charCodeAt(index) - SAVE_BASE;

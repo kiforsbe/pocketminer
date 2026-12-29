@@ -281,6 +281,7 @@ test("on the Bailiff's day off nobody is caught, and the end takes longer", () =
   const { fused } = partsAndFusion("dayoff");
   fused.shift.timeLeft = 15.01;
   fused.shift.miner.bag = { coal: 8 };
+  fused.shift.unhurt = true; // or the falling rocks would end it first
   fused.run(20);
   assert.equal(fused.count("caught"), 0);
   assert.equal(fused.shift.over, false);

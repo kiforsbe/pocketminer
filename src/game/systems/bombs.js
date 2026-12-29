@@ -230,6 +230,7 @@
       other.bomb.fuse = Math.min(other.bomb.fuse, CHAIN_FUSE);
     }
     entities.with("grub").filter((grub) => reaches(grub)).forEach((grub) => strikeGrub(shift, grub, Infinity));
+    entities.with("monster").filter((monster) => reaches(monster)).forEach((monster) => PocketMiner.strikeMonster(shift, monster, Infinity));
     const power = digPower(economy) * bomb.force;
     entities.with("boss").filter((boss) => reaches(boss, 30)).forEach((boss) => strikeBoss(shift, boss, power));
     for (const chest of entities.with("treasure").filter((candidate) => reaches(candidate))) {

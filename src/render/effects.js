@@ -20,6 +20,7 @@
   const BAAS = Object.freeze(["baa", "baa?", "meh", "baa!"]);
   const KNOCKS = Object.freeze(["Knock knock!", "Wrong floor?", "Excuse me!", "Ta-daa!"]);
   const HOT = Object.freeze(["Hot!", "Ow!", "Hot hot hot!", "Toes!"]);
+  const OUCH = Object.freeze({ rock: "Bonk!", boss: "Oof!", lava: "Hot!", rudeFlower: "Ouch!", notAChest: "It bit you!", previousOwner: "Brrr!" });
   const BLOBS = Object.freeze(["blob", "blop", "splorp", "blob!", "squelch"]);
   const BANGS = Object.freeze(["BOOM!", "KABLAM!", "Oops.", "Thanks, Grandma!"]);
   // What he yells, by skill.
@@ -167,6 +168,51 @@
         }
         write(x, y - 40, "SLURP!", "#c9a8ff");
       },
+      hurt({ x, y, by, left }) {
+        throwBits(x, y, { count: 12, colours: ["#ff4a5e", "#ffb0b8", "#ffffff"], speed: 130, size: 3, life: 0.6, up: 50 });
+        write(x, y - 30, left === 1 ? "One heart left!" : OUCH[by] ?? "Ouch!", "#ff8a8a", { loud: left === 1 });
+        shake = Math.max(shake, 5);
+      },
+      faint: ({ x, y }) => write(x, y - 46, "Out cold", "#ffe27a", { loud: true }),
+      find({ x, y, label, money, heals }) {
+        throwBits(x, y, { count: 10, colours: ["#ffd84a", "#fff3c4", "#ffffff"], speed: 90, size: 2, life: 0.6, up: 40 });
+        write(x, y - 24, label, "#ffe9b8");
+        write(x, y - 38, heals ? "+1 heart" : `+${formatMoney(money)}`, heals ? "#ff8a9a" : "#8df25a", { loud: true });
+      },
+      creak: ({ x, y }) => { dust(x, y, 4); write(x, y - 40, "Creak...", "#e0c090"); },
+      boardsBreak({ x, y }) {
+        throwBits(x, y, { count: 18, colours: ["#a8784a", "#6b4526", "#3c2412"], speed: 120, size: 4, life: 0.8 });
+        write(x, y - 44, "CRACK!", "#ffb36a", { loud: true });
+        shake = Math.max(shake, 3);
+      },
+      click: ({ x, y }) => write(x, y - 40, "Click...", "#ffb36a"),
+      spores({ x, y }) {
+        throwBits(x, y - 14, { count: 46, colours: ["#c8f06a", "#8fbf3a", "#e8ffb0"], speed: 95, size: 2, life: 1.6, gravity: -14, spread: 10 });
+        write(x, y - 46, "Pfffft!", "#c8f06a", { loud: true });
+      },
+      snap({ x, y }) {
+        throwBits(x, y - 4, { count: 9, colours: ["#ffffff", "#c8ccd8", "#8a4a2a"], speed: 120, size: 2, life: 0.4 });
+        write(x, y - 40, "SNAP! Jump to get out!", "#ffb36a");
+        shake = Math.max(shake, 3);
+      },
+      hatOn: ({ x, y }) => write(x, y - 40, "Jump to shake it off!", "#c8f06a"),
+      hatOff: ({ x, y, shaken }) => write(x, y - 24, shaken ? "Shaken off!" : "It let go.", "#c8f06a"),
+      splat: ({ x, y }) => { throwBits(x, y, { count: 8, colours: ["#8fd84a", "#c8f59a"], speed: 70, size: 2, life: 0.4 }); },
+      ratSees: ({ x, y }) => write(x, y - 20, "!", "#ffd84a", { loud: true }),
+      robbed: ({ x, y, count }) => write(x, y - 26, `It has ${count} of your ore! After it!`, "#ff7a6a"),
+      ratGone: ({ x, y, count }) => { dust(x, y, 10); write(x, y - 22, count ? "It got away with your ore" : "Gone", "#ff9a8a"); },
+      deepBreath: ({ x, y }) => write(x, y - 26, "Hhhhh...", "#ff9ad0"),
+      seedBursts: ({ x, y }) => throwBits(x, y, { count: 6, colours: ["#c8a05a", "#7a5a2a"], speed: 70, size: 2, life: 0.35 }),
+      swat: ({ x, y }) => { throwBits(x, y, { count: 8, colours: ["#ffffff", "#c8a05a"], speed: 130, size: 2, life: 0.35 }); write(x, y - 18, "Swatted!", "#ffe27a"); },
+      chestWakes: ({ x, y }) => write(x, y - 26, "That is no chest!", "#ff7a6a", { loud: true }),
+      haunts: ({ x, y }) => write(x, y - 36, "My mine...", "#bfeaff"),
+      boo: ({ x, y }) => write(x, y - 36, "Boo!", "#bfeaff", { loud: true }),
+      monsterHit: ({ x, y }) => throwBits(x, y, { count: 7, colours: ["#ffffff", "#ffd84a"], speed: 100, size: 2, life: 0.35 }),
+      monsterDown({ x, y, count }) {
+        throwBits(x, y, { count: 26, colours: ["#ffffff", "#ffd84a", "#ff9ad0", "#8fd84a"], speed: 170, size: 3, life: 0.8 });
+        write(x, y - 24, count ? "Thief!" : "Got it!", "#ffd84a", { loud: true });
+        shake = Math.max(shake, 3);
+      },
       squish({ x, y, count }) {
         throwBits(x, y - 2, { count: 9, colours: ["#8fd84a", "#c8f59a", "#5a9a2e"], speed: 80, size: 2, life: 0.45, up: 50 });
         write(x, y - 34, count % 10 === 0 ? `${count} blobs!` : BLOBS[count % BLOBS.length], "#b8f58a");
@@ -224,7 +270,6 @@
       },
       bossBump({ x, y }) {
         throwBits(x, y, { count: 14, colours: ["#ffd84a", "#ffffff", "#ff7a6a"], speed: 150, size: 3 });
-        write(x, y - 26, "Oof!", "#ff7a6a");
         shake = Math.max(shake, 5);
       },
       bossDown({ x, y, teeth }) {
@@ -242,9 +287,6 @@
       crumble: ({ x, y }) => throwBits(x, y, { count: 6, colours: ["#b9a184", "#8f7a62"], speed: 16, up: 0, size: 2, life: 0.9, gravity: 220 }),
       rockfall({ x, y, hurts }) {
         throwBits(x, y, { count: 10, colours: ["#8f7a62", "#5d4c40", "#b9a184"], speed: 110, size: 3 });
-        if (hurts) {
-          write(x, y - 26, "Bonk!", "#ffb36a");
-        }
         shake = Math.max(shake, hurts ? 4 : 0);
       },
     };

@@ -8,7 +8,7 @@
 // still to go, whole: what `left` started at, radius: how far a shout has come }.
 // The flop and the punch move him themselves, so movement.js leaves him alone then.
 (() => {
-  const { BLOCK, QUARTER, SKILLS, STEP, centreOf, digPower, hasSkill, inShaft, mineOre, nextSkill, overlapsRock, skillEffect, strikeBoss, strikeChest, strikeGrub } = PocketMiner;
+  const { BLOCK, QUARTER, SKILLS, STEP, centreOf, digPower, hasSkill, inShaft, mineOre, nextSkill, overlapsRock, skillEffect, strikeBoss, strikeChest, strikeGrub, strikeMonster } = PocketMiner;
 
   // Seconds of run-up. Long enough to look forward to, short enough to use in a hurry.
   const WIND_UP = Object.freeze({ flop: 0.3, punch: 0.4, shout: 0.45, drill: 0.25 });
@@ -202,7 +202,7 @@
   function strikeCreatures(shift, place, size) {
     const { entities, miner: { stunt } } = shift;
     stunt.struck ??= new Set();
-    for (const other of [...entities.with("grub"), ...entities.with("treasure"), ...entities.with("boss")]) {
+    for (const other of [...entities.with("grub"), ...entities.with("monster"), ...entities.with("treasure"), ...entities.with("boss")]) {
       if (!stunt.struck.has(other) && touches(place, size, other)) {
         stunt.struck.add(other);
         strike(shift, other, force(shift, stunt.id));
@@ -213,6 +213,8 @@
   function strike(shift, other, power) {
     if (other.grub) {
       strikeGrub(shift, other, Infinity);
+    } else if (other.monster) {
+      strikeMonster(shift, other, Infinity);
     } else if (other.treasure) {
       strikeChest(shift, other, Infinity);
     } else {
@@ -242,7 +244,7 @@
     }
     stunt.struck ??= new Set();
     const { entities } = shift;
-    for (const other of [...entities.with("grub"), ...entities.with("boss"), ...entities.with("bailiff")]) {
+    for (const other of [...entities.with("grub"), ...entities.with("monster"), ...entities.with("boss"), ...entities.with("bailiff")]) {
       const at = other.size ? centreOf(other) : other.position;
       if (stunt.struck.has(other) || Math.hypot(at.x - x, at.y - y) > stunt.radius) {
         continue;

@@ -3,7 +3,7 @@
 // Puts the picture of the mine together: asks the camera where to look, then draws sky,
 // rock, creatures, darkness and effects from back to front.
 (() => {
-  const { BLOCK, SIREN_SECONDS, bombLights, canSell, centreOf, createBetween, createCamera, createEffects, createLight, createSnap, createTerrain, drawBailiff, drawBosses, drawChestGlints, drawChests, drawCritters, drawDecor, drawDelivered, drawGrass, drawGrubs, drawHeadframe, drawKevin, drawLitBombs, drawLooseRocks, drawMiner, drawNatureLights, drawNuggets, drawPoolFronts, drawShaft, drawSign, drawSky, drawStuntBehind, drawStuntLight, drawYard, lampReach, natureLights } = PocketMiner;
+  const { BLOCK, SIREN_SECONDS, bombLights, canSell, centreOf, createBetween, createCamera, createEffects, createLight, createSnap, createTerrain, drawBailiff, drawBosses, drawChestGlints, drawChests, drawCritters, drawDecor, drawDelivered, drawFindGlints, drawFinds, drawGhosts, drawGrass, drawGrubs, drawHeadframe, drawKevin, drawLitBombs, drawLooseRocks, drawMiner, drawMishaps, drawMonsters, drawNatureLights, drawNuggets, drawPoolFronts, drawShaft, drawSign, drawSky, drawStuntBehind, drawStuntLight, drawTraps, drawYard, lampReach, natureLights } = PocketMiner;
 
   const SKY_HEIGHT = 230; // how far above the grass the camera may look
   const LIFT_LIGHT = 104;
@@ -119,6 +119,8 @@
         terrain.draw(context, shift.mine, view);
         drawGrass(context, art, shift.mine, view);
         drawDecor(context, art, shift.mine, view, time);
+        drawFinds(context, art, shift.mine, view);
+        drawTraps(context, art, shift, view);
         drawHeadframe(context, art, shift.mine);
         drawShaft(context, art, shift, view);
         drawSign(context, art, shift, time);
@@ -126,11 +128,13 @@
         drawChests(context, art, shift);
         drawCritters(context, art, shift, view);
         drawGrubs(context, art, shift);
+        drawMonsters(context, art, shift);
         drawBosses(context, art, shift, time);
         drawLitBombs(context, art, shift, time);
         drawLooseRocks(context, shift);
         drawStuntBehind(context, shift, time);
         drawMiner(context, art, shift);
+        drawMishaps(context, art, shift, time);
         drawPoolFronts(context, art, shift.mine, view, time);
         drawNuggets(context, art, shift, time);
         drawKevin(context, art, shift, time);
@@ -140,6 +144,8 @@
         drawNatureLights(context, shift, view, time);
         effects.drawBlasts(context, art);
         drawChestGlints(context, shift, time);
+        drawFindGlints(context, shift.mine, view, time);
+        drawGhosts(context, art, shift);
         drawStuntLight(context, shift, time);
         drawBailiff(context, art, shift, time);
         effects.drawTexts(context);

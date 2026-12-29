@@ -29,7 +29,7 @@
   // The value of an upgrade the player owns, not its level.
   const level = (shift, id) => effectOf(id, shift.economy.levels[id]);
   // The speed that just reaches the height bought in the shop.
-  const jumpSpeed = (shift) => Math.sqrt(2 * GRAVITY * level(shift, "jump"));
+  const jumpSpeed = (shift) => Math.sqrt(2 * GRAVITY * level(shift, "jump") * PocketMiner.hatDrag(shift).jump); // read late: monsters.js comes after this file
 
   // The block column and row a climber holds on to.
   function gripOf({ position, size }) {
@@ -52,13 +52,17 @@
     return mine.hasLadder(left, row) || mine.hasLadder(right, row);
   }
 
-  // The floor that is not rock, in pixels, or null: the lift, the top of a ladder, or any
+  // The floor that is not rock, in pixels, or null: the lift, rotten boards, the top of a ladder, or any
   // piece of it for someone who walks onto it. Whoever presses down climbs instead, and
   // whoever falls past the pieces keeps falling.
   function floorBelow(shift, entity, moveY) {
     const feet = entity.position.y + entity.size.height;
     if (inShaft(shift, entity)) {
       return shift.lift.floor;
+    }
+    const boards = PocketMiner.boardsUnder(shift, entity); // read late: traps.js comes after this file
+    if (boards !== null) {
+      return boards;
     }
     const { column } = gripOf(entity);
     const row = Math.floor((feet + 1) / BLOCK);
@@ -174,7 +178,7 @@
       return;
     }
     const fullness = bag ? Math.min(1, bagCount(bag) / bagSize(shift)) : 0;
-    const topSpeed = level(shift, "boots") * (drilling ? DRILL_PULL : 1) * (1 - fullness * loadSlowdown(shift.economy.levels.jump));
+    const topSpeed = level(shift, "boots") * PocketMiner.hatDrag(shift).speed * (drilling ? DRILL_PULL : 1) * (1 - fullness * loadSlowdown(shift.economy.levels.jump));
     const starting = moveX * velocity.x >= 0 && moveX !== 0;
     const acceleration = !contact.grounded && !walker.climbing ? STEER_IN_AIR : starting ? START_WALKING : STOP_WALKING;
     velocity.x = approach(velocity.x, moveX * topSpeed, acceleration * STEP);

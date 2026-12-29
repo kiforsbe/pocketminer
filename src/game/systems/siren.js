@@ -3,7 +3,7 @@
 // The end of a shift: the clock, the siren, the Bailiff and falling rocks. It is
 // there to make the way home exciting. It may cost ore, but never the game.
 (() => {
-  const { BLOCK, GRAVITY, MAX_FALL, QUARTER, STEP, centreOf, hasFusion, inLift, inShaft, loseHalfTheBag, relicEffect } = PocketMiner;
+  const { BLOCK, GRAVITY, MAX_FALL, QUARTER, STEP, centreOf, hasFusion, hurt, inLift, inShaft, isFainting, loseHalfTheBag, relicEffect } = PocketMiner;
 
   const SIREN_SECONDS = 15; // before the end, however long the shift is
   const DAY_OFF_PACE = 0.6; // of the clock after the siren, when nobody is in a hurry
@@ -70,7 +70,7 @@
       const dy = target.y - position.y;
       const distance = Math.hypot(dx, dy) || 1;
       bailiff.facing = Math.sign(dx) || bailiff.facing;
-      const safe = inLift(shift, miner);
+      const safe = inLift(shift, miner) || isFainting(shift); // nobody robs a man who is out cold
       bailiff.waiting = safe && distance < BAILIFF_WAITS_AT;
       if (bailiff.gloating > 0 || bailiff.waiting) {
         continue;
@@ -86,8 +86,8 @@
     }
   }
 
-  // During the siren rocks come loose near the miner. They only stun; nothing is
-  // lost. Emits crumble and rockfall. Component: { warning: seconds of dust left }.
+  // During the siren rocks come loose near the miner, and so they do when he steps on the wrong
+  // stone. One on the head costs a heart. Emits crumble and rockfall. Component: { warning: seconds of dust left }.
   function looseRockSystem(shift) {
     if (sirenOn(shift)) {
       shift.untilRock -= STEP;
@@ -104,10 +104,7 @@
       }
       velocity.y = Math.min(MAX_FALL, velocity.y + GRAVITY * 0.8 * STEP);
       position.y += velocity.y * STEP;
-      const hurts = hitsMiner(position, shift.miner);
-      if (hurts) {
-        shift.miner.walker.stun = STUN_SECONDS;
-      }
+      const hurts = hitsMiner(position, shift.miner) && hurt(shift, { x: position.x, by: "rock", push: 0 });
       if (hurts || shift.mine.isSolid(Math.floor(position.x / QUARTER), Math.floor((position.y + 5) / QUARTER))) {
         shift.entities.remove(entity);
         shift.emit("rockfall", { x: position.x, y: position.y, hurts });
@@ -122,11 +119,15 @@
   // Finds a bit of ceiling up to 16 quarters above the miner, or does nothing. The
   // rock in the ceiling stays; only the falling piece is new.
   function loosenRock(shift) {
-    const { mine, miner, random, entities } = shift;
-    if (inShaft(shift, miner)) {
-      return;
+    const { miner, random } = shift;
+    if (!inShaft(shift, miner)) {
+      dropRockAt(shift, centreOf(miner).x + random.between(-90, 90), ROCK_WARNING);
     }
-    const qx = Math.floor((centreOf(miner).x + random.between(-90, 90)) / QUARTER);
+  }
+
+  function dropRockAt(shift, x, warning) {
+    const { mine, miner, entities } = shift;
+    const qx = Math.floor(x / QUARTER);
     const start = Math.floor(miner.position.y / QUARTER);
     let qy = start;
     while (qy > start - 16 && !mine.isSolid(qx, qy)) {
@@ -134,10 +135,10 @@
     }
     if (qy < start && mine.isSolid(qx, qy)) {
       const position = { x: qx * QUARTER + 8, y: (qy + 1) * QUARTER + 5 };
-      entities.add({ position, velocity: { x: 0, y: 0 }, looseRock: { warning: ROCK_WARNING } });
+      entities.add({ position, velocity: { x: 0, y: 0 }, looseRock: { warning } });
       shift.emit("crumble", { ...position });
     }
   }
 
-  Object.assign(PocketMiner, { SIREN_SECONDS, sirenOn, clockSystem, bailiffSystem, looseRockSystem });
+  Object.assign(PocketMiner, { SIREN_SECONDS, sirenOn, clockSystem, bailiffSystem, dropRockAt, looseRockSystem });
 })();

@@ -62,9 +62,19 @@
     knobSign: "assets/sprites/things/knob-sign.png", // 32x40, stands on its last row
     revolvingDoor: "assets/sprites/things/revolving-door.png", // 4x1 cells of 40x44, one turn
     grub: "assets/sprites/creatures/grub.png", // 4x1 cells of 48x32
+    finds: "assets/sprites/things/finds.png", // 8x1 cells of 24x24 in the order of FINDS
+    traps: "assets/tiles/traps.png", // 9x1 cells of 32x32: boards whole, cracked, broken; stone, pressed; puffball, flat; bear trap open, shut
+    hearts: "assets/sprites/things/hearts.png", // 4x1 cells of 16x14: full, empty, two of one breaking
+    seed: "assets/sprites/things/seed.png", // 2x1 cells of 10x10
+    hatSlug: "assets/sprites/creatures/hat-slug.png", // 4x1 cells of 24x24: hanging, falling, two sitting
+    pickpocket: "assets/sprites/creatures/pickpocket.png", // 8x1 cells of 32x24: four running, four with a sack
+    rudeFlower: "assets/sprites/creatures/rude-flower.png", // 4x1 cells of 32x40: two waiting, breath, spit
+    notAChest: "assets/sprites/creatures/not-a-chest.png", // 5x1 cells of 40x36: a chest, peeking, open, hopping, chewing
+    previousOwner: "assets/sprites/creatures/previous-owner.png", // 4x1 cells of 40x48: two shy, two haunting
+    minerFaint: "assets/sprites/miner/faint.png", // 4x1 cells of 48x40: staggering, falling, lying, with his tongue out
     chest: "assets/sprites/things/chest.png", // 4x1 cells of 32x24: wooden closed, wooden open, golden closed, golden open
-    goodsBig: "assets/sprites/shop/goods-big.png", // 10x1 cells of 96x96: the ten upgrades in shop order, standing on the last row
-    goods: "assets/sprites/shop/goods.png", // 10x1 cells of 48x48: the ten upgrades in shop order, shown until the big ones have loaded
+    goodsBig: "assets/sprites/shop/goods-big.png", // 11x1 cells of 96x96: the eleven upgrades in the order of UPGRADES, standing on the last row
+    goods: "assets/sprites/shop/goods.png", // 11x1 cells of 48x48: the eleven upgrades in the order of UPGRADES, shown until the big ones have loaded
     shopkeeperHuge: "assets/sprites/people/shopkeeper-huge.png", // the same cells as shopkeeperBig at 240x216
     shopkeeperBig: "assets/sprites/people/shopkeeper-big.png", // 2x4 cells of 160x144: mouth closed, open; rows smiling, nose twitch, eyes open, hand up
     agent: "assets/sprites/people/agent.png", // 2x4 cells of 240x216 like the shopkeeper: mouth closed, open; rows smiling, winking, looking at you, coins in his eyes
@@ -74,7 +84,7 @@
     perks: "assets/sprites/shop/perks.png", // 6x1 cells of 80x80 in the order of PERKS
     perkIcons: "assets/sprites/shop/perk-icons.png", // 7x1 cells of 24x24: the six perks in the order of PERKS, then a perk itself
     nuggets: "assets/sprites/things/nuggets.png", // 8 ores across, 4 looks down, cells of 12x12
-    icons: "assets/sprites/shop/icons.png", // 11x1 cells of 24x24: the ten upgrades in shop order, then a coin
+    icons: "assets/sprites/shop/icons.png", // 12x1 cells of 24x24: the eleven upgrades in the order of UPGRADES, then a coin
     // The mine.
     rock: "assets/tiles/grasslands/rock.png", // four seamless 128x128 textures, one layer below the other
     wall: "assets/tiles/grasslands/wall.png", // the dark rock behind them, same layout

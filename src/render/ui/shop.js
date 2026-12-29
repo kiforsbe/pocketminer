@@ -468,8 +468,9 @@
   function drawSkillShelf(context, view) {
     const { art, session: { economy } } = view;
     drawEmblemPage(context, view, "Showing off", "skill",
-      (id) => ({ label: SKILLS[id].label, level: skillLevel(economy, id), price: skillPrice(economy, id) }),
-      (id, x, y) => drawSkill(context, art, id, x - 32, y - 32, 64));
+      (id) => (id === "gloves" ? { label: UPGRADES.gloves.label, level: economy.levels.gloves, price: isMaxed(economy, "gloves") ? null : { money: upgradePrice(economy, "gloves") } }
+        : { label: SKILLS[id].label, level: skillLevel(economy, id), price: skillPrice(economy, id) }),
+      (id, x, y) => (id === "gloves" ? drawGoods(context, art, id, x - 48, y - 48) : drawSkill(context, art, id, x - 32, y - 32, 64)));
   }
 
   function drawBombShelf(context, view) {

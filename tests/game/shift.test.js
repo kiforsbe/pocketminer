@@ -322,7 +322,7 @@ test("the lift leaving without you costs half of what you carry", () => {
   shift.timeLeft = 0.01;
   run(shift, 0.1);
   assert.equal(shift.over, true);
-  assert.deepEqual(shift.result, { reason: "missed", lost: 5, haul: { coal: 7, copper: 4 } });
+  assert.deepEqual(shift.result, { reason: "missed", lost: 5, haul: { coal: 7, copper: 4 }, found: 0 });
 });
 
 test("you can go home early from the lift with everything", () => {
@@ -330,7 +330,7 @@ test("you can go home early from the lift with everything", () => {
   shift.miner.bag = { coal: 5 };
   run(shift, 0.05, { use: true });
   assert.equal(shift.over, true);
-  assert.deepEqual(shift.result, { reason: "home", lost: 0, haul: { coal: 5 } });
+  assert.deepEqual(shift.result, { reason: "home", lost: 0, haul: { coal: 5 }, found: 0 });
 });
 
 test("the lift carries the miner up and down the shaft", () => {
