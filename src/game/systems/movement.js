@@ -5,7 +5,7 @@
 // are what make him nimble. Distances are pixels, speeds pixels per second and
 // accelerations pixels per second squared.
 (() => {
-  const { BLOCK, STEP, approach, bagCount, bagSize, effectOf, inLift, inShaft, isBusy, isDrilling, moveSideways, moveVertically, overlapsRock, pressesRock, relicEffect, rideLift } = PocketMiner;
+  const { BLOCK, STEP, approach, bagCount, bagSize, effectOf, inCage, inLift, inShaft, isBusy, isDrilling, levelLift, moveSideways, moveVertically, overlapsRock, pressesRock, pullInside, relicEffect, rideLift, stepOntoLift } = PocketMiner;
 
   const GRAVITY = 1150;
   const MAX_FALL = 420; // 7 pixels a step, less than a quarter, see collision.js
@@ -98,10 +98,20 @@
   function updateClimbing(shift, entity, moveX, moveY, dig) {
     const { walker } = entity;
     const wantsUpOrDown = Math.abs(moveY) > 0.5 && !dig;
+    if (inShaft(shift, entity) && !walker.climbing) {
+      stepOntoLift(shift, entity);
+    }
     if (inLift(shift, entity)) {
       walker.climbing = false;
       if (wantsUpOrDown && Math.abs(moveX) < 0.4) {
         rideLift(shift, entity, moveY);
+      } else {
+        levelLift(shift, entity);
+      }
+    } else if (inCage(shift, entity)) {
+      walker.climbing = false; // he waits until his feet are on its floor
+      if (wantsUpOrDown) {
+        pullInside(shift, entity);
       }
     } else if (!onLadder(shift, entity)) {
       walker.climbing = false;

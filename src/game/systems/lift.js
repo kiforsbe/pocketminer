@@ -4,9 +4,12 @@
 // the middle of the mine; the lift is the floor that travels in it. Being in the
 // lift at the end of the shift is what counts as "home".
 (() => {
-  const { BLOCK, STEP, effectOf, overlapsRock } = PocketMiner;
+  const { BLOCK, STEP, approach, effectOf, overlapsRock } = PocketMiner;
 
   const LIFT_SPEED = 170; // pixels per second
+  const LEVEL_SPEED = 60; // pixels per second
+  const STEP_UP = 40; // pixels
+  const PULL_IN = 2; // pixels per step
   const UNLOAD_PER_SECOND = 26; // nuggets, at the least
 
   // How many nuggets fit, and how many are in there.
@@ -48,9 +51,54 @@
     return inShaft(shift, entity) && entity.contact.grounded && Math.abs(feet - shift.lift.floor) < 2;
   }
 
+  const CAGE_HEIGHT = 44; // pixels above the lift's floor that belong to the cage
+
+  // Standing on the lift or in the air inside its cage. There the shaft is no ladder:
+  // up and down move the lift.
+  function inCage(shift, entity) {
+    const above = shift.lift.floor - (entity.position.y + entity.size.height);
+    return inShaft(shift, entity) && above > -2 && above < CAGE_HEIGHT;
+  }
+
+  // Whoever still stands with one foot on the edge of the shaft is pulled in. Returns
+  // whether that was needed.
+  function pullInside({ mine }, { position, size }) {
+    const left = mine.shaft.left * BLOCK;
+    const inside = Math.max(left, Math.min(left + mine.shaft.width * BLOCK - size.width, position.x));
+    const outside = inside !== position.x;
+    position.x = approach(position.x, inside, PULL_IN);
+    return outside;
+  }
+
+  // When nobody steers, the lift comes to rest level with the nearest row of blocks, so its
+  // floor meets the tunnels. In between, he would walk against its edge or under it.
+  function levelLift({ lift }, passenger) {
+    const level = Math.round(lift.floor / BLOCK) * BLOCK;
+    if (lift.floor !== level) {
+      lift.floor = approach(lift.floor, level, LEVEL_SPEED * STEP);
+      passenger.position.y = lift.floor - passenger.size.height;
+    }
+  }
+
+  // Coming in a little below the lift's floor, he steps up onto it. The picture follows
+  // smoothly, as with any ledge.
+  function stepOntoLift(shift, { position, size, contact, velocity }) {
+    const below = position.y + size.height - shift.lift.floor;
+    if (below > 1 && below <= STEP_UP && !overlapsRock(shift.mine, { x: position.x, y: position.y - below }, size)) {
+      position.y -= below;
+      contact.stepOffset += below;
+      velocity.y = 0;
+    }
+  }
+
   // Moves the lift with its passenger, direction -1 is up. It stays between the
   // surface and the bottom of the shaft.
-  function rideLift({ mine, lift }, { position, size }, direction) {
+  function rideLift(shift, entity, direction) {
+    const { mine, lift } = shift;
+    const { position, size } = entity;
+    if (pullInside(shift, entity)) {
+      return;
+    }
     const floor = Math.max(0, Math.min(mine.shaftBottomRow() * BLOCK, lift.floor + direction * LIFT_SPEED * STEP));
     if (!overlapsRock(mine, { x: position.x, y: floor - size.height }, size)) {
       lift.floor = floor;
@@ -80,5 +128,5 @@
     }
   }
 
-  Object.assign(PocketMiner, { inShaft, inLift, rideLift, bagSize, bagCount, addToBag, loseHalfTheBag, unloadSystem });
+  Object.assign(PocketMiner, { inCage, inShaft, inLift, levelLift, pullInside, stepOntoLift, rideLift, bagSize, bagCount, addToBag, loseHalfTheBag, unloadSystem });
 })();

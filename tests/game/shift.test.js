@@ -250,6 +250,40 @@ test("the lift carries the miner up and down the shaft", () => {
   assert.equal(inLift(shift, shift.miner), true);
 });
 
+test("he gets onto the lift instead of climbing past it, even if it is not level", () => {
+  const row = 9; // the floor of the first stop
+  const { left } = new Mine({ seed: 4 }).shaft;
+  for (const side of [-1, 1]) {
+    for (const offset of [0, -16, -36, 20]) {
+      for (const moveY of [-1, 0, 1]) {
+        const where = `from ${side}, lift off by ${offset}, stick ${moveY}`;
+        const columns = side < 0 ? [left - 1, left - 2] : [left + 2, left + 3];
+        const shift = newShift({ open: columns.flatMap((column) => [[column, row], [column, row - 1]]) });
+        shift.mine.liftStop = 1; // the shaft goes on below this tunnel
+        shift.mine.applyLiftStop();
+        shift.miner.position = { x: columns[0] * 32 + 10, y: (row + 1) * 32 - shift.miner.size.height };
+        shift.lift.floor = (row + 1) * 32 + offset;
+        let climbed = 0;
+        const watch = (controls) => ({ miner }) => { climbed += miner.walker.climbing ? 1 : 0; return controls; };
+        run(shift, 0.35, watch({ moveX: -side, moveY: moveY * 0.9 })); // the stick is rarely pushed straight
+        run(shift, 0.8, watch({ moveY }));
+        assert.equal(climbed, 0, where);
+        run(shift, 0.6);
+        assert.equal(inLift(shift, shift.miner), true, where);
+        assert.equal(shift.lift.floor % 32, 0, `${where}: the lift comes to rest level with a floor`);
+      }
+    }
+  }
+});
+
+test("without the lift nearby he can still climb the shaft", () => {
+  const shift = newShift();
+  shift.lift.floor = 0;
+  shift.miner.position.y = 320 - shift.miner.size.height;
+  run(shift, 0.5, { moveY: -1 });
+  assert.equal(shift.miner.walker.climbing, true);
+});
+
 // Random buttons for whole shifts. The strange numbers only shuffle them, in a way
 // that can be repeated.
 test("nothing ever ends up inside solid rock", () => {
