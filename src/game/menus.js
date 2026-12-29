@@ -6,7 +6,7 @@
 // drawing more: `on` for a switch, `disabled` for something that cannot be
 // bought now, `important` for the button that moves the game on.
 (() => {
-  const { FUSIONS, SKILLS, UPGRADES, canBuySkill, isMaxed, nextPayment, priceOf } = PocketMiner;
+  const { DEEDS, FUSIONS, SKILLS, UPGRADES, canBuySkill, canSell, deedPriceOf, isDeedMaxed, isMaxed, nextPayment, upgradePrice } = PocketMiner;
 
   // Buttons below each other in the middle of the picture. `lower` moves them
   // down to make room for the heading and text the screen puts above them.
@@ -76,7 +76,7 @@
       x: layout.left + (index % COLUMNS) * (CARD.width + CARD.gap),
       y: layout.header + (Math.floor(index / COLUMNS) + 1) * layout.shelfPitch - CARD.height,
       width: CARD.width, height: CARD.height,
-      disabled: isMaxed(economy, id) || economy.money < priceOf(id, economy.levels[id]),
+      disabled: isMaxed(economy, id) || economy.money < upgradePrice(economy, id),
     }));
   }
 
@@ -94,10 +94,57 @@
       ...shopCards(economy, layout),
       economy.mortgage > 0 && bill > 0 && { id: "payNext", label: `Pay ${formatMoney(Math.min(bill, economy.money || bill))}`, x: payAllX - PAY.gap - PAY.next, width: PAY.next, ...pay },
       economy.mortgage > 0 && { id: "payAll", label: "Pay all I have", x: payAllX, width: PAY.all, ...pay },
+      canSell(economy) && { id: "toAgent", label: "Sell the mine", important: true, x: payAllX, width: PAY.all, ...pay, disabled: false },
       { id: "toSkills", label: "Special skills", important: economy.teeth > 0, x: left, width: EXIT.skills, ...exit },
       { id: "toTitle", label: "Call it a day", x: left + EXIT.skills + EXIT.gap, width: EXIT.leave, ...exit },
       { id: "nextShift", label: "Go dig!", important: true, x: digX, width: left + inside - digX, ...exit },
     ].filter(Boolean);
+  }
+
+  // --- Selling the mine: plain positions, the screens may move them -----------------
+
+  const ROW_GAP = 8;
+
+  // Buttons next to each other in the middle of the picture, with their top at y.
+  function row(buttons, width, y, { buttonWidth, buttonHeight = 30 }) {
+    const left = Math.round((width - buttons.length * (buttonWidth + ROW_GAP) + ROW_GAP) / 2);
+    return buttons.map((button, index) => ({ ...button, x: left + index * (buttonWidth + ROW_GAP), y, width: buttonWidth, height: buttonHeight }));
+  }
+
+  const BOTTOM_ROW = 38; // from the lower edge to the top of the last buttons
+
+  const clearedItems = (_, width, height) => row([
+    { id: "toAgent", label: "See the agent", important: true }, { id: "toShop", label: "Keep digging" },
+  ], width, height - BOTTOM_ROW, { buttonWidth: 190 });
+
+  const OFFER_CARD = { buttonWidth: 194, buttonHeight: 170 };
+
+  // The three mines for sale, or the question whether he is sure. The way back comes
+  // first there, so a button pressed twice does not sell the mine.
+  function agentItems({ offers, chosenOffer }, width, height) {
+    if (chosenOffer !== null) {
+      return row([{ id: "unsign", label: "Let me think" }, { id: "sign", label: "Sign here", important: true }], width, height - BOTTOM_ROW, { buttonWidth: 190 });
+    }
+    const top = height - BOTTOM_ROW - 14 - OFFER_CARD.buttonHeight;
+    return [
+      ...row((offers ?? []).map((offer, index) => ({ id: `offer:${index}`, label: offer.name, offer })), width, top, OFFER_CARD),
+      ...row([{ id: "toShop", label: "Keep my mine" }], width, height - BOTTOM_ROW, { buttonWidth: 190 }),
+    ];
+  }
+
+  const DEED_CARD = { buttonWidth: 194, buttonHeight: 92 };
+
+  // Two rows of three deeds, with the ways out below them.
+  function deedItems({ economy }, width, height) {
+    const cards = Object.keys(DEEDS).map((id) => ({
+      id: `deed:${id}`, deed: id, label: DEEDS[id].label, disabled: isDeedMaxed(economy, id) || economy.deeds < deedPriceOf(id, economy.deedLevels[id]),
+    }));
+    const lower = height - BOTTOM_ROW - 14 - DEED_CARD.buttonHeight;
+    return [
+      ...row(cards.slice(0, 3), width, lower - ROW_GAP - DEED_CARD.buttonHeight, DEED_CARD),
+      ...row(cards.slice(3), width, lower, DEED_CARD),
+      ...row([{ id: "toShop", label: "To the shop" }, { id: "nextShift", label: "Go dig!", important: true }], width, height - BOTTOM_ROW, { buttonWidth: 190 }),
+    ];
   }
 
   const MENUS = {
@@ -117,6 +164,7 @@
     chest: chestItems,
     skills: skillItems,
     relics: relicItems,
+    cleared: clearedItems, agent: agentItems, deeds: deedItems,
   };
 
   const SKILL_CARD = Object.freeze({ width: 146, height: 312, gap: 5 });

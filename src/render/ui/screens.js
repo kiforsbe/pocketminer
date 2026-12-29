@@ -9,8 +9,8 @@
 // the game's own data stays free of them.
 (() => {
   const {
-    BUBBLE_LINE, BUBBLE_TOP, COLOURS, GOODS_SIZE, MAP_COLOURS, ORES, STARTING_MORTGAGE, TITLE_STYLE, UPGRADES, box, bubbleHeight, drawBar, drawBeam, drawBolt, drawBrackets, drawBubbleBody, drawButton, drawChestChoice, drawGoods, drawHint, drawHints, drawPageTurns, drawIcon,
-    drawPanel, drawPlate, drawRelicPage, drawSkills, drawText, drawTooth, effectOf, formatFullMoney, formatMoney, isMaxed, lettersSaid, menuItems, mouthOpen, nextPayment, priceOf, shopLayout, speckle, textWidth, wrapText,
+    BUBBLE_LINE, BUBBLE_TOP, COLOURS, GOODS_SIZE, MAP_COLOURS, ORES, TITLE_STYLE, UPGRADES, box, bubbleHeight, drawBar, drawBeam, drawBolt, drawBrackets, drawBubbleBody, drawButton, drawChestChoice, drawGoods, drawHint, drawHints, drawPageTurns, drawIcon,
+    drawPanel, drawPlate, drawRelicPage, drawSkills, drawText, drawTooth, effectOf, formatFullMoney, formatMoney, isMaxed, lettersSaid, menuItems, mouthOpen, nextPayment, shopLayout, speckle, textWidth, upgradePrice, wrapText,
   } = PocketMiner;
 
   function drawScreen(context, view) {
@@ -521,7 +521,7 @@
       drawLevelBadge(context, x + 2, y + boardHeight - BADGE_HEIGHT - 2, level);
     }
     drawText(context, UPGRADES[id].label, middle, y + 4, { align: "center", color: selected ? COLOURS.gold : COLOURS.text });
-    drawPriceTag(context, art, middle, y + boardHeight, { price: maxed ? null : priceOf(id, level), affordable: !card.disabled, selected });
+    drawPriceTag(context, art, middle, y + boardHeight, { price: maxed ? null : upgradePrice(economy, id), affordable: !card.disabled, selected });
     if (selected) {
       drawBrackets(context, x, y, width, card.height, time);
     }
@@ -591,7 +591,7 @@
       return "You bought them all. I can retire.";
     }
     const { joke } = UPGRADES[upgrade];
-    const missing = Math.ceil(priceOf(upgrade, economy.levels[upgrade]) - economy.money);
+    const missing = Math.ceil(upgradePrice(economy, upgrade) - economy.money);
     return missing > 0 ? `${joke}\nYou are ${formatMoney(missing)} short.` : joke;
   }
 
@@ -780,7 +780,7 @@
     if (taken.length) { // more urgent than how far he has come
       drawText(context, `Seized: ${taken.join(", ")}`, left, y + 27, { color: COLOURS.bad });
     } else {
-      drawBar(context, left, y + 27, ledgerText, 9, 1 - economy.mortgage / STARTING_MORTGAGE, "#4fae34", "#a5ec6a");
+      drawBar(context, left, y + 27, ledgerText, 9, 1 - economy.mortgage / economy.loan, "#4fae34", "#a5ec6a");
     }
     const urgent = nextPayment(economy) > 0 && economy.shiftsUntilPayment <= 1;
     drawText(context, billWords(economy), left, y + 41, { color: urgent ? COLOURS.bad : COLOURS.text });

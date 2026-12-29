@@ -3,7 +3,7 @@
 // Aiming and swinging the pick. The aim follows the right stick, else the
 // walking direction, else the way the miner faces.
 (() => {
-  const { BLOCK, QUARTER, STEP, approach, buzzFactor, centreOf, effectOf, hasSkill, hitBoss, hitChest, hitGrub, isBusy, isDrilling, mineOre, overlapsRock, skillEffect } = PocketMiner;
+  const { BLOCK, QUARTER, STEP, approach, buzzFactor, centreOf, digPower, effectOf, hasSkill, hitBoss, hitChest, hitGrub, isBusy, isDrilling, mineOre, overlapsRock, skillEffect } = PocketMiner;
 
   const REACH = 24; // pixels from his body
   const EIGHTH = Math.PI / 4; // of a full turn, in radians
@@ -122,7 +122,7 @@
       return;
     }
     // Power left over from one quarter carries on into the next.
-    const strength = effectOf("power", levels.power) * (drilling ? DRILL_POWER : 1);
+    const strength = digPower(shift.economy) * (drilling ? DRILL_POWER : 1);
     const first = findDigTarget(shift.mine, entity, digger.aim);
     let power = strength;
     for (let bite = 0; bite < MAX_QUARTERS_PER_SWING && power > 0; bite += 1) {

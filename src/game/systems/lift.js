@@ -4,7 +4,7 @@
 // the middle of the mine; the lift is the floor that travels in it. Being in the
 // lift at the end of the shift is what counts as "home".
 (() => {
-  const { BLOCK, STEP, approach, effectOf, overlapsRock } = PocketMiner;
+  const { BLOCK, STEP, approach, deedEffect, effectOf, overlapsRock } = PocketMiner;
 
   const LIFT_SPEED = 170; // pixels per second
   const LEVEL_SPEED = 60; // pixels per second
@@ -106,6 +106,18 @@
     }
   }
 
+  // Moves one nugget from the bag to what is safe. Returns its ore, or null if there was
+  // none. Both ways out of the bag use this, so nothing can be counted twice.
+  function deliverOne(shift, bag) {
+    const ore = Object.keys(bag).find((name) => bag[name] > 0);
+    if (!ore) {
+      return null;
+    }
+    bag[ore] -= 1;
+    shift.delivered[ore] = (shift.delivered[ore] ?? 0) + 1;
+    return ore;
+  }
+
   // Empties the bag into `delivered` one nugget at a time, so it can be heard.
   function unloadSystem(shift) {
     for (const entity of shift.entities.with("bag", "contact")) {
@@ -117,16 +129,33 @@
       shift.lift.unloading += STEP * Math.max(UNLOAD_PER_SECOND, bagSize(shift) / 1.5);
       while (shift.lift.unloading >= 1) {
         shift.lift.unloading -= 1;
-        const ore = Object.keys(entity.bag).find((name) => entity.bag[name] > 0);
+        const ore = deliverOne(shift, entity.bag);
         if (!ore) {
           break;
         }
-        entity.bag[ore] -= 1;
-        shift.delivered[ore] = (shift.delivered[ore] ?? 0) + 1;
         shift.emit("deliver", { ore, left: bagCount(entity.bag) });
       }
     }
   }
 
-  Object.assign(PocketMiner, { inCage, inShaft, inLift, levelLift, pullInside, stepOntoLift, rideLift, bagSize, bagCount, addToBag, loseHalfTheBag, unloadSystem });
+  // The pneumatic tube, a deed: sends nuggets from the bag to the lift, slowly but from
+  // anywhere. Emits tube.
+  function tubeSystem(shift) {
+    const { miner, lift } = shift;
+    const perSecond = deedEffect(shift.economy, "tube");
+    if (perSecond === 0 || bagCount(miner.bag) === 0) {
+      lift.tubing = 0;
+      return;
+    }
+    lift.tubing += STEP * perSecond;
+    while (lift.tubing >= 1) {
+      lift.tubing -= 1;
+      const ore = deliverOne(shift, miner.bag);
+      if (ore) {
+        shift.emit("tube", { ore, left: bagCount(miner.bag) });
+      }
+    }
+  }
+
+  Object.assign(PocketMiner, { inCage, inShaft, inLift, levelLift, pullInside, stepOntoLift, rideLift, bagSize, bagCount, addToBag, loseHalfTheBag, tubeSystem, unloadSystem });
 })();

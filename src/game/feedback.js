@@ -30,7 +30,7 @@
     jackpot: sfx("chest-jackpot", 0.6),
   });
 
-  const MUSIC = Object.freeze({ title: "Pocket Miner Theme", options: "Pocket Miner Theme", demo: "Pocket Miner Theme 2", result: "Pickaxe_Waltz", skills: "Underground_Hearth", shop: "Underground_Hearth" });
+  const MUSIC = Object.freeze({ title: "Pocket Miner Theme", options: "Pocket Miner Theme", demo: "Pocket Miner Theme 2", result: "Pickaxe_Waltz", skills: "Underground_Hearth", shop: "Underground_Hearth", cleared: "Underground_Hearth", agent: "Pickaxe_Waltz", deeds: "Underground_Hearth" });
   const BOSS_MUSIC = "Grand_Payout";
   const QUIET_SCREENS = Object.freeze(["pause", "map", "relics"]); // the tune goes on, softer
   const SIREN_MUSIC_RATE = 1.22; // the same tune, but now he is in a hurry
@@ -178,6 +178,8 @@
       chestSkip: () => audio.stop("fanfare"),
       reveal: () => audio.play("reveal"),
       jackpot: () => audio.play("jackpot"),
+      stamp: () => audio.play("blockBreak", { rate: 0.6 }), // the Bailiff's rubber stamp comes down
+      sold: () => audio.play("chest"),
       refuse: () => audio.play("miningHitSoft", { rate: 0.6 }),
     };
 

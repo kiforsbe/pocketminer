@@ -13,7 +13,7 @@
 // since the last ore, found: chests the canary has sung about, untilSong, untilHole: seconds
 // until the cat's next gulp, jumped: since the last crater }.
 (() => {
-  const { BLOCK, ORES, QUARTER, SIREN_SECONDS, STEP, addToBag, bagCount, bagSize, centreOf, dropNugget, effectOf, hasFusion, relicEffect, relicLevel } = PocketMiner;
+  const { BLOCK, ORES, QUARTER, SIREN_SECONDS, STEP, addToBag, bagCount, bagSize, centreOf, digPower, dropNugget, hasFusion, relicEffect, relicLevel } = PocketMiner;
 
   const FUSE = 0.12; // seconds before a bang, so the eye can follow
   const BANG_RADIUS = 1.7 * BLOCK;
@@ -106,7 +106,7 @@
     }
   }
 
-  const pickPower = ({ economy }) => effectOf("power", economy.levels.power);
+  const pickPower = ({ economy }) => digPower(economy);
 
   // Hits everything in a circle around x, y.
   function hitCircle(shift, { x, y }, radius, force, source) {

@@ -13,6 +13,9 @@
   const KEEP_PLAN = 2.5; // changing plans too often looks nervous and gets nowhere
   const HOME_MARGIN = 5; // seconds to spare on the way home
   const HOME_SAFETY = 1.35; // the way home always takes longer than planned
+  // When the lift is out of the search's reach: how much more being near it counts than the
+  // way there. A lower number leaves him below solid rock that looks too slow to dig.
+  const HOMESICK = 3;
   const STUCK_SECONDS = 0.9; // without moving or digging
   const WRIGGLE_SECONDS = 0.45; // of random struggling to get loose
 
@@ -60,6 +63,33 @@
   // A rough walking time for places the search did not reach.
   const guessSeconds = (from, to) => Math.abs(from.column - to.column) * 0.8 + Math.abs(from.row - to.row) * 0.5;
 
+  // The lift, or the best place on the way there when it is too far off for the search.
+  function wayHome(mine, { cost }, lift) {
+    if (cost.has(cellKey(mine, lift))) {
+      return lift;
+    }
+    let best = null;
+    for (const [key, seconds] of cost) {
+      const cell = { column: key % mine.columns, row: Math.floor(key / mine.columns) };
+      const total = seconds + guessSeconds(cell, lift) * HOMESICK;
+      if (!best || total < best.total) {
+        best = { ...cell, total };
+      }
+    }
+    return best;
+  }
+
+  // Where to look when there is no ore in reach: further out, and deeper as long as there
+  // are ladders for the way back. From the shaft he tries the other side every shift, and
+  // every other time around he stays level, or he would walk the same empty tunnel forever.
+  function newGround({ mine, lift, ladders, economy }, here) {
+    const fromShaft = here.column - mine.shaft.left;
+    const nearShaft = fromShaft >= -1 && fromShaft <= mine.shaft.width;
+    const outwards = (nearShaft ? economy.shiftsWorked % 2 === 0 : fromShaft < 0) ? -6 : 6;
+    const deepest = Math.min(mine.rows - 3, lift.floor / BLOCK + ladders);
+    return { column: here.column + outwards, row: Math.round(Math.max(here.row, Math.min(deepest, here.row + (economy.shiftsWorked % 4 < 2 ? 4 : 0)))) };
+  }
+
   // Decides between digging and going home, and plans the way.
   function think(pilot, shift) {
     const { mine, miner, timeLeft } = shift;
@@ -81,7 +111,7 @@
       return;
     }
     pilot.mood = goHome ? "home" : "digging";
-    pilot.goal = goHome ? lift : pickOre(shift, search) ?? { column: here.column + (mine.shaft.left > here.column ? -6 : 6), row: here.row };
+    pilot.goal = goHome ? wayHome(mine, search, lift) : pickOre(shift, search) ?? newGround(shift, here);
     pilot.planAge = 0;
     pilot.path = pathTo(mine, search, pilot.goal) ?? [];
   }
@@ -235,7 +265,12 @@
       return tooLow && dy <= 0 ? climb(shift, here, false) : press({ moveX: dx, aimX: dx, dig: blocked });
     }
     if (dy > 0) {
-      return press({ moveX: toMiddle(miner, here), moveY: blocked ? 0 : 1, aimY: 1, dig: blocked });
+      // He may be standing on what is left of his own block instead of on the next one.
+      const rockBelow = blocked || (miner.contact.grounded && mine.quarters[cellKey(mine, here)] !== 0);
+      // On a ladder the rock may still be out of reach; then he climbs down to it first.
+      const outOfReach = miner.walker.climbing && miner.digger.aim.y > 0 && !miner.digger.target;
+      const dig = rockBelow && !outOfReach;
+      return press({ moveX: toMiddle(miner, here), moveY: dig ? 0 : 1, aimY: 1, dig });
     }
     return climb(shift, here, blocked);
   }

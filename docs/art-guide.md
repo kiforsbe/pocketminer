@@ -42,6 +42,9 @@ Sizes are in pixels. Cells are read left to right, then top to bottom.
 | `sprites/chest-big` | 640x144 | 4x1 of 160x144: closed, rattling, half open, wide open; the same from row 81 down |
 | `sprites/kevin`, `kevin-pilot` | 128x32 | 4x1 of 32x32: fly 1, fly 2, biting, happy |
 | `sprites/fusions`, `fusion-icons` | 480x80, 144x24 | 6x1: Grandma's Revenge, Black Hole Cat, Meteor Boots, Kevin's Squadron, Midas Flu, the Bailiff's Day Off |
+| `sprites/agent` | 160x288 | 2x4 of 80x72: mouth closed, mouth open; rows smiling, winking, looking at you, celebrating (coins in his eyes, hand up) |
+| `sprites/bailiff-stamp` | 240x72 | 3x1 of 80x72: stamp raised, coming down, pressed on the paper. Desk included, on the last row |
+| `sprites/deed-icons` | 168x24 | 7x1 of 24x24: biceps, charm, luggage, lift, tube, lawyer, then a deed |
 | `sprites/nuggets` | 96x48 | 8 ores across, 4 looks down, 12x12 each |
 | `sprites/icons` | 264x24 | 11x1 of 24x24: pick, coffee, bag, haggling, boots, ladder, goat, gloves, clock, lift, coin |
 | `tiles/rock`, `tiles/wall` | 128x512 | Four seamless 128x128 textures: topsoil, shale, basalt, abyss |
@@ -53,6 +56,7 @@ Sizes are in pixels. Cells are read left to right, then top to bottom.
 | `tiles/headframe` | 128x112 | The opening is columns 32 to 95, like the shaft |
 | `tiles/grass` | 64x16 | Repeats sideways. Blades are rows 0 to 2, turf hangs from row 3 |
 | `tiles/tree`, `pine`, `bush`, `hut` | 52x60, 35x62, 35x18, 83x63 | No empty margin, they stand on their last row |
+| `tiles/for-sale` | 34x42 | The sign at the entrance, stands on its last row |
 | `tiles/mountains` | 256x80 | Repeats sideways |
 | `tiles/cloud` | 80x32 | |
 | `title-pixel` | 768x432, fills a 16:9 picture exactly | Made from `tools/art/source/title.png` |
@@ -62,6 +66,24 @@ Sizes are in pixels. Cells are read left to right, then top to bottom.
 | `ui/counter-big`, `ui/lantern-big` | 128x64, 32x64 | The same two, drawn larger |
 
 Ore rows are coal, copper, tin, iron, silver, gold, ruby, sapphire. Columns 0 to 3 are four full looks that can be mixed freely. Columns 4 to 7 are the rounded outer corners of a vein: top left, top right, bottom left, bottom right. A 32x32 block is made of four such 16x16 quarters.
+
+## Regions
+
+The desert, the frozen peaks and the fungal jungle each have their own `rock`, `wall`, `grass`, `mountains`, `tree`, `pine` and `bush` in `tiles/desert`, `tiles/frozen` and `tiles/jungle`. The layout is the same as in the grasslands, whose pictures lie directly in `tiles`. Everything else is shared.
+
+| Region | Layers from the top down | `tree`, `pine`, `bush` |
+| --- | --- | --- |
+| Desert | Sandstone slabs with beds of sand; ochre blocks with holes; striped red rock; maroon with embers | Dead tree 48x52, cactus 40x56, dry grass 36x19 |
+| Frozen | Field stones under snow; ice; bent slate; near-black with cyan glints | Icy tree 58x55, snowy fir 35x60, snowy bush 35x19 |
+| Jungle | Mossy earth with roots; old green-grey blocks; teal pillars; violet with spores | Palm 57x61, giant mushroom 43x52, hibiscus 42x25 |
+
+Rules for rock in a new region:
+
+- A layer needs its own kind of stone, not only its own colour: change the shape (`wide`, `count`, `round`, `wave`) and add a `detail` from `tools/art/stones.py`.
+- Keep the middle tone away from every ore. The hard pairs are iron on red rock, silver and tin on pale rock, gold on sand, and coal on black. `check-art.py` measures them.
+- Neighbouring layers differ in hue and in brightness, and the last layer is the darkest.
+- The back wall is much darker (brightness 15 to 45 of 255; the miner is about 80) and never glows.
+- A pale stone in a dark or shiny rock shows up as a grid. Use `calm`.
 
 ## How the miner stands
 
@@ -78,12 +100,15 @@ Ore rows are coal, copper, tin, iron, silver, gold, ruby, sapphire. Columns 0 to
 | Shale | `2c3858` `3b4a6e` `4c5d84` `61739a` `8092b6` |
 | Basalt | `292237` `372e49` `463b5a` `594d6f` `72658a` |
 | Abyss | `140d1e` `1d132b` `281a39` `35234a` `493062`, magma `4c121e` `7a261c` |
+| Desert | sand `aa7f4e` `bd9460` `cfa974`, ochre `745720` `8c6b2b` `a58239`, red `471824` `5a212b` `6f2d33`, maroon `290e13` `38141a` `4a1c20`, embers `80280e` `cc5f1a` |
+| Frozen | stone `465980` `566b93` `687ea6`, ice `2b7694` `3a8ca8` `56a7bf`, slate `273356` `334168` `42527c`, black `0b131b` `101c26` `182833`, glints `1f6f86` `7fe9f5` |
+| Jungle | earth `543a22` `684a2c` `7e5e3a`, moss `5f8f2a` `8fb83a`, green-grey `4a584b` `5c6b5b` `71806d`, teal `164349` `20555a` `2f6b6e`, violet `22113c` `2f1a50` `402668` |
 | Wood | `1e0d0a` `6b3212` `a55a1a` `d57f22` `f5ad48` |
 | Iron | `0d0e1a` `3e4560` `717a96` `a5aec4` `e6ebf5` |
 | Miner | outline `030101`, red `d7241e` `f44226`, blue `0a4eba` `0e62da`, skin `f89a47` `fcbf71`, boots `bd5906` `d67821` |
 | Inside panels | `141226` |
 
-Ore and mortar colours are at the top of their sections in `tools/art/make-tiles.py`. Wood and iron are in `tools/art/pixels.py`.
+For the regions only the three middle tones are listed; ore, mortar and the rest are at the top of their sections in `tools/art/make-tiles.py`. Wood and iron are in `tools/art/pixels.py`.
 
 ## Changing a picture
 
@@ -91,9 +116,9 @@ Most pictures are drawn by scripts that always give the same result. They need P
 
 | Script | Draws |
 | --- | --- |
-| `tools/art/make-tiles.py` | Rock, wall, ore, nuggets, cracks, ladder, shaft, lift, grass |
+| `tools/art/make-tiles.py` | Rock, wall and grass of every region, ore, nuggets, cracks, ladder, shaft, lift. The stones themselves come from `stones.py` |
 | `tools/art/make-miner.py` | Dig, climb, jump and all `-bare` sheets |
-| `tools/art/make-props.py` | Icons, shopkeeper, screen parts, scenery, title |
+| `tools/art/make-props.py` | Icons, deed icons, shopkeeper, estate agent, stamping Bailiff, sign, plants, screen parts, title. The horizons come from `horizons.py` |
 | `tools/art/make-shop.py` | Chests, goods, `shopkeeper-big`, big lantern and counter |
 | `tools/art/make-people.py` | `shopkeeper-huge`, `agent-big`, `bailiff-stamp-big` |
 | `tools/art/make-skills.py` | Bosses, tooth, skill emblems, the miner's punch, flop, shout and drill sheets |
@@ -112,7 +137,7 @@ Two things about generated figures: they often change size between sheets, so re
 
 ## Checking it
 
-1. Run `python tools/art/check-art.py preview.png`. It checks sizes, transparency, cells and soles, and draws everything four times enlarged.
+1. Run `python tools/art/check-art.py preview.png`. It checks sizes, transparency, cells, soles and how well ores stand out in each region, and draws everything four times enlarged.
 2. Look at the preview, and at repeating pictures next to themselves.
 3. Look at it in the game, in the dark as well as in the light.
 
