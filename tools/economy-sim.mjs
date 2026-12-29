@@ -26,7 +26,7 @@ const USEFUL = { power: 1, speed: 1, bag: 1, value: 1, time: 1, boots: 1, ladder
 const LIFT_IS_WORTH = 6; // a stop of the lift is as good as something this many times cheaper
 const DIG_SECONDS = 4; // he goes deeper only if a block there takes no longer than this
 const DEAR = 0.08; // an upgrade that costs more than this part of the mortgage is dear
-const SKILL_IS_WORTH = 0.5; // a level of a big skill is as good as an upgrade at this part of its price
+const EXTRA_IS_WORTH = 0.5; // a bomb or a level of a big skill is as good as an upgrade at this part of its price
 // The relics the AI gets something out of, best first. It never jumps on purpose or
 // turns a doorknob, already knows where chests are, and is home before the Bailiff comes.
 const RELICS_BY_TASTE = ["kevin", "matches", "echo", "lunchbox", "cat", "sneeze", "espresso", "magnet", "clock", "canary", "slippers", "springs", "moustache", "doorknob"];
@@ -64,8 +64,8 @@ function canDigDeeper({ mine, economy }) {
   return (toughness * 4) / (P.digPower(economy) * P.effectOf("speed", economy.levels.speed)) <= DIG_SECONDS;
 }
 
-// What he wants next, as { price, weight, buy }: the cheapest useful upgrade or level of a
-// skill, where the lift counts for more. After a shift without any ore he stops saving and
+// What he wants next, as { price, weight, buy }: the cheapest useful upgrade, bomb or level
+// of a skill, where the lift counts for more. After a shift without any ore he stops saving and
 // takes what he can pay.
 function nextWish(game) {
   const { economy, desperate } = game;
@@ -77,7 +77,13 @@ function nextWish(game) {
   for (const id of Object.keys(economy.skills)) {
     const price = P.skillPrice(economy, id)?.money;
     if (price) {
-      wishes.push({ price, weight: price / SKILL_IS_WORTH, buy: () => P.buySkill(economy, id) });
+      wishes.push({ price, weight: price / EXTRA_IS_WORTH, buy: () => P.buySkill(economy, id) });
+    }
+  }
+  for (const id of Object.keys(P.BOMBS)) {
+    const price = P.bombPrice(economy, id);
+    if (price) {
+      wishes.push({ price, weight: price / EXTRA_IS_WORTH, buy: () => P.buyBomb(economy, id) });
     }
   }
   wishes.sort((a, b) => a.weight - b.weight);
@@ -98,6 +104,7 @@ function unlockSkills(economy) {
 function shop(game) {
   const { economy } = game;
   unlockSkills(economy);
+  economy.chosenBomb = Object.keys(economy.bombs).at(-1) ?? null; // he likes the newest best
   let bought = 0;
   for (;;) {
     const { price, buy } = nextWish(game);

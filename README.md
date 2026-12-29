@@ -103,7 +103,7 @@ Paid it all? The Bailiff has to stamp the papers, and he hates it. From then on 
 
 The estate agent is a weasel. He offers three mines in the grasslands, the desert, the frozen peaks or the fungal jungle. Each has something odd about it, such as three times the grubs or a Bailiff who runs. He tells you his way, and below it stands what it really means.
 
-A new mine starts over: the money, the upgrades, the relics and the higher levels of your skills are gone. But its ore is worth fifty times as much. And the agent pays in **gold teeth**. Do not ask whose. Teeth buy perks, which stay with you in every mine:
+A new mine starts over: the money, the upgrades, the bombs, the relics and the higher levels of your skills are gone. But its ore is worth fifty times as much. And the agent pays in **gold teeth**. Do not ask whose. Teeth buy perks, which stay with you in every mine:
 
 | Perk | What it does |
 | --- | --- |

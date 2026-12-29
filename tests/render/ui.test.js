@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { loadGame } from "../helpers/loadGame.js";
 
 const {
-  MINE_NAMES, PERKS, REGIONS, TWISTS, agentWords, bailiffWords, contractTerms, isWelcome, mineOffers, newGameLoses, perkNews, rockOnMap, speechPlan,
+  MINE_NAMES, PERKS, REGIONS, priceOf, priceTagWidth, TWISTS, agentWords, bailiffWords, contractTerms, isWelcome, mineOffers, newGameLoses, perkNews, rockOnMap, speechPlan,
   BOMBS, BOMB_STAGE, BUTTON_MARKS, bigCardRoom, bigCardWords, bombFacts, SKILLS, aboutUpgrade, billWords, buttonScale, createEconomy, bubbleRoom, keeperPose, measureTalkBubble,
   LAYERS, MAP_COLOURS, Mine, ORES, UPGRADES, chooseInMenu, countedMoney, createSession, formatClock, formatFullMoney, formatMoney, fullMapLayout, hasLetter, haulValue, hintLines, hudHints,
   keeperWords, liftPointer, mapMark, menuItems, miniMapView, nextMilestone, paymentLines, placeBubble, saidLines, shopLayout, smoothInk, textHeight, textWidth, upgradeFacts, wrapText,
@@ -201,6 +201,17 @@ test("the shop's buttons have room for their words once there are perks", () => 
   for (const item of menuItems(session, ...PICTURES[0]).filter((each) => each.label)) {
     const hint = item.id === "nextShift" ? 2 * 46 : 0; // the picture of the back button stands on its left
     assert.ok(textWidth(item.label, { bold: true, scale: buttonScale(item) }) + hint <= item.width - 4, item.label);
+  }
+});
+
+test("price tags stay as wide as their card, even in the twelfth mine", () => {
+  for (let grade = 0; grade < 12; grade += 1) {
+    for (const [id, { maxLevel = 26 }] of Object.entries(UPGRADES)) {
+      for (const level of [0, 9, 24].map((wanted) => Math.min(wanted, maxLevel - 1))) {
+        const text = formatMoney(priceOf(id, level, grade));
+        assert.ok(priceTagWidth(text, 1, 20) <= shopLayout(...PICTURES[0]).cardWidth, text);
+      }
+    }
   }
 });
 

@@ -182,7 +182,7 @@ How hard they hit depends on the pick: flop and punch deal 9 swings to each quar
 
 ## Bombs
 
-`src/game/bombs.js` and `src/game/systems/bombs.js`. Sold on their own page of the shop. A bomb is paid once; from then on every shift starts with a fresh handful. The next levels cost the second price × 1.6^(level − 1), up to level 10.
+`src/game/bombs.js` and `src/game/systems/bombs.js`. Sold on their own page of the shop. A bomb is paid once; from then on every shift in this mine starts with a fresh handful. The next levels cost the second price × 2^(level − 1), up to level 10. In later mines all of these prices grow like those of upgrades.
 
 | Bomb | Price, next level | A shift | Blocks around | Swings to each quarter | Goes off after | Special |
 | --- | --- | --- | --- | ---: | ---: | --- |
@@ -222,7 +222,7 @@ Without the lamp you see 4 blocks far instead of 7. Without trousers you are col
 
 - **Price**: what the mine has earned × (1 + depth record ÷ 100). It never falls.
 - **Paid in gold teeth**: the square root of price ÷ 25,000, rounded down, at least 1. A first mine gives about 8, and each next one about seven times more.
-- **Lost**: money, upgrade levels, relics, fusions, levels of big skills above 1, the sign of the doorknob and the depth record of the mine. What the Bailiff took comes back. **Kept**: teeth, perks, unlocked skills, the best depth ever.
+- **Lost**: money, upgrade levels, bombs, relics, fusions, levels of big skills above 1, the sign of the doorknob and the depth record of the mine. What the Bailiff took comes back. **Kept**: teeth, perks, unlocked skills, the best depth ever.
 - **Offers**: three mines, decided by the seed of the mine being sold. Leaving or reloading does not change them. At least two regions, three different twists, and a region he has never owned as long as there is one.
 
 Each next mine is one **grade** better:
@@ -230,7 +230,7 @@ Each next mine is one **grade** better:
 | | Factor per grade | Why |
 | --- | ---: | --- |
 | Ore, loan, bills, ladders on credit | 50 | big enough to feel like a new world |
-| Prices of upgrades and skill levels | 88, and once 0.33 from the second mine on | makes up for the perks |
+| Prices of upgrades, bombs and skill levels | 88, and once 0.33 from the second mine on | makes up for the perks |
 | Teeth in chests and bosses | 5 | a sale pays about 7 times more each time, so they would soon be nothing |
 | Toughness of rock | 1.4 | about what biceps gain per sale; more, and a late mine cannot be started |
 

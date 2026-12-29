@@ -453,17 +453,22 @@
     part(COLOURS.metal, 2, 23, 12, 3);
   }
 
+  const PURSE_ROOM = 178; // pixels right of the tabs
+
   function drawShopHeader(context, art, economy, layout) {
     drawText(context, "Mole & Sons", 14, 16, { ...TITLE_STYLE, scale: 3 });
     const money = formatMoney(economy.money);
-    const right = layout.left + layout.inside - 8;
-    drawText(context, money, right, 14, { ...TITLE_STYLE, scale: 2, align: "right" });
-    const coin = right - textWidth(money, { scale: 2, bold: true }) - 30;
-    drawIcon(context, art, "coin", coin, 9);
     const teeth = formatCount(economy.teeth);
-    const toothX = coin - 50 - textWidth(teeth, { scale: 2, bold: true });
+    const right = layout.left + layout.inside - 8;
+    // Long numbers are written small, or the purse would lie on the tabs.
+    const scale = 80 + textWidth(money, { scale: 2, bold: true }) + textWidth(teeth, { scale: 2, bold: true }) <= PURSE_ROOM ? 2 : 1;
+    const y = scale === 2 ? 14 : 17;
+    drawText(context, money, right, y, { ...TITLE_STYLE, scale, align: "right" });
+    const coin = right - textWidth(money, { scale, bold: true }) - 30;
+    drawIcon(context, art, "coin", coin, 9);
+    const toothX = coin - 36 - textWidth(teeth, { scale, bold: true });
     drawTooth(context, art, toothX, 9);
-    drawText(context, teeth, toothX + 28, 14, { ...TITLE_STYLE, scale: 2 });
+    drawText(context, teeth, toothX + 28, y, { ...TITLE_STYLE, scale });
   }
 
   // One upgrade: its name, its picture standing on the shelf with its level, and a price
@@ -504,15 +509,18 @@
     drawText(context, text, x + 5, y + 4, { color: COLOURS.gold, outline: null });
   }
 
+  const WIDEST_TAG = 104; // as wide as a card; the prices of late mines need small letters to fit
+  const priceTagWidth = (text, scale, coinRoom) => Math.max(70, textWidth(text, { scale, bold: true }) + 16 + coinRoom);
+
   // Bright tag with a coin: can be bought. Dull tag without one: not yet. Green
   // "SOLD OUT": nothing left to buy. So it never depends on colour alone.
   function drawPriceTag(context, art, middle, y, { price, affordable, selected }) {
     const soldOut = price === null;
     const text = soldOut ? "SOLD OUT" : formatMoney(price);
-    const scale = soldOut ? 1 : 2;
     const coinRoom = affordable ? 20 : 0;
+    const scale = soldOut || priceTagWidth(text, 2, coinRoom) > WIDEST_TAG ? 1 : 2;
     const inner = textWidth(text, { scale, bold: true });
-    const width = Math.max(70, inner + 16 + coinRoom);
+    const width = priceTagWidth(text, scale, coinRoom);
     const x = middle - Math.round(width / 2);
     const face = soldOut ? "#2f6e28" : !affordable ? "#8b84a3" : selected ? COLOURS.gold : COLOURS.paper;
     const edge = soldOut ? "#69b44f" : affordable ? "#fff8dc" : "#aaa4bf";
@@ -524,7 +532,7 @@
     drawPlate(context, x + 1, y + 1, width - 2, TAG_HEIGHT - 2, face);
     box(context, edge, x + 3, y + 1, width - 6, 1);
     const textX = middle - Math.round((inner + coinRoom) / 2) + coinRoom;
-    drawText(context, text, textX, y + (soldOut ? 8 : 6), { scale, bold: true, outline: null, color: soldOut ? "#ffffff" : COLOURS.ink });
+    drawText(context, text, textX, y + (scale === 1 ? 8 : 6), { scale, bold: true, outline: null, color: soldOut ? "#ffffff" : COLOURS.ink });
     if (affordable) {
       drawIcon(context, art, "coin", textX - 25, y + 1);
     }
@@ -658,5 +666,5 @@
     drawText(context, billWords(economy), left, y + 41, { color: urgent ? COLOURS.bad : COLOURS.text });
   }
 
-  Object.assign(PocketMiner, { drawScreen, paymentLines, countedMoney, nextMilestone, aboutUpgrade, billWords, keeperWords, newGameLoses, upgradeFacts });
+  Object.assign(PocketMiner, { drawScreen, paymentLines, countedMoney, nextMilestone, aboutUpgrade, billWords, keeperWords, newGameLoses, priceTagWidth, upgradeFacts });
 })();
