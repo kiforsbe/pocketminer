@@ -256,7 +256,7 @@ The targets, for the simulated player: 22 to 30 shifts for the first mine, at mo
 
 Seeds 1 to 16 took 24.1 shifts for the first mine; together that is 22.6. No game got stuck. The AI is weaker than a person, so only the ratios mean something.
 
-How the first mine goes: the shale is reached in about shift 6, the basalt in about shift 16, and there is something to buy after nearly every shift until the last three to five, when everything goes to the bank.
+How the first mine goes: the shale is reached in about shift 6, the basalt in about shift 18, and there is something to buy after nearly every shift until the last three to five, when everything goes to the bank.
 
 **Why the prices are so steep.** The ground is rich: clusters and chests bring about three times what the first version of the game gave, and relics and skills multiply that. With the old prices (15,000€, growth 1.15) the first mine was over in 6 shifts. The ore stayed as it is. Instead each level now costs 35 to 40% more than the last, because a new layer pays about eight times as much, and a stop of the lift 6.5 times more, because the lift is the door to the next layer.
 
