@@ -355,7 +355,7 @@
       // shift. When its turn is over in the middle of a shift, it ends with its loop.
       const starts = begins || trackLayer !== before;
       const region = regionOf(shift.economy);
-      const { tune: name, fresh } = playlist.next(`${region.label} ${trackLayer}`, region.tunes[trackLayer], { seconds, starts, mayChange: rate === 1 });
+      const { tune: name, fresh } = playlist.next(`${region.label} ${trackLayer}`, region.tunes[trackLayer], { seconds, starts, mayChange: rate === 1, lengthOf: audio.lengthOf });
       audio.playMusic(name, { rate, calm: !begins, resume: !fresh, seam: fresh && !starts });
     }
 

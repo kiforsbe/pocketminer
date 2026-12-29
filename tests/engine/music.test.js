@@ -44,6 +44,8 @@ test("a tune is its intro and then, to the sample, its loop", async () => {
   await settle();
   assert.deepEqual(started.map((node) => [node.buffer.part, node.loop]), [["intro", false], ["loop", true]]);
   assert.equal(started[1].from, started[0].from + LENGTHS.intro);
+  assert.deepEqual(music.lengthOf("one"), { intro: LENGTHS.intro, loop: LENGTHS.loop });
+  assert.equal(music.lengthOf("two"), null);
 });
 
 test("when the siren comes during the intro, the loop moves along", async () => {

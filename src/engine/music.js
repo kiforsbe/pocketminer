@@ -21,6 +21,7 @@
   //                   changes tunes with an outro and a long fade, seam does so exactly
   //                   where the loop of the old one ends, and resume goes on where the new
   //                   one was left the last time
+  //   lengthOf(name)  { intro, loop } in seconds, or null before the tune was loaded once
   //   duck(level)     lowers the music to this part of its volume; 1 is normal
   //   setOn(on)       the switch in the options
   //   blocked         true while the browser waits for a key press or click
@@ -31,6 +32,7 @@
     let wanted = null; // name of the tune that should play
     let playing = null; // the deck that is heard, see startDeck
     let leaving = null; // the deck before it while it still finishes its loop: { deck, outro, until }
+    const lengths = new Map(); // name -> { intro, loop } in seconds
     const places = new Map(); // name -> seconds into the loop where the tune was left
     let on = true;
     let level = 1;
@@ -54,6 +56,7 @@
         tunes.set(name, loadScript(`assets/music/${name}.js`).then(async () => {
           const packed = PocketMiner.packedMusic[name];
           const [intro, loop, outro] = await Promise.all(["intro", "loop", "outro"].map((part) => context.decodeAudioData(toBytes(packed[part]))));
+          lengths.set(name, { intro: intro.duration, loop: loop.duration });
           return { intro, loop, outro };
         }));
         for (const old of [...tunes.keys()].slice(0, -MOST_TUNES)) {
@@ -211,6 +214,7 @@
           setRate(playing, rate);
         }
       },
+      lengthOf: (name) => lengths.get(name) ?? null,
       duck(part) {
         if (part !== level) {
           level = part;

@@ -5,12 +5,21 @@
 // Nothing here makes sound: feedback.js asks every step and tells the player.
 //
 // What counts is how long a tune has been heard, over all shifts, because one shift is often
-// shorter than one tune. The start of a shift and a new layer are the best moments to
+// shorter than one tune. It has to come round a few times: a tune one hears only once is no
+// friend yet. The start of a shift and a new layer are the best moments to
 // change, so there a tune gives way early. In the middle of a long shift it may stay longer,
 // and then ends with its loop and its outro.
 (() => {
-  const TURN_AT_A_START = 120; // seconds a tune must have been heard to give way at a good moment
-  const TURN_IN_BETWEEN = 210; // and when there is no such moment; its last loop comes on top
+  // When a tune may give way: after its intro and this many rounds of its loop, but not before
+  // this many seconds. The first is for good moments, the second for when there is none; there
+  // the rest of the last round comes on top.
+  const TURN_AT_A_START = Object.freeze({ rounds: 3, seconds: 180 });
+  const TURN_IN_BETWEEN = Object.freeze({ rounds: 4, seconds: 270 });
+  const LONGEST_TURN = 360; // seconds; for tunes with a very long loop
+
+  // Seconds a tune must have been heard. `length` is { intro, loop } in seconds, or null as
+  // long as nobody knows.
+  const turnOf = ({ rounds, seconds }, length) => Math.min(LONGEST_TURN, Math.max(seconds, length ? length.intro + length.loop * rounds : 0));
 
   // `random` returns a number from 0 to 1. Returns { next(place, tunes, options) }.
   function createPlaylist(random = Math.random) {
@@ -32,11 +41,12 @@
     return {
       // Call it for every step in which the music of a layer is heard. `place` is any name for
       // the layer, `tunes` what it can play. `seconds` is the length of the step, `starts`
-      // true when he has just come here, `mayChange` false when a change would be bad now.
+      // true when he has just come here, `mayChange` false when a change would be bad now, and
+      // `lengthOf(tune)` its { intro, loop } in seconds or null.
       // Returns { tune, fresh: its turn has just begun, so it starts from the top }.
-      next(place, tunes, { seconds, starts = false, mayChange = true }) {
+      next(place, tunes, { seconds, starts = false, mayChange = true, lengthOf = () => null }) {
         const turn = turns.get(place);
-        const enough = turn?.heard >= (starts ? TURN_AT_A_START : TURN_IN_BETWEEN) && tunes.length > 1 && mayChange;
+        const enough = turn && tunes.length > 1 && mayChange && turn.heard >= turnOf(starts ? TURN_AT_A_START : TURN_IN_BETWEEN, lengthOf(turn.tune));
         if (!turn || enough || !tunes.includes(turn.tune)) {
           begin(place, tunes);
         }
@@ -48,5 +58,5 @@
     };
   }
 
-  Object.assign(PocketMiner, { TURN_AT_A_START, TURN_IN_BETWEEN, createPlaylist });
+  Object.assign(PocketMiner, { LONGEST_TURN, TURN_AT_A_START, TURN_IN_BETWEEN, createPlaylist });
 })();

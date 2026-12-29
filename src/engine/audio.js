@@ -18,7 +18,7 @@
   //   preload()           makes every element now, so the first play is not late
   //   play(name, { rate, volume })   unknown names are ignored; rate also shifts the pitch
   //   stop(name)          cuts a long sound short
-  //   playMusic(name, { rate, calm }), duckMusic(level)   see music.js
+  //   playMusic(name, { rate, calm }), duckMusic(level), lengthOf(name)   see music.js
   //   speak(plan)         mumbles a plan from src/game/speech.js, cutting off the last one
   //   hush()              stops talking
   //   blocked             true while the browser refuses to play, so the game can say so
@@ -73,6 +73,7 @@
         music.play(name, options);
       },
       duckMusic: music.duck,
+      lengthOf: music.lengthOf,
     };
   }
 

@@ -413,8 +413,9 @@ He is ticklish (`src/game/tickle.js`). So is the Bailiff, who denies it, while t
 
 Every layer of every region has its own list of tunes, `TUNES` in `src/game/estate.js`. It may hold any number. `src/game/playlist.js` decides when a tune gives way to the next, by how long it has been **heard**, over all shifts:
 
-- **At the start of a shift or on entering a layer** it gives way once it has been heard for 2 minutes, which is every second or third shift at first.
-- **In the middle of a long shift** it may stay for 3.5 minutes. Then it plays its loop to the end, then its outro, and the next one begins. Never while the siren sounds.
+- **At the start of a shift or on entering a layer** it gives way after its intro and 3 full rounds of its loop, and never before 3 minutes. That is about every third or fourth shift at first.
+- **In the middle of a long shift** it stays for 4 rounds, and at least 4.5 minutes. Then it plays its loop to the end, then its outro, and the next one begins. Never while the siren sounds.
+- **No turn is longer than 6 minutes**, plus the rest of the last round, however long the loop is.
 - **Otherwise it goes on where it was left**, after the shop, a boss or another layer, instead of starting from the top every shift.
 - **What comes next** is by chance, but never the same one again, and nothing twice before all have been heard once.
 - **A layer with one tune** just goes on.
