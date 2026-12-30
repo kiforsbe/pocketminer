@@ -4,7 +4,8 @@
 //
 // The parts follow each other to the sample, so nobody hears where a loop begins again,
 // and tunes flow into each other instead of being cut off. An <audio> element can do
-// neither. How the tunes get here is explained in tools/audio/pack-music.mjs.
+// neither. Web Audio needs the bytes of the files, and a page opened as a file may not
+// have them: then the game is played without music.
 (() => {
   const VOLUME = 0.24;
   const SOON = 0.06; // seconds between deciding and hearing, so nothing starts too late
@@ -55,17 +56,25 @@
 
     function load(name) {
       if (!tunes.has(name)) {
-        tunes.set(name, loadScript(`assets/music/${name}.js`).then(async () => {
-          const packed = PocketMiner.packedMusic[name];
-          const [intro, loop, outro] = await Promise.all(["intro", "loop", "outro"].map((part) => context.decodeAudioData(toBytes(packed[part]))));
+        const tune = Promise.all(["intro", "loop", "outro"].map((part) => loadSound(`assets/music/${name}-${part}.mp3`))).then(([intro, loop, outro]) => {
           lengths.set(name, { intro: intro.duration, loop: loop.duration });
           return { intro, loop, outro };
-        }));
+        });
+        tune.catch(() => tunes.get(name) === tune && tunes.delete(name)); // the next time it is wanted, try again
+        tunes.set(name, tune);
         for (const old of [...tunes.keys()].slice(0, -MOST_TUNES)) {
           tunes.delete(old); // what is playing keeps its own buffers
         }
       }
       return tunes.get(name);
+    }
+
+    async function loadSound(address) {
+      const answer = await fetch(encodeURI(address));
+      if (!answer.ok) {
+        throw new Error(`${address}: ${answer.status}`);
+      }
+      return context.decodeAudioData(await answer.arrayBuffer());
     }
 
     function source(buffer, gain, rate = 1) {
@@ -244,23 +253,6 @@
         }
       },
     };
-  }
-
-  function loadScript(address) {
-    return new Promise((resolve, reject) => {
-      const script = document.createElement("script");
-      Object.assign(script, { src: address, onload: resolve, onerror: reject });
-      document.head.append(script);
-    });
-  }
-
-  function toBytes(text) {
-    const letters = atob(text);
-    const bytes = new Uint8Array(letters.length);
-    for (let index = 0; index < letters.length; index += 1) {
-      bytes[index] = letters.charCodeAt(index);
-    }
-    return bytes.buffer;
   }
 
   Object.assign(PocketMiner, { createMusic });

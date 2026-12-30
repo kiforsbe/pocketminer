@@ -26,7 +26,7 @@ How the pictures in Pocket Miner are made, and how to add one. The list of pictu
 | `tiles/grasslands/`, `desert/`, `frozen/`, `jungle/` | The same set of file names in each: rock, plants, ruins, landmarks, animals |
 | `ui/` | The title picture, panels, lanterns, the counter |
 
-Only what the game loads belongs in `assets/`. Sources for pictures are in `tools/art/source`, those for music in `tools/audio/loops`.
+Only what the game loads belongs in `assets/`. Sources for pictures are in `tools/art/source`. How each tune was made is written in `tools/audio/loops`.
 
 ## Sizes
 

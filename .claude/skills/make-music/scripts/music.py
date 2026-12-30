@@ -287,7 +287,7 @@ def encode(source, target, gain=None):
 
 
 def finish(args):
-    """Writes tools/audio/loops/<tune>-intro, -loop and -outro.mp3 and packs them for the game."""
+    """Writes <tune>-intro, -loop and -outro.mp3 to assets/music, and the settings to tools/audio/loops."""
     import soundfile
     folder = TAKES / args.name
     take = next((take for take in json.loads((folder / "takes.json").read_text(encoding="utf-8")) if take["number"] == args.take), None)
@@ -305,11 +305,10 @@ def finish(args):
     for part, sound in pieces.items():
         wav = folder / f"{tune}-{part}.wav"  # named after the tune, so several can be finished at once
         soundfile.write(wav, sound, rate, subtype="FLOAT")
-        encode(wav, GAME / "tools" / "audio" / "loops" / f"{tune}-{part}.mp3", gain)
+        encode(wav, GAME / "assets" / "music" / f"{tune}-{part}.mp3", gain)
         wav.unlink()
         print(f"{tune}-{part}.mp3: {len(sound) / rate:.1f} s")
     (GAME / "tools" / "audio" / "loops" / f"{tune}.json").write_text(json.dumps({"madeWith": "ACE-Step 1.5 turbo", **take}, indent=1), encoding="utf-8")
-    subprocess.run(["node", str(GAME / "tools" / "audio" / "pack-music.mjs"), tune], check=True)
 
 
 if __name__ == "__main__":

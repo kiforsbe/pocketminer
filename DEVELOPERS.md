@@ -4,15 +4,11 @@ How to run, test, change and publish the game. The bigger picture is in [docs/ar
 
 ## Run
 
-Double-click `index.html`. After a change, reload the page. There is no build step.
-
-To let someone play while you keep working, start the test server instead:
-
 ```powershell
 node tools/play.mjs
 ```
 
-It serves a copy of the game at <http://127.0.0.1:8123>, so your unfinished edits do not show. When a change is ready, announce it. The open game then shows a notice, waits for the shift to end, counts down and reloads:
+Then open <http://127.0.0.1:8123>. There is no build step. The server hands out a copy taken when it started, so somebody can play while you keep working and your unfinished edits do not show. When a change is ready, announce it. The open game then shows a notice, waits for the shift to end, counts down and reloads:
 
 ```powershell
 node tools/play.mjs update "A calmer camera"
@@ -117,9 +113,8 @@ Never rename the key of an upgrade: it is stored in saves.
 
 ### Add or change a tune
 
-1. Put `Name-intro.mp3`, `Name-loop.mp3` and `Name-outro.mp3` into `tools/audio/loops`. The loop must fit to itself.
-2. Add the name to `TUNES` in `tools/audio/pack-music.mjs` and run it.
-3. Use the name in `MUSIC` in `src/game/feedback.js` for a screen, or in `tunes` of a region in `src/game/estate.js` for a layer. A layer may have any number; [when they change](docs/game-design.md#music) is decided in `src/game/playlist.js`.
+1. Put `Name-intro.mp3`, `Name-loop.mp3` and `Name-outro.mp3` into `assets/music`. The loop must fit to itself.
+2. Use the name in `MUSIC` in `src/game/feedback.js` for a screen, or in `tunes` of a region in `src/game/estate.js` for a layer. A layer may have any number; [when they change](docs/game-design.md#music) is decided in `src/game/playlist.js`.
 
 ### Add a perk
 
@@ -301,7 +296,7 @@ Add it to `SYSTEMS` in `src/game/shift.js`. **The order matters**: the clock com
 
 3. Play it with `audio.play("footstep")`. `rate` makes it higher or lower, `volume` is multiplied with the one above.
 
-Music is a file `tools/audio/loops/<name>-loop.mp3`. Use the name as in [Add or change a tune](#add-or-change-a-tune).
+Music is a file `assets/music/<name>-loop.mp3`. Use the name as in [Add or change a tune](#add-or-change-a-tune).
 
 ### Add a menu button
 
@@ -394,7 +389,7 @@ localStorage.removeItem("pocket-miner");      // forget the save, then reload
 - **Every test fails at once?** A script is missing in `index.html`, comes too early, or uses the page while loading. The first error names the file.
 - **Something is `undefined` at the top of a file?** It is loaded before the file that offers it.
 - **A bug that comes and goes?** Rules use `shift.random`, which repeats for the same seed. Find the seed, and play it in a test with `createShift({ mine, economy, seed })`.
-- **It works on a server but not by double-click?** You are using something browsers forbid for local files, such as `fetch`, modules or `getImageData`.
+- **No music, no effects, "Not here" at the old monitor?** The game was opened as a file. Use the server.
 
 ## Coding rules
 

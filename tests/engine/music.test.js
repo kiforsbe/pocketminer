@@ -24,14 +24,15 @@ function pretendBrowser() {
     resume() {}
     suspend() {}
   }
-  const packed = Object.fromEntries(Object.keys(LENGTHS).map((part) => [part, btoa(part)]));
+  const asked = [];
   globalThis.AudioContext = AudioContext;
   globalThis.window = { addEventListener() {} };
-  globalThis.document = {
-    hidden: false, addEventListener() {}, createElement: () => ({}),
-    head: { append(script) { (globalThis.PocketMiner.packedMusic ??= {})[script.src.match(/music\/(.*)\.js/)[1]] = packed; queueMicrotask(script.onload); } },
+  globalThis.document = { hidden: false, addEventListener() {} };
+  globalThis.fetch = async (address) => {
+    asked.push(address);
+    return { ok: !address.includes("missing"), arrayBuffer: async () => new TextEncoder().encode(address.match(/-(\w+)\.mp3$/)[1]).buffer };
   };
-  return { started, clock };
+  return { started, clock, asked };
 }
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
@@ -46,6 +47,20 @@ test("a tune is its intro and then, to the sample, its loop", async () => {
   assert.equal(started[1].from, started[0].from + LENGTHS.intro);
   assert.deepEqual(music.lengthOf("one"), { intro: LENGTHS.intro, loop: LENGTHS.loop });
   assert.equal(music.lengthOf("two"), null);
+});
+
+test("names with spaces are found, and a tune that failed is asked for again", async () => {
+  const { started, asked } = pretendBrowser();
+  const music = createMusic();
+  music.play("Some missing tune");
+  await settle();
+  assert.equal(started.length, 0, "silence, and nothing breaks");
+  assert.ok(asked.includes("assets/music/Some%20missing%20tune-loop.mp3"));
+  music.play("one");
+  await settle();
+  music.play("Some missing tune");
+  await settle();
+  assert.equal(asked.filter((address) => address.includes("missing")).length, 6);
 });
 
 test("when the siren comes during the intro, the loop moves along", async () => {

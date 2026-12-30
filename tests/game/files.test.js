@@ -14,11 +14,13 @@ test("every script on the page exists, and every script is on the page", () => {
   assert.deepEqual([...onPage].sort(), onDisk.sort());
 });
 
-test("the page needs no web server: no modules and nothing from other sites", () => {
+test("the page opens as a file too: no modules, nothing from other sites, and only music needs a server", () => {
   const page = readFileSync(`${ROOT}index.html`, "utf8");
   assert.doesNotMatch(page, /type="module"|https?:\/\//);
   for (const file of scriptList()) {
-    assert.doesNotMatch(readFileSync(`${ROOT}${file}`, "utf8"), /^\s*(import|export)\s|\bfetch\(|getImageData\(/m, file);
+    const script = readFileSync(`${ROOT}${file}`, "utf8");
+    assert.doesNotMatch(script, /^\s*(import|export)\s|getImageData\(/m, file);
+    assert.ok(file === "src/engine/music.js" || !/\bfetch\(/.test(script), file);
   }
 });
 
@@ -26,7 +28,7 @@ test("every picture, sound and tune exists", () => {
   assert.deepEqual(missing(Object.values(PICTURES)), []);
   assert.deepEqual(missing(Object.values(SOUNDS).map((sound) => sound.src)), []);
   const tunes = [...BOSS_MUSIC.flat(), ...Object.values(MUSIC), ...Object.values(REGIONS).flatMap(({ tunes: layers }) => layers.flat())];
-  assert.deepEqual(missing(tunes.map((name) => `assets/music/${name}.js`)), []);
+  assert.deepEqual(missing(tunes.flatMap((name) => ["intro", "loop", "outro"].map((part) => `assets/music/${name}-${part}.mp3`))), []);
   for (const { hitSound } of LAYERS) {
     assert.ok(SOUNDS[hitSound], hitSound);
   }

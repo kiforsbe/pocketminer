@@ -15,9 +15,15 @@ Pocket Miner is a comic digging game. Take the lift down, dig out ore, haul it h
 
 ## Start the game
 
-Double-click `index.html`. That is all: nothing to install, nothing to compile.
+Play it at <https://kiforsbe.github.io/pocketminer/>.
 
-You can also put the whole folder on any web site and open it there. The game saves by itself in the browser.
+To run your own copy you need a web server, because browsers keep the music and the pictures of plain files from the game. With [Node](https://nodejs.org) there is one in the folder, and nothing to install or compile:
+
+```powershell
+node tools/play.mjs
+```
+
+Then open <http://127.0.0.1:8123>. Any other web server or web site will do too. A double-click on `index.html` also starts the game, but without music and without the effects and the old monitor. The game saves by itself in the browser.
 
 ## Controls
 

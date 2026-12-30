@@ -25,7 +25,7 @@ Each part may use what is to its left. There is one exception: `game/session.js`
 | `src/render/` | Draws the current state | Change the rules' data |
 | `src/main.js` | Connects it all to the browser | Contain rules |
 
-`game/feedback.js` is the link to the ears and hands: it turns events into sound, music and rumble. `engine/audio.js` plays sound effects with plain `<audio>` elements. `engine/music.js` plays the tunes with Web Audio, because only that can loop without a gap and let one tune flow into the next: intro, loop, and an outro when he digs into another layer. That happens only once he is 5 blocks inside it and has stayed for 3 seconds, in both directions, so working along a border changes nothing. A boss gets only the loop of his tune, faded in and out (`loopOnly`). Which tune a layer plays is up to `game/playlist.js`, see [game-design.md](game-design.md#music). Web Audio needs the bytes of a file, which a page opened from disk may not read. So `tools/audio/pack-music.mjs` packs every tune into a script (`assets/music`), and scripts may be loaded.
+`game/feedback.js` is the link to the ears and hands: it turns events into sound, music and rumble. `engine/audio.js` plays sound effects with plain `<audio>` elements. `engine/music.js` plays the tunes with Web Audio, because only that can loop without a gap and let one tune flow into the next: intro, loop, and an outro when he digs into another layer. That happens only once he is 5 blocks inside it and has stayed for 3 seconds, in both directions, so working along a border changes nothing. A boss gets only the loop of his tune, faded in and out (`loopOnly`). Which tune a layer plays is up to `game/playlist.js`, see [game-design.md](game-design.md#music). A tune is three files in `assets/music`: `<name>-intro.mp3`, `-loop.mp3` and `-outro.mp3`.
 
 ## The loop
 
@@ -223,10 +223,11 @@ It is written after every shift, purchase, payment and changed setting. A save t
 
 ## Why plain scripts?
 
-The game must start with a double-click on `index.html`, without a server. A page opened like that (`file://`) is restricted by the browser:
+The game is meant for a web server. It must still start with a double-click on `index.html`, though with less. A page opened like that (`file://`) is restricted by the browser:
 
-- **No modules and no `fetch`.** Both are blocked. So every file is an ordinary script, wrapped in a function, that adds its public functions to one global object, `PocketMiner`. Sounds are plain `<audio>` elements.
-- **No `getImageData`.** Once a picture file has been drawn on a canvas, the browser refuses to read that canvas back. Everything must be done by drawing.
+- **No `fetch`.** So there is no music then, which is the only thing that is fetched.
+- **No modules.** So every file is an ordinary script, wrapped in a function, that adds its public functions to one global object, `PocketMiner`. Sounds are plain `<audio>` elements.
+- **No `getImageData`**, on a server neither. Once a picture file has been drawn on a canvas, the browser refuses to read that canvas back. Everything must be done by drawing.
 - **WebGL may not have the pictures** either, for the same reason. So the glass only works from a web server; from a file the picture is shown plainly.
 
 `tests/game/files.test.js` checks this.

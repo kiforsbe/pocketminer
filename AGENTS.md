@@ -1,6 +1,6 @@
 # For coding assistants
 
-Pocket Miner is a comic incremental digging game in plain JavaScript on one canvas. It runs by double-clicking `index.html`. The game before the rebuild is at the tag `v2.0.0`.
+Pocket Miner is a comic incremental digging game in plain JavaScript on one canvas. It is served by any web server. The game before the rebuild is at the tag `v2.0.0`.
 
 ## Read first
 
@@ -18,14 +18,14 @@ node --test                            # everything
 node --test tests/game/shift.test.js   # one file; do this while working
 ```
 
-Nothing needs to be installed or built. Open `index.html` to play.
+Nothing needs to be installed or built. Run `node tools/play.mjs` and open <http://127.0.0.1:8123> to play.
 
 ## Firm rules
 
 **Code**
 
 - Document the code well. Every file starts with a comment on what it is for and what it must not do. Exported functions say what they do, take and return. Other comments say *why*, never repeat the code.
-- No build step, no modules, no `fetch`, no `getImageData`. The game must run from `file://`. Every script shares the global `PocketMiner`.
+- No build step, no modules, no `getImageData`. `fetch` only for music, in `src/engine/music.js`. Opened as a file the game must still start and play, but without music and without what `src/engine/glass.js` does. Every script shares the global `PocketMiner`.
 - A script may not touch `document`, `window` or `Image` while it loads, only inside functions. `src/main.js` is the one exception. The tests load the rest in Node.
 - Add new scripts to `index.html`, after everything they use.
 - Entities are plain objects made of components, and systems are functions. No inheritance.

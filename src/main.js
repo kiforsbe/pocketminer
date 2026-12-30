@@ -140,6 +140,10 @@
   // Nobody should lose a shift because a message popped up.
   window.addEventListener("blur", () => { lostFocus = true; });
 
+  // Browsers keep the bytes of files from a page that is a file itself.
+  if (window.location.protocol === "file:") {
+    session.notice = { text: "Opened as a file: no music, no effects. See the README.", until: session.time + 8 };
+  }
   audio.preload();
   canvas.focus();
   requestAnimationFrame(frame);

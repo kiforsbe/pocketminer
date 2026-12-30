@@ -630,7 +630,7 @@ Before selling the game, note where each current track came from and what its te
 
 **The game is being remade on its own branch.** The old version stays untouched on `main`. Sounds, music, title art and ideas that still fit are reused, and the rest is thrown out.
 
-- **No build step.** It is plain HTML, JavaScript and canvas. Double-click `index.html` to play, or copy the folder to any website.
+- **No build step.** It is plain HTML, JavaScript and canvas. Copy the folder to any website to play, or start the small server in `tools/play.mjs`.
 - **An entity component system.** Everything in the mine is a mix of small data parts, and separate systems make them move, dig and bite. There is no inheritance, so a new monster is a new mix of parts plus one small behaviour file.
 - **Tests that play the game.** Fast checks cover the rules without a browser, and the AI miner plays whole shifts to find spots where a player would get stuck.
 
