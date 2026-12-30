@@ -111,7 +111,7 @@ const MENU_STATES = {
   password: (session) => { session.password = { own: "ABCDEFGHJKLMNPQR", visiting: false, text: "", problem: null, found: null }; },
   enterPassword: (session) => { session.password = { own: null, visiting: false, text: "ABC", problem: null, found: null }; },
   replaceGame() {},
-  title() {}, options() {}, credits() {}, pause() {}, result() {}, shop() {}, skills() {}, bombs() {}, relics() {}, perks() {}, cleared() {},
+  title() {}, options() {}, picture() {}, credits() {}, pause() {}, result() {}, shop() {}, skills() {}, bombs() {}, relics() {}, perks() {}, cleared() {},
   "title with a save": (session) => { session.screen = "title"; session.hasSave = true; },
   "new game question": (session) => { session.screen = "title"; session.confirmingNewGame = true; },
   "shop without a mortgage": (session) => { session.screen = "shop"; session.economy.mortgage = 0; },

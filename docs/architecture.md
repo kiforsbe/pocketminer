@@ -41,12 +41,23 @@ flowchart TD
   events --> effects["effects<br>particles, words, shake"]
   feedback --> draw["draw the world<br>and the screen on top"]
   effects --> draw
-  draw --> show["screen.show<br>enlarge to the window"]
+  draw --> show["screen.show<br>through the glass,<br>enlarged to the window"]
 ```
 
 **Fixed time step.** The game always moves in steps of 1/60 second (`STEP`). `main.js` runs as many steps as real time asks for, then draws once. So the game plays the same on a 60 Hz and a 144 Hz display, and the tests give the same result every time. After a hiccup at most five steps are caught up; the rest of the time is dropped.
 
 **One small picture.** Everything is drawn into one small canvas that is then enlarged (`engine/screen.js`), so every art pixel has the same size. The miner and the 32 × 32 tiles set that size; no picture may be enlarged while drawing. It has one of three normal shapes: 768 × 432 (16:9), 768 × 480 (16:10) or 768 × 576 (4:3). The wide one that fills more of the window is used, with dark bars around it if the window has another shape. 4:3 is only for windows that really are 4:3. 4K is 5 times as large and exactly sharp. 1080p is 2.5 times as large; there, and at other in-between sizes, the edges of the pixels are slightly softened.
+
+**The glass.** On its way to the window the finished picture can go through `engine/glass.js`, a second canvas with WebGL that lies exactly over the first. The graphics card then does, in this order:
+
+1. *Bending.* Whole pixels of the mine are moved: rings from explosions, a whirl at the doorknob, hot air over lava and sand, red and blue apart when he is hurt. No new pixels are made, so the grid stays. `render/lens.js` decides what bends, as plain numbers.
+2. *Glow.* Bright things light up what is around them.
+3. *Joining.* The display is laid in front. `main.js` draws it into `screen.over()`, a see-through canvas of its own, so nothing bends it.
+4. *Showing.* The picture is enlarged, with sharp or smooth pixel edges, and as an old monitor if wanted: scan lines, stripes of three colours, a curved glass and a glow. This is translated from the runtime of Amiga Native. On curved glass the mouse is bent in the same way (`throughGlass`).
+
+Sharp and without the monitor, the result is the same to the pixel as without the glass. Everything works without it too: `screen.show` falls back to drawing plainly when there is no WebGL 2 or no graphics card, when the browser refuses, and while the graphics card is away. The menu then says "Not here".
+
+It costs next to nothing with a graphics card: about 2 to 3 ms for a whole frame with and without it, at 1080p and 4K (measured in Edge on an RTX 5060 Ti; weaker cards are not measured). Without a card a frame went from 11 to 36 ms, or 58 with the monitor, so there it is not used at all.
 
 **Two alphabets.** All text is painted by `render/ui/font.js`. `scale: 1` is the normal text, 10 pixels high. Scales 2, 3 and 4 are 14, 20 and 30 pixels high, for headings and numbers; their corners are rounded in single pixels, so big letters have as much detail as the rest of the picture.
 
@@ -67,6 +78,10 @@ stateDiagram-v2
   mines --> agent: What is for sale?
   agent --> mines: Back
   options --> title: Back
+  options --> picture: Picture
+  picture --> options: Back
+  pause --> picture: Picture
+  picture --> pause: Back
   title --> demo: 30 s without input
   demo --> demo: shift over, next one
   demo --> title: any button
@@ -212,6 +227,7 @@ The game must start with a double-click on `index.html`, without a server. A pag
 
 - **No modules and no `fetch`.** Both are blocked. So every file is an ordinary script, wrapped in a function, that adds its public functions to one global object, `PocketMiner`. Sounds are plain `<audio>` elements.
 - **No `getImageData`.** Once a picture file has been drawn on a canvas, the browser refuses to read that canvas back. Everything must be done by drawing.
+- **WebGL may not have the pictures** either, for the same reason. So the glass only works from a web server; from a file the picture is shown plainly.
 
 `tests/game/files.test.js` checks this.
 
@@ -242,6 +258,7 @@ The price is that order matters: a script can only use what was loaded before it
 | `stunts.js` | Fire, rings and sparks of the big skills |
 | `bombs.js` | Lit bombs and Dolly |
 | `effects.js` | Explosions, particles, floating words, screen shake |
+| `lens.js` | Nothing; decides what the glass bends (`engine/glass.js`) |
 | `camera.js` | Nothing; decides which part of the mine is in view, calmly |
 | `world.js` | Puts all of the above together |
 | `ui/font.js`, `ui/panels.js` | Letters, panels, buttons |

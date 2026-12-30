@@ -310,5 +310,5 @@
     }
   }
 
-  Object.assign(PocketMiner, { drawPoolFronts, drawSign, drawCritters, drawDecor, drawNatureLights, natureLights });
+  Object.assign(PocketMiner, { decorIn, drawPoolFronts, drawSign, drawCritters, drawDecor, drawNatureLights, natureLights });
 })();

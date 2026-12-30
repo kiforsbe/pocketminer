@@ -288,6 +288,8 @@ Add it to `SYSTEMS` in `src/game/shift.js`. **The order matters**: the clock com
    squeak: ({ x, y }) => dust(x, y, 3),
    ```
 
+5. If it is a big moment, the picture itself can bend: an entry in `REACTIONS` in `src/render/lens.js`, with `ring` or `whirl`. Keep it for things that happen now and then.
+
 ### Add a sound
 
 1. Put a `.wav` file in `assets/sfx/`.

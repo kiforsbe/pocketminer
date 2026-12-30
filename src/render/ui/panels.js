@@ -242,6 +242,9 @@
     if (item.level !== undefined) {
       drawText(context, item.label, x + 16, textY, { bold: true, color });
       drawSlider(context, x + width - SLIDER.right - SLIDER.width, y + Math.round((height - depth) / 2), item.level);
+    } else if (item.choice !== undefined) {
+      drawText(context, item.label, x + 16, textY, { bold: true, color });
+      drawText(context, `← ${item.choice} →`, x + width - 16, textY, { align: "right", bold: true, color: COLOURS.good });
     } else if (item.on === undefined) {
       drawText(context, item.label, x + width / 2, textY, { align: "center", bold: true, color, scale });
     } else {

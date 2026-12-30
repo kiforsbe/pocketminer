@@ -20,7 +20,7 @@
     SCREENS[session.screen]?.(context, { ...view, width, height, items });
   }
 
-  const SCREENS = { title: drawTitle, options: drawOptions, pause: drawPause, result: drawResult, shop: drawShop, chest: drawChestChoice, skills: drawSkillShelf, bombs: drawBombShelf, relics: drawRelicShelf, perks: drawPerkShelf, cleared: drawCleared, agent: drawAgent, mines: drawMines, credits: drawCredits, password: PocketMiner.drawPassword, enterPassword: PocketMiner.drawEnterPassword, replaceGame: PocketMiner.drawReplaceGame };
+  const SCREENS = { title: drawTitle, options: drawOptions, picture: drawPicturePage, pause: drawPause, result: drawResult, shop: drawShop, chest: drawChestChoice, skills: drawSkillShelf, bombs: drawBombShelf, relics: drawRelicShelf, perks: drawPerkShelf, cleared: drawCleared, agent: drawAgent, mines: drawMines, credits: drawCredits, password: PocketMiner.drawPassword, enterPassword: PocketMiner.drawEnterPassword, replaceGame: PocketMiner.drawReplaceGame };
 
   function drawButtons(context, { items, session, time }) {
     const buttons = [...items];
@@ -133,6 +133,15 @@
   function drawPause(context, view) {
     darken(context, view.width, view.height, 0.6);
     drawSettings(context, view, "Tea break", "back to work");
+  }
+
+  // Behind it is what it was opened from, less darkened than elsewhere, to see what changes.
+  function drawPicturePage(context, view) {
+    if (view.session.pictureFrom !== "pause") {
+      drawBackdrop(context, view.art, view.width, view.height);
+    }
+    darken(context, view.width, view.height, 0.3);
+    drawSettings(context, view, "Picture", "back");
   }
 
   function drawSettings(context, view, heading, backText) {

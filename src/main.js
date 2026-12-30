@@ -7,6 +7,7 @@
 
   const MOST_STEPS = 5; // after a hiccup, skip time rather than race to catch up
   const DRAWN_OVER_WORLD = Object.freeze(["shift", "demo", "pause", "result", "map", "chest"]);
+  const isOverWorld = ({ screen: shown, pictureFrom }) => DRAWN_OVER_WORLD.includes(shown) || (shown === "picture" && pictureFrom === "pause");
 
   const SOUND_HINT_ON = Object.freeze(["title", "shift", "demo"]); // elsewhere it would lie on the buttons
 
@@ -77,12 +78,15 @@
   }
 
   function draw(seconds) {
-    const { context } = screen;
+    const { monitor, edges, effects } = session.settings;
+    screen.begin({ monitor, soft: edges > 0, effects });
+    screen.context.imageSmoothingEnabled = false;
     const details = { session, art, device: input.device, time: session.time };
-    context.imageSmoothingEnabled = false;
-    if (DRAWN_OVER_WORLD.includes(session.screen)) {
-      world.draw(context, session, seconds, waiting / STEP);
+    const overWorld = isOverWorld(session);
+    if (overWorld) {
+      world.draw(screen.context, session, seconds, waiting / STEP);
     }
+    const context = overWorld ? screen.over() : screen.context; // the display lies in front of the mine
     if (session.screen === "shift" || session.screen === "demo") {
       drawHud(context, details);
       drawSpeech(context);
@@ -97,7 +101,7 @@
     }
     drawNotice(context, session);
     canvas.style.cursor = session.screen === "shift" && input.device === "gamepad" ? "none" : "crosshair";
-    screen.show();
+    screen.show(overWorld ? world.look() : null);
   }
 
   // In the demo the characters talk. The bubble follows whoever is speaking.
@@ -118,7 +122,7 @@
     previousTime = now;
     waiting = Math.min(waiting + seconds, MOST_STEPS * STEP);
     screen.resize();
-    Object.assign(session.picture, { width: screen.width, height: screen.height });
+    Object.assign(session.picture, { width: screen.width, height: screen.height, isPlain: screen.isPlain });
     while (waiting >= STEP) {
       waiting -= STEP;
       step();

@@ -3,7 +3,8 @@
 // Where every menu button is. A menu is a list of {id, label, x, y, width,
 // height}; gamepad, keyboard and mouse all choose from that same list, and
 // src/render/ui/screens.js draws the screen around it. Extra fields tell the
-// drawing more: `on` for a switch, `level` for a slider from 0 to MOST_VOLUME, `disabled` for something that cannot be
+// drawing more: `on` for a switch, `level` for a slider from 0 to MOST_VOLUME, `choice` for the
+// word chosen from a few, `disabled` for something that cannot be
 // bought now, `important` for the button that moves the game on.
 (() => {
   const { BOMBS, PERKS, FUSIONS, REGIONS, SKILLS, UPGRADES, canBuyBomb, canBuySkill, canSell, perkPriceOf, isPerkMaxed, isMaxed, nextPayment, upgradePrice, PASSWORD_LETTERS } = PocketMiner;
@@ -44,12 +45,26 @@
   // The volume a point on a slider stands for. A little beside the track still counts as its end.
   const volumeAt = (item, x) => Math.max(0, Math.min(MOST_VOLUME, Math.round(((x - (item.x + item.width - SLIDER.right - SLIDER.width)) / SLIDER.width) * MOST_VOLUME)));
 
-  const settingItems = ({ settings }) => [
+  // Settings with a few words to choose from. The setting itself is the number of the word.
+  const CHOICES = Object.freeze({ monitor: ["Off", "Light", "Medium", "Strong"], edges: ["Sharp", "Smooth"] });
+  const choiceItem = (name, label, settings) => ({ id: `turn:${name}`, label, choice: CHOICES[name][settings[name]] });
+
+  // How the picture looks. A page of its own, because the break has no room for more buttons.
+  // `picture.isPlain`: this computer cannot do what needs the graphics card (engine/glass.js).
+  const pictureItems = ({ settings, picture: { isPlain } }) => [
     { id: "fullScreen", label: "Full screen" },
+    { ...choiceItem("monitor", "Old monitor", settings), ...(isPlain && { choice: "Not here", disabled: true }) },
+    choiceItem("edges", "Pixel edges", settings),
+    { id: "toggle:effects", label: "Effects", on: settings.effects && !isPlain, disabled: Boolean(isPlain) },
+    { id: "toggle:shake", label: "Screen shake", on: settings.shake },
+    { id: "leavePicture", label: "Back" },
+  ];
+
+  const settingItems = ({ settings }) => [
+    { id: "toPicture", label: "Picture" },
     { id: "volume:music", label: "Music", level: settings.music },
     { id: "volume:sound", label: "Sounds", level: settings.sound },
     { id: "toggle:vibration", label: "Vibration", on: settings.vibration },
-    { id: "toggle:shake", label: "Screen shake", on: settings.shake },
   ];
 
   const SHOP_HEADER = 32; // the beam, the sign and the money
@@ -305,6 +320,7 @@
       return titleItems(session, width, height);
     },
     options: (session, width, height) => column([...settingItems(session), { id: "toPassword", label: "Password" }, { id: "closeOptions", label: "Back" }], width, height, { lower: 10 }),
+    picture: (session, width, height) => column(pictureItems(session), width, height, { lower: 10 }),
     password: (session, width, height) => column([
       session.password.own && { id: "copyPassword", label: "Copy it" }, { id: "enterPassword", label: "Enter a password" }, { id: "leavePassword", label: "Back" },
     ].filter(Boolean), width, height, { lower: 104 }),
@@ -348,5 +364,5 @@
 
   const menuItems = (session, width, height) => MENUS[session.screen]?.(session, width, height) ?? [];
 
-  Object.assign(PocketMiner, { MOST_VOLUME, SLIDER, USUAL_VOLUME, volumeAt, estateLayout, menuItems, minesLayout, passwordPaper, prizeCards, shopLayout });
+  Object.assign(PocketMiner, { CHOICES, MOST_VOLUME, SLIDER, USUAL_VOLUME, volumeAt, estateLayout, menuItems, minesLayout, passwordPaper, prizeCards, shopLayout });
 })();

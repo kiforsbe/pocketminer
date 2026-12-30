@@ -16,7 +16,7 @@
 // there is a mine to save. The mines he has left are under ALBUM_KEY, as [{ here (see
 // leaveBehind), mine }], because they are large and seldom change.
 (() => {
-  const { LAYERS, LIFT_STOPS, Mine, REGIONS, STEP, TWISTS, MOST_VOLUME, USUAL_VOLUME, volumeAt, autopilotControls, bankHaul, buyBomb, buyPerk, buySkill, buyUpgrade, canSell, createCodeListener, createDemo, createEconomy, createShift, demoSpeech, fairArrears, hearKeys, isOnTalker, leaveBehind, menuItems, passwordPaper, mineOffers, moveInto, moveSelection, nextPayment, payMortgage, poke, PASSWORD_LENGTH, cleanPassword, readPassword, writePassword, rollCredits, settlePayment, signDeal, startCredits, takeChestPrize, updateShift, withoutPresses } = PocketMiner;
+  const { CHOICES, LAYERS, LIFT_STOPS, Mine, REGIONS, STEP, TWISTS, MOST_VOLUME, USUAL_VOLUME, volumeAt, autopilotControls, bankHaul, buyBomb, buyPerk, buySkill, buyUpgrade, canSell, createCodeListener, createDemo, createEconomy, createShift, demoSpeech, fairArrears, hearKeys, isOnTalker, leaveBehind, menuItems, passwordPaper, mineOffers, moveInto, moveSelection, nextPayment, payMortgage, poke, PASSWORD_LENGTH, cleanPassword, readPassword, writePassword, rollCredits, settlePayment, signDeal, startCredits, takeChestPrize, updateShift, withoutPresses } = PocketMiner;
 
   const SAVE_KEY = "pocket-miner";
   const ALBUM_KEY = "pocket-miner-mines";
@@ -41,7 +41,8 @@
   const FIRST_REPEAT = 0.32;
   const FASTEST_REPEAT = 0.035;
 
-  const DEFAULT_SETTINGS = Object.freeze({ music: 6, sound: USUAL_VOLUME, vibration: true, shake: true });
+  // `monitor` and `edges` are numbers of words in CHOICES (menus.js).
+  const DEFAULT_SETTINGS = Object.freeze({ music: 6, sound: USUAL_VOLUME, vibration: true, shake: true, effects: true, monitor: 0, edges: 0 });
 
   // `storage` is localStorage or anything with getItem and setItem. The session:
   //   screen, selected     the screen showing and the id of the chosen button
@@ -91,7 +92,7 @@
       selected: null, holding: null, dragging: null,
       idle: 0, time: 0, endingIn: 0, shownAt: 0,
       credits: null, notice: null, codes: createCodeListener(), unhurt: false, muted: false, password: null,
-      relicsFrom: "skills", selectedAt: 0, poked: null,
+      relicsFrom: "skills", pictureFrom: "options", selectedAt: 0, poked: null,
       confirmingNewGame: false,
       waitForRelease: false, // see show
       events: [], sounds: [], picture: { width: 768, height: 432 },
@@ -104,6 +105,9 @@
       for (const name of ["music", "sound"]) { // they used to be switches
         const level = settings[name] === true ? DEFAULT_SETTINGS[name] : Number(settings[name]);
         settings[name] = Number.isFinite(level) ? Math.max(0, Math.min(MOST_VOLUME, Math.round(level))) : DEFAULT_SETTINGS[name];
+      }
+      for (const [name, words] of Object.entries(CHOICES)) {
+        settings[name] = words[settings[name]] ? Number(settings[name]) : DEFAULT_SETTINGS[name];
       }
       return settings;
     } catch {
@@ -502,6 +506,14 @@
       show(session, "relics");
     },
     leaveRelics: (session) => show(session, session.relicsFrom),
+    toPicture(session) {
+      session.pictureFrom = session.screen; // "options" or "pause"
+      show(session, "picture");
+    },
+    leavePicture(session) {
+      show(session, session.pictureFrom);
+      session.selected = "toPicture"; // back on the button that led there
+    },
     toSkills: (session) => show(session, "skills"),
     toBombs: (session) => show(session, "bombs"),
     toShop, toAgent, toPerks, sign,
@@ -537,7 +549,7 @@
   const purchasePrefix = (id) => Object.keys(PURCHASES).find((prefix) => id.startsWith(prefix));
 
   // Does what a button does. Besides ACTIONS there are "buy:<upgrade>", "skill:<id>", "bomb:<id>",
-  // "perk:<perk>", "mine:<number>", "offer:<index>", "toggle:<setting>", "volume:<music or sound>" and "pick:<0, 1, 2 or all>" for a
+  // "perk:<perk>", "mine:<number>", "offer:<index>", "toggle:<setting>", "turn:<one of CHOICES>", "volume:<music or sound>" and "pick:<0, 1, 2 or all>" for a
   // golden chest. Returns false only when a purchase was refused.
   function chooseInMenu(session, id) {
     const prefix = purchasePrefix(id);
@@ -558,10 +570,17 @@
       show(session, "shift"); // saved with the rest when the shift is over
       return true;
     }
+    if (session.picture.isPlain && (id === "turn:monitor" || id === "toggle:effects")) {
+      session.sounds.push("refuse"); // this computer cannot, see pictureItems
+      return false;
+    }
     if (id.startsWith("toggle:")) {
       const setting = id.slice(7);
       session.settings[setting] = !session.settings[setting];
       saveSettings(session);
+    } else if (id.startsWith("turn:")) { // the button of a choice: the next word, and round again
+      const words = CHOICES[id.slice(5)].length;
+      choose(session, id, (session.settings[id.slice(5)] + 1) % words);
     } else if (id.startsWith("volume:")) { // the button of a slider: one louder, and round to silence
       setVolume(session, id, (session.settings[id.slice(7)] + 1) % (MOST_VOLUME + 1));
     } else if (id.startsWith("letter:")) {
@@ -588,7 +607,10 @@
       session.selected = items.find((item) => item.id === "nextShift")?.id ?? items[0]?.id ?? null; // in the shop, "go on" is the safe first choice
     }
     const slider = items.find((item) => item.id === session.selected && item.level !== undefined);
-    if (slider && menu.x) {
+    const choice = items.find((item) => item.id === session.selected && item.choice !== undefined && !item.disabled);
+    if (choice && menu.x) {
+      choose(session, choice.id, session.settings[choice.id.slice(5)] + Math.sign(menu.x));
+    } else if (slider && menu.x) {
       setVolume(session, slider.id, slider.level + Math.sign(menu.x));
     } else if (menu.x || menu.y) {
       const next = moveSelection(items, session.selected, Math.sign(menu.x), menu.x ? 0 : Math.sign(menu.y));
@@ -647,6 +669,16 @@
     }
   }
 
+  // `id` is "turn:" and one of CHOICES, `number` that of the word. Stays put at both ends.
+  function choose(session, id, number) {
+    const name = id.slice(5);
+    if (CHOICES[name][number] !== undefined && session.settings[name] !== number) {
+      session.settings[name] = number;
+      session.sounds.push("move");
+      saveSettings(session);
+    }
+  }
+
   // Holding the button buys faster and faster, and stops when the money runs out.
   function keepBuying(session) {
     const { holding } = session;
@@ -665,7 +697,7 @@
 
   // Where the back button leads, for screens that have a way back.
   const BACK = {
-    options: () => "closeOptions", password: () => "leavePassword", replaceGame: () => "keepGame", pause: () => "resume", shop: () => "nextShift", skills: () => "toShop", bombs: () => "toShop", relics: () => "leaveRelics",
+    options: () => "closeOptions", picture: () => "leavePicture", password: () => "leavePassword", replaceGame: () => "keepGame", pause: () => "resume", shop: () => "nextShift", skills: () => "toShop", bombs: () => "toShop", relics: () => "leaveRelics",
     cleared: () => "toShop", perks: () => "toShop", mines: () => "leaveMines",
     agent: ({ chosenOffer, agentFrom }) => (chosenOffer !== null ? "unsign" : agentFrom === "mines" ? "leaveAgent" : "toShop"),
   };

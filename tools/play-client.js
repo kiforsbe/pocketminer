@@ -41,12 +41,15 @@
   const { createScreen } = PocketMiner;
   PocketMiner.createScreen = (canvas) => {
     const screen = createScreen(canvas);
-    const show = screen.show;
-    screen.show = () => {
+    const { begin, over, show } = screen;
+    let context = screen.context; // whatever lies in front
+    screen.begin = (looks) => { context = screen.context; begin(looks); };
+    screen.over = () => { context = over(); return context; };
+    screen.show = (look) => {
       if (news !== null) {
-        drawNotice(screen, noticeNow());
+        drawNotice({ context, width: screen.width, height: screen.height }, noticeNow());
       }
-      show();
+      show(look);
     };
     return screen;
   };

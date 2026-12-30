@@ -49,7 +49,7 @@
     cheat: sfx("cheat-code", 0.5),
   });
 
-  const MUSIC = Object.freeze({ title: "Pocket Miner Theme", options: "Pocket Miner Theme", password: "Pocket Miner Theme", enterPassword: "Pocket Miner Theme", replaceGame: "Pocket Miner Theme", demo: "Pocket Miner Theme 2", result: "Pickaxe_Waltz", skills: "Underground_Hearth", bombs: "Underground_Hearth", shop: "Underground_Hearth", cleared: "Underground_Hearth", agent: "Pickaxe_Waltz", mines: "Pickaxe_Waltz", perks: "Underground_Hearth", credits: "Pocket Miner Outro" });
+  const MUSIC = Object.freeze({ title: "Pocket Miner Theme", options: "Pocket Miner Theme", picture: "Pocket Miner Theme", password: "Pocket Miner Theme", enterPassword: "Pocket Miner Theme", replaceGame: "Pocket Miner Theme", demo: "Pocket Miner Theme 2", result: "Pickaxe_Waltz", skills: "Underground_Hearth", bombs: "Underground_Hearth", shop: "Underground_Hearth", cleared: "Underground_Hearth", agent: "Pickaxe_Waltz", mines: "Pickaxe_Waltz", perks: "Underground_Hearth", credits: "Pocket Miner Outro" });
   const BOSS_MUSIC = Object.freeze([["Gary", "Gary_II"], ["Garys_Dad"], ["Garys_Mum"], ["Grandma_Gary", "Grandma_Gary_II"]]); // by layer; they take turns from fight to fight
   const QUIET_SCREENS = Object.freeze(["pause", "map", "relics"]); // the tune goes on, softer
   const SIREN_MUSIC_RATE = 1.22; // the same tune, but now he is in a hurry
@@ -343,8 +343,9 @@
     function chooseMusic(session, seconds) {
       const { screen, shift } = session;
       const outCold = screen === "shift" && isFainting(shift); // the sad tune plays alone
-      audio.duckMusic(outCold ? 0 : QUIET_SCREENS.includes(screen) ? 0.45 : screen === "chest" ? 0.3 : 1);
-      const tune = MUSIC[screen === "relics" && session.relicsFrom !== "pause" ? "skills" : screen];
+      const inBreak = (screen === "relics" && session.relicsFrom === "pause") || (screen === "picture" && session.pictureFrom === "pause");
+      audio.duckMusic(outCold ? 0 : QUIET_SCREENS.includes(screen) || inBreak ? 0.45 : screen === "chest" ? 0.3 : 1);
+      const tune = inBreak ? null : MUSIC[screen === "relics" ? "skills" : screen];
       if (tune) {
         trackShift = null;
         audio.playMusic(tune);

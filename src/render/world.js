@@ -3,8 +3,9 @@
 // Puts the picture of the mine together: asks the camera where to look, then draws sky,
 // rock, creatures, darkness and effects from back to front.
 (() => {
-  const { BLOCK, SIREN_SECONDS, bombLights, canSell, centreOf, createBetween, createCamera, createEffects, createLight, createSnap, createTerrain, drawBailiff, drawBosses, drawChestGlints, drawChests, drawCritters, drawDecor, drawDelivered, drawFindGlints, drawFinds, drawGhosts, drawGrass, drawGrubs, drawHeadframe, drawKevin, drawLitBombs, drawLooseRocks, drawMiner, drawMishaps, drawMonsters, drawNatureLights, drawNuggets, drawPoolFronts, drawShaft, drawSign, drawSky, drawStuntBehind, drawStuntLight, drawTraps, drawYard, lampReach, natureLights } = PocketMiner;
+  const { BLOCK, SIREN_SECONDS, bombLights, canSell, centreOf, createBetween, createCamera, createEffects, createLens, createLight, createSnap, createTerrain, drawBailiff, drawBosses, drawChestGlints, drawChests, drawCritters, drawDecor, drawDelivered, drawFindGlints, drawFinds, drawGhosts, drawGrass, drawGrubs, drawHeadframe, drawKevin, drawLitBombs, drawLooseRocks, drawMiner, drawMishaps, drawMonsters, drawNatureLights, drawNuggets, drawPoolFronts, drawShaft, drawSign, drawSky, drawStuntBehind, drawStuntLight, drawTraps, drawYard, lampReach, natureLights } = PocketMiner;
 
+  const STILL_SCREENS = Object.freeze(["pause", "picture"]); // nothing shakes behind a menu
   const SKY_HEIGHT = 230; // how far above the grass the camera may look
   const LIFT_LIGHT = 104;
   const SHAFT_LAMP_EVERY = 6; // blocks between the lamps in the shaft
@@ -16,12 +17,14 @@
     const terrain = createTerrain(art);
     const light = createLight();
     const effects = createEffects();
+    const lens = createLens();
     const between = createBetween();
     let camera = null; // made anew for every shift, just like the two snaps
     let snapX = null;
     let snapY = null;
     let shift = null;
     let time = 0;
+    let look = null; // what the glass bends in the picture drawn last
     let liftPlace = null; // lets the lift be drawn between two steps like everything else
     const beam = { x: 0, y: 0 }; // where the lamp shines furthest
 
@@ -81,6 +84,7 @@
           const { lift } = shift;
           liftPlace = { position: { x: 0, get y() { return lift.floor; }, set y(floor) { lift.floor = floor; } } };
           effects.clear();
+          lens.clear();
         }
         if (!session.shift) {
           shift = null;
@@ -90,6 +94,8 @@
         if (session.screen === "shift" || session.screen === "demo" || session.screen === "chest") {
           effects.react(session.events, shift);
           effects.update(seconds);
+          lens.react(session.events);
+          lens.update(seconds);
           // Gliding across the whole mine would take longer than the journey.
           if (session.events.some(({ type, x, y, fromX, fromY }) => type === "teleport" && Math.hypot(x - fromX, y - fromY) > FAR_AWAY)) {
             camera = createCamera(shift.miner);
@@ -99,19 +105,25 @@
         }
       },
 
+      // What the glass in front of the picture has to bend, for screen.show(). Belongs to the
+      // last draw().
+      look: () => look,
+
       // `share` is how far the next step has come, 0 to 1; see createBetween.
       draw(context, session, seconds, share = 1) {
         const { width, height } = session.picture;
         context.setTransform(1, 0, 0, 1, 0, 0);
         context.fillStyle = "#06040c";
         context.fillRect(0, 0, width, height);
+        look = null;
         if (!shift) {
           return;
         }
         between.show(movingThings(), share);
         const view = viewFor({ width, height });
         session.camera = { x: view.x, y: view.y };
-        const shaking = session.settings.shake && session.screen !== "pause" ? effects.shakeOffset() : { x: 0, y: 0 };
+        const shaking = session.settings.shake && !STILL_SCREENS.includes(session.screen) ? effects.shakeOffset() : { x: 0, y: 0 };
+        look = lens.look(shift, { ...view, x: view.x - shaking.x, y: view.y - shaking.y });
         context.save();
         context.translate(-view.x + shaking.x, -view.y + shaking.y);
         drawSky(context, art, view, time, shift.mine.region);
