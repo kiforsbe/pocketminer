@@ -27,7 +27,7 @@
   // the picture ends, both in pixels of the picture.
   const TUBES = Object.freeze([
     { curve: 0, corner: 0, rim: 2 }, // a monitor: a good picture into every corner
-    { curve: 0.4, corner: 46, rim: 7 }, // a television: the corners of the picture are hidden, that is part of it
+    { curve: 0.4, corner: 38, rim: 7 }, // a television: the corners of the picture are hidden, that is part of it
   ]);
 
   // The old screen for these two settings, or null for none: the parts of MONITORS and TUBES

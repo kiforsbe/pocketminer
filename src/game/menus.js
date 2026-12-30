@@ -62,7 +62,7 @@
   ];
 
   const settingItems = ({ settings }) => [
-    { id: "toPicture", label: "Picture" },
+    { id: "toPicture", label: "Graphics" },
     { id: "volume:music", label: "Music", level: settings.music },
     { id: "volume:sound", label: "Sounds", level: settings.sound },
     { id: "toggle:vibration", label: "Vibration", on: settings.vibration },

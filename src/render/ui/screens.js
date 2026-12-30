@@ -141,7 +141,7 @@
       drawBackdrop(context, view.art, view.width, view.height);
     }
     darken(context, view.width, view.height, 0.3);
-    drawSettings(context, view, "Picture", "back");
+    drawSettings(context, view, "Graphics", "back");
   }
 
   function drawSettings(context, view, heading, backText) {

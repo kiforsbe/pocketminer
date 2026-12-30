@@ -78,9 +78,9 @@ stateDiagram-v2
   mines --> agent: What is for sale?
   agent --> mines: Back
   options --> title: Back
-  options --> picture: Picture
+  options --> picture: Graphics
   picture --> options: Back
-  pause --> picture: Picture
+  pause --> picture: Graphics
   picture --> pause: Back
   title --> demo: 30 s without input
   demo --> demo: shift over, next one
