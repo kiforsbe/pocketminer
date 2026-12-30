@@ -15,6 +15,7 @@
   const SLOW_FADE = 3;
   const CROSS_FADE = 1.5; // in and out of a tune that is only its loop
   const RATE_GLIDE = 1.2; // seconds to speed up when the siren sounds
+  const FIRST_RETRY = 5; // seconds until a tune that did not load is asked for again; each time twice as long
   const MOST_TUNES = 4; // decoded tunes are large, so only the latest are kept
 
   // Returns:
@@ -37,6 +38,8 @@
     let leaving = null; // the deck before it while it still finishes its loop: { deck, outro, until }
     const lengths = new Map(); // name -> { intro, loop } in seconds
     const places = new Map(); // name -> seconds into the loop where the tune was left
+    let request = 0; // counts the changes, so that one overtaken by another while loading does nothing
+    let retry = null; // { at, wait } in seconds after the wanted tune did not load
     let volume = 1; // from the options
     let level = 1;
 
@@ -60,7 +63,7 @@
           lengths.set(name, { intro: intro.duration, loop: loop.duration });
           return { intro, loop, outro };
         });
-        tune.catch(() => tunes.get(name) === tune && tunes.delete(name)); // the next time it is wanted, try again
+        tune.catch(() => tunes.get(name) === tune && tunes.delete(name)); // so that it can be tried again
         tunes.set(name, tune);
         for (const old of [...tunes.keys()].slice(0, -MOST_TUNES)) {
           tunes.delete(old); // what is playing keeps its own buffers
@@ -158,9 +161,17 @@
     }
 
     async function change(name, { rate, calm, resume, seam, loopOnly }) {
+      request += 1;
+      const mine = request;
       const tune = name ? await load(name).catch(() => null) : null;
-      if (wanted !== name) {
+      if (mine !== request) {
         return; // something else is wanted by now
+      }
+      if (name && !tune) {
+        const wait = retry ? retry.wait * 2 : FIRST_RETRY;
+        retry = { at: context.currentTime + wait, wait };
+      } else {
+        retry = null;
       }
       const old = playing;
       playing = null;
@@ -232,7 +243,15 @@
         }
         if (wanted !== name) {
           wanted = name;
-          change(name, { rate, calm, resume, seam, loopOnly });
+          retry = null;
+          if (playing?.name === name && Boolean(playing.loopOnly) === loopOnly) {
+            request += 1; // back before the other one had loaded: this one never stopped
+          } else {
+            change(name, { rate, calm, resume, seam, loopOnly });
+          }
+        } else if (retry && context.currentTime >= retry.at) {
+          retry.at = Infinity; // until this attempt has ended
+          change(name, { rate, loopOnly });
         } else if (playing && playing.rate !== rate && leaving && context.currentTime < leaving.until) {
           change(name, { rate, loopOnly }); // the siren: no time to finish a loop
         } else if (playing && playing.rate !== rate) {

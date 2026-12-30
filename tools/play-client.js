@@ -6,7 +6,9 @@
 (() => {
   const COUNTDOWN_SECONDS = 5;
   const ASK_EVERY = 1500; // milliseconds
-  const IN_A_SHIFT = ["shift", "pause", "map"];
+  const IN_A_SHIFT = ["shift", "pause", "map", "chest"];
+  // Some pages open from a break as well as from elsewhere.
+  const inAShift = ({ screen, pictureFrom, relicsFrom }) => IN_A_SHIFT.includes(screen) || (screen === "picture" && pictureFrom === "pause") || (screen === "relics" && relicsFrom === "pause");
 
   let current = null; // the version this page was loaded with
   let news = null;
@@ -25,7 +27,7 @@
   }, ASK_EVERY);
 
   function noticeNow() {
-    if (IN_A_SHIFT.includes(PocketMiner.session?.screen)) {
+    if (PocketMiner.session && inAShift(PocketMiner.session)) {
       reloadAt = null;
       return "Update ready! It comes after this shift.";
     }

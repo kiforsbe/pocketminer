@@ -102,6 +102,8 @@
           }
           camera.follow(shift.miner, seconds);
           swingBeam(shift.miner, seconds);
+        } else if (session.screen === "result") {
+          lens.update(seconds); // what was bent when the shift ended must not stay so behind the pay slip
         }
       },
 

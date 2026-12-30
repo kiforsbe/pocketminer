@@ -38,7 +38,7 @@ src/main.js         the loop
 tests/              tests, in the same folders
 assets/             pictures, sounds, music; the folders are explained in docs/art-guide.md
 tools/art/          scripts that make or import pictures
-tools/audio/        scripts that make sounds and pack music, and the music they pack
+tools/audio/        scripts that make sounds, and how the tunes by ACE-Step and ACE Music were made
 docs/               architecture, game design, art guide, plan
 ```
 

@@ -63,6 +63,37 @@ test("names with spaces are found, and a tune that failed is asked for again", a
   assert.equal(asked.filter((address) => address.includes("missing")).length, 6);
 });
 
+test("a tune that did not load is asked for again after a while, less and less often", async () => {
+  const { started, asked, clock } = pretendBrowser();
+  const music = createMusic();
+  const real = globalThis.fetch;
+  globalThis.fetch = async (address) => { asked.push(address); throw new Error("no network"); };
+  const wait = async (seconds) => { clock.now += seconds; music.play("one"); music.play("one"); await settle(); };
+  await wait(0);
+  await wait(1);
+  assert.equal(asked.length, 3, "not in every frame");
+  await wait(5);
+  assert.equal(asked.length, 6);
+  await wait(5);
+  assert.equal(asked.length, 6, "the second pause is longer");
+  globalThis.fetch = real;
+  await wait(6);
+  assert.deepEqual(started.map((node) => node.buffer.part), ["intro", "loop"]);
+});
+
+test("there and back while tunes still load starts nothing twice", async () => {
+  const { started } = pretendBrowser();
+  const music = createMusic();
+  ["one", "two", "one"].forEach((name) => music.play(name));
+  await settle();
+  assert.equal(started.length, 2, "one intro and one loop");
+  music.play("three");
+  music.play("one");
+  await settle();
+  assert.equal(started.length, 2, "it never stopped");
+  assert.equal(started[1].until, undefined);
+});
+
 test("when the siren comes during the intro, the loop moves along", async () => {
   const { started, clock } = pretendBrowser();
   const music = createMusic();

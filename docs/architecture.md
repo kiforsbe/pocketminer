@@ -227,7 +227,7 @@ The game is meant for a web server. It must still start with a double-click on `
 
 - **No `fetch`.** So there is no music then, which is the only thing that is fetched.
 - **No modules.** So every file is an ordinary script, wrapped in a function, that adds its public functions to one global object, `PocketMiner`. Sounds are plain `<audio>` elements.
-- **No `getImageData`**, on a server neither. Once a picture file has been drawn on a canvas, the browser refuses to read that canvas back. Everything must be done by drawing.
+- **No `getImageData`.** Once a picture file has been drawn on a canvas, the browser refuses to read that canvas back. A server would allow it, but then the game would not start from a file at all. Everything must be done by drawing.
 - **WebGL may not have the pictures** either, for the same reason. So the glass only works from a web server; from a file the picture is shown plainly.
 
 `tests/game/files.test.js` checks this.

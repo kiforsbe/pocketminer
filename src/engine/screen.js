@@ -92,7 +92,9 @@
       hasFront = false;
       onGlass = (wanted.monitor > 0 || wanted.effects) && screen.scale >= 1; // a tiny window has no room for lines
       if (onGlass) {
-        glass ??= createGlass(canvas);
+        if (glass === undefined) { // null is an answer too, and asking again every frame would cost time
+          glass = createGlass(canvas);
+        }
         onGlass = Boolean(glass?.working);
       }
       if (!onGlass) {

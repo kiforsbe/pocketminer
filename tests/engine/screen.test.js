@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { loadGame } from "../helpers/loadGame.js";
 
-const { fitPicture } = loadGame();
+const { createScreen, fitPicture } = loadGame();
 
 for (const [name, window, picture, scale] of [
   ["1080p", [1920, 1080], [768, 432], 2.5],
@@ -41,4 +41,24 @@ test("4:3 is only used in a window of that shape, not while resizing", () => {
   for (const width of [900, 960, 1120, 1200, 1300]) {
     assert.ok(shape(width, 800) > 1.5, `${width} x 800`);
   }
+});
+
+test("without WebGL it is asked for once, and the picture is drawn plainly", () => {
+  let asked = 0;
+  const drawn = [];
+  const context = (name) => new Proxy({}, { get: (_, key) => (key === "drawImage" ? () => drawn.push(name) : () => {}), set: () => true });
+  const canvas = (name) => ({ width: 0, height: 0, getContext: (kind) => { asked += kind === "webgl2" ? 1 : 0; return kind === "2d" ? context(name) : null; } });
+  globalThis.window = { innerWidth: 768, innerHeight: 432, devicePixelRatio: 1 };
+  globalThis.document = { createElement: () => canvas("small") };
+  const screen = createScreen(canvas("page"));
+  assert.equal(screen.isPlain, false, "nobody has asked yet");
+  for (let frame = 0; frame < 5; frame += 1) {
+    screen.begin({ monitor: 3, soft: false, effects: true });
+    assert.equal(screen.over(), screen.context, "the display goes straight onto the picture");
+    screen.show(null);
+  }
+  assert.equal(asked, 1);
+  assert.equal(screen.isPlain, true);
+  assert.deepEqual(drawn, Array(5).fill("page"));
+  assert.deepEqual(screen.toPicture(10, 20), { x: 10, y: 20 }, "and the mouse is not bent");
 });
