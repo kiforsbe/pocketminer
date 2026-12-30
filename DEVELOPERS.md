@@ -389,7 +389,7 @@ localStorage.removeItem("pocket-miner");      // forget the save, then reload
 - **Every test fails at once?** A script is missing in `index.html`, comes too early, or uses the page while loading. The first error names the file.
 - **Something is `undefined` at the top of a file?** It is loaded before the file that offers it.
 - **A bug that comes and goes?** Rules use `shift.random`, which repeats for the same seed. Find the seed, and play it in a test with `createShift({ mine, economy, seed })`.
-- **No music, no effects, "Not here" at the old monitor?** The game was opened as a file. Use the server.
+- **No music, no effects, "Not here" at the old screen?** The game was opened as a file. Use the server.
 
 ## Coding rules
 

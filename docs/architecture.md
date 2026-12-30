@@ -53,7 +53,7 @@ flowchart TD
 1. *Bending.* Whole pixels of the mine are moved: rings from explosions, a whirl at the doorknob, hot air over lava and sand, red and blue apart when he is hurt. No new pixels are made, so the grid stays. `render/lens.js` decides what bends, as plain numbers.
 2. *Glow.* Bright things light up what is around them.
 3. *Joining.* The display is laid in front. `main.js` draws it into `screen.over()`, a see-through canvas of its own, so nothing bends it.
-4. *Showing.* The picture is enlarged, with sharp or smooth pixel edges, and as an old monitor if wanted: scan lines, stripes of three colours, a curved glass and a glow. This is translated from the runtime of Amiga Native. On curved glass the mouse is bent in the same way (`throughGlass`).
+4. *Showing.* The picture is enlarged, with sharp or smooth pixel edges, and as an old screen if wanted: scan lines, stripes of three colours, a curved glass and a glow. A television (`TUBES`) also has large round corners, which hide a bit of the picture, and a rim where the picture fades out. This is translated from the runtime of Amiga Native. On curved glass the mouse is bent in the same way (`throughGlass`).
 
 Sharp and without the monitor, the result is the same to the pixel as without the glass. Everything works without it too: `screen.show` falls back to drawing plainly when there is no WebGL 2 or no graphics card, when the browser refuses, and while the graphics card is away. The menu then says "Not here".
 

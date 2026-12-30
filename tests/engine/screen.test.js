@@ -53,7 +53,7 @@ test("without WebGL it is asked for once, and the picture is drawn plainly", () 
   const screen = createScreen(canvas("page"));
   assert.equal(screen.isPlain, false, "nobody has asked yet");
   for (let frame = 0; frame < 5; frame += 1) {
-    screen.begin({ monitor: 3, soft: false, effects: true });
+    screen.begin({ monitor: 3, tube: 1, soft: false, effects: true });
     assert.equal(screen.over(), screen.context, "the display goes straight onto the picture");
     screen.show(null);
   }

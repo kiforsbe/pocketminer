@@ -6,9 +6,9 @@
 // allowed to read pixels once an image has been drawn.
 //
 // On the way to the window the glass (glass.js) may change the picture: effects, and the
-// look of an old monitor. Whoever wants neither, or has no WebGL, gets the plain way.
+// look of an old monitor or television. Whoever wants neither, or has no WebGL, gets the plain way.
 (() => {
-  const { MONITORS, createGlass, throughGlass } = PocketMiner;
+  const { createGlass, oldScreen, throughGlass } = PocketMiner;
 
   // The normal screen shapes. The miner and the 32x32 tiles set the size of a pixel, and
   // this decides how many of them fit on the screen: more than on an old
@@ -46,7 +46,8 @@
   // Returns { context, width, height, scale, left, top, resize, begin, over, show, toPicture }.
   // Once a frame: resize(), which is cheap when nothing changed; begin() with how it shall
   // look; draw into `context`; draw the display into over(); show().
-  //   begin({ monitor, soft, effects })   monitor: 0 for none, up to 3; soft: soft edges
+  //   begin({ monitor, tube, soft, effects })   monitor: 0 for no old screen, up to 3 for a
+  //                      strong one; tube: 0 for a monitor, 1 for a television; soft: soft edges
   //                      between the pixels; effects: whether the glass may bend the picture
   //   over()             the context for what lies in front of the mine and is never bent.
   //                      Without the glass that is `context` itself. At most once a frame.
@@ -63,7 +64,8 @@
     const frontContext = front.getContext("2d");
     const screen = { context, width: 0, height: 0, scale: 1, left: 0, top: 0, resize, begin, over, show, get isPlain() { return glass !== undefined && !glass?.working; } };
     let glass; // made when it is first wanted; null when there is no WebGL
-    let wanted = { monitor: 0, soft: false, effects: false };
+    let wanted = { monitor: 0, tube: 0, soft: false, effects: false };
+    let old = null; // the old screen of this frame, see oldScreen
     let onGlass = false; // whether this frame goes through the glass
     let hasFront = false;
 
@@ -89,8 +91,9 @@
 
     function begin(looks) {
       wanted = looks;
+      old = oldScreen(looks.monitor, looks.tube);
       hasFront = false;
-      onGlass = (wanted.monitor > 0 || wanted.effects) && screen.scale >= 1; // a tiny window has no room for lines
+      onGlass = (old || wanted.effects) && screen.scale >= 1; // a tiny window has no room for lines
       if (onGlass) {
         if (glass === undefined) { // null is an answer too, and asking again every frame would cost time
           glass = createGlass(canvas);
@@ -115,7 +118,7 @@
     const placeNow = () => ({ left: screen.left, top: screen.top, width: Math.round(screen.width * screen.scale), height: Math.round(screen.height * screen.scale) });
 
     function show(look = null) {
-      if (onGlass && glass.show({ picture, front: hasFront ? front : null, place: placeNow(), monitor: MONITORS[wanted.monitor], soft: wanted.soft, bars: BARS_LIGHT, look: wanted.effects ? look : null })) {
+      if (onGlass && glass.show({ picture, front: hasFront ? front : null, place: placeNow(), old, soft: wanted.soft, bars: BARS_LIGHT, look: wanted.effects ? look : null })) {
         return;
       }
       if (hasFront) { // the glass broke in the middle of this frame
@@ -154,10 +157,10 @@
     screen.toPicture = (x, y) => {
       const ratio = window.devicePixelRatio || 1;
       const flat = { x: (x * ratio - screen.left) / screen.scale, y: (y * ratio - screen.top) / screen.scale };
-      if (!onGlass) {
+      if (!onGlass || !old) {
         return flat;
       }
-      const bent = throughGlass(flat.x / screen.width, flat.y / screen.height, MONITORS[wanted.monitor].curve);
+      const bent = throughGlass(flat.x / screen.width, flat.y / screen.height, old.curve);
       return { x: bent.x * screen.width, y: bent.y * screen.height };
     };
     resize();

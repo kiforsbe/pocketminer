@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { loadGame } from "../helpers/loadGame.js";
 
-const { MONITORS, MOST_HEATS, MOST_WAVES, CHOICES, Mine, createLens, throughGlass } = loadGame();
+const { MONITORS, TUBES, MOST_HEATS, MOST_WAVES, CHOICES, Mine, createLens, oldScreen, throughGlass } = loadGame();
 const VIEW = { x: 100, y: 500, width: 768, height: 432 };
 const shiftIn = (mine) => ({ mine, miner: { position: { x: 400, y: 700 }, size: { width: 12, height: 26 } } });
 const quiet = shiftIn(new Mine({ seed: 3 }));
@@ -72,6 +72,13 @@ test("the middle and the edges of the glass", () => {
   assert.ok(corner.x < 0.02 && corner.y < 0.02, "near a corner the picture is further out than it seems");
 });
 
-test("every look of the monitor has its numbers", () => {
-  assert.equal(MONITORS.length, CHOICES.monitor.length);
+test("every old screen has its numbers", () => {
+  assert.deepEqual([MONITORS.length, TUBES.length], [CHOICES.monitor.length, CHOICES.tube.length]);
+  assert.equal(oldScreen(0, 1), null, "switched off is off, whatever the kind");
+  for (const monitor of [1, 2, 3]) {
+    const [flat, television] = [oldScreen(monitor, 0), oldScreen(monitor, 1)];
+    assert.equal(flat.corner, 0);
+    assert.ok(television.corner > 0 && television.curve > 0 && television.rim > flat.rim, "a television is never flat");
+    assert.equal(television.lines, flat.lines, "the kind changes only the glass");
+  }
 });

@@ -23,7 +23,7 @@ To run your own copy you need a web server, because browsers keep the music and 
 node tools/play.mjs
 ```
 
-Then open <http://127.0.0.1:8123>. Any other web server or web site will do too. A double-click on `index.html` also starts the game, but without music and without the effects and the old monitor. The game saves by itself in the browser.
+Then open <http://127.0.0.1:8123>. Any other web server or web site will do too. A double-click on `index.html` also starts the game, but without music and without the effects and the old screen. The game saves by itself in the browser.
 
 ## Controls
 
@@ -56,7 +56,7 @@ The game is made for a gamepad, but everything also works with keyboard and mous
 | Sound off, and on again | In the options, with the sliders | `N` |
 | Full screen | In the options | `F11`, `Alt`+`Enter`, or in the options |
 
-Under *Options → Picture*, also during a break, you can turn the screen into an old monitor (light, medium or strong), choose sharp or smooth pixel edges, and switch the effects off. Strong with smooth edges is the full trip back to the nineties.
+Under *Options → Picture*, also during a break, you can turn the screen into an old one (light, medium or strong), either a monitor or a television with round corners, choose sharp or smooth pixel edges, and switch the effects off. Strong with smooth edges is the full trip back to the nineties.
 
 Everything you can set off during a shift shows its button on the screen, for the gamepad or the keyboard, whichever you used last.
 

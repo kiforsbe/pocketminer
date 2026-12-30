@@ -78,8 +78,8 @@
   }
 
   function draw(seconds) {
-    const { monitor, edges, effects } = session.settings;
-    screen.begin({ monitor, soft: edges > 0, effects });
+    const { monitor, tube, edges, effects } = session.settings;
+    screen.begin({ monitor, tube, soft: edges > 0, effects });
     screen.context.imageSmoothingEnabled = false;
     const details = { session, art, device: input.device, time: session.time };
     const overWorld = isOverWorld(session);

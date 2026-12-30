@@ -15,13 +15,32 @@
   const MOST_HEATS = 8;
   // How strong each part of the old monitor is, from 0 to 1, by the number of the setting:
   // dark gaps between the lines, stripes of red, green and blue, the bend of the glass, and
-  // the glow of bright places.
+  // the glow of bright places. The parts are those of Amiga Native.
   const MONITORS = Object.freeze([
     { lines: 0, mask: 0, curve: 0, glow: 0 },
     { lines: 0.4, mask: 0.15, curve: 0, glow: 0.2 },
     { lines: 0.6, mask: 0.25, curve: 0.2, glow: 0.3 },
     { lines: 0.8, mask: 0.4, curve: 0.5, glow: 0.45 },
   ]);
+  // What the two kinds of old screen do differently, by the number of the setting. `curve` is
+  // the least bend of the glass, `corner` the radius of its corners and `rim` how gradually
+  // the picture ends, both in pixels of the picture.
+  const TUBES = Object.freeze([
+    { curve: 0, corner: 0, rim: 2 }, // a monitor: a good picture into every corner
+    { curve: 0.4, corner: 46, rim: 7 }, // a television: the corners of the picture are hidden, that is part of it
+  ]);
+
+  // The old screen for these two settings, or null for none: the parts of MONITORS and TUBES
+  // together.
+  function oldScreen(monitor, tube) {
+    if (!monitor) {
+      return null;
+    }
+    const [strength, shape] = [MONITORS[monitor], TUBES[tube]];
+    const curve = Math.max(strength.curve, shape.curve);
+    return { ...strength, curve, corner: shape.corner, rim: curve > 0 ? shape.rim : 0 }; // flat glass fills the window, and there the picture just ends
+  }
+
   const GLOWS_FROM = 0.55; // how bright something is before it lights up what is around it
   const BEND = 0.12; // of the glass at curve 1; the shader below gets the same number
 
@@ -128,6 +147,7 @@
     uniform bool softEdges; // between the pixels
     uniform bool monitor;
     uniform vec4 parts;     // lines, mask, curve, glow
+    uniform vec2 shape;     // radius of the corners, width of the soft rim, in pixels of the picture
     uniform vec3 bars;
 
     // Soft edges blend every pixel into the next. Sharp ones are blended only where a pixel
@@ -159,8 +179,12 @@
     void main() {
       vec2 glass = (at * room - place.xy) / place.zw * 2.0 - 1.0;
       glass *= 1.0 + parts.z * ${BEND} * glass.yx * glass.yx;
-      vec2 edge = (1.0 - abs(glass)) * place.zw * 0.5; // how far inside, in pixels
-      float inside = clamp(min(edge.x, edge.y) + 0.5, 0.0, 1.0);
+      // How far inside the glass, in pixels of the window; its corners are quarters of a circle.
+      float larger = place.w / size.y;
+      vec2 beyond = (abs(glass) - 1.0) * place.zw * 0.5 + shape.x * larger;
+      float edge = shape.x * larger - length(max(beyond, 0.0)) - min(max(beyond.x, beyond.y), 0.0);
+      float inside = clamp((edge + 0.5) / max(1.0, shape.y * larger), 0.0, 1.0);
+      if (shape.y > 0.0) inside *= inside * (3.0 - 2.0 * inside);
       vec2 part = glass * 0.5 + 0.5;
       vec3 shown = inside > 0.0 ? seen(part) : bars;
       if (!monitor || inside <= 0.0) {
@@ -194,7 +218,7 @@
   //                  picture   the canvas with the small picture
   //                  front     a see-through canvas of the same size for what lies over it, or null
   //                  place     { left, top, width, height } in the window
-  //                  monitor   an entry of MONITORS
+  //                  old       what oldScreen() returns
   //                  soft      soft edges between the pixels
   //                  bars      [red, green, blue] from 0 to 1, around the picture
   //                  look      what is bent, or null: { waves: [{ x, y, radius, width, push,
@@ -342,7 +366,7 @@
     // The numbers of a list for the shader, with zeros for the places that are left.
     const packed = (things, most, numbers) => Array.from({ length: most }, (_, index) => numbers(things[index] ?? {}).map((number) => number ?? 0)).flat();
 
-    function show({ picture, front, place, monitor, soft, bars, look }) {
+    function show({ picture, front, place, old, soft, bars, look }) {
       if (!tools || refused) {
         return false;
       }
@@ -369,11 +393,11 @@
       });
       const around = glow > 0 ? blurred(tools.bent, tools.quarters, 4, GLOWS_FROM) : tools.nothing;
       draw(tools.joined, ...size, tools.joining, { picture: tools.bent, around, front: front ? tools.front : tools.nothing, glow });
-      const old = monitor.lines + monitor.mask + monitor.curve + monitor.glow > 0;
+      const { lines, mask, curve, glow: halo, corner, rim } = old ?? { lines: 0, mask: 0, curve: 0, glow: 0, corner: 0, rim: 0 };
       draw(null, canvas.width, canvas.height, tools.showing, {
         around: old ? blurred(tools.joined, tools.halves, 2) : tools.nothing,
         picture: tools.joined, size, room: [canvas.width, canvas.height], place: [place.left, place.top, place.width, place.height],
-        softEdges: soft ? 1 : 0, monitor: old ? 1 : 0, parts: [monitor.lines, monitor.mask, monitor.curve, monitor.glow], bars,
+        softEdges: soft ? 1 : 0, monitor: old ? 1 : 0, parts: [lines, mask, curve, halo], shape: [corner, rim], bars,
       });
       canvas.style.display = "block";
       return true;
@@ -382,5 +406,5 @@
     return { get working() { return Boolean(tools) && !refused; }, show, hide };
   }
 
-  Object.assign(PocketMiner, { MONITORS, MOST_WAVES, MOST_HEATS, createGlass, throughGlass });
+  Object.assign(PocketMiner, { MONITORS, TUBES, oldScreen, MOST_WAVES, MOST_HEATS, createGlass, throughGlass });
 })();

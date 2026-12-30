@@ -9,7 +9,7 @@ const { CHOICES, chooseInMenu, createFeedback, createSession, menuItems } = load
 const atOptions = (storage = memoryStorage()) => { const session = createSession({ storage, seed: 5 }); chooseInMenu(session, "options"); step(session); return session; };
 const atPicture = (storage) => { const session = atOptions(storage); chooseInMenu(session, "toPicture"); step(session); return session; };
 
-test("it starts without the old monitor, with sharp pixels and with effects", () => {
+test("it starts without an old screen, with sharp pixels and with effects", () => {
   const { settings } = createSession({ storage: memoryStorage() });
   assert.deepEqual([settings.monitor, settings.edges, settings.effects], [0, 0, true]);
 });
@@ -40,6 +40,15 @@ test("nonsense in the saved settings becomes the usual look", () => {
     const { monitor, edges } = createSession({ storage }).settings;
     assert.deepEqual([monitor, edges], [0, 0], String(nonsense));
   }
+});
+
+test("only an old screen has a kind", () => {
+  const session = atPicture();
+  chooseInMenu(session, "turn:tube");
+  assert.equal(session.settings.tube, 0);
+  chooseInMenu(session, "turn:monitor");
+  chooseInMenu(session, "turn:tube");
+  assert.equal(CHOICES.tube[session.settings.tube], "Television");
 });
 
 test("without a graphics card the menu says so, and keeps what was chosen", () => {

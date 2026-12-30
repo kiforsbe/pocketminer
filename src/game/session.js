@@ -41,8 +41,8 @@
   const FIRST_REPEAT = 0.32;
   const FASTEST_REPEAT = 0.035;
 
-  // `monitor` and `edges` are numbers of words in CHOICES (menus.js).
-  const DEFAULT_SETTINGS = Object.freeze({ music: 6, sound: USUAL_VOLUME, vibration: true, shake: true, effects: true, monitor: 0, edges: 0 });
+  // `monitor` (how strong the old screen is), `tube` (its kind) and `edges` are numbers of words in CHOICES (menus.js).
+  const DEFAULT_SETTINGS = Object.freeze({ music: 6, sound: USUAL_VOLUME, vibration: true, shake: true, effects: true, monitor: 0, tube: 0, edges: 0 });
 
   // `storage` is localStorage or anything with getItem and setItem. The session:
   //   screen, selected     the screen showing and the id of the chosen button
@@ -570,8 +570,8 @@
       show(session, "shift"); // saved with the rest when the shift is over
       return true;
     }
-    if (session.picture.isPlain && (id === "turn:monitor" || id === "toggle:effects")) {
-      session.sounds.push("refuse"); // this computer cannot, see pictureItems
+    if ((id.startsWith("turn:") || id.startsWith("toggle:")) && menuItems(session, session.picture.width, session.picture.height).find((item) => item.id === id)?.disabled) {
+      session.sounds.push("refuse"); // not now, or not on this computer, see pictureItems
       return false;
     }
     if (id.startsWith("toggle:")) {

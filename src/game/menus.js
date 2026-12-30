@@ -46,14 +46,15 @@
   const volumeAt = (item, x) => Math.max(0, Math.min(MOST_VOLUME, Math.round(((x - (item.x + item.width - SLIDER.right - SLIDER.width)) / SLIDER.width) * MOST_VOLUME)));
 
   // Settings with a few words to choose from. The setting itself is the number of the word.
-  const CHOICES = Object.freeze({ monitor: ["Off", "Light", "Medium", "Strong"], edges: ["Sharp", "Smooth"] });
+  const CHOICES = Object.freeze({ monitor: ["Off", "Light", "Medium", "Strong"], tube: ["Monitor", "Television"], edges: ["Sharp", "Smooth"] });
   const choiceItem = (name, label, settings) => ({ id: `turn:${name}`, label, choice: CHOICES[name][settings[name]] });
 
   // How the picture looks. A page of its own, because the break has no room for more buttons.
   // `picture.isPlain`: this computer cannot do what needs the graphics card (engine/glass.js).
   const pictureItems = ({ settings, picture: { isPlain } }) => [
     { id: "fullScreen", label: "Full screen" },
-    { ...choiceItem("monitor", "Old monitor", settings), ...(isPlain && { choice: "Not here", disabled: true }) },
+    { ...choiceItem("monitor", "Old screen", settings), ...(isPlain && { choice: "Not here", disabled: true }) },
+    { ...choiceItem("tube", "Kind of screen", settings), disabled: Boolean(isPlain) || settings.monitor === 0 }, // only an old one has a kind
     choiceItem("edges", "Pixel edges", settings),
     { id: "toggle:effects", label: "Effects", on: settings.effects && !isPlain, disabled: Boolean(isPlain) },
     { id: "toggle:shake", label: "Screen shake", on: settings.shake },
