@@ -1,0 +1,75 @@
+# Prestige: geodes, rare teeth and a shop that closes
+
+Status: waiting for the owner's approval. Lines marked *(call)* were filled in by the assistant.
+
+## Why
+
+Prestige is selling a mine. Today the perks page stays open for the rest of the game, and gold teeth
+buy both perks and big skills, so a sale is no special moment. After it, only prestige itself should be
+permanent.
+
+**Not wanted:** bosses that return within a mine, new skills, a change to how mines are sold or offered.
+
+## What the owner decided
+
+- The prestige shop is only there right after prestige.
+- Big skills are bought with another currency, a gemstone. They start over in every mine.
+- The first time a boss is beaten it surely drops a tooth, after that less and less often. Ordinary
+  enemies and other things drop one extremely rarely.
+- A perk lets him choose relics to keep. Apart from that and the perks, everything starts over.
+
+## Rules
+
+| | Geodes | Gold teeth |
+| --- | --- | --- |
+| From | golden chests 1, bosses 2, 3, 4, 5 | sales, and the rare finds below |
+| Buy | big skills: 1, 2, 2, 4, 6 | perks |
+| When sold | gone, with the skills | kept |
+
+The amounts and prices of geodes are the same in every mine, as they start over *(call)*. Money still
+raises skill levels.
+
+| Source of a tooth *(all call, except that the first boss is certain)* | Chance |
+| --- | ---: |
+| A boss, first time | 100% |
+| The same boss again | 50%, 25%, 12.5%, 6.25%, then 5% |
+| Golden chest | 2% |
+| Wooden chest, lost thing | 0.5% |
+| Monster, grub | 0.2% |
+
+- Kills are counted for each of the four bosses over all mines, because they do not return in a mine *(call)*.
+- A found tooth counts 5 times as much per grade, as now *(call)*. It has its own sound, sparkle and words.
+- Sales pay as now.
+
+**The shop.** Signing leads to it. It has no tab, and leaving closes it until the next sale. With
+teeth left for a perk, leaving asks once more *(call)*. Closing the game does not close the shop. Unspent teeth wait.
+
+**The perk *Sentimental value*** *(call: name, price)*. Each level keeps one relic, at most 3; prices start at
+5, 30 and 180 teeth. It counts for the sale just made. After the perks he picks from the relics of the mine he
+sold. They keep their level. A fusion comes apart, but its parts can be picked at level 3 *(call)*. The old mine
+keeps its own relics for visits *(call)*.
+
+## Approaches for picking relics
+
+1. **A step of its own after the perks (recommended).** He knows how many he may keep, and a perk just bought
+   counts at once. Costs one more screen.
+2. **At the agent, before signing.** No new screen, but a perk bought after the sale would come one mine late.
+3. **Automatic, the strongest first.** Least work, but the owner asked to choose.
+
+## Saves and passwords *(all call)*
+
+- `SAVE_VERSION` stays. Skills he has stay until he sells. Unspent teeth stay, and he once gets geodes for them
+  as well (teeth ÷ 5^grade), since they may have been meant for a skill.
+- A save in a bought mine without a shift worked opens the shop. Mines he sold earlier keep their skills.
+- A password brings perks back as teeth, so entering one from a later mine opens the shop once. Unspent geodes
+  and boss counts are not in it; boss counts follow from the mines sold.
+
+## Balance
+
+The targets for shifts per mine in `docs/game-design.md` stay. The simulator learns the new rules, and perk
+prices are adjusted if it misses them.
+
+## Done when
+
+Tests cover both currencies, the odds, the reset, the closing shop, picking relics, old saves and passwords;
+the long economy test passes; the flow is played in Edge; all documents agree.
