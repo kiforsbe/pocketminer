@@ -8,7 +8,7 @@ import { ROOT, loadGame } from "../helpers/loadGame.js";
 import { NO_CONTROLS, endShiftWith, memoryStorage, step } from "../helpers/session.js";
 
 const {
-  PERKS, Mine, SIREN_SECONDS, STEP, TWISTS, addToBag, bagCount, bankHaul, chooseInMenu, createDemo, createEconomy, createFeedback, createSession, createShift, perkEffect, exploreFrom, menuItems,
+  PERKS, Mine, SIREN_SECONDS, STEP, TWISTS, addToBag, bagCount, bankHaul, chooseInMenu, createDemo, createEconomy, createFeedback, keeperWords, createSession, createShift, perkEffect, exploreFrom, menuItems,
   mineOffers, updateShift, upgradePrice,
 } = loadGame();
 
@@ -544,23 +544,25 @@ test("the prestige shop asks before he leaves teeth or relics behind, and then s
   const session = paidOff();
   Object.assign(session.economy, { relics: { kevin: 2, magnet: 1 }, teeth: 50 });
   ["toAgent", "offer:1", "sign", "perk:keepsake", "leavePrestige"].forEach((id) => chooseInMenu(session, id));
-  assert.deepEqual([session.screen, session.leaving, ids(session).slice(-2)], ["perks", true, ["leavePrestige", "stayInPrestige"]]);
-  step(session, { menu: { back: true } });
-  assert.deepEqual([session.screen, session.leaving], ["perks", false], "back means no");
-  chooseInMenu(session, "leavePrestige");
-  assert.equal(session.selected, "stayInPrestige", "a button pressed twice loses nothing");
-  chooseInMenu(session, "leavePrestige");
-  assert.equal(session.screen, "keepsakes");
+  assert.deepEqual([session.screen, session.leaving], ["keepsakes", false], "choosing relics is not leaving, so nobody asks, whatever teeth are left");
   step(session);
   assert.equal(session.selected, "leavePrestige", "nothing is packed by accident");
   assert.deepEqual(ids(session), ["keep:kevin", "keep:magnet", "backToPerks", "leavePrestige"]);
   chooseInMenu(session, "leavePrestige");
-  assert.deepEqual([session.screen, session.leaving], ["keepsakes", true]);
+  assert.deepEqual([session.screen, session.leaving, ids(session).slice(-2)], ["keepsakes", true, ["leavePrestige", "stayInPrestige"]]);
+  assert.equal(session.selected, "stayInPrestige", "a button pressed twice loses nothing");
+  step(session, { menu: { back: true } });
+  assert.deepEqual([session.screen, session.leaving], ["keepsakes", false], "back means no");
+  chooseInMenu(session, "leavePrestige");
   chooseInMenu(session, "keep:kevin");
   assert.equal(session.leaving, false, "packing answers the question");
   session.sounds = [];
   chooseInMenu(session, "keep:magnet");
   assert.deepEqual(session.sounds, ["refuse"], "one relic for one level");
+  chooseInMenu(session, "leavePrestige");
+  assert.equal(session.leaving, true, "he still has teeth to spend");
+  session.selected = "leavePrestige";
+  assert.match(keeperWords(session), /still have \d+ teeth/);
   chooseInMenu(session, "leavePrestige");
   assert.deepEqual([session.screen, session.economy.relics, session.economy.prestigeOpen], ["shop", { kevin: 2 }, false]);
   assert.ok(!ids(session).some((id) => /perk/i.test(id)), "no way back");

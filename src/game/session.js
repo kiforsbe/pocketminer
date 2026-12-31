@@ -447,20 +447,20 @@
 
   // --- The prestige shop ----------------------------------------------------------------
 
-  // From the perks he goes on to the relics he may keep, if there are any, and from there to
-  // the new mine. There is no way back, so he is asked first when he leaves something he
-  // could have: `session.leaving` is true while he is asked.
+  // From the perks he goes on to the relics he may keep, if there are any. He can come back
+  // from there, so nobody asks. From the last of the two pages he goes to the new mine. There is
+  // no way back from that, so he is asked first when he leaves something he could have:
+  // `session.leaving` is true while he is asked.
   function leavePrestige(session) {
     const { economy, screen } = session;
-    const onPerks = screen === "perks";
-    const forgets = onPerks ? Object.keys(PERKS).some((id) => canBuyPerk(economy, id)) : keepsakesLeft(economy) > 0;
+    if (screen === "perks" && perkEffect(economy, "keepsake") > 0 && Object.keys(economy.leftRelics).length > 0) {
+      show(session, "keepsakes");
+      return;
+    }
+    const forgets = keepsakesLeft(economy) > 0 || Object.keys(PERKS).some((id) => canBuyPerk(economy, id));
     if (forgets && !session.leaving) {
       session.leaving = true;
       session.selected = "stayInPrestige"; // so that a button pressed twice loses nothing
-      return;
-    }
-    if (onPerks && perkEffect(economy, "keepsake") > 0 && Object.keys(economy.leftRelics).length > 0) {
-      show(session, "keepsakes");
       return;
     }
     closePrestige(economy);

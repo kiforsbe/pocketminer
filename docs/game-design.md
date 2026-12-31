@@ -266,7 +266,7 @@ What a whole grade means:
 | Teeth found in the mine | 5 | a sale pays about 7 times more each time, so they would soon be nothing |
 | Toughness of rock | 2 | as much as one level of biceps, which every large mine pays for; more, and a late mine cannot be started |
 
-Right after signing he is in the **prestige shop**, the only place that sells perks. It closes when he leaves for the new mine and opens again with the next sale. Whoever stops there comes back to it. While he could still buy a perk or pack a relic, leaving asks once more. A second press on *Sign here* does nothing for 0.6 seconds.
+Right after signing he is in the **prestige shop**, the only place that sells perks. It closes when he leaves for the new mine and opens again with the next sale. Whoever stops there comes back to it. While he could still buy a perk or pack a relic, leaving for the new mine asks once more; going from the perks to the relics never does. A second press on *Sign here* does nothing for 0.6 seconds.
 
 ### Twists
 

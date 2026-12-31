@@ -178,7 +178,7 @@
     const ware = wareOf(session);
     if (!ware) {
       if (session.leaving && selected === "leavePrestige") {
-        return screen === "perks" ? `You still have ${formatCount(economy.teeth)} ${economy.teeth === 1 ? "tooth" : "teeth"} to spend. They will keep until the next sale.` : "You could still pack something. Afterwards it is gone.";
+        return keepsakesLeft(economy) === 0 ? `You still have ${formatCount(economy.teeth)} ${economy.teeth === 1 ? "tooth" : "teeth"} to spend. They will keep until the next sale.` : "You could still pack something. Afterwards it is gone.";
       }
       const leaving = screen === "perks" && sale ? saleWords(sale) : LEAVING_WORDS[screen];
       return (["nextShift", "leavePrestige"].includes(selected) && leaving) || (OTHER_WORDS[selected] ?? OTHER_WORDS.nextShift);
