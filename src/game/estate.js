@@ -54,12 +54,12 @@
   // tube = nuggets per second, lawyer = bills forgiven per mine.
   // keepsake = relics, geology = diamonds, fingers = more prizes from a golden chest.
   // A sale costs him everything else, so a perk has to be worth it. Biceps and charm double:
-  // a sale brings about seven times the teeth of the last one, as much dearer as the next
-  // level is, so every sale pays for one more doubling of both. The others end, because a
+  // the sale of a large mine brings eight or nine times the teeth of the last one, as much
+  // dearer as the next level is, so it pays for one more doubling of both. The others end, because a
   // head start that keeps growing would leave nothing to do in a new mine.
   const PERKS = Object.freeze({
-    biceps: { label: "Family biceps", joke: "Handed down. Hardly used.", basePrice: 3, growth: 7, effect: (level) => 2 ** level, show: (value) => `${times(value)} digging power` },
-    charm: { label: "Natural charm", joke: "He practised on the mirror.", basePrice: 3, growth: 7, effect: (level) => 2 ** level, show: (value) => `${times(value)} ore price` },
+    biceps: { label: "Family biceps", joke: "Handed down. Hardly used.", basePrice: 3, growth: 8.5, effect: (level) => 2 ** level, show: (value) => `${times(value)} digging power` },
+    charm: { label: "Natural charm", joke: "He practised on the mirror.", basePrice: 3, growth: 8.5, effect: (level) => 2 ** level, show: (value) => `${times(value)} ore price` },
     luggage: { label: "Packed luggage", joke: "Mostly socks. And a pickaxe.", basePrice: 2, growth: 3, maxLevel: 4, effect: (level) => level * 5, show: (value) => (value ? `${value} free levels per mine` : "nothing packed") },
     lift: { label: "Lift heirloom", joke: "Grandpa's rope. Still smells.", basePrice: 3, growth: 20, maxLevel: 3, effect: (level) => level, show: (value) => `lift starts at stop ${value + 1}` },
     tube: { label: "Pneumatic tube", joke: "Do not send the lunch.", basePrice: 4, growth: 3, maxLevel: 6, effect: (level) => level * 0.5, show: (value) => (value ? `${value} nugget${value === 1 ? "" : "s"} a second` : "no tube") },
@@ -170,9 +170,10 @@
   // The sum of two grades. Three thirds make exactly one, whatever the computer thinks.
   const addGrades = (grade, more) => Math.round((grade + more) * 3) / 3;
 
-  // By the third mine the charm perk has begun to double what ore pays with every grade. The loan
-  // has to follow, or late mines are paid after two shifts. The second one stays affordable.
-  const CHARM_IN_LOAN = 2;
+  // From the third mine on, charm doubles what ore pays with every grade. The loan has to follow,
+  // or late mines are paid after two shifts. It follows a little slower: with 2 one simulated
+  // player in four got stuck. The second mine stays affordable.
+  const CHARM_IN_LOAN = 1.6;
   const loanScale = (grade) => gradeScale(grade) * CHARM_IN_LOAN ** Math.max(0, grade - 1);
 
   // What a mine of this grade costs, in whole euros and with few digits.

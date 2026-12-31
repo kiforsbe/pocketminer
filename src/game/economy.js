@@ -113,7 +113,8 @@
 
   // The value of an upgrade at a level, in the units listed above.
   const effectOf = (id, level) => UPGRADES[id].effect(level);
-  // Factor on ore, loan, bills and ladders on credit in a mine of this grade.
+  // Factor on ore, bills and ladders on credit in a mine of this grade. The loan begins with it,
+  // see mortgageFor in estate.js.
   const gradeScale = (grade) => VALUE_PER_GRADE ** grade;
   // Factor on everything he buys to get better, upgrades and levels of big skills, in a mine
   // of this grade.

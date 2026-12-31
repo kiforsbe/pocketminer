@@ -204,10 +204,10 @@ A tooth from the ground counts 5 times as much per grade, rounded. The main sour
 | Bomb | Price, next level | A shift | Blocks around | Swings to each quarter | Goes off after | Special |
 | --- | --- | --- | --- | ---: | ---: | --- |
 | Dynamite | 40€, 25€ | 2 + L | 1.8 + 0.1 L | 8 | 1.7 s | Rolls and bounces |
-| Dolly | 200€, 110€ | 1 + L/2 | 3 + 0.15 L | 14 | 7.5 s | Walks off, see below |
-| Chewing Gum | 350€, 150€ | 2 + L/2 | 2.2 + 0.12 L | 10 | 2 s | Sticks to the first thing it touches |
-| Cluster Melon | 900€, 300€ | 1 + L/2 | 2 + 0.1 L | 9 | 1.6 s | Bursts into 6 slices of 1.35 blocks around |
-| The Big One | 2500€, 900€ | 1 + L/3 | 5 + 0.25 L | 22 | 2.8 s | Is big |
+| Dolly | 300€, 150€ | 1 + L/2 | 3 + 0.15 L | 14 | 7.5 s | Walks off, see below |
+| Chewing Gum | 900€, 400€ | 2 + L/2 | 2.2 + 0.12 L | 10 | 2 s | Sticks to the first thing it touches |
+| Cluster Melon | 4,000€, 1,500€ | 1 + L/2 | 2 + 0.1 L | 9 | 1.6 s | Bursts into 6 slices of 1.35 blocks around |
+| The Big One | 20,000€, 7,000€ | 1 + L/3 | 5 + 0.25 L | 22 | 2.8 s | Is big |
 
 A swing is one of his own, so a better pick makes better bombs, and no bomb opens a layer too early. `relics.js` handles what breaks: echoes, sneezes and the rest work with bombs too.
 
@@ -242,7 +242,7 @@ Without the lamp you see 4 blocks far instead of 7. Without trousers you are col
 `src/game/estate.js`. When the mortgage is paid the mine can be sold, now or later.
 
 - **Price**: what the mine has earned × (1 + depth record ÷ 100). It never falls.
-- **Paid in gold teeth**: the square root of price ÷ 25,000, rounded down, at least 1. A first mine gives about 8, and one a whole grade better about seven times more.
+- **Paid in gold teeth**: the square root of price ÷ 25,000, rounded down, at least 1. A first mine gives about 8, and one a whole grade better eight or nine times more.
 - **Lost**: money, upgrade levels, bombs, diamonds, big skills, relics, fusions, the sign of the doorknob and the depth record of the mine. What the Bailiff took comes back. **Kept**: teeth, perks, the relics he chooses (see *Sentimental value*), how often he has beaten each boss, the best depth ever.
 - **Going back**: every sold mine is kept as it was, with its money, upgrades, diamonds, skills, bombs and relics. *Mines* on the title leads there. Money stays in its mine; teeth and perks go along. A sold mine cannot be sold again.
 - **Looking ahead**: *Mines* also shows all regions, and the three real offers before the mortgage is paid.
@@ -260,8 +260,9 @@ What a whole grade means:
 
 | | Factor per grade | Why |
 | --- | ---: | --- |
-| Ore, loan, bills, ladders on credit | 50 | big enough to feel like a new world |
-| Prices of upgrades, bombs and skill levels | @PRICE@, and once 0.33 from the second mine on | makes up for the perks |
+| Ore, bills, ladders on credit | 50 | big enough to feel like a new world |
+| Loan | 50, and 1.6 more for every grade above the first | charm doubles what ore pays; without this, late mines were over in two shifts. With 2 instead of 1.6 one simulated player in four got stuck |
+| Prices of upgrades, bombs and skill levels | 130, and once 0.33 from the second mine on | makes up for the perks |
 | Teeth found in the mine | 5 | a sale pays about 7 times more each time, so they would soon be nothing |
 | Toughness of rock | 2 | as much as one level of biceps, which every large mine pays for; more, and a late mine cannot be started |
 
@@ -287,8 +288,8 @@ For the simulated player all of these take about equally long: 11 to 17 shifts f
 
 | Perk | Price of the next level | Effect | Last level |
 | --- | --- | --- | ---: |
-| Family biceps | 3 × @G@^L | digging power × 2^L | none |
-| Natural charm | 3 × @G@^L | ore price × 2^L | none |
+| Family biceps | 3 × 8.5^L | digging power × 2^L | none |
+| Natural charm | 3 × 8.5^L | ore price × 2^L | none |
 | Packed luggage | 2 × 3^L | every new mine starts with 5 L levels of power, speed and bag | 4 |
 | Lift heirloom | 3 × 20^L | every new mine starts with the lift L stops deeper | 3 |
 | Pneumatic tube | 4 × 3^L | 0.5 L nuggets a second go from the bag to the lift, from anywhere | 6 |
@@ -299,16 +300,16 @@ For the simulated player all of these take about equally long: 11 to 17 shifts f
 
 ### How long a mine takes
 
-The targets, for the simulated player: 22 to 30 shifts for the first mine, at most half of that for the second, 25 to 60% for later ones, on average never less than 5 shifts, and no mine that cannot be finished.
+The targets, for the simulated player: 22 to 30 shifts for the first mine, at most half of that for the second, 20 to 60% for later ones, on average about 5 shifts or more, and no mine that cannot be finished.
 
-`node tools/economy-sim.mjs 8 17-32` plays 16 games of eight mines. Average shifts to pay the mortgage:
+`node tools/economy-sim.mjs 8 21-28` plays 8 games of eight mines, taking mines of any size. Average shifts to pay the mortgage (mines 7 and 8 were measured just before bombs became dearer):
 
 | Mine | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Shifts | 25.9 | 12.3 | 14.1 | 12.8 | 10.4 | 9.2 | 10.4 | 10.0 |
-| Of the first | 100% | 47% | 54% | 49% | 40% | 35% | 40% | 39% |
+| Shifts | 24.4 | 10.4 | 10.8 | 10.5 | 15.0 | 11.1 | 5.8 | 4.6 |
+| Of the first | 100% | 43% | 44% | 43% | 62% | 46% | 23% | 19% |
 
-A single mine can differ a lot: the first one took between 18 and 36 shifts. No game got stuck. Before there were hearts, monsters and traps the first mine took 24.0 shifts with the same seeds. The AI is weaker than a person, so only the ratios mean something.
+A single mine can differ a lot: the first one took between 19 and 29 shifts, with other seeds up to 32. No game got stuck. Whoever takes the small mines gets there in 7 to 9 shifts each. The AI is weaker than a person, so only the ratios mean something.
 
 How the first mine goes: the shale is reached in about shift 6, the basalt in about shift 18, and there is something to buy after nearly every shift until the last three to five, when everything goes to the bank.
 

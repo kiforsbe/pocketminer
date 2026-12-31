@@ -14,10 +14,10 @@
   // order of the pictures. Never rename a key: it is stored in saves.
   const BOMBS = Object.freeze({
     dynamite: { label: "Dynamite", joke: "The instructions were on the fuse.", price: 40, basePrice: 25, force: 8, fuse: 1.7, count: (level) => 2 + level, radius: (level) => 1.8 + level * 0.1 },
-    dolly: { label: "Dolly", joke: "She goes where she wants. Then she goes everywhere.", price: 200, basePrice: 110, force: 14, fuse: 7.5, count: (level) => 1 + Math.floor(level / 2), radius: (level) => 3 + level * 0.15 },
-    gum: { label: "Chewing Gum", joke: "Mint. Sticks to walls, shoes and careers.", price: 350, basePrice: 150, force: 10, fuse: 2, count: (level) => 2 + Math.floor(level / 2), radius: (level) => 2.2 + level * 0.12 },
-    melon: { label: "Cluster Melon", joke: "One of your five a day. Bang.", price: 900, basePrice: 300, force: 9, fuse: 1.6, slices: 6, count: (level) => 1 + Math.floor(level / 2), radius: (level) => 2 + level * 0.1 },
-    big: { label: "The Big One", joke: "It has a moustache, so it must be serious.", price: 2500, basePrice: 900, force: 22, fuse: 2.8, count: (level) => 1 + Math.floor(level / 3), radius: (level) => 5 + level * 0.25 },
+    dolly: { label: "Dolly", joke: "She goes where she wants. Then she goes everywhere.", price: 300, basePrice: 150, force: 14, fuse: 7.5, count: (level) => 1 + Math.floor(level / 2), radius: (level) => 3 + level * 0.15 },
+    gum: { label: "Chewing Gum", joke: "Mint. Sticks to walls, shoes and careers.", price: 900, basePrice: 400, force: 10, fuse: 2, count: (level) => 2 + Math.floor(level / 2), radius: (level) => 2.2 + level * 0.12 },
+    melon: { label: "Cluster Melon", joke: "One of your five a day. Bang.", price: 4000, basePrice: 1500, force: 9, fuse: 1.6, slices: 6, count: (level) => 1 + Math.floor(level / 2), radius: (level) => 2 + level * 0.1 },
+    big: { label: "The Big One", joke: "It has a moustache, so it must be serious.", price: 20000, basePrice: 7000, force: 22, fuse: 2.8, count: (level) => 1 + Math.floor(level / 3), radius: (level) => 5 + level * 0.25 },
   });
 
   const bombLevel = (economy, id) => economy.bombs[id] ?? 0;

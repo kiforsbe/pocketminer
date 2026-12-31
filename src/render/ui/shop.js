@@ -187,10 +187,10 @@
     const rareX = coin - 36 - textWidth(rare, { scale, bold: true });
     drawRare(context, art, rareX, 9);
     drawText(context, rare, rareX + 28, y, { ...TITLE_STYLE, scale });
-    if (!showsTeeth) { // the chips towards the next diamond, one square for each
+    if (!showsTeeth) { // the chips towards the next diamond, one square for each, from the bottom up
       for (let chip = 0; chip < CHIPS_PER_DIAMOND; chip += 1) {
-        box(context, COLOURS.ink, rareX - 1 + chip * 6, 32, 6, 6);
-        box(context, chip < economy.chips ? "#a8f0ff" : "#3a3560", rareX + chip * 6, 33, 4, 4);
+        box(context, COLOURS.ink, rareX - 9, 25 - chip * 5, 6, 6);
+        box(context, chip < economy.chips ? "#a8f0ff" : "#3a3560", rareX - 8, 26 - chip * 5, 4, 4);
       }
     }
   }
