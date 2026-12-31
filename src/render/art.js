@@ -42,7 +42,8 @@
     minerDrillDown: "assets/sprites/miner/drill-down.png",
     skills: "assets/sprites/shop/skills.png", // 5x1 cells of 64x64 in the order of SKILLS
     skillIcons: "assets/sprites/shop/skill-icons.png", // the same, 24x24
-    tooth: "assets/sprites/things/tooth.png", // 24x24, the rare currency
+    tooth: "assets/sprites/things/tooth.png", // 24x24, what perks cost
+    diamond: "assets/sprites/things/diamond.png", // 24x24, what big skills cost
     relics: "assets/sprites/shop/relics.png", // 14x1 cells of 64x64 in the order of RELICS
     relicIcons: "assets/sprites/shop/relic-icons.png", // the same, 24x24
     fusions: "assets/sprites/shop/fusions.png", // 7x1 cells of 80x80 in the order of FUSIONS
@@ -81,7 +82,7 @@
     bailiffBald: "assets/sprites/people/bailiff-bald.png", // 240x216, the stamp pressed, without his hat
     bailiffHat: "assets/sprites/people/bailiff-hat.png", // 108x68, its place on him begins at 58, 14
     bailiffStamp: "assets/sprites/people/bailiff-stamp.png", // 3x1 cells of 240x216: stamp raised, coming down, pressed
-    perks: "assets/sprites/shop/perks.png", // 6x1 cells of 80x80 in the order of PERKS
+    perks: "assets/sprites/shop/perks.png", // 9x1 cells of 80x80 in the order of PERKS
     perkIcons: "assets/sprites/shop/perk-icons.png", // 7x1 cells of 24x24: the six perks in the order of PERKS, then a perk itself
     nuggets: "assets/sprites/things/nuggets.png", // 8 ores across, 4 looks down, cells of 12x12
     icons: "assets/sprites/shop/icons.png", // 12x1 cells of 24x24: the eleven upgrades in the order of UPGRADES, then a coin

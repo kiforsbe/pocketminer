@@ -7,7 +7,7 @@
 // word chosen from a few, `disabled` for something that cannot be
 // bought now, `important` for the button that moves the game on.
 (() => {
-  const { BOMBS, PERKS, FUSIONS, REGIONS, SKILLS, UPGRADES, canBuyBomb, canBuySkill, canSell, perkPriceOf, isPerkMaxed, isMaxed, nextPayment, upgradePrice, PASSWORD_LETTERS } = PocketMiner;
+  const { BOMBS, PERKS, FUSIONS, REGIONS, SKILLS, UPGRADES, canBuyBomb, canBuySkill, canBuyPerk, canSell, isMaxed, keepsakesLeft, nextPayment, upgradePrice, PASSWORD_LETTERS } = PocketMiner;
 
   // Buttons below each other in the middle of the picture. `lower` moves them
   // down to make room for the heading and text the screen puts above them.
@@ -111,7 +111,7 @@
 
   // The tabs at the top lead to the other pages. The page that is open needs no button. They
   // have no label here, because drawPageTurns draws them and not drawButton.
-  const TAB_ACTIONS = Object.freeze({ shop: "toShop", skills: "toSkills", bombs: "toBombs", relics: "toRelics", perks: "toPerks" });
+  const TAB_ACTIONS = Object.freeze({ shop: "toShop", skills: "toSkills", bombs: "toBombs", relics: "toRelics" });
 
   // Read late, because the tabs are as wide as their words, and the font is loaded after this file.
   const tabItems = (session) => PocketMiner.pageTabs(session)
@@ -236,11 +236,11 @@
     return { left, inside, top, tall: exits - 8 - top, exits };
   }
 
-  // Two rows of three cards; a last row that is not full stands in the middle. An item's id
+  // Two rows of cards, three beside each other unless `columns` says otherwise; a last row that is not full stands in the middle. An item's id
   // is "<kind>:<id>", and it carries the id under the name of its kind too.
-  function emblemCards(kind, ids, canBuy, width, height) {
+  function emblemCards(kind, ids, canBuy, width, height, columns = EMBLEMS.columns) {
     const { left, inside, top, tall } = shelfPlace(width, height);
-    const { columns, rows, gap } = EMBLEMS;
+    const { rows, gap } = EMBLEMS;
     const wide = Math.floor((inside - gap * (columns - 1)) / columns);
     const high = Math.floor((tall - gap * (rows - 1)) / rows);
     return ids.map((id, index) => {
@@ -254,7 +254,7 @@
   }
 
   const skillItems = (session, width, height) => [
-    // The gloves cost money and not teeth, so their button buys an upgrade.
+    // The gloves cost money and not diamonds, so their button buys an upgrade.
     ...emblemCards("skill", [...Object.keys(SKILLS), "gloves"], (id) => (id === "gloves" ? !isMaxed(session.economy, id) && session.economy.money >= upgradePrice(session.economy, id) : canBuySkill(session.economy, id)), width, height)
       .map((card) => (card.skill === "gloves" ? { ...card, id: "buy:gloves" } : card)),
     ...waysOut(width, height), ...tabItems(session),
@@ -264,9 +264,40 @@
     ...emblemCards("bomb", Object.keys(BOMBS), (id) => canBuyBomb(session.economy, id), width, height), ...waysOut(width, height), ...tabItems(session),
   ];
 
-  const perkItems = (session, width, height) => [
-    ...emblemCards("perk", Object.keys(PERKS), (id) => !isPerkMaxed(session.economy, id) && session.economy.teeth >= perkPriceOf(id, session.economy.perkLevels[id]), width, height), ...waysOut(width, height), ...tabItems(session),
-  ];
+  // --- The prestige shop ----------------------------------------------------------------
+
+  // The ways out of the prestige shop. It has no tabs: he came from a sale and goes on to his
+  // new mine. While he is asked whether he is sure, staying comes first.
+  function waysOutOfPrestige({ leaving }, width, height, [first, second]) {
+    if (leaving) {
+      return pairOfExits([{ id: "stayInPrestige", label: "Wait, not yet", important: true }, { id: "leavePrestige", label: "Leave anyway" }], estateLayout(width, height));
+    }
+    const [back, on] = waysOut(width, height);
+    return [{ ...back, ...first }, { ...on, ...second }];
+  }
+
+  const PERK_COLUMNS = 5;
+
+  function perkItems(session, width, height) {
+    const { economy } = session;
+    const toRelics = economy.perkLevels.keepsake > 0 && Object.keys(economy.leftRelics).length > 0;
+    return [
+      ...emblemCards("perk", Object.keys(PERKS), (id) => canBuyPerk(economy, id), width, height, PERK_COLUMNS),
+      ...waysOutOfPrestige(session, width, height, [{}, { id: "leavePrestige", label: toRelics ? "Choose relics to keep" : "To my new mine" }]),
+    ];
+  }
+
+  const KEEPSAKE_COLUMNS = 7; // all 14 relics fit in two rows
+
+  // The relics of the mine he sold. A chosen one can always be put back.
+  function keepsakeItems(session, width, height) {
+    const { economy } = session;
+    const full = keepsakesLeft(economy) <= 0;
+    return [
+      ...emblemCards("keep", Object.keys(economy.leftRelics), (id) => Boolean(economy.relics[id]) || !full, width, height, KEEPSAKE_COLUMNS),
+      ...waysOutOfPrestige(session, width, height, [{ id: "backToPerks", label: "Back to the perks" }, { id: "leavePrestige", label: "To my new mine" }]),
+    ];
+  }
 
   const RECIPE = Object.freeze({ relic: 70, sign: 16, fusion: 88, columns: 2, rows: 4, gap: 4 });
 
@@ -338,7 +369,7 @@
     bombs: bombItems,
     relics: relicItems,
     credits: (session, width, height) => [{ id: "leaveCredits", label: "Back", x: width - 104, y: height - 32, width: 92, height: 28 }], // only the mouse needs it
-    cleared: clearedItems, agent: agentItems, mines: minesItems, perks: perkItems,
+    cleared: clearedItems, agent: agentItems, mines: minesItems, perks: perkItems, keepsakes: keepsakeItems,
   };
 
   // The letters of a password in a block, as on old consoles, and what to do with them below.

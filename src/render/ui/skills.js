@@ -3,7 +3,7 @@
 // Pictures for the big skills: their emblems, and the card with an emblem on it that the
 // shop also uses for bombs and perks. Nothing here changes the game.
 (() => {
-  const { COLOURS, SKILLS, TITLE_STYLE, box, drawBrackets, drawIcon, drawPlate, drawText, textHeight, formatCount, formatMoney, textWidth } = PocketMiner;
+  const { COLOURS, SKILLS, TITLE_STYLE, box, drawBrackets, drawIcon, drawPlate, drawText, textHeight, formatCount, formatMoney, textWidth, wrapText } = PocketMiner;
 
   const IDS = Object.keys(SKILLS);
   const BIG = 64;
@@ -34,6 +34,17 @@
     box(context, COLOURS.gold, x + 6, y + 14, 4, 6);
     box(context, COLOURS.gold, x + 14, y + 14, 4, 6);
     box(context, "#fff4b0", x + 7, y + 5, 3, 6);
+  }
+
+  // A cut diamond, 24 x 24.
+  function drawDiamond(context, art, x, y) {
+    if (art.ready("diamond")) {
+      context.drawImage(art.images.diamond, x, y);
+      return;
+    }
+    drawPlate(context, x + 2, y + 3, 20, 18, COLOURS.ink);
+    drawPlate(context, x + 3, y + 4, 18, 16, "#6fd3f2");
+    drawPlate(context, x + 6, y + 7, 12, 10, "#e4fbff");
   }
 
   // The niches, painted once for each look: testing every pixel is too slow for each frame.
@@ -75,9 +86,39 @@
 
   const FLASH_SECONDS = 0.5;
   const CARD = Object.freeze({ head: 25, foot: 34 }); // above and below the lit niche
+  // Five cards beside each other leave no room for a name on one line, or for the level beside
+  // the price. So a narrow card has two lines for the name, and its level stands in the niche.
+  const NARROW = Object.freeze({ below: 120, head: 36, price: 56 });
+  const isNarrow = ({ width }) => width < NARROW.below;
+
+  // The light on a card that has just been bought or chosen, `since` seconds ago.
+  function drawFlash(context, { x, y, width, height }, since) {
+    if (since < FLASH_SECONDS) {
+      drawPlate(context, x, y, width, height, `rgba(255, 246, 190, ${((1 - since / FLASH_SECONDS) * 0.7).toFixed(2)})`);
+    }
+  }
+
+  // A card for a relic to keep: its name, its picture, its level and whether it comes along.
+  function drawKeepsakeCard(context, card, { selected, time, since, label, level, packed, drawPicture }) {
+    const { x, width, height } = card;
+    const y = card.y - (selected ? 2 : 0);
+    const middle = x + Math.round(width / 2);
+    drawPlate(context, x, y, width, height, packed ? COLOURS.gold : COLOURS.ink);
+    drawPlate(context, x + 1, y + 1, width - 2, height - 2, selected ? "#4a2f96" : packed ? "#2a1d5c" : "#1b1438");
+    const lines = wrapText(label, width - 6, { bold: true });
+    lines.forEach((line, index) => drawText(context, line, middle, y + (lines.length > 1 ? 4 : 10) + index * 12, { align: "center", bold: true, color: selected ? COLOURS.gold : COLOURS.text }));
+    const stage = { x: x + 4, y: y + 30, width: width - 8, height: height - 30 - 19 };
+    drawStage(context, stage, { owned: packed, selected, time });
+    drawPicture(middle, stage.y + Math.floor(stage.height / 2));
+    drawText(context, packed ? "PACKED" : `Lv ${level}`, middle, y + height - 14, { align: "center", bold: true, color: packed ? COLOURS.good : COLOURS.quiet });
+    if (selected) {
+      drawBrackets(context, x, y, width, height, time);
+    }
+    drawFlash(context, { ...card, y }, since);
+  }
 
   // A card for something with an emblem: its name, the emblem in its niche, its level and
-  // the price. What it does is told by the shopkeeper. `price` is { teeth }, { money } or null
+  // the price. What it does is told by the shopkeeper. `price` is { teeth }, { diamonds }, { money } or null
   // when there is nothing left to buy; `since` are the seconds since it was last bought;
   // drawPicture gets the middle of the niche.
   function drawEmblemCard(context, art, card, { selected, time, since, label, level, price, drawPicture }) {
@@ -86,43 +127,56 @@
     const middle = x + Math.round(width / 2);
     drawPlate(context, x, y, width, height, COLOURS.ink);
     drawPlate(context, x + 1, y + 1, width - 2, height - 2, selected ? "#4a2f96" : level ? "#2a1d5c" : "#1b1438");
-    drawText(context, label, middle, y + 8, { align: "center", bold: true, color: selected ? COLOURS.gold : COLOURS.text });
-    const stage = { x: x + 5, y: y + CARD.head, width: width - 10, height: height - CARD.head - CARD.foot };
+    const narrow = isNarrow(card);
+    const head = narrow ? NARROW.head : CARD.head;
+    const lines = narrow ? wrapText(label, width - 8, { bold: true }) : [label];
+    const first = narrow && lines.length === 1 ? 14 : 8;
+    lines.forEach((line, index) => drawText(context, line, middle, y + first + index * 12, { align: "center", bold: true, color: selected ? COLOURS.gold : COLOURS.text }));
+    const stage = { x: x + 5, y: y + head, width: width - 10, height: height - head - CARD.foot };
     drawStage(context, stage, { owned: level > 0, selected, time });
     drawPicture(middle, stage.y + Math.floor(stage.height / 2));
     const foot = y + height - CARD.foot + 3;
     if (price) {
-      drawText(context, level ? `Lv ${level}` : "New", x + 10, foot + 9, { bold: true, color: level ? COLOURS.gold : COLOURS.quiet });
-      drawPricePlate(context, art, price, !card.disabled, x + width - 6, foot);
+      if (!narrow) {
+        drawText(context, level ? `Lv ${level}` : "New", x + 10, foot + 9, { bold: true, color: level ? COLOURS.gold : COLOURS.quiet });
+      }
+      const widest = narrow ? NARROW.price : WIDEST_PRICE;
+      drawPricePlate(context, art, price, !card.disabled, narrow ? middle + Math.round(pricePlateWidth(price, widest) / 2) : x + width - 6, foot, widest);
     } else {
-      drawText(context, "MASTERED", middle, foot + 7, { align: "center", scale: 2, bold: true, color: COLOURS.good });
+      drawText(context, "MASTERED", middle, foot + (narrow ? 11 : 7), { align: "center", scale: narrow ? 1 : 2, bold: true, color: COLOURS.good });
+    }
+    if (narrow && level > 0 && price) { // on a dark plate, because the picture reaches into the corner
+      const badge = textWidth(`Lv ${level}`, { bold: true }) + 8;
+      drawPlate(context, stage.x, stage.y, badge, 17, COLOURS.ink);
+      drawText(context, `Lv ${level}`, stage.x + 4, stage.y + 4, { bold: true, color: COLOURS.gold });
     }
     if (selected) {
       drawBrackets(context, x, y, width, height, time);
     }
-    if (since < FLASH_SECONDS) {
-      drawPlate(context, x, y, width, height, `rgba(255, 246, 190, ${((1 - since / FLASH_SECONDS) * 0.7).toFixed(2)})`);
-    }
+    drawFlash(context, { ...card, y }, since);
   }
 
-  const priceText = (price) => (price.teeth ? formatCount(price.teeth) : formatMoney(price.money));
+  const priceText = (price) => (price.money === undefined ? formatCount(price.teeth ?? price.diamonds) : formatMoney(price.money));
   const WIDEST_PRICE = 68; // pixels; the prices of late mines are written small
-  const priceScale = (price) => (textWidth(priceText(price), { scale: 2, bold: true }) <= WIDEST_PRICE ? 2 : 1);
-  const pricePlateWidth = (price) => textWidth(priceText(price), { scale: priceScale(price), bold: true }) + 38;
+  const priceScale = (price, widest) => (textWidth(priceText(price), { scale: 2, bold: true }) <= widest ? 2 : 1);
+  const pricePlateWidth = (price, widest = WIDEST_PRICE) => textWidth(priceText(price), { scale: priceScale(price, widest), bold: true }) + 38;
 
-  // A price tag, { teeth } or { money }, that ends at `right`.
-  function drawPricePlate(context, art, price, affordable, right, y) {
-    const width = pricePlateWidth(price);
+  // A price tag, { teeth }, { diamonds } or { money }, that ends at `right`.
+  function drawPricePlate(context, art, price, affordable, right, y, widest) {
+    const width = pricePlateWidth(price, widest);
+    const scale = priceScale(price, widest);
     const x = right - width;
     drawPlate(context, x, y, width, 28, COLOURS.ink);
     drawPlate(context, x + 1, y + 1, width - 2, 26, affordable ? COLOURS.paper : "#8b84a3");
     if (price.teeth) {
       drawTooth(context, art, x + 3, y + 2);
+    } else if (price.diamonds) {
+      drawDiamond(context, art, x + 3, y + 2);
     } else {
       drawIcon(context, art, "coin", x + 3, y + 2);
     }
-    drawText(context, priceText(price), x + 30, y + (priceScale(price) === 2 ? 7 : 9), { scale: priceScale(price), bold: true, outline: null, color: COLOURS.ink });
+    drawText(context, priceText(price), x + 30, y + (scale === 2 ? 7 : 9), { scale, bold: true, outline: null, color: COLOURS.ink });
   }
 
-  Object.assign(PocketMiner, { drawEmblemCard, drawSkill, drawStage, drawTooth, pricePlateWidth });
+  Object.assign(PocketMiner, { drawEmblemCard, drawDiamond, drawKeepsakeCard, drawSkill, drawStage, drawTooth, isNarrow, NARROW_PRICE: NARROW.price, pricePlateWidth });
 })();

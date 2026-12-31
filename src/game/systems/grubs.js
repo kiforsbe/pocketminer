@@ -3,7 +3,7 @@
 // Grubs: where they start, how they crawl and eat, and what happens when the pick
 // hits them. They live for one shift; the ore they ate stays eaten.
 (() => {
-  const { BLOCK, GRAVITY, QUARTER, STEP, dropNugget, moveVertically, overlapsRock } = PocketMiner;
+  const { BLOCK, GRAVITY, QUARTER, STEP, dropNugget, moveVertically, overlapsRock, tryLuck } = PocketMiner;
 
   const GRUB_BONUS = 1.5; // nuggets back per nugget eaten
   const SIZE = { width: 34, height: 20 };
@@ -139,6 +139,7 @@
       dropNugget(shift, ore, at.x, at.y);
     }
     shift.emit("grubPop", { ...at, count: ores.length });
+    tryLuck(shift, "grub", at);
   }
 
   Object.assign(PocketMiner, { GRUB_BONUS, createGrub, spawnGrubs, grubSystem, hitGrub, popGrub, strikeGrub });

@@ -4,12 +4,13 @@
 // floating words and screen shake. They are started by the events of a shift
 // and have no influence on the game itself.
 (() => {
-  const { ORES, centreOf, drawLump, formatCount, formatMoney, oreValue, rockColours } = PocketMiner;
+  const { CHIPS_PER_DIAMOND, ORES, centreOf, drawLump, formatCount, formatMoney, oreValue, rockColours } = PocketMiner;
 
   const MOST_PARTICLES = 420; // enough for a wild moment, cheap enough for old laptops
   const GRAVITY = 620;
   const SHAKE_FADE = 14; // pixels of shake lost per second
   const TEXT_SECONDS = 1.1;
+  const DIAMOND = "#a8f0ff";
   const JOIN_SECONDS = 0.55; // pickups within this time share one floating number
   const ORE_COLOURS = Object.freeze({
     coal: "#8fa0b8", copper: "#ff9a4d", tin: "#b8d8d8", iron: "#e08a6a", silver: "#e8f2ff", gold: "#ffdf5a", ruby: "#ff5a6e", sapphire: "#5ab4ff",
@@ -104,11 +105,11 @@
         shake = Math.max(shake, 3);
       },
       chestHit: ({ x, y }) => throwBits(x, y, { count: 7, colours: ["#d79a55", "#8a5a30", "#fff3c4"], speed: 90, size: 2, life: 0.4 }),
-      chestOpen({ x, y, kind, teeth }) {
+      chestOpen({ x, y, kind, diamonds }) {
         const gold = kind === "gold";
         throwBits(x, y, { count: 14, colours: ["#d79a55", "#8a5a30", "#5b3a1e"], speed: 140, size: 4, life: 0.8 });
         throwBits(x, y, { count: gold ? 50 : 22, colours: ["#ffd84a", "#fff3c4", "#ffffff"], speed: gold ? 190 : 130, size: 3, life: 1.1, gravity: 180 });
-        write(x, y - 22, gold ? `+${formatCount(teeth)} gold ${teeth === 1 ? "tooth" : "teeth"}!` : "Finders keepers!", "#ffd84a", { loud: true });
+        write(x, y - 22, gold ? `+${diamonds} diamond!` : "Finders keepers!", gold ? DIAMOND : "#ffd84a", { loud: true });
         shake = Math.max(shake, gold ? 4 : 2);
       },
       stuntGo({ x, y, id }) {
@@ -272,10 +273,18 @@
         throwBits(x, y, { count: 14, colours: ["#ffd84a", "#ffffff", "#ff7a6a"], speed: 150, size: 3 });
         shake = Math.max(shake, 5);
       },
-      bossDown({ x, y, teeth }) {
+      bossDown({ x, y, diamonds }) {
         throwBits(x, y, { count: 90, colours: ["#ffe9b8", "#ffd84a", "#e84a4a", "#ffffff"], speed: 260, size: 5, life: 1.3, spread: 24 });
-        write(x, y - 44, `+${formatCount(teeth)} gold teeth!`, "#ffd84a", { loud: true });
+        write(x, y - 44, `+${diamonds} diamonds!`, DIAMOND, { loud: true });
         shake = 9;
+      },
+      chips({ x, y, made, have }) {
+        throwBits(x, y, { count: made ? 26 : 8, colours: ["#ffffff", "#c8f6ff", "#6fd3f2"], speed: made ? 130 : 80, size: 2, life: 0.8 });
+        write(x, y - 52, made ? "5 chips make a DIAMOND!" : `Diamond chip, ${have} of ${CHIPS_PER_DIAMOND}`, DIAMOND, { loud: made > 0 });
+      },
+      tooth({ x, y, teeth }) { // seldom enough to be loud about; above whatever else was won
+        throwBits(x, y - 20, { count: 60, colours: ["#ffffff", "#fff3c4", "#ffd84a"], speed: 150, size: 3, life: 1.6, gravity: 60 });
+        write(x, y - 68, teeth === 1 ? "A GOLD TOOTH!" : `+${formatCount(teeth)} GOLD TEETH!`, "#ffd84a", { loud: true });
       },
       bailiffScared: ({ x, y }) => write(x, y - 34, "Well, I never!", "#7fe8dc"),
       caught({ x, y, lost }) {

@@ -5,7 +5,7 @@
 // src/game/menus.js; nothing here changes the game.
 (() => {
   const {
-    CLEARED_SHOW, COLOURS, REGIONS, TITLE_STYLE, TWISTS, box, bubbleRoom, counterPlace, drawBeam, drawBolt, drawBrackets, drawButton, drawCounter, drawPaper, drawPlaceName, drawPlate,     drawTalkBubble, drawTalker, drawText, drawTooth, estateLayout, idleWords, formatCount, formatFullMoney, formatMoney, keeperPose, lettersSaid, mouthOpen, paintCaveWall, regional, salePrice, showTime,
+    CLEARED_SHOW, COLOURS, REGIONS, TITLE_STYLE, TWISTS, box, bubbleRoom, counterPlace, drawBeam, drawBolt, drawBrackets, drawButton, drawCounter, drawPaper, drawPlaceName, drawPlate,     drawTalkBubble, drawTalker, drawText, drawTooth, estateLayout, idleWords, formatCount, formatFullMoney, formatMoney, keeperPose, lettersSaid, mouthOpen, paintCaveWall, regional, ownedRelics, perkEffect, salePrice, showTime,
     speckle, speechTopic, squirm, teethFor, tickleWords, textWidth, wrapText,
   } = PocketMiner;
 
@@ -198,6 +198,13 @@
     frozen: "The fridge is included. So is the winter.",
     jungle: "Everything grows there. Give it time and so will you.",
   });
+  const SIZE_NAMES = Object.freeze({ small: "Small", middling: "Medium", large: "Large" });
+  // What the size of a mine means for him.
+  const SIZE_WORDS = Object.freeze({
+    small: "Small, cheap, few teeth.",
+    middling: "Medium in every way.",
+    large: "Large, dear, many teeth.",
+  });
   const AGENT_WORDS = Object.freeze({
     toShop: "Stay? In THAT hole? As you wish. It only gets dearer.",
     leaveAgent: "Do come back. With money. Mostly with money.",
@@ -218,7 +225,7 @@
     if (offer && session.previewing) {
       return `${REGION_WORDS[offer.region]} Not yours yet, though. Pay off your mine first.`;
     }
-    return offer ? REGION_WORDS[offer.region] : AGENT_WORDS[selected] ?? AGENT_WORDS.toShop;
+    return offer ? `${REGION_WORDS[offer.region]} ${SIZE_WORDS[offer.size]}` : AGENT_WORDS[selected] ?? AGENT_WORDS.toShop;
   }
 
   // Coins in his eyes at the signature, a straight look while the customer hesitates, a wink
@@ -334,7 +341,7 @@
       }
       at += more;
     };
-    write(REGIONS[offer.region].label, { bold: true });
+    write(`${SIZE_NAMES[offer.size]} mine, ${REGIONS[offer.region].label.toLowerCase()}`, { bold: true });
     write(`"${pitch}"`, { color: COLOURS.quiet }, 3);
     box(context, "#4a5aa8", x + 14, at - 2, width - 28, 1);
     at += 4;
@@ -413,9 +420,10 @@
   // What is lost and what is kept, as plainly as he can be made to say it.
   function contractTerms(economy) {
     const teeth = teethFor(salePrice(economy));
+    const keeps = Math.min(perkEffect(economy, "keepsake"), ownedRelics(economy).length);
     return {
-      lost: ["this mine, ladders and all", `your money: ${formatMoney(economy.money)}`, "all upgrades and bombs", "all relics and fusions", "skill levels above 1"],
-      kept: [`${formatCount(economy.teeth)} gold teeth, and ${formatCount(teeth)} more`, "your big skills, at level 1", "your perks, for ever", "your trousers, wherever they are"],
+      lost: ["this mine, ladders and all", `your money: ${formatMoney(economy.money)}`, "all upgrades and bombs", "all relics but keepsakes", "big skills and diamonds"],
+      kept: [`${formatCount(economy.teeth)} gold teeth, and ${formatCount(teeth)} more`, "your perks, for ever", keeps ? `${keeps} relic${keeps === 1 ? "" : "s"} you choose` : "your memories of the relics", "your trousers, wherever they are"],
     };
   }
 

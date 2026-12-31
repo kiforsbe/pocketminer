@@ -2,13 +2,13 @@
 
 // The shop: one room with the shopkeeper on the left and, on the right, whichever shelves
 // the player is leafing through: the ordinary goods with the mortgage, the big skills, the
-// bombs, the relics or the family's perks. The shopkeeper, his sign, the tabs and the purse
+// bombs, the relics, and right after a sale the perks and the relics to keep. The shopkeeper, his sign, the tabs and the purse
 // stay where they are on every page. Where cards and buttons are is decided in
 // src/game/menus.js and what he says in keeper.js; nothing here changes the game.
 (() => {
   const {
-    BOMBS, COLOURS, GOODS_SIZE, PERKS, SKILLS, TITLE_STYLE, UPGRADES, aboutWare, bombLevel, bombPrice, box, bubbleRoom, counterPlace, drawBar, drawBeam, drawBolt, drawBomb, drawBrackets, drawButton, drawCounter, drawEmblemCard, drawGoods, drawHint, drawIcon, drawPageTurns, drawPlaceName,
-    drawPanel, drawPlate, drawRecipes, drawSkill, drawTalkBubble, drawTalker, drawText, drawTooth, formatCount, formatFullMoney, formatMoney, isMaxed, isPerkMaxed, keeperPose, keeperWords, lettersSaid, mouthOpen, nextPayment, paintCaveWall, perkPriceOf,
+    BOMBS, CHIPS_PER_DIAMOND, COLOURS, GOODS_SIZE, PERKS, SKILLS, TITLE_STYLE, UPGRADES, aboutWare, bombLevel, bombPrice, box, bubbleRoom, counterPlace, drawBar, drawBeam, drawBolt, drawBomb, drawBrackets, drawButton, drawCounter, drawEmblemCard, drawDiamond, drawGoods, drawHint, drawKeepsakeCard, drawRelic, drawIcon, drawPageTurns, drawPlaceName,
+    drawPanel, drawPlate, drawRecipes, drawSkill, drawTalkBubble, drawTalker, drawText, drawTooth, formatCount, formatFullMoney, formatMoney, isMaxed, isPerkMaxed, keeperPose, keeperWords, lettersSaid, mouthOpen, nextPayment, paintCaveWall, keepsakesLeft, perkPriceOf, relicLevel, RELICS,
     salePrice, shopLayout, skillLevel, skillPrice, showTime, speechTopic, squirm, teethFor, tickled, textWidth, upgradePrice, wareFacts,
   } = PocketMiner;
 
@@ -24,8 +24,8 @@
   const memories = new WeakMap();
 
   // The level of everything that can be bought, by the id of its card.
-  function levelsOf({ levels, skills, bombs, perkLevels }) {
-    const kinds = { buy: levels, skill: skills, bomb: bombs, perk: perkLevels };
+  function levelsOf({ levels, skills, bombs, perkLevels, relics }) {
+    const kinds = { buy: levels, skill: skills, bomb: bombs, perk: perkLevels, keep: relics };
     return Object.fromEntries(Object.entries(kinds).flatMap(([kind, all]) => Object.entries(all ?? {}).map(([id, level]) => [`${kind}:${id}`, level])));
   }
 
@@ -170,20 +170,27 @@
 
   const PURSE_ROOM = 178; // pixels right of the tabs
 
+  // His money, and the currency of this place: diamonds in the shop, teeth in the prestige shop.
   function drawShopHeader(context, art, economy, layout) {
     drawPlaceName(context, "Mole & Sons");
     const money = formatMoney(economy.money);
-    const teeth = formatCount(economy.teeth);
+    const [rare, drawRare] = economy.prestigeOpen ? [formatCount(economy.teeth), drawTooth] : [formatCount(economy.diamonds), drawDiamond];
     const right = layout.left + layout.inside - 8;
     // Long numbers are written small, or the purse would lie on the tabs.
-    const scale = 80 + textWidth(money, { scale: 2, bold: true }) + textWidth(teeth, { scale: 2, bold: true }) <= PURSE_ROOM ? 2 : 1;
+    const scale = 80 + textWidth(money, { scale: 2, bold: true }) + textWidth(rare, { scale: 2, bold: true }) <= PURSE_ROOM ? 2 : 1;
     const y = scale === 2 ? 14 : 17;
     drawText(context, money, right, y, { ...TITLE_STYLE, scale, align: "right" });
     const coin = right - textWidth(money, { scale, bold: true }) - 30;
     drawIcon(context, art, "coin", coin, 9);
-    const toothX = coin - 36 - textWidth(teeth, { scale, bold: true });
-    drawTooth(context, art, toothX, 9);
-    drawText(context, teeth, toothX + 28, y, { ...TITLE_STYLE, scale });
+    const rareX = coin - 36 - textWidth(rare, { scale, bold: true });
+    drawRare(context, art, rareX, 9);
+    drawText(context, rare, rareX + 28, y, { ...TITLE_STYLE, scale });
+    if (!economy.prestigeOpen) { // the chips towards the next diamond, one square for each
+      for (let chip = 0; chip < CHIPS_PER_DIAMOND; chip += 1) {
+        box(context, COLOURS.ink, rareX - 1 + chip * 6, 32, 6, 6);
+        box(context, chip < economy.chips ? "#a8f0ff" : "#3a3560", rareX + chip * 6, 33, 4, 4);
+      }
+    }
   }
 
   // One upgrade: its name, its picture standing on the shelf with its level, and a price
@@ -491,9 +498,25 @@
     }, (id, x, y) => art.ready("perks") && context.drawImage(art.images.perks, PERK_IDS.indexOf(id) * 80, 0, 80, 80, x - 40, y - 40, 80, 80));
   }
 
+  // The relics of the mine he sold. He may take some of them along.
+  function drawKeepsakeShelf(context, view) {
+    const { art, session, time } = view;
+    const { economy } = session;
+    const left = keepsakesLeft(economy);
+    drawShelfPage(context, view, left > 0 ? `Keep ${left}${left === economy.perkLevels.keepsake ? "" : " more"}` : "Packed and ready", (cards, memory) => {
+      for (const card of cards) {
+        drawKeepsakeCard(context, card, {
+          label: RELICS[card.keep].label, level: economy.leftRelics[card.keep], packed: relicLevel(economy, card.keep) > 0,
+          selected: card.id === session.selected, time, since: sinceBought(memory, card.id, time),
+          drawPicture: (x, y) => drawRelic(context, art, card.keep, x - 32, y - 32),
+        });
+      }
+    });
+  }
+
   function drawRelicShelf(context, view) {
     drawShelfPage(context, view, "Things nobody sells", (cards) => drawRecipes(context, view, cards));
   }
 
-  Object.assign(PocketMiner, { billWords, drawBombShelf, drawPerkShelf, drawRelicShelf, drawShop, drawSkillShelf, priceTagWidth });
+  Object.assign(PocketMiner, { billWords, drawBombShelf, drawKeepsakeShelf, drawPerkShelf, drawRelicShelf, drawShop, drawSkillShelf, priceTagWidth });
 })();

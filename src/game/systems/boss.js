@@ -1,7 +1,7 @@
 "use strict";
 
-// Gary and his family: one giant grub in a lair in every layer. Beating one gives gold
-// teeth, which unlock the big skills. Where the lairs are is decided in generate.js.
+// Gary and his family: one giant grub in a lair in every layer. Beating one gives
+// diamonds, which unlock the big skills, and the first time surely a gold tooth (see ../luck.js). Where the lairs are is decided in generate.js.
 //
 // A boss sleeps until somebody comes in. Then it does the same three things over and
 // over, each easy to read: it walks at him, crouches, and leaps. After a leap it is dizzy
@@ -9,7 +9,7 @@
 // into one only shoves him back; being under a leap costs a heart. Both shake loose a few
 // nuggets, which lie around and can be picked up again.
 (() => {
-  const { BLOCK, GRAVITY, LAYERS, LAYER_ORES, STEP, bagCount, centreOf, digPower, dropBossChest, dropNugget, hurt, moveSideways, moveVertically, teethFound } = PocketMiner;
+  const { BLOCK, GRAVITY, LAYERS, LAYER_ORES, STEP, bagCount, centreOf, digPower, dropBossChest, dropNugget, hurt, moveSideways, moveVertically, bossToothChance, maybeTooth } = PocketMiner;
 
   const NAMES = Object.freeze(["Gary", "Gary's Dad", "Gary's Mum", "Grandma Gary"]);
   const SIZE = Object.freeze({ width: 93, height: 66 }); // about three blocks wide: he should gulp
@@ -29,7 +29,7 @@
   const TOUCH_AGAIN = 1.2; // seconds before it can hurt again
   const PICK_REACH = 26; // the same as for grubs and chests
   const NUGGETS = 16;
-  const FIRST_TEETH = 2; // one more in each deeper layer
+  const FIRST_DIAMONDS = 2; // one more in each deeper layer
 
   // Puts every boss that is still alive into the shift. Its component:
   //   { lair, name, layer, mood: "asleep", "walking", "crouching", "leaping" or "dizzy",
@@ -178,14 +178,16 @@
     }
     shift.entities.remove(entity);
     boss.lair.beaten = true;
-    const teeth = teethFound(shift.economy, FIRST_TEETH + boss.layer);
-    shift.economy.teeth += teeth;
+    const diamonds = FIRST_DIAMONDS + boss.layer;
+    shift.economy.diamonds += diamonds;
     const { good, medium } = LAYER_ORES[boss.layer];
     for (let index = 0; index < NUGGETS; index += 1) {
       dropNugget(shift, index % 2 ? good : medium, at.x + shift.random.between(-20, 20), at.y);
     }
     dropBossChest(shift, at.x, at.y);
-    shift.emit("bossDown", { ...at, teeth, name: boss.name });
+    shift.emit("bossDown", { ...at, diamonds, name: boss.name });
+    maybeTooth(shift, bossToothChance(shift.economy.bossKills[boss.layer]), at);
+    shift.economy.bossKills[boss.layer] += 1;
   }
 
   // A swing of the pick at a boss within reach. Returns whether there was one.

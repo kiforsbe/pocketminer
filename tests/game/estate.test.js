@@ -8,7 +8,7 @@ import { loadGame } from "../helpers/loadGame.js";
 
 const {
   PERKS, LAYERS, LIFT_STOPS, Mine, ORES, REGIONS, STARTING_MORTGAGE, TWISTS, UPGRADES, bankHaul, buyPerk, buyUpgrade, canSell, chargeLadder, createEconomy, perkEffect, perkPriceOf, teethFor,
-  digPower, isPerkMaxed, mineOffers, nextPayment, oreValue, payMortgage, priceOf, salePrice, priceScale, skillPrice, teethFound, createShift, settlePayment, signDeal, upgradePrice, buySkill, leaveBehind, moveInto
+  digPower, addChips, closePrestige, hasSkill, keepsakesLeft, toggleKeepsake, isPerkMaxed, mineOffers, mortgageFor, nextPayment, oreValue, payMortgage, priceOf, salePrice, priceScale, skillPrice, teethFound, createShift, settlePayment, signDeal, upgradePrice, buySkill, leaveBehind, moveInto
 } = loadGame();
 
 // An economy that has paid for its mine and may sell it.
@@ -44,12 +44,12 @@ test("selling takes the money and the levels, and keeps teeth, perks, records an
   const economy = readyToSell();
   Object.assign(economy.levels, { power: 12, gloves: 1, lift: 3 });
   economy.repossessed = ["lamp"];
-  Object.assign(economy, { teeth: 3, skills: { flop: 5, pick: 1 }, chosenSkill: "flop", relics: { kevin: 3 }, fusions: { midas: true } });
+  Object.assign(economy, { teeth: 3, diamonds: 4, chips: 2, bossKills: [1, 0, 1, 0], skills: { flop: 5, pick: 1 }, chosenSkill: "flop", relics: { kevin: 3 }, fusions: { midas: true } });
   economy.perkLevels.charm = 2;
   economy.knobKnown = true;
   Object.assign(economy, { paymentsAsked: 4, paidAhead: 7, arrears: 3, shiftsWorked: 20, forgiven: true, clearedSeen: true });
   const price = salePrice(economy);
-  const offer = offerWith(economy, { region: "desert", twist: "solid" });
+  const offer = offerWith(economy, { region: "desert", twist: "solid", grade: 1 });
   assert.deepEqual(signDeal(economy, offer), { price, teeth: teethFor(price) });
 
   assert.equal(economy.money, 0);
@@ -61,7 +61,8 @@ test("selling takes the money and the levels, and keeps teeth, perks, records an
   assert.equal(economy.loan, offer.mortgage);
 
   assert.equal(economy.teeth, 3 + teethFor(price));
-  assert.deepEqual([economy.skills, economy.chosenSkill, economy.perkLevels.charm], [{ flop: 1, pick: 1 }, "flop", 2]);
+  assert.deepEqual([economy.skills, economy.chosenSkill, economy.diamonds, economy.chips], [{}, null, 0, 0], "big skills start over");
+  assert.deepEqual([economy.perkLevels.charm, economy.bossKills], [2, [1, 0, 1, 0]]);
   assert.deepEqual([economy.relics, economy.fusions], [{}, {}]);
   assert.deepEqual([economy.knobKnown, economy.twoGloves], [true, true], "what he has learned, he knows");
   assert.equal(economy.totalEarned, 1e6);
@@ -110,8 +111,8 @@ test("three offers: varied, richer, and the same every time you ask", () => {
     assert.ok(offers.some((offer) => offer.region !== economy.region));
     for (const { region, twist, seed: mineSeed, grade, mortgage } of offers) {
       assert.ok(REGIONS[region] && TWISTS[twist] && Number.isInteger(mineSeed) && Number.isInteger(mortgage));
-      assert.equal(grade, 1);
-      assert.ok(mortgage > STARTING_MORTGAGE * 10);
+      assert.ok(grade > 0 && grade <= 1);
+      assert.ok(mortgage > STARTING_MORTGAGE * 1.5 && mortgage <= STARTING_MORTGAGE * 50);
     }
   }
 });
@@ -151,7 +152,7 @@ test("grade, twist, haggling and charm all raise the value of ore", () => {
 test("bills, ladders on credit and upgrades cost more in a better mine", () => {
   const first = createEconomy();
   const second = readyToSell();
-  signDeal(second, offerWith(second, { twist: "ordinary", mortgage: STARTING_MORTGAGE * 50 }));
+  signDeal(second, offerWith(second, { twist: "ordinary", grade: 1, mortgage: STARTING_MORTGAGE * 50 }));
   assert.equal(nextPayment(second), nextPayment(first) * 50);
   assert.equal(chargeLadder(first), 2);
   assert.equal(chargeLadder(second), 2 * 50);
@@ -164,6 +165,7 @@ test("bills, ladders on credit and upgrades cost more in a better mine", () => {
 
 test("perks are paid in teeth only, up to the last one", () => {
   const economy = createEconomy();
+  economy.prestigeOpen = true;
   economy.money = 1e9;
   assert.equal(buyPerk(economy, "biceps"), false);
   assert.equal(economy.perkLevels.biceps, 0);
@@ -185,8 +187,9 @@ test("perks are paid in teeth only, up to the last one", () => {
 
 test("a level 0 perk does nothing, and every level does more and costs more", () => {
   const economy = createEconomy();
-  assert.deepEqual(Object.keys(PERKS), ["biceps", "charm", "luggage", "lift", "tube", "lawyer"]);
-  assert.deepEqual(Object.keys(PERKS).map((id) => perkEffect(economy, id)), [1, 1, 0, 0, 0, 0]);
+  assert.deepEqual(Object.keys(PERKS), ["biceps", "charm", "luggage", "lift", "tube", "lawyer", "keepsake", "geology", "fingers"]);
+  assert.deepEqual([perkEffect({ perkLevels: { biceps: 1 } }, "biceps"), perkEffect({ perkLevels: { charm: 3 } }, "charm")], [2, 8], "these double");
+  assert.deepEqual(Object.keys(PERKS).map((id) => perkEffect(economy, id)), [1, 1, 0, 0, 0, 0, 0, 0, 0]);
   for (const [id, perk] of Object.entries(PERKS)) {
     assert.ok(perk.label && perk.joke && perk.show(perk.effect(1)), id);
     for (let level = 1; level < Math.min(8, perk.maxLevel ?? 8); level += 1) {
@@ -209,7 +212,7 @@ test("luggage and lift give every new mine a head start, within the last levels"
   assert.equal(economy.levels.speed, UPGRADES.speed.maxLevel);
 });
 
-test("a head start bought before the first shift counts at once, later only in the next mine", () => {
+test("a head start bought right after the sale counts at once, and later nothing can be bought", () => {
   const economy = readyToSell();
   signDeal(economy, mineOffers(economy, 5)[0]);
   Object.assign(economy, { teeth: 100 });
@@ -217,9 +220,11 @@ test("a head start bought before the first shift counts at once, later only in t
   buyPerk(economy, "luggage");
   buyPerk(economy, "lift");
   assert.deepEqual([economy.levels.power, economy.levels.bag, economy.levels.lift], [PERKS.luggage.effect(1), 5, 1]);
-  economy.shiftsHere = 1;
-  buyPerk(economy, "luggage");
-  assert.equal(economy.levels.power, PERKS.luggage.effect(1));
+  buyPerk(economy, "geology");
+  assert.equal(economy.diamonds, 3);
+  closePrestige(economy);
+  assert.equal(buyPerk(economy, "luggage"), false, "the prestige shop is closed until the next sale");
+  assert.equal(economy.perkLevels.luggage, 1);
 });
 
 test("the lawyer makes the first missed bill free, once in every mine", () => {
@@ -350,15 +355,59 @@ test("money stays a number you can count with in the eighth mine and beyond", ()
   }
 });
 
-test("a skill he does not have costs more after every sale, also in his first mine, and one he has stays his", () => {
+test("big skills belong to the mine: gone in the next one, back when he visits, and always at the same price", () => {
   const economy = readyToSell();
-  economy.teeth = 1;
+  Object.assign(economy, { diamonds: 3, skills: { drill: 4 }, chosenSkill: "drill" });
   assert.equal(buySkill(economy, "flop"), true);
-  assert.deepEqual(skillPrice(economy, "drill"), { teeth: 6 });
   const first = leaveBehind(economy);
   signDeal(economy, mineOffers(economy, 5)[0]);
-  assert.deepEqual(skillPrice(economy, "drill"), { teeth: 30 });
-  assert.ok(skillPrice(economy, "flop").money > 0);
+  assert.deepEqual(skillPrice(economy, "flop"), { diamonds: 1 });
+  assert.equal(hasSkill(economy, "flop"), false);
   moveInto(economy, first);
-  assert.deepEqual(skillPrice(economy, "drill"), { teeth: 30 });
+  assert.deepEqual([economy.skills, economy.chosenSkill, economy.diamonds], [{ flop: 1, drill: 4 }, "flop", 2]);
+});
+
+test("a mine left before skills belonged to it gives them back", () => {
+  const economy = readyToSell();
+  const { skills, diamonds, chips, chosenSkill, ...old } = leaveBehind(economy);
+  moveInto(economy, { ...old, skillLevels: { punch: 3 } });
+  assert.deepEqual([economy.skills, economy.chosenSkill, economy.diamonds], [{ punch: 3 }, "punch", 0]);
+});
+
+test("keepsakes: as many relics of the old mine as the perk allows, with their levels, until he leaves", () => {
+  const economy = readyToSell();
+  economy.relics = { kevin: 3, magnet: 1, cat: 2 };
+  signDeal(economy, mineOffers(economy, 5)[0]);
+  assert.deepEqual([economy.relics, keepsakesLeft(economy), toggleKeepsake(economy, "kevin")], [{}, 0, false], "none without the perk");
+  economy.teeth = 1000;
+  buyPerk(economy, "keepsake");
+  buyPerk(economy, "keepsake");
+  assert.equal(toggleKeepsake(economy, "echo"), false, "he never had that one");
+  assert.ok(toggleKeepsake(economy, "kevin") && toggleKeepsake(economy, "magnet"));
+  assert.deepEqual([keepsakesLeft(economy), toggleKeepsake(economy, "cat")], [0, false]);
+  assert.ok(toggleKeepsake(economy, "magnet"), "putting one back");
+  assert.ok(toggleKeepsake(economy, "cat"));
+  assert.deepEqual(economy.relics, { kevin: 3, cat: 2 });
+  closePrestige(economy);
+  assert.equal(toggleKeepsake(economy, "cat"), false);
+  assert.deepEqual([economy.relics, economy.leftRelics], [{ kevin: 3, cat: 2 }, {}]);
+});
+
+test("the first three sales offer a small, a medium and a large mine, later ones only large ones", () => {
+  const economy = readyToSell();
+  for (let sale = 0; sale < 5; sale += 1) {
+    economy.minesSold = sale;
+    const offers = mineOffers(economy, 9 + sale).sort((a, b) => a.grade - b.grade);
+    assert.deepEqual(offers.map(({ size }) => size), sale < 3 ? ["small", "middling", "large"] : ["large", "large", "large"]);
+    assert.ok(offers.every(({ grade }) => Math.abs(grade * 3 - Math.round(grade * 3)) < 1e-9));
+  }
+  const costs = [1 / 3, 2 / 3, 1].map((grade) => mortgageFor(grade, "ordinary"));
+  assert.ok(costs[0] < 2.5e6 && costs[1] < 8e6 && costs[2] === 25e6, String(costs));
+});
+
+test("five chips make a diamond", () => {
+  const economy = createEconomy();
+  assert.deepEqual([addChips(economy, 4), economy.chips, economy.diamonds], [0, 4, 0]);
+  assert.deepEqual([addChips(economy, 1), economy.chips, economy.diamonds], [1, 0, 1]);
+  assert.deepEqual([addChips(economy, 12), economy.chips, economy.diamonds], [2, 2, 3]);
 });

@@ -30,7 +30,7 @@ const EXTRA_IS_WORTH = 0.5; // a bomb or a level of a big skill is as good as an
 // The relics the AI gets something out of, best first. It never jumps on purpose or
 // turns a doorknob, already knows where chests are, and is home before the Bailiff comes.
 const RELICS_BY_TASTE = ["kevin", "matches", "echo", "lunchbox", "cat", "sneeze", "espresso", "magnet", "clock", "canary", "slippers", "springs", "moustache", "doorknob"];
-const PERKS_BY_TASTE = ["biceps", "charm", "luggage", "tube", "lift", "lawyer"]; // decides between equal prices
+const PERKS_BY_TASTE = ["biceps", "charm", "luggage", "tube", "lift", "keepsake", "geology", "fingers", "lawyer"]; // decides between equal prices
 
 function playShift(mine, economy, seed) {
   const shift = P.createShift({ mine, economy, seed });
@@ -92,7 +92,7 @@ function nextWish(game) {
 
 // Every skill he does not have yet, the cheapest first.
 function unlockSkills(economy) {
-  for (const id of Object.keys(P.SKILLS).filter((each) => !P.hasSkill(economy, each)).sort((a, b) => P.SKILLS[a].teeth - P.SKILLS[b].teeth)) {
+  for (const id of Object.keys(P.SKILLS).filter((each) => !P.hasSkill(economy, each)).sort((a, b) => P.SKILLS[a].diamonds - P.SKILLS[b].diamonds)) {
     if (!P.buySkill(economy, id)) {
       return;
     }
@@ -120,16 +120,19 @@ function shop(game) {
   }
 }
 
-// The missing skills first, then always the cheapest perk he can pay.
+// What he does in the prestige shop: always the cheapest perk he can pay, then the relics he
+// likes best, and on to the new mine.
 function spendTeeth(economy) {
-  unlockSkills(economy);
   const price = (id) => P.perkPriceOf(id, economy.perkLevels[id]);
   for (;;) {
     const [id] = PERKS_BY_TASTE.filter((each) => !P.isPerkMaxed(economy, each)).sort((a, b) => price(a) - price(b));
     if (!P.buyPerk(economy, id)) {
-      return;
+      break;
     }
   }
+  RELICS_BY_TASTE.forEach((id) => P.toggleKeepsake(economy, id)); // refused once he may keep no more
+  P.closePrestige(economy);
+  unlockSkills(economy); // diamonds he brought along
 }
 
 // Plays one mine until the mortgage is paid. Returns what the table shows.
@@ -156,13 +159,14 @@ function playMine(economy, mine, seed) {
   }
   const { twist, grade, depthRecord, levels, relics, fusions, skills } = economy;
   return {
-    mine: grade + 1, twist, shifts: incomes.length, late, missed, depth: depthRecord, power: levels.power, lift: levels.lift, incomes, purchases, layerAt,
+    mine: economy.minesSold + 1, twist, shifts: incomes.length, late, missed, depth: depthRecord, power: levels.power, lift: levels.lift, incomes, purchases, layerAt,
     relics: Object.keys(relics).length, fusions: Object.keys(fusions).length, skills: Object.values(skills).join("/"),
   };
 }
 
 // Plays `mines` mines in a row. Returns one row per mine.
-export function playMines({ mines, seed, twist = null }) {
+// `size` is one of SIZES in estate.js: he then always takes a mine of that size, if there is one.
+export function playMines({ mines, seed, twist = null, size = null }) {
   const economy = P.createEconomy();
   let mine = new P.Mine({ seed });
   const rows = [];
@@ -172,7 +176,8 @@ export function playMines({ mines, seed, twist = null }) {
     if (!P.canSell(economy)) {
       break;
     }
-    const [first] = P.mineOffers(economy, mine.seed);
+    const offers = P.mineOffers(economy, mine.seed);
+    const first = offers.find((offer) => offer.size === size) ?? offers[0];
     const offer = twist ? { ...first, twist, mortgage: P.mortgageFor(first.grade, twist) } : first;
     Object.assign(row, P.signDeal(economy, offer));
     spendTeeth(economy);
@@ -226,17 +231,18 @@ async function playSeeds(jobs) {
   return results;
 }
 
-async function main([mines = "3", seeds = "1", twist = null]) {
+async function main([mines = "3", seeds = "1", twistName = "any", size = null]) {
+  const twist = twistName === "any" ? null : twistName;
   if (twist && !P.TWISTS[twist]) {
     console.error(`No such twist. Choose from: ${Object.keys(P.TWISTS).join(", ")}`);
     process.exitCode = 1;
     return;
   }
   const [from, to = from] = seeds.split("-").map(Number);
-  const jobs = Array.from({ length: to - from + 1 }, (_, index) => ({ mines: Number(mines), seed: from + index, twist }));
+  const jobs = Array.from({ length: to - from + 1 }, (_, index) => ({ mines: Number(mines), seed: from + index, twist, size }));
   const results = await playSeeds(jobs);
   results.forEach((rows, index) => printSeed(jobs[index].seed, rows));
-  console.log("\n* biceps/charm/luggage/lift/tube/lawyer, after spending the teeth of this sale");
+  console.log("\n* biceps/charm/luggage/lift/tube/lawyer/keepsake/geology/fingers, after spending the teeth of this sale");
   printAverages(results);
 }
 

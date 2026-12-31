@@ -123,12 +123,12 @@ test("the AI miner goes for chests", () => {
   assert.ok(opened >= 3, `${opened} chests in 4 shifts`);
 });
 
-test("a golden chest offers three different relics and a gold tooth", () => {
+test("a golden chest offers three different relics and a diamond", () => {
   const { shift, run } = besideChest("gold");
   run(2, { dig: true, aimX: 1 });
   const { options } = shift.choice;
   assert.equal(new Set(options.map((option) => option.relic)).size, 3);
-  assert.equal(shift.economy.teeth, 1);
+  assert.equal(shift.economy.diamonds, 1);
   const { money } = shift.economy;
   takeChestPrize(shift, 0);
   assert.deepEqual(shift.economy.relics, { [options[0].relic]: 1 });

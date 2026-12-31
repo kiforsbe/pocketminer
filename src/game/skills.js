@@ -3,20 +3,21 @@
 // The big skills: what they are called, what they cost and how strong each level is.
 // How they work in the mine is in systems/stunts.js.
 //
-// A skill is unlocked once with gold teeth, the rare currency that only bosses and
-// golden chests give, or an estate agent. After that money raises its level, like any upgrade in the shop.
+// A skill is unlocked with diamonds, which only bosses and golden chests give. After that money
+// raises its level, like any upgrade in the shop. Skills and diamonds belong to the mine: in the
+// next one he starts without them, so prices in diamonds are the same everywhere.
 (() => {
   const PRICE_GROWTH = 2.2; // steeper than ordinary upgrades: each level is felt
 
-  // teeth: price to unlock in the first mine. basePrice: euros from level 1 to 2 in the first mine. recharge: seconds until it
+  // diamonds: price to unlock. basePrice: euros from level 1 to 2 in the first mine. recharge: seconds until it
   // can be used again. effect(level) starts at level 1; show turns it into words.
   // `always` marks a skill that works by itself and is never put on the button.
   const SKILLS = Object.freeze({
-    flop: { label: "Belly Flop", joke: "Gravity does the work. He supplies the belly.", teeth: 1, basePrice: 40, maxLevel: 12, recharge: 9, effect: (level) => 3 + level, show: (value) => `${value} blocks straight down` },
-    punch: { label: "Meteor Punch", joke: "No tools. Just feelings.", teeth: 2, basePrice: 60, maxLevel: 12, recharge: 10, effect: (level) => 4 + level, show: (value) => `${value} blocks, any way you aim` },
-    pick: { label: "The Big Pick", joke: "Hits what you meant, and its neighbours.", teeth: 2, basePrice: 80, maxLevel: 8, always: true, effect: (level) => 0.3 + level * 0.1, show: (value) => `${Math.round(value * 100)}% to the rock around` },
-    shout: { label: "The Big Shout", joke: "He read the bill out loud.", teeth: 4, basePrice: 150, maxLevel: 10, recharge: 15, effect: (level) => 2.6 + level * 0.4, show: (value) => `${value.toFixed(1)} blocks all around` },
-    drill: { label: "The Drill", joke: "Borrowed. The dentist has not noticed.", teeth: 6, basePrice: 250, maxLevel: 12, recharge: 22, effect: (level) => 3 + level * 0.5, show: (value) => `${value.toFixed(1)} seconds of brrrrr` },
+    flop: { label: "Belly Flop", joke: "Gravity does the work. He supplies the belly.", diamonds: 1, basePrice: 40, maxLevel: 12, recharge: 9, effect: (level) => 3 + level, show: (value) => `${value} blocks straight down` },
+    punch: { label: "Meteor Punch", joke: "No tools. Just feelings.", diamonds: 2, basePrice: 60, maxLevel: 12, recharge: 10, effect: (level) => 4 + level, show: (value) => `${value} blocks, any way you aim` },
+    pick: { label: "The Big Pick", joke: "Hits what you meant, and its neighbours.", diamonds: 2, basePrice: 80, maxLevel: 8, always: true, effect: (level) => 0.3 + level * 0.1, show: (value) => `${Math.round(value * 100)}% to the rock around` },
+    shout: { label: "The Big Shout", joke: "He read the bill out loud.", diamonds: 4, basePrice: 150, maxLevel: 10, recharge: 15, effect: (level) => 2.6 + level * 0.4, show: (value) => `${value.toFixed(1)} blocks all around` },
+    drill: { label: "The Drill", joke: "Borrowed. The dentist has not noticed.", diamonds: 6, basePrice: 250, maxLevel: 12, recharge: 22, effect: (level) => 3 + level * 0.5, show: (value) => `${value.toFixed(1)} seconds of brrrrr` },
   });
 
   const skillLevel = (economy, id) => economy.skills[id] ?? 0;
@@ -24,24 +25,19 @@
   const skillEffect = (economy, id) => SKILLS[id].effect(skillLevel(economy, id));
   const isSkillMaxed = (economy, id) => skillLevel(economy, id) >= SKILLS[id].maxLevel;
 
-  // Unlocking costs more with every mine he has sold, at the pace at which chests and bosses
-  // give more teeth. Otherwise one sale would pay for all skills at once. It goes by the
-  // mines sold and not by the one he is in, or he would go back to the first one to buy.
-  const teethToUnlock = ({ minesSold }, id) => PocketMiner.teethFound({ grade: minesSold }, SKILLS[id].teeth); // read late: estate.js comes after this file
-
-  // What the next step costs: { teeth } to unlock, { money } for a level, or null when
+  // What the next step costs: { diamonds } to unlock, { money } for a level, or null when
   // there is nothing left to buy.
   function skillPrice(economy, id) {
     const level = skillLevel(economy, id);
     if (level === 0) {
-      return { teeth: teethToUnlock(economy, id) };
+      return { diamonds: SKILLS[id].diamonds };
     }
     return isSkillMaxed(economy, id) ? null : { money: Math.ceil(SKILLS[id].basePrice * PRICE_GROWTH ** (level - 1) * PocketMiner.priceScale(economy.grade)) };
   }
 
   function canBuySkill(economy, id) {
     const price = skillPrice(economy, id);
-    return price !== null && economy.teeth >= (price.teeth ?? 0) && economy.money >= (price.money ?? 0);
+    return price !== null && economy.diamonds >= (price.diamonds ?? 0) && economy.money >= (price.money ?? 0);
   }
 
   // Unlocks a skill or raises its level. A new one goes on the button at once, because
@@ -50,11 +46,11 @@
     if (!canBuySkill(economy, id)) {
       return false;
     }
-    const { teeth = 0, money = 0 } = skillPrice(economy, id);
-    economy.teeth -= teeth;
+    const { diamonds = 0, money = 0 } = skillPrice(economy, id);
+    economy.diamonds -= diamonds;
     economy.money -= money;
     economy.skills[id] = skillLevel(economy, id) + 1;
-    if (teeth && !SKILLS[id].always) {
+    if (diamonds && !SKILLS[id].always) {
       economy.chosenSkill = id;
     }
     return true;

@@ -340,7 +340,7 @@
     drawText(context, hint.text, left + 3, y + 4);
   }
 
-  const PAGE_NAMES = Object.freeze({ shop: "Shop", skills: "Skills", bombs: "Bombs", relics: "Relics", perks: "Perks" });
+  const PAGE_NAMES = Object.freeze({ shop: "Shop", skills: "Skills", bombs: "Bombs", relics: "Relics" });
 
   const TABS = Object.freeze({ middle: 396, y: 6, height: 20, air: 9 }); // right of the shopkeeper's sign, left of the purse
 
@@ -351,7 +351,7 @@
     if (!PocketMiner.pagesAround(session)) {
       return [];
     }
-    const tabs = PocketMiner.pagesOf(session).map((page) => ({ page, name: PAGE_NAMES[page], width: Math.ceil(textWidth(PAGE_NAMES[page], { bold: true })) + TABS.air * 2 }));
+    const tabs = PocketMiner.PAGES.map((page) => ({ page, name: PAGE_NAMES[page], width: Math.ceil(textWidth(PAGE_NAMES[page], { bold: true })) + TABS.air * 2 }));
     let x = TABS.middle - Math.round(tabs.reduce((sum, { width }) => sum + width, 0) / 2);
     return tabs.map((tab) => {
       const placed = { ...tab, x, y: TABS.y, height: TABS.height };
@@ -361,7 +361,7 @@
   }
 
   // The tabs, with the buttons that turn the pages at both ends. `items` is the menu; the chosen
-  // tab gets the gold corners. A green dot says that there are teeth to spend on a skill.
+  // tab gets the gold corners. A green dot says that there are diamonds to spend on a skill.
   function drawPageTurns(context, { session, items, device, time }) {
     const tabs = pageTabs(session);
     if (!tabs.length) {
@@ -378,7 +378,7 @@
       drawPlate(context, x, y, width, height, COLOURS.ink);
       drawPlate(context, x + 1, y + 1, width - 2, height - 2, here ? COLOURS.gold : lit ? "#54418c" : "#33265a");
       drawText(context, name, x + width / 2, y + 5, { align: "center", bold: true, ...(here ? { outline: null, color: COLOURS.ink } : { color: lit ? COLOURS.text : COLOURS.quiet }) });
-      if (page === "skills" && !here && session.economy.teeth > 0) {
+      if (page === "skills" && !here && session.economy.diamonds > 0) {
         drawPlate(context, x + width - 8, y + 2, 6, 6, COLOURS.ink);
         box(context, COLOURS.good, x + width - 7, y + 3, 4, 4);
       }

@@ -41,7 +41,7 @@
       "BWAHAHA! My hat! MY HAT! You saw nothing. NOTHING.",
     ],
   });
-  const WHO = Object.freeze({ shop: "mole", skills: "mole", bombs: "mole", relics: "mole", perks: "mole", agent: "agent", mines: "agent", cleared: "bailiff" });
+  const WHO = Object.freeze({ shop: "mole", skills: "mole", bombs: "mole", relics: "mole", perks: "mole", keepsakes: "mole", agent: "agent", mines: "agent", cleared: "bailiff" });
 
   // Whether the mouse, in picture pixels, is on the person behind the counter.
   function isOnTalker({ screen, picture }, { x, y }) {

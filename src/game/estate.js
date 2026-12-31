@@ -52,20 +52,24 @@
   // stored in saves, and the icons picture uses the same order.
   // Units of effect: biceps and charm = factors, luggage = levels, lift = stops,
   // tube = nuggets per second, lawyer = bills forgiven per mine.
-  // Biceps and charm multiply instead of adding: a sale brings about seven times the
-  // teeth of the last one, which buys about two more levels each time, and those
-  // must be worth as much in mine 8 as in mine 2. The others end, because a head start that
-  // keeps growing would leave nothing to do in a new mine.
+  // keepsake = relics, geology = diamonds, fingers = more prizes from a golden chest.
+  // A sale costs him everything else, so a perk has to be worth it. Biceps and charm double:
+  // a sale brings about seven times the teeth of the last one, as much dearer as the next
+  // level is, so every sale pays for one more doubling of both. The others end, because a
+  // head start that keeps growing would leave nothing to do in a new mine.
   const PERKS = Object.freeze({
-    biceps: { label: "Family biceps", joke: "Handed down. Hardly used.", basePrice: 2, growth: 2.5, effect: (level) => 1.15 ** level, show: (value) => `${percent(value)}% digging power` },
-    charm: { label: "Natural charm", joke: "He practised on the mirror.", basePrice: 2, growth: 2.5, effect: (level) => 1.15 ** level, show: (value) => `${percent(value)}% ore price` },
-    luggage: { label: "Packed luggage", joke: "Mostly socks. And a pickaxe.", basePrice: 1, growth: 3, maxLevel: 4, effect: (level) => level * 2, show: (value) => (value ? `${value} free levels per mine` : "nothing packed") },
+    biceps: { label: "Family biceps", joke: "Handed down. Hardly used.", basePrice: 3, growth: 7, effect: (level) => 2 ** level, show: (value) => `${times(value)} digging power` },
+    charm: { label: "Natural charm", joke: "He practised on the mirror.", basePrice: 3, growth: 7, effect: (level) => 2 ** level, show: (value) => `${times(value)} ore price` },
+    luggage: { label: "Packed luggage", joke: "Mostly socks. And a pickaxe.", basePrice: 2, growth: 3, maxLevel: 4, effect: (level) => level * 5, show: (value) => (value ? `${value} free levels per mine` : "nothing packed") },
     lift: { label: "Lift heirloom", joke: "Grandpa's rope. Still smells.", basePrice: 3, growth: 20, maxLevel: 3, effect: (level) => level, show: (value) => `lift starts at stop ${value + 1}` },
     tube: { label: "Pneumatic tube", joke: "Do not send the lunch.", basePrice: 4, growth: 3, maxLevel: 6, effect: (level) => level * 0.5, show: (value) => (value ? `${value} nugget${value === 1 ? "" : "s"} a second` : "no tube") },
     lawyer: { label: "Family lawyer", joke: "He objects to everything.", basePrice: 3, maxLevel: 1, effect: (level) => level, show: (value) => (value ? "first missed bill is free" : "no lawyer") },
+    keepsake: { label: "Sentimental value", joke: "He gets attached to things. And birds.", basePrice: 5, growth: 6, maxLevel: 3, effect: (level) => level, show: (value) => (value ? `keep ${value} relic${value === 1 ? "" : "s"} when selling` : "keep no relics") },
+    geology: { label: "Geology degree", joke: "He went for the free samples.", basePrice: 2, growth: 3, maxLevel: 5, effect: (level) => level * 3, show: (value) => (value ? `${value} diamonds in every new mine` : "no diamonds to begin with") },
+    fingers: { label: "Sticky fingers", joke: "It is only jam. Mostly.", basePrice: 25, maxLevel: 1, effect: (level) => level, show: (value) => `${value ? "two prizes" : "one prize"} per golden chest` },
   });
 
-  const percent = (factor) => Math.round(factor * 100);
+  const times = (factor) => `×${PocketMiner.formatCount(factor)}`; // read late: the font comes after this file
 
   const LUGGAGE = ["power", "speed", "bag"]; // what the luggage perk fills
   const DEEPER_IS_DEARER = 100; // rows of depth record that add the full earnings once more
@@ -83,29 +87,61 @@
   const perkPriceOf = (id, level) => Math.ceil(PERKS[id].basePrice * (PERKS[id].growth ?? 1) ** level);
   const isPerkMaxed = (economy, id) => economy.perkLevels[id] >= (PERKS[id].maxLevel ?? Infinity);
 
-  // A head start bought before the first shift in a new mine still counts for that mine: he
-  // has not carried his things in yet. Nothing he has already bought gets lost.
+  // A head start bought right after the sale still counts for the new mine: he has not carried
+  // his things in yet. Nothing he already has gets lost.
   function unpack(economy) {
-    if (economy.minesSold > 0 && economy.shiftsHere === 0) {
+    if (economy.prestigeOpen) {
+      economy.diamonds = Math.max(economy.diamonds, perkEffect(economy, "geology"));
       for (const [id, level] of Object.entries(startingLevels(economy))) {
         economy.levels[id] = Math.max(economy.levels[id], level);
       }
     }
   }
 
-  // Buys one level. Returns false, and changes nothing, if it is sold out or too dear.
+  const canBuyPerk = (economy, id) => economy.prestigeOpen && !isPerkMaxed(economy, id) && economy.teeth >= perkPriceOf(id, economy.perkLevels[id]);
+
+  // Buys one level. Returns false, and changes nothing, if it is sold out or too dear, or the
+  // prestige shop is closed.
   function buyPerk(economy, id) {
-    if (!Object.hasOwn(PERKS, id) || isPerkMaxed(economy, id)) {
+    if (!Object.hasOwn(PERKS, id) || !canBuyPerk(economy, id)) {
       return false;
     }
     const price = perkPriceOf(id, economy.perkLevels[id]);
-    if (economy.teeth < price) {
-      return false;
-    }
     economy.teeth -= price;
     economy.perkLevels[id] += 1;
     unpack(economy);
     return true;
+  }
+
+  // How many more relics of the mine he sold he may still choose. While the prestige shop is
+  // open he has no other relics of that mine.
+  function keepsakesLeft(economy) {
+    const chosen = Object.keys(economy.leftRelics).filter((id) => economy.relics[id]).length;
+    return economy.prestigeOpen ? Math.min(perkEffect(economy, "keepsake"), Object.keys(economy.leftRelics).length) - chosen : 0;
+  }
+
+  // Packs a relic of the mine he sold, or puts it back. It keeps its level. Returns false, and
+  // changes nothing, if it is not there or he may keep no more.
+  function toggleKeepsake(economy, id) {
+    if (!economy.prestigeOpen || !Object.hasOwn(economy.leftRelics, id)) {
+      return false;
+    }
+    if (economy.relics[id]) {
+      delete economy.relics[id];
+      return true;
+    }
+    if (keepsakesLeft(economy) <= 0) {
+      return false;
+    }
+    economy.relics[id] = economy.leftRelics[id];
+    return true;
+  }
+
+  // Goes to the new mine. The prestige shop stays closed until the next sale, and what he did
+  // not pack stays behind.
+  function closePrestige(economy) {
+    economy.prestigeOpen = false;
+    economy.leftRelics = {};
   }
 
   // --- The sale -----------------------------------------------------------------
@@ -122,8 +158,19 @@
   // staying pays, but less and less.
   const teethFor = (price) => Math.max(1, Math.floor(Math.sqrt(price / PRICE_PER_TOOTH)));
 
-  // What a mine of this grade costs, in whole euros.
-  const mortgageFor = (grade, twist) => Math.round(STARTING_MORTGAGE * gradeScale(grade) * (twistOf({ twist }).mortgage ?? 1));
+  // How much better the next mine is, in grades. Everything about it follows from that: the loan,
+  // ore, prices, rock and what it sells for. The first few times there is a small, a middling and
+  // a large one, so that not every mine costs 50 times the last; a small one is a quick win
+  // with fewer teeth. Later he wants them large.
+  // Whole thirds, because passwords know only those, see password.js.
+  const SIZES = Object.freeze({ small: 1 / 3, middling: 2 / 3, large: 1 });
+  const SALES_WITH_SMALL_MINES = 3;
+
+  // The sum of two grades. Three thirds make exactly one, whatever the computer thinks.
+  const addGrades = (grade, more) => Math.round((grade + more) * 3) / 3;
+
+  // What a mine of this grade costs, in whole euros and with few digits.
+  const mortgageFor = (grade, twist) => Number((STARTING_MORTGAGE * gradeScale(grade) * (twistOf({ twist }).mortgage ?? 1)).toPrecision(2 + Number(Number.isInteger(grade))));
 
   const MINE_NAMES = Object.freeze([
     "Mole End", "Shaft Happens", "The Money Pit", "Dunroamin' Deep", "Rock Bottom", "Pit Happens", "Ore Else", "Hole Foods", "The Big Nope", "Chez Debris", "Gravel Gables",
@@ -146,18 +193,20 @@
     return pickSome(random, [first, second, random.pick(all)], 3);
   }
 
-  // The three mines for sale, as { region, twist, seed, grade, mortgage, name }. The same
+  // The three mines for sale, as { region, twist, seed, size, grade, mortgage, name }. The same
   // economy and seed (use the seed of the mine being sold) always give the same three, so
   // leaving, or closing the game, is no way to get better ones.
   function mineOffers(economy, seed) {
     const random = createRandom(seed + (economy.minesSold + 1) * 104729); // any large prime; it only has to differ per sale
-    const grade = economy.grade + 1;
     const regions = offeredRegions(random, economy);
     const twists = pickSome(random, Object.keys(TWISTS), 3);
     const names = pickSome(random, MINE_NAMES, 3);
-    return regions.map((region, index) => ({
-      region, twist: twists[index], seed: random.whole(1, 1e9), grade, mortgage: mortgageFor(grade, twists[index]), name: names[index],
-    }));
+    const seeds = regions.map(() => random.whole(1, 1e9));
+    const sizes = economy.minesSold < SALES_WITH_SMALL_MINES ? pickSome(random, Object.keys(SIZES), 3) : ["large", "large", "large"];
+    return regions.map((region, index) => {
+      const grade = addGrades(economy.grade, SIZES[sizes[index]]);
+      return { region, twist: twists[index], seed: seeds[index], size: sizes[index], grade, mortgage: mortgageFor(grade, twists[index]), name: names[index] };
+    });
   }
 
   // Levels in a new mine: nothing but what the perks bring along.
@@ -170,38 +219,38 @@
     return levels;
   }
 
-  // Teeth in a golden chest or a boss count for more in better mines, or they would soon be
+  // Teeth found in a mine count for more in better mines, or they would soon be
   // nothing beside what a sale brings.
   const TEETH_PER_GRADE = 5;
-  const teethFound = ({ grade }, count) => count * TEETH_PER_GRADE ** grade;
+  const teethFound = ({ grade }, count) => Math.round(count * TEETH_PER_GRADE ** grade);
 
   // What stays when a mine is sold. Everything else in the economy starts over, so a new
-  // field is lost unless it is named here. Big skills stay too, but at level 1.
-  const KEPT = ["totalEarned", "shiftsWorked", "bestDepth", "perkLevels", "chosenSkill", "skillUsed", "knobKnown", "signKnown"];
+  // field is lost unless it is named here.
+  const KEPT = ["totalEarned", "shiftsWorked", "bestDepth", "bossKills", "perkLevels", "skillUsed", "knobKnown", "signKnown"];
 
   // What belongs to the player and goes with him from mine to mine. Everything else in the
-  // economy, such as money, upgrades, bombs and relics, belongs to the mine and waits there.
-  const HIS_OWN = [...KEPT, "teeth", "skills", "minesSold", "regionsOwned", "twoGloves"];
+  // economy, such as money, upgrades, diamonds, skills, bombs and relics, belongs to the mine and waits there.
+  const HIS_OWN = [...KEPT, "teeth", "minesSold", "regionsOwned", "twoGloves"];
 
-  // What stays in the mine when he leaves it, for moveInto. The levels of his big skills are
-  // paid with the money of the mine, so they stay as well; that he has a skill does not.
-  function leaveBehind(economy) {
-    const here = Object.fromEntries(Object.entries(economy).filter(([field]) => !HIS_OWN.includes(field)));
-    return structuredClone({ ...here, skillLevels: economy.skills });
-  }
+  // What stays in the mine when he leaves it, for moveInto.
+  const leaveBehind = (economy) => structuredClone(Object.fromEntries(Object.entries(economy).filter(([field]) => !HIS_OWN.includes(field))));
 
-  // Makes `economy` that of another of his mines, as he left it.
-  function moveInto(economy, { skillLevels, ...here }) {
+  // Makes `economy` that of another of his mines, as he left it. Mines left before skills
+  // belonged to them have theirs under `skillLevels`.
+  function moveInto(economy, { skillLevels = {}, ...here }) {
     const own = Object.fromEntries(HIS_OWN.map((field) => [field, economy[field]]));
-    const skills = Object.fromEntries(Object.keys(economy.skills).map((id) => [id, skillLevels?.[id] ?? 1]));
+    const skills = { ...skillLevels, ...here.skills };
     const fresh = createEconomy();
     const left = structuredClone(here);
     // He may have left it before some upgrade existed, so its level starts at 0.
     Object.assign(economy, fresh, left, own, { skills, levels: { ...fresh.levels, ...left.levels } });
     economy.arrears = fairArrears(economy);
+    if (!economy.skills[economy.chosenSkill]) {
+      PocketMiner.nextSkill(economy);
+    }
   }
 
-  // Sells this mine and buys the offered one, in one step. Returns { price, teeth }, or
+  // Sells this mine, buys the offered one and opens the prestige shop, in one step. Returns { price, teeth }, or
   // null, with nothing changed, while there is still a mortgage.
   function signDeal(economy, offer) {
     if (!canSell(economy) || !offer) {
@@ -213,7 +262,8 @@
     Object.assign(economy, createEconomy(), kept, {
       levels: startingLevels(economy),
       teeth: economy.teeth + teeth,
-      skills: Object.fromEntries(Object.keys(economy.skills).map((id) => [id, 1])),
+      diamonds: perkEffect(economy, "geology"),
+      prestigeOpen: true, leftRelics: { ...economy.relics },
       minesSold: economy.minesSold + 1, number: economy.minesSold + 1,
       grade: offer.grade, region: offer.region, twist: offer.twist,
       regionsOwned: [...new Set([...economy.regionsOwned, offer.region])],
@@ -223,6 +273,6 @@
   }
 
   Object.assign(PocketMiner, {
-    PERKS, MINE_NAMES, REGIONS, TWISTS, buyPerk, canSell, leaveBehind, moveInto, perkEffect, perkPriceOf, teethFor, teethFound, isPerkMaxed, mineOffers, mortgageFor, regionOf, salePrice, signDeal, twistOf,
+    PERKS, MINE_NAMES, REGIONS, TWISTS, buyPerk, canBuyPerk, canSell, closePrestige, keepsakesLeft, leaveBehind, moveInto, perkEffect, perkPriceOf, teethFor, teethFound, isPerkMaxed, mineOffers, mortgageFor, regionOf, salePrice, signDeal, toggleKeepsake, twistOf,
   });
 })();

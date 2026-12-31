@@ -35,13 +35,13 @@ function inRock({ rock = 0, skill = "punch" } = {}) {
   return { mine, economy, shift, events, run, press, isOpen, column, row };
 }
 
-test("a skill is unlocked with teeth, then raised with money", () => {
+test("a skill is unlocked with diamonds, then raised with money", () => {
   const economy = createEconomy();
   assert.equal(canBuySkill(economy, "punch"), false);
   assert.equal(buySkill(economy, "punch"), false);
-  economy.teeth = 2;
+  economy.diamonds = 2;
   assert.equal(buySkill(economy, "punch"), true);
-  assert.deepEqual([economy.teeth, economy.skills.punch, economy.chosenSkill], [0, 1, "punch"]);
+  assert.deepEqual([economy.diamonds, economy.skills.punch, economy.chosenSkill], [0, 1, "punch"]);
   assert.equal(buySkill(economy, "punch"), false, "no money");
   economy.money = skillPrice(economy, "punch").money;
   assert.equal(buySkill(economy, "punch"), true);
@@ -215,7 +215,7 @@ test("Gary wakes, leaps, bumps the miner and shakes ore out of his bag, but take
   assert.ok(bagCount(shift.miner.bag) + shift.entities.with("nugget").length >= 10);
 });
 
-test("a dizzy boss takes double damage, and beating it gives teeth", () => {
+test("a dizzy boss takes double damage, and beating it gives diamonds and, the first time, a tooth", () => {
   const { shift, events, gary } = atGary();
   const { boss } = gary;
   boss.mood = "walking";
@@ -225,11 +225,11 @@ test("a dizzy boss takes double damage, and beating it gives teeth", () => {
   strikeBoss(shift, gary, 10);
   assert.equal(boss.health, boss.most - 30);
   strikeBoss(shift, gary, boss.most);
-  assert.equal(shift.economy.teeth, 2);
+  assert.deepEqual([shift.economy.diamonds, shift.economy.teeth, shift.economy.bossKills], [2, 1, [1, 0, 0, 0]]);
   assert.equal(shift.mine.lairs[0].beaten, true);
   assert.equal(shift.entities.with("boss").length, 3);
   events.push(...shift.events);
-  assert.ok(events.some((event) => event.type === "bossDown" && event.teeth === 2));
+  assert.ok(events.some((event) => event.type === "bossDown" && event.diamonds === 2));
 });
 
 test("a beginner can beat Gary in one shift", () => {

@@ -5,7 +5,7 @@
 // talking.js and the shop around him in shop.js.
 (() => {
   const {
-    BOMBS, FUSIONS, PERKS, RELICS, SKILLS, UPGRADES, bombFacts, bombPrice, canFuse, effectOf, formatCount, formatMoney, fusionOf, hasFusion, isMaxed, isPerkMaxed, partnerOf, perkPriceOf, relicLevel, skillLevel, skillPrice, talkerOn, tickleWords, tickled, upgradePrice,
+    BOMBS, FUSIONS, PERKS, RELICS, SKILLS, UPGRADES, bombFacts, bombPrice, canFuse, effectOf, formatCount, formatMoney, fusionOf, hasFusion, isMaxed, isPerkMaxed, keepsakesLeft, partnerOf, perkPriceOf, relicLevel, skillLevel, skillPrice, talkerOn, tickleWords, tickled, upgradePrice,
   } = PocketMiner;
 
   // The next level that suddenly doubles an upgrade, or null. The rule itself is
@@ -22,7 +22,7 @@
   }
 
   // What he says about a thing: { name, level: a line under the name, facts: what it does now
-  // and after buying, joke, price: { money } or { teeth }, or null when there is nothing to buy }.
+  // and after buying, joke, price: { money }, { teeth } or { diamonds }, or null when there is nothing to buy }.
   const WARES = Object.freeze({
     buy(economy, id) {
       const { label, joke, show } = UPGRADES[id];
@@ -64,6 +64,11 @@
       const melts = hasFusion(economy, fusionOf(id)) ? null : `Melts with ${relicLevel(economy, partner) ? RELICS[partner].label : "something"}.`;
       return { name: label, level: `Level ${level} of ${levels.length}`, facts: [tell(levels[level - 1])], joke: melts ? `${joke}\n${melts}` : joke, price: null };
     },
+    keep(economy, id) {
+      const level = economy.leftRelics[id];
+      const { label, joke, levels, tell } = RELICS[id];
+      return { name: label, level: `Level ${level} of ${levels.length}`, facts: [tell(levels[level - 1])], joke: relicLevel(economy, id) ? "Packed. Press again to leave it here." : keepsakesLeft(economy) > 0 ? joke : "Your pockets are full. Put something back first.", price: null };
+    },
     fusion(economy, id) {
       const { label, joke, parts, tell } = FUSIONS[id];
       if (hasFusion(economy, id)) {
@@ -87,8 +92,9 @@
   const OTHER_WORDS = Object.freeze({
     nextShift: "Mind the step. It is rather a long one.",
     toAgent: "Selling? To the weasel? Count your fingers afterwards.",
-    toPerks: "Family things. I do not sell those. I would if I could.",
-    toSkills: "Ah, the special shelf. Teeth, mostly. The gloves cost money.",
+    backToPerks: "Have another look. Teeth do not go bad.",
+    stayInPrestige: "Sensible. This shelf closes when you leave, until you sell again.",
+    toSkills: "Ah, the special shelf. Diamonds, mostly. The gloves cost money.",
     toBombs: "The loud shelf. Please do not smoke. Or sneeze.",
     toRelics: "Things nobody sells. It breaks my heart.",
     toShop: "Back to the sensible things? Pity.",
@@ -100,10 +106,11 @@
 
   // What he says about the way out of a page depends on the page.
   const LEAVING_WORDS = Object.freeze({
-    skills: "Teeth buy the trick. Money makes it bigger. Like dentists.",
+    skills: "Diamonds buy the trick. Money makes it bigger. Five chips make a whole diamond.",
     bombs: "Pay once, and get a fresh handful for every shift. I am too soft.",
     relics: "All from golden chests. Two of a pair melt into something ridiculous.",
     perks: "Paid in teeth. Yours in every mine, for ever.",
+    keepsakes: "Everything else stays in the old hole. It will miss you.",
   });
 
   // What each of them says when nobody has moved for a while. One remark after the other; then he gives up.
@@ -170,11 +177,15 @@
     }
     const ware = wareOf(session);
     if (!ware) {
+      if (session.leaving && selected === "leavePrestige") {
+        return screen === "perks" ? `You still have ${formatCount(economy.teeth)} ${economy.teeth === 1 ? "tooth" : "teeth"} to spend. They will keep until the next sale.` : "You could still pack something. Afterwards it is gone.";
+      }
       const leaving = screen === "perks" && sale ? saleWords(sale) : LEAVING_WORDS[screen];
-      return (selected === "nextShift" && leaving) || (OTHER_WORDS[selected] ?? OTHER_WORDS.nextShift);
+      return (["nextShift", "leavePrestige"].includes(selected) && leaving) || (OTHER_WORDS[selected] ?? OTHER_WORDS.nextShift);
     }
     const { joke, price } = ware;
     const [missing, words] = price?.teeth ? [price.teeth - economy.teeth, (count) => `${formatCount(count)} ${count === 1 ? "tooth" : "teeth"}`]
+      : price?.diamonds ? [price.diamonds - economy.diamonds, (count) => `${count} diamond${count === 1 ? "" : "s"}`]
       : [Math.ceil((price?.money ?? 0) - economy.money), formatMoney];
     return missing > 0 ? `${joke}\nYou are ${words(missing)} short.` : joke;
   }

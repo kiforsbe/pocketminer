@@ -11,7 +11,7 @@
 // seconds of that mood }. shift.woozy and shift.held are the seconds he walks the wrong way
 // round and is stuck in a trap.
 (() => {
-  const { BLOCK, LAYER_ORES, QUARTER, STEP, centreOf, decorHolds, dropRockAt, earn, findOf, heal, isFainting, oreValue, trapHolds } = PocketMiner;
+  const { BLOCK, LAYER_ORES, QUARTER, STEP, centreOf, decorHolds, dropRockAt, earn, findOf, heal, isFainting, oreValue, trapHolds, tryLuck } = PocketMiner;
 
   const CREAK_SECONDS = 0.42; // whoever runs fast enough gets across
   const ROCKS = Object.freeze([-22, 0, 22, 8]); // pixels beside the stone; they come one after the other
@@ -128,6 +128,7 @@
       earn(economy, money);
       shift.found += money;
       shift.emit("find", { x: thing.column * BLOCK + BLOCK / 2, y: (row + 1) * BLOCK - 10, what: thing.what, label: found.label, money, heals: Boolean(found.heals) });
+      tryLuck(shift, "find", centreOf(miner));
     }
   }
 

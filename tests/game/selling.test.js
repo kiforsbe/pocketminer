@@ -39,6 +39,13 @@ function sold(options) {
   return session;
 }
 
+// Out of the prestige shop, also when he could still buy something.
+function leavePrestige(session) {
+  while (session.economy.prestigeOpen) {
+    chooseInMenu(session, "leavePrestige");
+  }
+}
+
 // --- Screens ------------------------------------------------------------------
 
 test("paying the last of the mortgage in the shop shows 'cleared' at once, and only once", () => {
@@ -132,14 +139,14 @@ test("signing builds the new mine, saves it and opens the perks", () => {
   assert.equal(session.sale.teeth, session.economy.teeth);
   assert.ok(session.sale.price > 0);
   assert.notEqual(session.mine, old);
-  assert.deepEqual([session.mine.seed, session.mine.region, session.mine.twist, session.mine.grade], [offer.seed, offer.region, offer.twist, 1]);
-  assert.deepEqual(ids(session), [...Object.keys(PERKS).map((id) => `perk:${id}`), "toTitle", "nextShift", "toShop", "toSkills", "toBombs", "toRelics"]);
+  assert.deepEqual([session.mine.seed, session.mine.region, session.mine.twist, session.mine.grade], [offer.seed, offer.region, offer.twist, offer.grade]);
+  assert.deepEqual(ids(session), [...Object.keys(PERKS).map((id) => `perk:${id}`), "toTitle", "leavePrestige"], "a place of its own, without tabs");
 
   const reopened = createSession({ storage, seed: 1 });
   assert.deepEqual(reopened.economy, session.economy);
   assert.deepEqual(reopened.mine.ores, session.mine.ores);
   chooseInMenu(reopened, "play");
-  assert.equal(reopened.screen, "perks", "they only count before the first shift");
+  assert.equal(reopened.screen, "perks", "until he has left it");
 });
 
 test("holding or pressing the button again never signs a second time", () => {
@@ -187,11 +194,9 @@ test("perks are bought like upgrades, also by holding the button, and are saved"
   session.sounds = [];
   chooseInMenu(session, "perk:biceps");
   assert.deepEqual(session.sounds, ["refuse"]);
-  step(session, { menu: { back: true } });
+  chooseInMenu(session, "leavePrestige");
   assert.equal(session.screen, "shop");
-  chooseInMenu(session, "toPerks");
-  assert.equal(session.screen, "perks");
-  assert.equal(session.sale, null, "the news of the sale is told once");
+  assert.deepEqual([session.sale, session.economy.prestigeOpen], [null, false], "the news of the sale is told once");
 });
 
 test("a new game forgets everything, perks too", () => {
@@ -425,7 +430,7 @@ test("the lift perk opens the new shaft that deep", () => {
 
 test("upgrades in the shop are sold and shown at the price of this mine", () => {
   const session = sold();
-  chooseInMenu(session, "toShop");
+  leavePrestige(session);
   const price = upgradePrice(session.economy, "bag");
   session.economy.money = price - 1;
   assert.equal(menuItems(session, 768, 432).find((item) => item.id === "buy:bag").disabled, true);
@@ -457,8 +462,10 @@ test("a second press on 'Sign here' or 'Pay all' does not skip what comes next",
   press(seller);
   assert.equal(seller.screen, "perks");
   wait(seller, 1);
+  seller.economy.teeth = 0;
+  seller.selected = "leavePrestige";
   press(seller);
-  assert.equal(seller.screen, "shift", "later the button works");
+  assert.equal(seller.screen, "shop", "later the button works");
   const payer = inShop();
   chooseInMenu(payer, "payAll");
   press(payer);
@@ -475,6 +482,7 @@ test("whoever stops right after a sale comes back to the perks, not to a running
   const session = createSession({ storage, seed: 5 });
   chooseInMenu(session, "play");
   assert.equal(session.screen, "perks");
+  leavePrestige(session);
   chooseInMenu(session, "nextShift");
   endShiftWith(session, {});
   const later = createSession({ storage, seed: 5 });
@@ -523,7 +531,7 @@ test("a sold mine is kept as it was, can be visited and dug in, and never sold a
   assert.deepEqual([reopened.economy.number, reopened.economy.sold, reopened.economy.money], [0, true, money]);
   chooseInMenu(session, "toShop");
   chooseInMenu(session, "toHome");
-  assert.deepEqual([session.economy.number, session.economy.money, session.economy.mortgage, session.economy.teeth, session.economy.skills], [1, 55, mortgage, teeth + 3, { flop: 1 }]);
+  assert.deepEqual([session.economy.number, session.economy.money, session.economy.mortgage, session.economy.teeth, session.economy.skills], [1, 55, mortgage, teeth + 3, {}]);
   assert.equal(createSession({ storage, seed: 1 }).economy.number, 1);
   chooseInMenu(session, "toTitle");
   chooseInMenu(session, "toMines");
@@ -531,13 +539,55 @@ test("a sold mine is kept as it was, can be visited and dug in, and never sold a
   assert.equal(session.economy.money, money, "and the other way round");
 });
 
-test("a skill bought in one mine is known in the others, at level 1", () => {
+test("the prestige shop asks before he leaves teeth or relics behind, and then stays closed", () => {
+  const session = paidOff();
+  Object.assign(session.economy, { relics: { kevin: 2, magnet: 1 }, teeth: 50 });
+  ["toAgent", "offer:1", "sign", "perk:keepsake", "leavePrestige"].forEach((id) => chooseInMenu(session, id));
+  assert.deepEqual([session.screen, session.leaving, ids(session).slice(-2)], ["perks", true, ["stayInPrestige", "leavePrestige"]]);
+  step(session, { menu: { back: true } });
+  assert.deepEqual([session.screen, session.leaving], ["perks", false], "back means no");
+  chooseInMenu(session, "leavePrestige");
+  assert.equal(session.selected, "stayInPrestige", "a button pressed twice loses nothing");
+  chooseInMenu(session, "leavePrestige");
+  assert.equal(session.screen, "keepsakes");
+  assert.deepEqual(ids(session), ["keep:kevin", "keep:magnet", "backToPerks", "leavePrestige"]);
+  chooseInMenu(session, "leavePrestige");
+  assert.deepEqual([session.screen, session.leaving], ["keepsakes", true]);
+  chooseInMenu(session, "stayInPrestige");
+  chooseInMenu(session, "keep:kevin");
+  session.sounds = [];
+  chooseInMenu(session, "keep:magnet");
+  assert.deepEqual(session.sounds, ["refuse"], "one relic for one level");
+  chooseInMenu(session, "leavePrestige");
+  assert.deepEqual([session.screen, session.economy.relics, session.economy.prestigeOpen], ["shop", { kevin: 2 }, false]);
+  assert.ok(!ids(session).some((id) => /perk/i.test(id)), "no way back");
+  const { teeth } = session.economy;
+  chooseInMenu(session, "perk:charm");
+  assert.equal(session.economy.teeth, teeth);
+});
+
+test("the prestige shop waits while he visits an old mine", () => {
   const session = sold();
-  session.economy.skills = { flop: 1, punch: 6 };
-  chooseInMenu(session, "toTitle");
-  chooseInMenu(session, "toMines");
-  chooseInMenu(session, "mine:0");
-  assert.deepEqual(session.economy.skills, { flop: 1, punch: 1 });
+  ["toTitle", "toMines", "mine:0"].forEach((id) => chooseInMenu(session, id));
+  assert.equal(session.screen, "shop");
+  chooseInMenu(session, "toHome");
+  assert.equal(session.screen, "perks");
+});
+
+test("a game saved when teeth still paid for skills keeps them, and gets as many diamonds once", () => {
+  const storage = memoryStorage();
+  const session = inShop({ storage });
+  Object.assign(session.economy, { teeth: 7, skills: { flop: 3 } });
+  chooseInMenu(session, "buy:bag"); // saves
+  const saved = JSON.parse(storage.getItem("pocket-miner"));
+  for (const field of ["diamonds", "chips", "bossKills", "prestigeOpen", "leftRelics"]) {
+    delete saved.economy[field];
+  }
+  delete saved.economy.perkLevels.keepsake;
+  storage.setItem("pocket-miner", JSON.stringify(saved));
+  const { economy } = createSession({ storage });
+  assert.deepEqual([economy.teeth, economy.diamonds, economy.chips, economy.skills, economy.bossKills], [7, 7, 0, { flop: 3 }, [0, 0, 0, 0]]);
+  assert.deepEqual([economy.prestigeOpen, economy.perkLevels.keepsake], [false, 0]);
 });
 
 test("he can look at the offers before the mortgage is paid, but not take one", () => {
@@ -569,7 +619,7 @@ test("from an old mine he sees the offers for his own, and nothing changes hands
   chooseInMenu(session, "toMines");
   chooseInMenu(session, "lookAtOffers");
   const { offers } = session;
-  assert.equal(offers[0].grade, 2);
+  assert.ok(offers[0].grade > session.economy.grade);
   chooseInMenu(session, "leaveAgent");
   chooseInMenu(session, "mine:0");
   chooseInMenu(session, "toTitle");

@@ -50,11 +50,12 @@ test("a later mine keeps its number, region and twist, and the teeth his perks h
   economy.perkLevels.biceps = 5;
   const read = readPassword(writePassword(economy)).economy;
   assert.deepEqual([read.grade, read.minesSold, read.region, read.twist, read.mortgage], [3, 3, "desert", economy.twist, 0]);
-  assert.ok(read.teeth > 100 && read.teeth < 330, `${read.teeth} teeth`);
+  assert.ok(read.teeth > 100 && read.teeth < 1000, `${read.teeth} teeth`);
+  assert.equal(read.prestigeOpen, true, "or he could not spend them");
   economy.perkLevels.biceps = 0;
   economy.teeth = 2;
   economy.skills = { flop: 1 };
-  assert.ok(readPassword(writePassword(economy)).economy.teeth <= 2, "teeth spent on a skill do not come back");
+  assert.ok(readPassword(writePassword(economy)).economy.teeth <= 2, "no teeth, no gift");
 });
 
 test("melted relics stay melted, and do not change the level of the others", () => {

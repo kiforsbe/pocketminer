@@ -7,7 +7,7 @@
 // They hold 80 bits, so a password is a sketch of a game and no copy. FIELDS lists what is in
 // it. High levels and money are rounded, and `complete` makes up the rest from that: how
 // strong skills and bombs are, how far the bills have come, how deep he has been. Perks come
-// back as the teeth they have cost. Holes are not in it: the mine is dug from the password itself, so
+// back as the teeth they have cost, so the prestige shop is open to spend them. Unspent diamonds are lost. Holes are not in it: the mine is dug from the password itself, so
 // everybody who enters the same one gets the same, untouched mine.
 //
 // Changing FIELDS changes what every password means. Then change SALT as well, and old ones
@@ -28,7 +28,9 @@
   const BOMB_LIST = Object.keys(BOMBS); // the cheapest first
   const PAIRS = Object.values(FUSIONS).map(({ parts }) => parts); // every relic is in exactly one
   const FUSION_LIST = Object.keys(FUSIONS);
-  const MOST_GRADE = 11;
+  // The grades a password knows, by their number in it. The thirds came later and took the last
+  // places, so that older passwords still mean what they did.
+  const GRADES = Object.freeze([0, 1, 2, 3, 4, 5, 6, 7, 1 / 3, 2 / 3, 4 / 3, 5 / 3]);
 
   // The steps to which numbers are rounded.
   const POWER = [0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 17, 20, 23, 27, 31, 35, 40];
@@ -41,9 +43,10 @@
   const MOST_RELIC = 3; // levels
 
   // The steps for his teeth: a few in the first mine, later parts of what his sales have
-  // brought, about 7.5 times as much with every one.
+  // brought, about 7.5 times as much for every whole grade.
   function teethSteps(grade) {
-    const fromSales = upTo(grade).slice(0, -1).reduce((sum, sale) => sum + 8 * 7.5 ** sale, 0);
+    const sales = Math.ceil(grade);
+    const fromSales = upTo(sales).slice(0, -1).reduce((sum, sale) => sum + 8 * 7.5 ** ((sale * grade) / sales), 0);
     return grade === 0 ? [0, 1, 2, 4, 6] : [0, 0.25, 0.5, 1, 1.6].map((part) => Math.floor(part * fromSales));
   }
   const teethInPerks = ({ perkLevels }) => Object.entries(perkLevels).reduce((sum, [id, levels]) => sum + upTo(levels).slice(0, -1).reduce((cost, at) => cost + PocketMiner.perkPriceOf(id, at), 0), 0);
@@ -59,7 +62,7 @@
   // Each field is a number from 0 to size - 1. `write` finds it in an economy, `read` puts it into a
   // new one, in this order.
   const FIELDS = Object.freeze([
-    { size: MOST_GRADE + 1, write: ({ grade }) => Math.min(MOST_GRADE, grade), read: (step, economy) => { economy.grade = step; economy.minesSold = step; } },
+    { size: GRADES.length, write: ({ grade }) => nearest(GRADES, grade), read: (step, economy) => { economy.grade = GRADES[step]; economy.minesSold = Math.ceil(GRADES[step]); } },
     { size: REGION_LIST.length, write: ({ region }) => REGION_LIST.indexOf(region), read: (step, economy) => { economy.region = REGION_LIST[step]; } },
     { size: TWIST_LIST.length, write: ({ twist }) => TWIST_LIST.indexOf(twist), read: (step, economy) => { economy.twist = TWIST_LIST[step]; } },
     level("power", POWER), level("speed", LONG), level("bag", LONG), level("value", LONG),
@@ -73,7 +76,7 @@
         economy.mortgage = Math.round(economy.loan * (OWED[step] ?? 0));
       },
     },
-    { size: MONEY.length, write: ({ money, grade }) => below(MONEY, money / gradeScale(grade)), read: (step, economy) => { economy.money = Math.round(MONEY[step] * gradeScale(economy.grade)); } },
+    { size: MONEY.length, write: ({ money, grade }) => below(MONEY, money / gradeScale(grade)), read: (step, economy) => { economy.money = Math.ceil(MONEY[step] * gradeScale(economy.grade)); } },
     {
       size: 2 ** SKILL_LIST.length,
       write: ({ skills }) => SKILL_LIST.reduce((sum, id, bit) => sum + (skills[id] ? 2 ** bit : 0), 0),
@@ -90,7 +93,7 @@
     },
     { // his teeth, with those he has put into perks
       size: teethSteps(0).length,
-      write: (economy) => below(teethSteps(Math.min(MOST_GRADE, economy.grade)), economy.teeth + teethInPerks(economy)),
+      write: (economy) => below(teethSteps(GRADES[nearest(GRADES, economy.grade)]), economy.teeth + teethInPerks(economy)),
       read: (step, economy) => { economy.teeth = teethSteps(economy.grade)[step]; },
     },
     ...PAIRS.map(([first, second], index) => ({ // which of two relics he has: none, the first, the second, both, or both melted together
@@ -127,6 +130,8 @@
     economy.shiftsHere = economy.paymentsAsked * PAYMENT_EVERY + (spent > 0 ? 1 : 0);
     economy.shiftsWorked = economy.shiftsHere + economy.minesSold * PAYMENT_EVERY * 3;
     economy.number = economy.minesSold;
+    economy.prestigeOpen = economy.minesSold > 0;
+    economy.bossKills = economy.bossKills.map(() => economy.minesSold); // one of each in every mine
     economy.regionsOwned = [...new Set([...(economy.minesSold > 0 ? ["grassland"] : []), economy.region])];
     economy.chosenBomb = Object.keys(economy.bombs).at(-1) ?? null;
     economy.chosenSkill = Object.keys(economy.skills).filter((id) => !SKILLS[id].always).at(-1) ?? null;

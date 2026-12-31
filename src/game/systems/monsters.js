@@ -15,7 +15,7 @@
 // walked: pixels, age, health: blows, flash: 1 when just hit, down to 0, loot: [ore, ...] }.
 // Their dice are their own (`shift.monsterRandom`), so they never change what the rules throw.
 (() => {
-  const { BLOCK, GRAVITY, LAYERS, LAYER_ORES, QUARTER, STEP, bagCount, centreOf, createRandom, dropNugget, hurt, isFainting, moveSideways, moveVertically } = PocketMiner;
+  const { BLOCK, GRAVITY, LAYERS, LAYER_ORES, QUARTER, STEP, bagCount, centreOf, createRandom, dropNugget, hurt, isFainting, moveSideways, moveVertically, tryLuck } = PocketMiner;
 
   const KINDS = Object.freeze({
     hatSlug: { width: 16, height: 14, health: 1, drops: 1 },
@@ -437,6 +437,7 @@
     const own = monster.loot.length ? [] : Array.from({ length: KINDS[monster.kind].drops }, (_, index) => (index % 3 === 2 ? good : medium));
     [...monster.loot, ...bonus, ...own].forEach((ore) => dropNugget(shift, ore, at.x, at.y));
     shift.emit("monsterDown", { ...at, kind: monster.kind, count: monster.loot.length });
+    tryLuck(shift, "monster", at);
   }
 
   // A swing of the pick at a monster within reach. Returns whether there was one,

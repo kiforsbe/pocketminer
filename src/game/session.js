@@ -7,7 +7,7 @@
 //
 // Screens: title, options, credits, shift, pause, map, chest, result, shop, skills,
 // relics, demo, and for selling the mine cleared (the mortgage is paid), agent (the
-// offers), perks, and mines (all regions, and his own mines to go back to). The diagram in
+// offers), perks and keepsakes (the prestige shop, only right after a sale), and mines (all regions, and his own mines to go back to). The diagram in
 // docs/architecture.md shows how they lead to each other.
 //
 // What is saved, as JSON under SAVE_KEY:
@@ -16,7 +16,7 @@
 // there is a mine to save. The mines he has left are under ALBUM_KEY, as [{ here (see
 // leaveBehind), mine }], because they are large and seldom change.
 (() => {
-  const { CHOICES, LAYERS, LIFT_STOPS, Mine, REGIONS, STEP, TWISTS, MOST_VOLUME, USUAL_VOLUME, volumeAt, autopilotControls, bankHaul, buyBomb, buyPerk, buySkill, buyUpgrade, canSell, createCodeListener, createDemo, createEconomy, createShift, demoSpeech, fairArrears, hearKeys, isOnTalker, leaveBehind, menuItems, passwordPaper, mineOffers, moveInto, moveSelection, nextPayment, payMortgage, poke, PASSWORD_LENGTH, cleanPassword, readPassword, writePassword, rollCredits, settlePayment, signDeal, startCredits, takeChestPrize, updateShift, withoutPresses } = PocketMiner;
+  const { CHOICES, LAYERS, LIFT_STOPS, Mine, PERKS, REGIONS, STEP, TWISTS, MOST_VOLUME, USUAL_VOLUME, volumeAt, autopilotControls, bankHaul, buyBomb, buyPerk, buySkill, buyUpgrade, canSell, createCodeListener, createDemo, createEconomy, createShift, demoSpeech, canBuyPerk, closePrestige, fairArrears, hearKeys, keepsakesLeft, isOnTalker, leaveBehind, menuItems, passwordPaper, mineOffers, moveInto, moveSelection, nextPayment, payMortgage, perkEffect, poke, PASSWORD_LENGTH, cleanPassword, readPassword, writePassword, rollCredits, settlePayment, signDeal, startCredits, takeChestPrize, toggleKeepsake, updateShift, withoutPresses } = PocketMiner;
 
   const SAVE_KEY = "pocket-miner";
   const ALBUM_KEY = "pocket-miner-mines";
@@ -59,6 +59,7 @@
   //   newAlbum             the saved album is of another game and is replaced by the next save
   //   minesPage            which page of his mines is shown, 0 for the newest
   //   sale                 { price, teeth } right after a sale, for the perks screen; else null
+  //   leaving              he is asked whether he really wants to leave the prestige shop
   //   credits              how far the credits have rolled, see startCredits; null elsewhere
   //   notice               { text, until }: a line over any screen until that time, or null
   //   codes                what was typed lately, see cheats.js
@@ -87,7 +88,7 @@
       mine: saved ? Mine.fromSave(saved.mine) : null,
       settings: loadSettings(storage),
       shift: null, demo: null, speech: null, result: null,
-      offers: null, chosenOffer: null, sale: null, previewing: false, agentFrom: "shop",
+      offers: null, chosenOffer: null, sale: null, leaving: false, previewing: false, agentFrom: "shop",
       album: saved ? loadAlbum(storage) : [], newAlbum: !saved, minesPage: 0,
       selected: null, holding: null, dragging: null,
       idle: 0, time: 0, endingIn: 0, shownAt: 0,
@@ -157,11 +158,23 @@
       ...fresh, earnedHere: economy.totalEarned, shiftsHere: economy.shiftsWorked, loan: Math.max(OLD_LOAN, economy.mortgage), bestDepth: economy.depthRecord ?? 0, ...economy,
       levels, twoGloves: true,
       perkLevels: { ...fresh.perkLevels, ...economy.perkLevels },
+      ...(economy.diamonds === undefined ? beforeDiamonds(economy) : {}),
       number: economy.number ?? economy.minesSold ?? 0,
       region: Object.hasOwn(REGIONS, economy.region ?? "") ? economy.region : fresh.region,
       twist: Object.hasOwn(TWISTS, economy.twist ?? "") ? economy.twist : fresh.twist,
     };
     return { ...upgraded, arrears: fairArrears(upgraded) };
+  }
+
+  // What a game gets that was saved when teeth still paid for the big skills: he keeps the
+  // teeth, and once gets as many diamonds, in case he was saving for a skill. (It took 5 times the
+  // teeth for every mine sold.) Skills he has stay until he sells the mine.
+  function beforeDiamonds({ teeth = 0, minesSold = 0, shiftsHere = 0, sold = false }) {
+    return {
+      diamonds: Math.floor(teeth / 5 ** minesSold),
+      bossKills: Array(LAYERS.length).fill(minesSold), // about; nobody has counted
+      prestigeOpen: minesSold > 0 && shiftsHere === 0 && !sold,
+    };
   }
 
   // Returns the mines he has left. One that cannot be trusted is left out.
@@ -215,6 +228,7 @@
     session.selected = null;
     session.holding = null;
     session.dragging = null;
+    session.leaving = false;
     session.idle = 0;
     session.shownAt = session.time;
   }
@@ -321,7 +335,8 @@
     show(session, "cleared");
   }
 
-  const toShop = (session) => showUnlessCleared(session, () => show(session, "shop"));
+  // The prestige shop is on the way to everything in a new mine, until he has left it.
+  const toShop = (session) => showUnlessCleared(session, () => show(session, session.economy.prestigeOpen ? "perks" : "shop"));
 
   // The offers depend on the mine being sold and not on the moment, see mineOffers.
   function toAgent(session) {
@@ -412,10 +427,35 @@
     show(session, "perks");
   }
 
-  function toPerks(session) {
-    if (session.economy.minesSold > 0) {
-      session.sale = null;
-      show(session, "perks");
+  // --- The prestige shop ----------------------------------------------------------------
+
+  // From the perks he goes on to the relics he may keep, if there are any, and from there to
+  // the new mine. There is no way back, so he is asked first when he leaves something he
+  // could have: `session.leaving` is true while he is asked.
+  function leavePrestige(session) {
+    const { economy, screen } = session;
+    const onPerks = screen === "perks";
+    const forgets = onPerks ? Object.keys(PERKS).some((id) => canBuyPerk(economy, id)) : keepsakesLeft(economy) > 0;
+    if (forgets && !session.leaving) {
+      session.leaving = true;
+      session.selected = "stayInPrestige"; // so that a button pressed twice loses nothing
+      return;
+    }
+    if (onPerks && perkEffect(economy, "keepsake") > 0 && Object.keys(economy.leftRelics).length > 0) {
+      show(session, "keepsakes");
+      return;
+    }
+    closePrestige(economy);
+    session.sale = null;
+    save(session);
+    show(session, "shop");
+  }
+
+  function keepRelic(session, id) {
+    const done = toggleKeepsake(session.economy, id);
+    session.sounds.push(done ? "buy" : "refuse");
+    if (done) {
+      save(session);
     }
   }
 
@@ -467,9 +507,8 @@
 
   // What each menu button does. The keys are the button ids in menus.js.
   const ACTIONS = {
-    // A mine that was bought but never dug begins with the perks, which only count before
-    // its first shift.
-    play: (session) => showUnlessCleared(session, () => (session.economy.minesSold > 0 && session.economy.shiftsHere === 0 ? toPerks(session) : startShift(session))),
+    // Whoever stopped in the prestige shop comes back to it.
+    play: (session) => showUnlessCleared(session, () => (session.economy.prestigeOpen ? show(session, "perks") : startShift(session))),
     options: (session) => show(session, "options"),
     closeOptions: (session) => show(session, "title"),
     toCredits(session) {
@@ -516,7 +555,9 @@
     },
     toSkills: (session) => show(session, "skills"),
     toBombs: (session) => show(session, "bombs"),
-    toShop, toAgent, toPerks, sign,
+    toShop, toAgent, sign, leavePrestige,
+    stayInPrestige: (session) => { session.leaving = false; session.selected = null; },
+    backToPerks: (session) => show(session, "perks"),
     toMines(session) {
       session.minesPage = 0;
       show(session, "mines");
@@ -549,7 +590,7 @@
   const purchasePrefix = (id) => Object.keys(PURCHASES).find((prefix) => id.startsWith(prefix));
 
   // Does what a button does. Besides ACTIONS there are "buy:<upgrade>", "skill:<id>", "bomb:<id>",
-  // "perk:<perk>", "mine:<number>", "offer:<index>", "toggle:<setting>", "turn:<one of CHOICES>", "volume:<music or sound>" and "pick:<0, 1, 2 or all>" for a
+  // "perk:<perk>", "keep:<relic>", "mine:<number>", "offer:<index>", "toggle:<setting>", "turn:<one of CHOICES>", "volume:<music or sound>" and "pick:<0, 1, 2 or all>" for a
   // golden chest. Returns false only when a purchase was refused.
   function chooseInMenu(session, id) {
     const prefix = purchasePrefix(id);
@@ -567,7 +608,13 @@
     if (id.startsWith("pick:")) {
       takeChestPrize(session.shift, id === "pick:all" ? "all" : Number(id.slice(5)));
       session.sounds.push("buy");
-      show(session, "shift"); // saved with the rest when the shift is over
+      if (session.shift.choice) { // sticky fingers: one more. The show is over, only the short pause comes again
+        session.selected = null;
+        session.holding = null;
+        session.shownAt = session.time - CHEST_SHOW.seconds - STEP;
+      } else {
+        show(session, "shift"); // saved with the rest when the shift is over
+      }
       return true;
     }
     if ((id.startsWith("turn:") || id.startsWith("toggle:")) && menuItems(session, session.picture.width, session.picture.height).find((item) => item.id === id)?.disabled) {
@@ -585,6 +632,8 @@
       setVolume(session, id, (session.settings[id.slice(7)] + 1) % (MOST_VOLUME + 1));
     } else if (id.startsWith("letter:")) {
       setLetters(session, session.password.text + id.slice(7));
+    } else if (id.startsWith("keep:")) {
+      keepRelic(session, id.slice(5));
     } else if (id.startsWith("mine:")) {
       travel(session, Number(id.slice(5)));
     } else if (id.startsWith("offer:")) {
@@ -698,22 +747,19 @@
   // Where the back button leads, for screens that have a way back.
   const BACK = {
     options: () => "closeOptions", picture: () => "leavePicture", password: () => "leavePassword", replaceGame: () => "keepGame", pause: () => "resume", shop: () => "nextShift", skills: () => "toShop", bombs: () => "toShop", relics: () => "leaveRelics",
-    cleared: () => "toShop", perks: () => "toShop", mines: () => "leaveMines",
+    cleared: () => "toShop", perks: ({ leaving }) => (leaving ? "stayInPrestige" : "toTitle"), keepsakes: ({ leaving }) => (leaving ? "stayInPrestige" : "backToPerks"), mines: () => "leaveMines",
     agent: ({ chosenOffer, agentFrom }) => (chosenOffer !== null ? "unsign" : agentFrom === "mines" ? "leaveAgent" : "toShop"),
   };
 
   // The pages the shoulder buttons leaf through, round and round. Looking at the relics during a
-  // break is not part of it, and there are no perks before the first sale.
-  const PAGES = Object.freeze(["shop", "skills", "bombs", "relics", "perks"]);
-
-  const pagesOf = ({ economy }) => PAGES.filter((page) => page !== "perks" || economy.minesSold > 0);
+  // break is not part of it, and the prestige shop is a place of its own.
+  const PAGES = Object.freeze(["shop", "skills", "bombs", "relics"]);
 
   // The pages before and after this screen, [before, after], or null where there are none.
   function pagesAround(session) {
     const { screen, relicsFrom } = session;
-    const pages = pagesOf(session);
-    const at = pages.indexOf(screen);
-    return at < 0 || (screen === "relics" && relicsFrom === "pause") ? null : [pages.at(at - 1), pages[(at + 1) % pages.length]];
+    const at = PAGES.indexOf(screen);
+    return at < 0 || (screen === "relics" && relicsFrom === "pause") ? null : [PAGES.at(at - 1), PAGES[(at + 1) % PAGES.length]];
   }
 
   function turnPage(session, step) {
@@ -908,5 +954,5 @@
   // The LAYERS entry for a block row, for its name and music.
   const layerAt = (row) => LAYERS.find((layer) => row < layer.toRow);
 
-  Object.assign(PocketMiner, { CHEST_SHOW, CLEARED_SHOW, minesOf, pagesAround, pagesOf, DEMO_AFTER_SECONDS, createSession, updateSession, chooseInMenu, layerAt });
+  Object.assign(PocketMiner, { CHEST_SHOW, CLEARED_SHOW, minesOf, pagesAround, PAGES, DEMO_AFTER_SECONDS, createSession, updateSession, chooseInMenu, layerAt });
 })();

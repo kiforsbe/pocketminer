@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { loadGame } from "../helpers/loadGame.js";
 
 const {
-  MINE_NAMES, PERKS, REGIONS, priceOf, priceTagWidth, TWISTS, agentWords, bailiffWords, contractTerms, isWelcome, mineOffers, newGameLoses, rockOnMap, speechPlan,
+  MINE_NAMES, NARROW_PRICE, PERKS, REGIONS, isNarrow, priceOf, priceTagWidth, TWISTS, agentWords, bailiffWords, contractTerms, isWelcome, mineOffers, newGameLoses, rockOnMap, speechPlan,
   BOMBS, BUTTON_MARKS, SKILLS, aboutWare, billWords, buttonScale, createEconomy, bubbleRoom, keeperPose, measureTalkBubble,
   LAYERS, MAP_COLOURS, Mine, ORES, UPGRADES, chooseInMenu, countedMoney, createSession, formatClock, formatFullMoney, formatMoney, fullMapLayout, hasLetter, haulValue, hintLines, hudHints,
   keeperWords, liftPointer, mapMark, menuItems, miniMapView, nextMilestone, paymentLines, placeBubble, saidLines, shopLayout, smoothInk, textHeight, textWidth, wareFacts, speechTopic, pricePlateWidth, wrapText,
@@ -236,12 +236,14 @@ test("names, levels and prices fit on the cards with emblems", () => {
   for (const [screen, kind, table] of [["skills", "skill", SKILLS], ["bombs", "bomb", BOMBS], ["perks", "perk", PERKS]]) {
     session.screen = screen;
     for (const card of menuItems(session, ...PICTURES[0]).filter((item) => item[kind])) {
-      assert.ok(textWidth((table[card[kind]] ?? UPGRADES[card[kind]]).label, { bold: true }) <= card.width - 8, card.id);
+      const narrow = isNarrow(card); // a name on two lines, and the level above the price
+      const names = wrapText((table[card[kind]] ?? UPGRADES[card[kind]]).label, card.width - 8, { bold: true });
+      assert.ok(names.length <= (narrow ? 2 : 1), card.id);
       for (const { selected, economy } of [...wares()].filter((ware) => ware.selected === card.id)) {
         for (const grade of [0, 6]) {
           const { level, price } = aboutWare({ selected, economy: { ...economy, grade } });
           const badge = textWidth("Lv 30", { bold: true });
-          assert.ok(!price || pricePlateWidth(price) + badge + 22 <= card.width, `${card.id} ${level} in mine ${grade + 1}`);
+          assert.ok(!price || (narrow ? pricePlateWidth(price, NARROW_PRICE) + 8 : pricePlateWidth(price) + badge + 22) <= card.width, `${card.id} ${level} in mine ${grade + 1}`);
         }
       }
     }
@@ -328,7 +330,7 @@ test("everybody who speaks has a voice of his own, and a line for every button",
   assert.ok(agent.grunts[0].pitch > mole.grunts[0].pitch && mole.grunts[0].pitch > bailiff.grunts[0].pitch);
   assert.ok(agent.seconds < mole.seconds && agent.snuffles.length === 0);
   session.offers = mineOffers(session.economy, 5);
-  const speakers = [[agentWords, ["offer:0", "offer:1", "offer:2", "toShop", "sign", "unsign"]], [bailiffWords, ["toAgent", "toShop"]], [keeperWords, ["toAgent", "toPerks"]]];
+  const speakers = [[agentWords, ["offer:0", "offer:1", "offer:2", "toShop", "sign", "unsign"]], [bailiffWords, ["toAgent", "toShop"]], [keeperWords, ["toAgent", "stayInPrestige", "backToPerks"]]];
   for (const [words, selections] of speakers) {
     for (const selected of selections) {
       session.selected = selected;
@@ -525,7 +527,8 @@ test("every page of the shop has the same buttons below, and its tabs lead to al
   for (const minesSold of [0, 1]) {
     const session = newSession();
     session.economy.minesSold = minesSold;
-    const pages = globalThis.PocketMiner.pagesOf(session);
+    const pages = globalThis.PocketMiner.PAGES;
+    assert.ok(!pages.includes("perks"), "that is a place of its own");
     for (const page of pages) {
       session.screen = page;
       const items = menuItems(session, ...PICTURES[0]);

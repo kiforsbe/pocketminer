@@ -49,7 +49,7 @@
     cheat: sfx("cheat-code", 0.5),
   });
 
-  const MUSIC = Object.freeze({ title: "Pocket Miner Theme", options: "Pocket Miner Theme", picture: "Pocket Miner Theme", password: "Pocket Miner Theme", enterPassword: "Pocket Miner Theme", replaceGame: "Pocket Miner Theme", demo: "Pocket Miner Theme 2", result: "Pickaxe_Waltz", skills: "Underground_Hearth", bombs: "Underground_Hearth", shop: "Underground_Hearth", cleared: "Underground_Hearth", agent: "Pickaxe_Waltz", mines: "Pickaxe_Waltz", perks: "Underground_Hearth", credits: "Pocket Miner Outro" });
+  const MUSIC = Object.freeze({ title: "Pocket Miner Theme", options: "Pocket Miner Theme", picture: "Pocket Miner Theme", password: "Pocket Miner Theme", enterPassword: "Pocket Miner Theme", replaceGame: "Pocket Miner Theme", demo: "Pocket Miner Theme 2", result: "Pickaxe_Waltz", skills: "Underground_Hearth", bombs: "Underground_Hearth", shop: "Underground_Hearth", cleared: "Underground_Hearth", agent: "Pickaxe_Waltz", mines: "Pickaxe_Waltz", perks: "Underground_Hearth", keepsakes: "Underground_Hearth", credits: "Pocket Miner Outro" });
   const BOSS_MUSIC = Object.freeze([["Gary", "Gary_II"], ["Garys_Dad"], ["Garys_Mum"], ["Grandma_Gary", "Grandma_Gary_II"]]); // by layer; they take turns from fight to fight
   const QUIET_SCREENS = Object.freeze(["pause", "map", "relics"]); // the tune goes on, softer
   const SIREN_MUSIC_RATE = 1.22; // the same tune, but now he is in a hurry
@@ -64,7 +64,7 @@
   const semitones = (steps) => 2 ** (steps / 12);
   // Who speaks on which screen: his voice in speech.js, and the function that knows his words.
   const TALKERS = Object.freeze({
-    ...Object.fromEntries(["shop", "skills", "bombs", "relics", "perks"].map((page) => [page, { voice: "mole", words: "keeperWords" }])),
+    ...Object.fromEntries(["shop", "skills", "bombs", "relics", "perks", "keepsakes"].map((page) => [page, { voice: "mole", words: "keeperWords" }])),
     agent: { voice: "agent", words: "agentWords" }, mines: { voice: "agent", words: "minesWords" }, cleared: { voice: "bailiff", words: "bailiffWords" },
   });
   const NEAR_BAILIFF = 260; // his heartbeat is felt from this far
@@ -217,6 +217,10 @@
         audio.play("explode", { rate: 0.6, volume: 1.5 });
         audio.play("chest", { rate: 0.8, volume: 1.5 });
         shake(1, 1, 700);
+      },
+      chips: ({ made }) => audio.play(made ? "jackpot" : "find", { rate: made ? 1.1 : 1.6 }),
+      tooth() {
+        audio.play("jackpot", { rate: 1.25 });
       },
       siren(_, shake) {
         audio.play("siren");

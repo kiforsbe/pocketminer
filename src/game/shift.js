@@ -19,7 +19,7 @@
 //   grubHit, grubBite  { x, y }         a grub was hit, or ate a quarter of ore
 //   grubPop       { x, y, count }       a grub burst into count nuggets
 //   chestHit      { x, y }              a chest was struck
-//   chestOpen     { x, y, kind, teeth } "wood" or "gold"
+//   chestOpen     { x, y, kind, diamonds } "wood" or "gold"
 //   stunt, stuntGo, stuntEnd  { id, x, y }   a big skill: run-up, action, over
 //   skillChosen   { id }                another skill is on the button
 //   notReady      {}                    the skill button did nothing
@@ -28,7 +28,9 @@
 //   bossLeap, bossLand  { x, y }
 //   bossHit       { x, y, weak }        weak: it was dizzy and took double
 //   bossBump      { x, y, lost }        it ran into him, lost nuggets fell out
-//   bossDown      { x, y, teeth, name }
+//   bossDown      { x, y, diamonds, name }
+//   tooth         { x, y, teeth } a lucky find, see luck.js
+//   chips         { x, y, count, made, have } chips of diamond, the diamonds they made and the chips left
 //   bailiffScared { x, y }              by a shout or a bomb
 //   sneeze, lucky { x, y, ore }         a relic made ore better, or doubled it
 //   fuse, bang    { x, y }              matches: about to explode, exploded

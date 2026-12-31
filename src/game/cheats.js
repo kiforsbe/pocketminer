@@ -62,7 +62,8 @@
     } },
     { keys: Object.freeze([...DANCE, "B", "A"]), apply({ economy }) {
       economy.teeth += 30;
-      return "30 gold teeth. Somebody is going to have soup tonight.";
+      economy.diamonds += 15;
+      return "30 gold teeth and 15 diamonds. Somebody is going to have soup tonight.";
     } },
     { keys: Object.freeze([...DANCE, "A", "B"]), apply: () => "Nothing happens. The Bailiff says he has written that down." },
   ]);

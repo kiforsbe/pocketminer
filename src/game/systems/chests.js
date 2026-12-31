@@ -7,7 +7,7 @@
 // three relics: it only puts the offer in `shift.choice`, and session.js stops the clock
 // and asks the player. Every beaten boss leaves such a chest too, which opens by itself.
 (() => {
-  const { BLOCK, FUSIONS, GRAVITY, LAYER_ORES, RELICS, STEP, UPGRADES, canFuse, dropNugget, effectOf, giveFusion, giveRelic, isMaxed, isRelicMaxed, relicLevel, moveVertically, teethFound } = PocketMiner;
+  const { BLOCK, FUSIONS, GRAVITY, LAYER_ORES, RELICS, STEP, UPGRADES, canFuse, dropNugget, effectOf, giveFusion, giveRelic, isMaxed, isRelicMaxed, relicLevel, moveVertically, perkEffect, tryLuck } = PocketMiner;
 
   const SIZE = Object.freeze({ width: 26, height: 18 });
   const HITS_TO_OPEN = 3; // enough to build up a little excitement
@@ -90,8 +90,8 @@
     return Boolean(struck);
   }
 
-  // Hits a chest `blows` times at once. Opening a golden one also gives gold teeth, see
-  // ../skills.js.
+  // Hits a chest `blows` times at once. Opening a golden one also gives a diamond and a
+  // wooden one a chip of one, see ../luck.js.
   function strikeChest(shift, struck, blows) {
     const { treasure } = struck;
     const at = { x: struck.position.x + SIZE.width / 2, y: struck.position.y + SIZE.height / 2 };
@@ -103,11 +103,13 @@
     }
     shift.entities.remove(struck);
     treasure.chest.opened = true;
-    const teeth = treasure.chest.kind === "gold" ? teethFound(shift.economy, 1) : 0;
-    shift.emit("chestOpen", { ...at, kind: treasure.chest.kind, teeth });
-    if (treasure.chest.kind === "gold") {
-      shift.economy.teeth += teeth;
-      shift.choice = { options: prizes(shift, layerOf(shift.mine, treasure.chest)), all: shift.random.next() < ALL_THREE };
+    const isGold = treasure.chest.kind === "gold";
+    shift.emit("chestOpen", { ...at, kind: treasure.chest.kind, diamonds: isGold ? 1 : 0 });
+    tryLuck(shift, isGold ? "goldenChest" : "woodenChest", at);
+    if (isGold) {
+      shift.economy.diamonds += 1;
+      // `picks` is how many of the options he may still take.
+      shift.choice = { options: prizes(shift, layerOf(shift.mine, treasure.chest)), all: shift.random.next() < ALL_THREE, picks: 1 + perkEffect(shift.economy, "fingers") };
     } else {
       burst(shift, layerOf(shift.mine, treasure.chest), at);
     }
@@ -155,9 +157,10 @@
     return options;
   }
 
-  // Takes one of the three, or everything with "all" on a lucky day.
+  // Takes one of the three, or everything with "all" on a lucky day. With sticky fingers the
+  // choice stays, without what he took, until he has had both.
   function takeChestPrize(shift, index) {
-    const { options } = shift.choice;
+    const { options, picks } = shift.choice;
     (index === "all" ? options : [options[index]]).forEach((option) => {
       if (option.fusion) {
         giveFusion(shift.economy, option.fusion);
@@ -167,7 +170,8 @@
         giveUpgrade(shift, option);
       }
     });
-    shift.choice = null;
+    const rest = options.filter((option, at) => at !== index && !(option.relic && isRelicMaxed(shift.economy, option.relic))); // a fusion makes its parts as strong as they get
+    shift.choice = index !== "all" && picks > 1 && rest.length > 0 ? { ...shift.choice, options: rest, picks: picks - 1 } : null;
   }
 
   // More ladders, more hearts or a longer shift help at once, not only the next time.

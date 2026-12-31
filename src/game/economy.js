@@ -16,7 +16,7 @@
   // Upgrades get dearer faster than ore, to make up for what the perks gain with every sale.
   // Found with tools/economy-sim.mjs: much lower and later mines are over in no time, much
   // higher and he cannot get going in mine 8.
-  const PRICE_PER_GRADE = 88;
+  const PRICE_PER_GRADE = 130;
   // From the second mine on upgrades are cheaper by this factor: he knows the shop by now.
   // It is given once and not per mine, or later mines would be over in no time.
   const REGULAR_CUSTOMER = 0.33;
@@ -82,15 +82,18 @@
       shiftsUntilPayment: PAYMENT_EVERY,
       repossessed: [], // belongings the Bailiff holds now
       shiftsWorked: 0,
-      teeth: 0, // gold teeth not spent yet: from bosses, golden chests and sold mines
-      skills: {}, // { id: level } of the big skills he has unlocked
+      teeth: 0, // gold teeth not spent yet: from sold mines, and now and then a lucky find, see luck.js
+      diamonds: 0, // diamonds not spent yet, from the golden chests and bosses of this mine; they buy big skills
+      chips: 0, // chips of diamond, 0 to 4; the fifth makes a whole one, see luck.js
+      bossKills: [0, 0, 0, 0], // how often he has beaten the boss of each layer, in all his mines
+      skills: {}, // { id: level } of the big skills he has unlocked in this mine
       chosenSkill: null, // the one on the skill button
       relics: {}, // { id: level } from golden chests, see relics.js
       fusions: {}, // { id: true } for relics that have melted together
       skillUsed: false, // he has found the skill button; until then it is explained
       depthRecord: 0, // block rows, in this mine
       bestDepth: 0, // block rows, in any mine
-      grade: 0, // how good this mine is: 0 for the first, one more per sale
+      grade: 0, // how good this mine is: 0 for the first, up to one more per sale, in thirds; see SIZES in estate.js
       region: "grassland", twist: "ordinary", // keys of REGIONS and TWISTS in estate.js
       loan: STARTING_MORTGAGE, // euros the mortgage of this mine started at
       earnedHere: 0, // euros banked in this mine; decides what it sells for
@@ -102,7 +105,9 @@
       mineName: "", // what the agent called this mine; the first one has no name
       shiftsHere: 0, // shifts worked in this mine
       regionsOwned: ["grassland"], // so the agent can offer something new
-      perkLevels: { biceps: 0, charm: 0, luggage: 0, lift: 0, tube: 0, lawyer: 0 }, // bought with teeth, see PERKS in estate.js
+      perkLevels: { biceps: 0, charm: 0, luggage: 0, lift: 0, tube: 0, lawyer: 0, keepsake: 0, geology: 0, fingers: 0 }, // bought with teeth, see PERKS in estate.js
+      prestigeOpen: false, // the prestige shop is open: from the sale until he goes to his new mine
+      leftRelics: {}, // { id: level } of the mine just sold, to choose keepsakes from; only while that shop is open
     };
   }
 
