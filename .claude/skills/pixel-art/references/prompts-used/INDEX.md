@@ -123,6 +123,10 @@ Prompts that failed are kept too: they show what not to ask for. The reference p
 | [kevin-pilot](kevin-pilot.txt) | assets/sprites/creatures/kevin-pilot.png (source/kevin-pilot.png) | Used. An edit of the finished sheet, so all four frames fit the old cut. |
 | [perks-1](perks-1.txt) | assets/sprites/shop/perks.png 1 to 3 (source/perks-1.png) | Used. The first try, with a reference in fine blocks. |
 | [perks-2](perks-2.txt) | assets/sprites/shop/perks.png 4 to 6 (source/perks-2.png) | Used. The blocks came out finer than the 62 asked for, so the cells became 80 instead of 64. |
+| [perks-3](perks-3.txt) | assets/sprites/shop/perks.png 7 and 9 (source/perks-3.png) | Used, without the diploma in the middle. |
+| [perks-4](perks-4.txt) | assets/sprites/shop/perks.png 8 (source/perks-4.png) | Used. |
+| [diamond](diamond.txt) | assets/sprites/things/diamond.png (source/diamond.png) | Used, at the first try. |
+| [geode](geode.txt) | no game file | Not used: the owner wanted a gemstone. |
 
 ## Life in the mine
 

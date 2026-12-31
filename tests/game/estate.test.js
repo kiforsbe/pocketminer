@@ -367,11 +367,17 @@ test("big skills belong to the mine: gone in the next one, back when he visits, 
   assert.deepEqual([economy.skills, economy.chosenSkill, economy.diamonds], [{ flop: 1, drill: 4 }, "flop", 2]);
 });
 
-test("a mine left before skills belonged to it gives them back", () => {
-  const economy = readyToSell();
-  const { skills, diamonds, chips, chosenSkill, ...old } = leaveBehind(economy);
-  moveInto(economy, { ...old, skillLevels: { punch: 3 } });
-  assert.deepEqual([economy.skills, economy.chosenSkill, economy.diamonds], [{ punch: 3 }, "punch", 0]);
+test("a ladder on credit costs whole euros in every mine, so the last bill clears everything", () => {
+  const economy = { ...createEconomy(), grade: 1 / 3, mortgage: 100 };
+  assert.ok(Number.isInteger(chargeLadder(economy)) && Number.isInteger(economy.mortgage) && Number.isInteger(nextPayment(economy)));
+  payMortgage(Object.assign(economy, { money: 1e6 }), 1e6);
+  assert.equal(economy.mortgage, 0);
+});
+
+test("a perk bought in the middle of a mine gives no head start there", () => {
+  const economy = { ...createEconomy(), prestigeOpen: true, shiftsHere: 4, teeth: 100 };
+  assert.ok(buyPerk(economy, "geology") && buyPerk(economy, "luggage"));
+  assert.deepEqual([economy.diamonds, economy.levels.power], [0, 0]);
 });
 
 test("keepsakes: as many relics of the old mine as the perk allows, with their levels, until he leaves", () => {

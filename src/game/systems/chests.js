@@ -105,11 +105,12 @@
     treasure.chest.opened = true;
     const isGold = treasure.chest.kind === "gold";
     shift.emit("chestOpen", { ...at, kind: treasure.chest.kind, diamonds: isGold ? 1 : 0 });
-    tryLuck(shift, isGold ? "goldenChest" : "woodenChest", at);
+    const teeth = tryLuck(shift, isGold ? "goldenChest" : "woodenChest", at);
     if (isGold) {
       shift.economy.diamonds += 1;
-      // `picks` is how many of the options he may still take.
-      shift.choice = { options: prizes(shift, layerOf(shift.mine, treasure.chest)), all: shift.random.next() < ALL_THREE, picks: 1 + perkEffect(shift.economy, "fingers") };
+      // `picks` is how many of the options he may still take. The screen of the chest hides the
+      // mine, so it has to tell about the tooth itself.
+      shift.choice = { options: prizes(shift, layerOf(shift.mine, treasure.chest)), all: shift.random.next() < ALL_THREE, picks: 1 + perkEffect(shift.economy, "fingers"), teeth };
     } else {
       burst(shift, layerOf(shift.mine, treasure.chest), at);
     }

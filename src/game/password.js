@@ -28,7 +28,8 @@
   const BOMB_LIST = Object.keys(BOMBS); // the cheapest first
   const PAIRS = Object.values(FUSIONS).map(({ parts }) => parts); // every relic is in exactly one
   const FUSION_LIST = Object.keys(FUSIONS);
-  // The grades a password knows, by their number in it. The thirds came later and took the last
+  // The grades a password knows, by their number in it. Others are rounded down, never up: he
+  // must not wake up in a mine that is too good for him. The thirds came later and took the last
   // places, so that older passwords still mean what they did.
   const GRADES = Object.freeze([0, 1, 2, 3, 4, 5, 6, 7, 1 / 3, 2 / 3, 4 / 3, 5 / 3]);
 
@@ -49,6 +50,7 @@
     const fromSales = upTo(sales).slice(0, -1).reduce((sum, sale) => sum + 8 * 7.5 ** ((sale * grade) / sales), 0);
     return grade === 0 ? [0, 1, 2, 4, 6] : [0, 0.25, 0.5, 1, 1.6].map((part) => Math.floor(part * fromSales));
   }
+  const gradeStep = (grade) => GRADES.reduce((best, step, index) => (step <= grade + 0.01 && step > GRADES[best] ? index : best), 0);
   const teethInPerks = ({ perkLevels }) => Object.entries(perkLevels).reduce((sum, [id, levels]) => sum + upTo(levels).slice(0, -1).reduce((cost, at) => cost + PocketMiner.perkPriceOf(id, at), 0), 0);
 
   // The relics that have not melted together with their partner.
@@ -62,7 +64,7 @@
   // Each field is a number from 0 to size - 1. `write` finds it in an economy, `read` puts it into a
   // new one, in this order.
   const FIELDS = Object.freeze([
-    { size: GRADES.length, write: ({ grade }) => nearest(GRADES, grade), read: (step, economy) => { economy.grade = GRADES[step]; economy.minesSold = Math.ceil(GRADES[step]); } },
+    { size: GRADES.length, write: ({ grade }) => gradeStep(grade), read: (step, economy) => { economy.grade = GRADES[step]; economy.minesSold = Math.ceil(GRADES[step]); } },
     { size: REGION_LIST.length, write: ({ region }) => REGION_LIST.indexOf(region), read: (step, economy) => { economy.region = REGION_LIST[step]; } },
     { size: TWIST_LIST.length, write: ({ twist }) => TWIST_LIST.indexOf(twist), read: (step, economy) => { economy.twist = TWIST_LIST[step]; } },
     level("power", POWER), level("speed", LONG), level("bag", LONG), level("value", LONG),
@@ -93,7 +95,7 @@
     },
     { // his teeth, with those he has put into perks
       size: teethSteps(0).length,
-      write: (economy) => below(teethSteps(GRADES[nearest(GRADES, economy.grade)]), economy.teeth + teethInPerks(economy)),
+      write: (economy) => below(teethSteps(GRADES[gradeStep(economy.grade)]), economy.teeth + teethInPerks(economy)),
       read: (step, economy) => { economy.teeth = teethSteps(economy.grade)[step]; },
     },
     ...PAIRS.map(([first, second], index) => ({ // which of two relics he has: none, the first, the second, both, or both melted together

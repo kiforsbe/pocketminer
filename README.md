@@ -50,7 +50,7 @@ The game is made for a gamepad, but everything also works with keyboard and mous
 | Choose in a menu | `A` | `Enter`, `Space` or click |
 | Back in a menu | `B` | `Esc` or `Backspace` |
 | Go dig, from the shop | `B` | `Esc` or `Backspace` |
-| Shop, skills, bombs, relics, perks: next and previous page | `RB` and `LB` | `E` and `Q` |
+| Shop, skills, bombs, relics: next and previous page | `RB` and `LB` | `E` and `Q` |
 | Poke whoever is behind the counter | `Y` | `T`, or click on him |
 | Credits: hold to roll faster, or back | `A` or down, or up | `Enter`, `↓` or left mouse button, or `↑` |
 | Sound off, and on again | In the options, with the sliders | `N` |
@@ -100,15 +100,17 @@ They also lost wallets, watches and one rubber duck. Walk over them and the mone
 
 ### Treasure
 
-Something sparkles in the dark? Dig there. Wooden chests are full of ore, much of it from deeper down. Golden chests hide in closed rooms: they hold a gold tooth and let you pick one of three relics. With some luck you may keep all three.
+Something sparkles in the dark? Dig there. Wooden chests are full of ore, much of it from deeper down. Golden chests hide in closed rooms: they hold a diamond and let you pick one of three relics. With some luck you may keep all three.
 
-Relics cannot be bought anywhere. Grandma's Matches make the rock explode, the Echo Pick breaks a whole vein at once, Bouncy Boots jump off thin air, and Kevin is a small grub with a propeller hat who fetches ore for you. The Dodgy Doorknob opens a door to somewhere else, and gets better at knowing where. There are fourteen. Finding one again makes it better, up to level 3, and you keep them as long as you keep the mine.
+**Diamonds** buy big skills. Wooden chests hold a chip of one, and monsters, grubs and lost things now and then drop one too. Five chips make a whole diamond.
+
+Relics cannot be bought anywhere. Grandma's Matches make the rock explode, the Echo Pick breaks a whole vein at once, Bouncy Boots jump off thin air, and Kevin is a small grub with a propeller hat who fetches ore for you. The Dodgy Doorknob opens a door to somewhere else, and gets better at knowing where. There are fourteen. Finding one again makes it better, up to level 3, and you keep them as long as you keep the mine, unless a perk lets you take some along.
 
 Every relic also has a partner. Bring one of the two to level 3, own the other, and the next golden chest melts them into something ridiculous. The page *Relics*, in the pause menu and in the shop, shows what belongs together.
 
 ### Gary
 
-Somewhere in every layer sleeps a very large grub. The first is called Gary. Gary has a family. They walk at you, crouch and leap: jump when they land, and hit them while they are dizzy. Being under a leap costs a heart, and a few nuggets that you can pick up again. Beat one and its gold teeth are yours, and so is the golden chest it had swallowed.
+Somewhere in every layer sleeps a very large grub. The first is called Gary. Gary has a family. They walk at you, crouch and leap: jump when they land, and hit them while they are dizzy. Being under a leap costs a heart, and a few nuggets that you can pick up again. Beat one and its diamonds are yours, and so is the golden chest it had swallowed. The first time you beat each of them it also loses a **gold tooth**. After that you need more luck every time. Very seldom a chest, a monster or a lost wallet has one too.
 
 ### The Bailiff
 
@@ -140,7 +142,7 @@ Paying off the mortgage is how you win a mine, and selling it is how you get a b
 
 ![The Bailiff stamps the mortgage as paid](docs/screenshots/sell-2-paid.png)
 
-**3. Pick a new mine.** The estate agent is a weasel. At the top he shows what he gives you for yours, in gold teeth. Below are three mines in the grasslands, the desert, the frozen peaks or the fungal jungle. Every region has its own rock, plants, animals, music and sights: look for the mammoth, the pharaoh and the golden miner. Each mine also has something odd about it, such as three times the grubs or a Bailiff who runs. He tells you his way, and below it stands what it really means. The offers stay the same until you sell, so waiting for better ones does not help.
+**3. Pick a new mine.** The estate agent is a weasel. At the top he shows what he gives you for yours, in gold teeth. Below are three mines of different sizes in the grasslands, the desert, the frozen peaks or the fungal jungle. Every region has its own rock, plants, animals, music and sights: look for the mammoth, the pharaoh and the golden miner. Each mine also has something odd about it, such as three times the grubs or a Bailiff who runs. He tells you his way, and below it stands what it really means. For your first three moves there is always a small, a medium and a large one. A small mine costs about 1.8 million, a large one 25. The large one is richer and will sell for more teeth; the small one is yours sooner. The offers stay the same until you sell, so waiting for better ones does not help.
 
 ![The estate agent with three mines to choose from](docs/screenshots/sell-3-offers.png)
 
@@ -148,13 +150,13 @@ Paying off the mortgage is how you win a mine, and selling it is how you get a b
 
 ![The contract, with what stays and what you keep](docs/screenshots/sell-4-contract.png)
 
-**5. Spend your teeth.** The agent pays in **gold teeth**. Do not ask whose. They buy perks, which stay with you in every mine. Two of them, the luggage and the heirloom, only help before the first shift in a new mine, so look here before you go down.
+**5. Spend your teeth.** The agent pays in **gold teeth**. Do not ask whose. They buy perks, which stay with you in every mine and are the reason to sell. This shop is only open now: once you leave for the new mine it stays closed until your next sale. Teeth you do not spend are kept.
 
-![The six perks and their prices in gold teeth](docs/screenshots/sell-5-perks.png)
+![The nine perks and their prices in gold teeth](docs/screenshots/sell-5-perks.png)
 
 ### What changes in a new mine
 
-A new mine starts over: the money, the upgrades, the bombs, the relics and the higher levels of your skills stay behind in the old one. The new mortgage is fifty times as big. But so is the price of ore, and your perks and teeth come along, so it goes faster than the first time.
+A new mine starts over: the money, the upgrades, the bombs, the relics, the skills and the diamonds stay behind in the old one. The new mortgage is bigger, up to fifty times. But so is the price of ore, and your perks and teeth come along, so it goes faster than the first time.
 
 *Mines* on the title screen shows every region, and the agent lets you look at the next three mines before you can afford one. The mines you have sold are there too. The new owner is never in, so go back and dig whenever you like: everything is as you left it. What you earn there stays there, and you cannot sell a mine twice.
 
@@ -162,14 +164,15 @@ A new mine starts over: the money, the upgrades, the bombs, the relics and the h
 
 | Perk | What it does |
 | --- | --- |
-| Family biceps | More digging power |
-| Natural charm | Better prices for ore |
-| Packed luggage | Every new mine starts with some free upgrade levels |
+| Family biceps | Doubles your digging power, with every level |
+| Natural charm | Doubles what ore pays, with every level |
+| Packed luggage | Every new mine starts with 5 free levels of power, speed and bag for each level |
 | Lift heirloom | Every new mine starts with a deeper lift |
 | Pneumatic tube | Ore travels from your bag to the lift by itself |
 | Family lawyer | The first bill you miss in a mine costs you nothing you own |
-
-Teeth also unlock big skills, and those you keep too.
+| Sentimental value | Keep a relic of your choice when you sell, up to three |
+| Geology degree | Every new mine starts with 3 diamonds for each level |
+| Sticky fingers | Take two of the three prizes from every golden chest |
 
 ## Upgrades
 
@@ -191,7 +194,7 @@ Levels 10, 25 and 50 double the effect of pick power, bag size and haggling. Hol
 
 ## Big skills
 
-Gold teeth buy the really good stuff, on the page *Skills* in the shop. After that, money makes each one stronger. A skill you have stays yours in every mine. One you do not have yet costs five times as many teeth in each next mine, so buy what you can before you sell.
+Diamonds buy the really good stuff, on the page *Skills* in the shop. After that, money makes each one stronger. Skills belong to the mine: in the next one you choose again.
 
 | Skill | What it does |
 | --- | --- |
@@ -236,12 +239,13 @@ The browser plays no sound until you have clicked or pressed a key once. Gamepad
 
 | It remembers | It does not remember |
 | --- | --- |
-| Which mine you are in, its region and its twist | The holes you have dug: you get a fresh mine |
+| Which mine you are in, its region and its twist. A size it does not know is rounded down, and mines after the eighth come back as the eighth | The holes you have dug: you get a fresh mine |
 | Your upgrades; high levels go to the nearest step | Mines you have sold |
 | Which skills and relics you own, and which relics have melted together | The level of each relic: they all get the usual one |
 | Your dearest bomb, and the cheaper ones come with it | The levels of skills and bombs: they are guessed from your pick |
 | Your money, rounded down | Your depth record: it is guessed from your lift |
-| Your teeth, rounded down | Which perks you bought: you get their teeth back to buy them again |
+| Your teeth, rounded down | Which perks you bought: you get their teeth back, and the prestige shop is open to buy them again |
+| | Diamonds you have not spent |
 | About how much you still owe | Missed bills. The Bailiff has lost the note |
 
 There is no `I`, `O`, `0` or `1` in a password, so nothing can be mixed up. Type it, paste it with `Ctrl`+`V`, or pick the letters with the gamepad. Loading one replaces your game and all your mines, so the game asks first. The new game is saved at once. A mine you only visit has no password.
@@ -268,7 +272,7 @@ Type them on any screen, with less than three quarters of a second between two k
 | `IDFA` | 25,000€ and 5 levels of every upgrade |
 | `IDKFA` | 25,000€, 10 levels of every upgrade, every bomb and every big skill |
 | `IDDQD` | Nothing can hurt you until you close the page. Again to switch it off |
-| `↑ ↑ ↓ ↓ ← → ← → B A` | 30 gold teeth. Also with the gamepad |
+| `↑ ↑ ↓ ↓ ← → ← → B A` | 30 gold teeth and 15 diamonds. Also with the gamepad |
 | `↑ ↑ ↓ ↓ ← → ← → A B` | Try it |
 
 The letters keep their usual meaning while you type, so in the mine he may dance a little. New bombs, a deeper lift and a longer shift arrive with the next shift.

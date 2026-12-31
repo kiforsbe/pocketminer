@@ -108,7 +108,7 @@
   const LEAVING_WORDS = Object.freeze({
     skills: "Diamonds buy the trick. Money makes it bigger. Five chips make a whole diamond.",
     bombs: "Pay once, and get a fresh handful for every shift. I am too soft.",
-    relics: "All from golden chests. Two of a pair melt into something ridiculous.",
+    relics: "All from golden chests. Two of a pair melt into something ridiculous. Your teeth are up there, for the next sale.",
     perks: "Paid in teeth. Yours in every mine, for ever.",
     keepsakes: "Everything else stays in the old hole. It will miss you.",
   });

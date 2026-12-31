@@ -73,8 +73,8 @@
   }
 
   // What is in a password, in one line, so that he knows what he gets.
-  function describe({ minesSold, region, levels, money }) {
-    return `Mine ${minesSold + 1}, ${REGIONS[region].label.toLowerCase()}. Pick power ${levels.power}, about ${formatMoney(money)} in cash.`;
+  function describe({ region, levels, money }) {
+    return `A mine in the ${REGIONS[region].label.toLowerCase()}. Pick power ${levels.power}, about ${formatMoney(money)} in cash.`;
   }
 
   function drawReplaceGame(context, view) {

@@ -88,7 +88,7 @@ Never rename the key of an upgrade: it is stored in saves.
 
 ### Add a big skill
 
-1. `src/game/skills.js`: add an entry to `SKILLS` with its price in teeth, its money price, recharge time, effect and joke.
+1. `src/game/skills.js`: add an entry to `SKILLS` with its price in diamonds, its money price, recharge time, effect and joke.
 2. `src/game/systems/stunts.js`: give it a wind-up time and a force, and say in `carryOn` what happens every step.
 3. `src/render/stunts.js`: its light and fire, and in `stuntPose` which picture he has. `SHOUTS` in `src/render/effects.js`: what he yells.
 4. Add its emblem at the end of `skills.png` and `skill-icons.png`, in the order of `SKILLS`.
@@ -121,7 +121,7 @@ Never rename the key of an upgrade: it is stored in saves.
 1. `src/game/estate.js`: add an entry at the end of `PERKS`, with prices in gold teeth. Its effect at level 0 must change nothing.
 2. Give it a level in `perkLevels` in `createEconomy` (`src/game/economy.js`). Old saves get it by themselves.
 3. Use `perkEffect(economy, "id")` where the rule lives.
-4. Add its picture at the end of `perks.png` (80 × 80, `tools/art/make-perks.py`). Six cards fill the page: a seventh needs another row or column in `EMBLEMS` in `src/game/menus.js`.
+4. Add its picture at the end of `perks.png` (80 × 80, `tools/art/make-perks.py`). Ten cards fill the page: an eleventh needs another column, `PERK_COLUMNS` in `src/game/menus.js`.
 5. Add it to `tests/game/estate.test.js` and to the table in `docs/game-design.md`.
 
 ### Add a twist
@@ -148,6 +148,7 @@ Give him a voice in `VOICES` in `src/game/speech.js`, and name his screen and th
 node tools/economy-sim.mjs            # three mines with seed 1
 node tools/economy-sim.mjs 3 1-8      # the same for eight seeds side by side, and their average
 node tools/economy-sim.mjs 3 1-8 airy # every mine after the first has this twist
+node tools/economy-sim.mjs 5 1-8 any small # he always takes the small mine; also middling and large
 ```
 
 Eight seeds are the least that says anything: luck with chests makes one mine twice as long as another. The targets are in [game-design.md](docs/game-design.md#how-long-a-mine-takes).
@@ -367,7 +368,7 @@ The save is in the browser's `localStorage`, under `pocket-miner`, and the mines
 | New information per block | Extend `toSave` and `fromSave` in `src/game/mine.js` and raise `SAVE_VERSION` |
 | Renaming a key of `UPGRADES` or the economy | Do not, or raise `SAVE_VERSION` |
 
-**Passwords** (`src/game/password.js`) do not notice new things by themselves. A new upgrade, relic, skill, bomb, region or twist changes what every old password means. So whenever you add one, change `SALT`: old passwords are then refused instead of read wrongly. A new upgrade also needs a line in `FIELDS`. There is room for about 100 times as many games as there are now, and that room is what catches typing errors, so make steps coarser before you use it up.
+**Passwords** (`src/game/password.js`) do not notice new things by themselves. A new upgrade, relic, skill, bomb, region or twist changes what every old password means. So whenever you add one, change `SALT`: old passwords are then refused instead of read wrongly. A new upgrade also needs a line in `FIELDS`. A mine's grade must be one of `GRADES` there, or it is rounded to the nearest. There is room for about 100 times as many games as there are now, and that room is what catches typing errors, so make steps coarser before you use it up.
 
 Mines are built again from their seed, so a different generator puts different rock around old tunnels.
 

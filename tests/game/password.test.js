@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { loadGame } from "../helpers/loadGame.js";
 import { endShiftWith, memoryStorage, step } from "../helpers/session.js";
 
-const { BOMBS, FUSIONS, PASSWORD_LENGTH, PASSWORD_LETTERS, RELICS, SKILLS, UPGRADES, chooseInMenu, cleanPassword, createEconomy, createRandom, createSession, gradeScale, inGroups, menuItems, readPassword, writePassword } = loadGame();
+const { BOMBS, FUSIONS, PASSWORD_LENGTH, PASSWORD_LETTERS, RELICS, SKILLS, UPGRADES, buyPerk, chooseInMenu, cleanPassword, createEconomy, createRandom, createSession, gradeScale, inGroups, menuItems, readPassword, writePassword } = loadGame();
 
 // A game in the middle, with a bit of everything.
 function someGame() {
@@ -79,6 +79,22 @@ test("a bomb he owns is never lost, and nobody is thrown far back at the end of 
   assert.ok(read.bombs.big);
   assert.ok(read.levels.boots === 20 && read.levels.ladders >= 18 && read.levels.time === 20 && read.levels.speed >= 36);
   assert.ok(read.mortgage > 0 && read.mortgage <= 10000, `${read.mortgage}`);
+});
+
+test("a mine between two known grades comes back as the easier one", () => {
+  for (const [grade, expected] of [[1 / 3, 1 / 3], [5 / 3, 5 / 3], [7 / 3, 2], [8 / 3, 2], [3, 3], [9, 7]]) {
+    const economy = Object.assign(createEconomy(), { grade, minesSold: 3 });
+    assert.equal(readPassword(writePassword(economy)).economy.grade, expected);
+  }
+});
+
+test("a password of his own game gives no diamonds", () => {
+  const economy = Object.assign(createEconomy(), { grade: 1, minesSold: 1, teeth: 12 });
+  economy.levels.power = 5;
+  const again = readPassword(writePassword(economy)).economy;
+  again.teeth = 12;
+  assert.equal(buyPerk(again, "geology"), true);
+  assert.equal(again.diamonds, 0);
 });
 
 test("whatever is accepted is a whole game with sensible numbers, and stays the same when written again", () => {

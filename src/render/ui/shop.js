@@ -8,7 +8,7 @@
 (() => {
   const {
     BOMBS, CHIPS_PER_DIAMOND, COLOURS, GOODS_SIZE, PERKS, SKILLS, TITLE_STYLE, UPGRADES, aboutWare, bombLevel, bombPrice, box, bubbleRoom, counterPlace, drawBar, drawBeam, drawBolt, drawBomb, drawBrackets, drawButton, drawCounter, drawEmblemCard, drawDiamond, drawGoods, drawHint, drawKeepsakeCard, drawRelic, drawIcon, drawPageTurns, drawPlaceName,
-    drawPanel, drawPlate, drawRecipes, drawSkill, drawTalkBubble, drawTalker, drawText, drawTooth, formatCount, formatFullMoney, formatMoney, isMaxed, isPerkMaxed, keeperPose, keeperWords, lettersSaid, mouthOpen, nextPayment, paintCaveWall, keepsakesLeft, perkPriceOf, relicLevel, RELICS,
+    drawPanel, drawPlate, drawRecipes, drawSkill, drawTalkBubble, drawTalker, drawText, drawTooth, formatCount, formatFullMoney, formatMoney, isMaxed, isPerkMaxed, keeperPose, keeperWords, lettersSaid, mouthOpen, nextPayment, paintCaveWall, keepsakesLeft, perkPriceOf, relicLevel,
     salePrice, shopLayout, skillLevel, skillPrice, showTime, speechTopic, squirm, teethFor, tickled, textWidth, upgradePrice, wareFacts,
   } = PocketMiner;
 
@@ -171,10 +171,12 @@
   const PURSE_ROOM = 178; // pixels right of the tabs
 
   // His money, and the currency of this place: diamonds in the shop, teeth in the prestige shop.
-  function drawShopHeader(context, art, economy, layout) {
+  // The page with the relics sells nothing, so it is where he can look up his teeth.
+  function drawShopHeader(context, art, economy, layout, countTeeth = false) {
+    const showsTeeth = economy.prestigeOpen || countTeeth;
     drawPlaceName(context, "Mole & Sons");
     const money = formatMoney(economy.money);
-    const [rare, drawRare] = economy.prestigeOpen ? [formatCount(economy.teeth), drawTooth] : [formatCount(economy.diamonds), drawDiamond];
+    const [rare, drawRare] = showsTeeth ? [formatCount(economy.teeth), drawTooth] : [formatCount(economy.diamonds), drawDiamond];
     const right = layout.left + layout.inside - 8;
     // Long numbers are written small, or the purse would lie on the tabs.
     const scale = 80 + textWidth(money, { scale: 2, bold: true }) + textWidth(rare, { scale: 2, bold: true }) <= PURSE_ROOM ? 2 : 1;
@@ -185,7 +187,7 @@
     const rareX = coin - 36 - textWidth(rare, { scale, bold: true });
     drawRare(context, art, rareX, 9);
     drawText(context, rare, rareX + 28, y, { ...TITLE_STYLE, scale });
-    if (!economy.prestigeOpen) { // the chips towards the next diamond, one square for each
+    if (!showsTeeth) { // the chips towards the next diamond, one square for each
       for (let chip = 0; chip < CHIPS_PER_DIAMOND; chip += 1) {
         box(context, COLOURS.ink, rareX - 1 + chip * 6, 32, 6, 6);
         box(context, chip < economy.chips ? "#a8f0ff" : "#3a3560", rareX + chip * 6, 33, 4, 4);
@@ -450,7 +452,7 @@
     const cards = items.filter((item) => !item.label && !item.tab);
     cards.sort((a, b) => Number(a.id === session.selected) - Number(b.id === session.selected)); // the chosen one on top
     drawGoods(cards, memory);
-    drawShopHeader(context, art, session.economy, layout);
+    drawShopHeader(context, art, session.economy, layout, session.screen === "relics");
     drawKeeper(context, view, layout, memory);
     for (const item of items.filter(({ label }) => label)) {
       drawButton(context, item, { selected: item.id === session.selected, time });
@@ -503,10 +505,10 @@
     const { art, session, time } = view;
     const { economy } = session;
     const left = keepsakesLeft(economy);
-    drawShelfPage(context, view, left > 0 ? `Keep ${left}${left === economy.perkLevels.keepsake ? "" : " more"}` : "Packed and ready", (cards, memory) => {
+    drawShelfPage(context, view, left > 0 ? `Keep ${left}${Object.keys(economy.relics).length ? " more" : ""}` : "Packed and ready", (cards, memory) => {
       for (const card of cards) {
         drawKeepsakeCard(context, card, {
-          label: RELICS[card.keep].label, level: economy.leftRelics[card.keep], packed: relicLevel(economy, card.keep) > 0,
+          level: economy.leftRelics[card.keep], packed: relicLevel(economy, card.keep) > 0,
           selected: card.id === session.selected, time, since: sinceBought(memory, card.id, time),
           drawPicture: (x, y) => drawRelic(context, art, card.keep, x - 32, y - 32),
         });

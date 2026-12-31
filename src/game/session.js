@@ -80,6 +80,10 @@
   //                        so the menus know where their buttons are
   function createSession({ storage, seed = Date.now() }) {
     const saved = load(storage);
+    const album = saved ? loadAlbum(storage) : [];
+    if (saved?.beforeDiamonds) {
+      bringUpToDate(saved.economy, album);
+    }
     return {
       storage, seed,
       screen: "title",
@@ -89,7 +93,7 @@
       settings: loadSettings(storage),
       shift: null, demo: null, speech: null, result: null,
       offers: null, chosenOffer: null, sale: null, leaving: false, previewing: false, agentFrom: "shop",
-      album: saved ? loadAlbum(storage) : [], newAlbum: !saved, minesPage: 0,
+      album, newAlbum: !saved || saved.beforeDiamonds, minesPage: 0,
       selected: null, holding: null, dragging: null,
       idle: 0, time: 0, endingIn: 0, shownAt: 0,
       credits: null, notice: null, codes: createCodeListener(), unhurt: false, muted: false, password: null,
@@ -138,7 +142,7 @@
       if (!valid) {
         return null;
       }
-      return { ...saved, economy: upgradeEconomy(saved.economy, fresh) };
+      return { ...saved, beforeDiamonds: saved.economy.diamonds === undefined, economy: upgradeEconomy(saved.economy, fresh) };
     } catch {
       return null;
     }
@@ -158,7 +162,6 @@
       ...fresh, earnedHere: economy.totalEarned, shiftsHere: economy.shiftsWorked, loan: Math.max(OLD_LOAN, economy.mortgage), bestDepth: economy.depthRecord ?? 0, ...economy,
       levels, twoGloves: true,
       perkLevels: { ...fresh.perkLevels, ...economy.perkLevels },
-      ...(economy.diamonds === undefined ? beforeDiamonds(economy) : {}),
       number: economy.number ?? economy.minesSold ?? 0,
       region: Object.hasOwn(REGIONS, economy.region ?? "") ? economy.region : fresh.region,
       twist: Object.hasOwn(TWISTS, economy.twist ?? "") ? economy.twist : fresh.twist,
@@ -166,15 +169,30 @@
     return { ...upgraded, arrears: fairArrears(upgraded) };
   }
 
-  // What a game gets that was saved when teeth still paid for the big skills: he keeps the
-  // teeth, and once gets as many diamonds, in case he was saving for a skill. (It took 5 times the
-  // teeth for every mine sold.) Skills he has stay until he sells the mine.
-  function beforeDiamonds({ teeth = 0, minesSold = 0, shiftsHere = 0, sold = false }) {
-    return {
-      diamonds: Math.floor(teeth / 5 ** minesSold),
-      bossKills: Array(LAYERS.length).fill(minesSold), // about; nobody has counted
-      prestigeOpen: minesSold > 0 && shiftsHere === 0 && !sold,
-    };
+  // What the biceps and charm perks cost for `level` levels when one gave 15% and did not double.
+  const oldPerkCost = (level) => Array.from({ length: level }, (_, bought) => Math.ceil(2 * 2.5 ** bought)).reduce((sum, price) => sum + price, 0);
+
+  // Changes a game that was saved when teeth still paid for the big skills and skills went with
+  // him from mine to mine. In the mine he owns, which may be in the album while he visits
+  // another, he once gets as many diamonds as he could have used his teeth for (it took 5 times the
+  // teeth for every mine sold). Every mine gets the skills he had there. The levels of the two
+  // perks that now double would make him absurdly strong, so he gets their teeth back and the
+  // prestige shop is open to spend them.
+  function bringUpToDate(economy, album) {
+    const { teeth, minesSold, perkLevels, skills } = economy;
+    const refund = oldPerkCost(perkLevels.biceps) + oldPerkCost(perkLevels.charm);
+    Object.assign(perkLevels, { biceps: 0, charm: 0 });
+    economy.teeth += refund;
+    economy.bossKills = economy.bossKills.map(() => minesSold); // about; nobody has counted
+    for (const { here } of album) {
+      here.skills = Object.fromEntries(Object.keys(skills).map((id) => [id, here.skillLevels?.[id] ?? 1]));
+      delete here.skillLevels;
+    }
+    const home = economy.sold ? album.find(({ here }) => !here.sold)?.here : economy;
+    if (home) {
+      home.diamonds = Math.floor(teeth / 5 ** minesSold);
+      home.prestigeOpen = minesSold > 0 && (refund > 0 || home.shiftsHere === 0);
+    }
   }
 
   // Returns the mines he has left. One that cannot be trusted is left out.
@@ -418,7 +436,7 @@
       session.sounds.push("refuse");
       return;
     }
-    keepMine(session, { ...old, sold: true }); // he can visit it, see travel
+    keepMine(session, { ...old, sold: true, prestigeOpen: false, leftRelics: {} }); // he can visit it, see travel
     const { seed, region, twist, grade } = offer;
     session.mine = new Mine({ seed, region, twist, grade, liftStop: session.economy.levels.lift });
     Object.assign(session, { sale, offers: null, chosenOffer: null, shift: null, result: null });
@@ -455,6 +473,7 @@
     const done = toggleKeepsake(session.economy, id);
     session.sounds.push(done ? "buy" : "refuse");
     if (done) {
+      session.leaving = false;
       save(session);
     }
   }
@@ -598,6 +617,7 @@
       const bought = PURCHASES[prefix](session.economy, id.slice(prefix.length));
       session.sounds.push(bought ? "buy" : "refuse");
       if (bought) {
+        session.leaving = false; // he has thought better of it
         save(session);
       }
       return bought;
@@ -653,7 +673,7 @@
   function updateMenu(session, menu, mouse) {
     const items = menuItems(session, session.picture.width, session.picture.height);
     if (!items.some((item) => item.id === session.selected)) {
-      session.selected = items.find((item) => item.id === "nextShift")?.id ?? items[0]?.id ?? null; // in the shop, "go on" is the safe first choice
+      session.selected = items.find(({ id }) => id === "nextShift" || id === "leavePrestige")?.id ?? items[0]?.id ?? null; // in the shop, "go on" is the safe first choice, and a press spends nothing
     }
     const slider = items.find((item) => item.id === session.selected && item.level !== undefined);
     const choice = items.find((item) => item.id === session.selected && item.choice !== undefined && !item.disabled);

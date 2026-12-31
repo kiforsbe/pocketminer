@@ -1,0 +1,13 @@
+# Result: no game file
+# Image 1: source/icons-small.png
+# Model: gpt-6.3-astra
+# Afterwards: make-perks.py
+# Outcome: Good picture, but the owner wanted a gemstone, not a geode.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one square image with ONE small game icon in the middle.
+Image 1: PIXEL DENSITY AND STYLE REFERENCE from the same game. Match its block size, thin near-black outlines and shading exactly. Do not draw these subjects.
+Primary request: half of a geode, a roundish rough grey stone broken open towards the viewer: a thick grey stone rim, inside a thin pale band and then bright violet and lilac crystal points with two or three almost white facets. Nothing else.
+The icon is 22 by 20 large square blocks, no more, on a perfectly even square pixel grid. Outline one block thick, near-black. Three shades of grey, four of violet, one near-white. Clean clusters, light from the top left, no stray specks.
+Constraints: no anti-aliasing, no blur, no glow, no letters or digits, no shadow.
+Background: flat solid green #00FF00 everywhere, so no green in the icon.

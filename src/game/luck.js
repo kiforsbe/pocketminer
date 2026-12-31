@@ -17,10 +17,11 @@
   // every time. `kills` counts this boss in all of his mines, because it never returns in one.
   const bossToothChance = (kills) => (kills === 0 ? 1 : Math.max(LEAST_FROM_BOSS, 0.5 ** kills));
 
-  // Rolls the dice for a tooth at { x, y } in pixels. Emits tooth and returns how many he got:
+  // Rolls the dice for a tooth at { x, y } in pixels. `random` are other dice than those of the
+  // rules, for monsters. Emits tooth and returns how many he got:
   // more in better mines, see teethFound, or 0.
-  function maybeTooth(shift, chance, { x, y }) {
-    if (shift.random.next() >= chance) {
+  function maybeTooth(shift, chance, { x, y }, random = shift.random) {
+    if (random.next() >= chance) {
       return 0;
     }
     const teeth = PocketMiner.teethFound(shift.economy, 1);
@@ -40,13 +41,14 @@
 
   // What `source`, a key of TOOTH_CHANCES, gives at { x, y } in pixels when it gives way: chips,
   // a tooth, both or, mostly, nothing. Emits chips, with `made` for the diamonds they completed.
-  function tryLuck(shift, source, { x, y }) {
+  // Returns the number of teeth.
+  function tryLuck(shift, source, { x, y }, random = shift.random) {
     const { chance = 0, count = 0 } = CHIPS[source] ?? {};
-    if (count > 0 && shift.random.next() < chance) {
+    if (count > 0 && random.next() < chance) {
       const made = addChips(shift.economy, count);
       shift.emit("chips", { x, y, count, made, have: shift.economy.chips });
     }
-    maybeTooth(shift, TOOTH_CHANCES[source], { x, y });
+    return maybeTooth(shift, TOOTH_CHANCES[source], { x, y }, random);
   }
 
   Object.assign(PocketMiner, { CHIPS, CHIPS_PER_DIAMOND, TOOTH_CHANCES, addChips, bossToothChance, maybeTooth, tryLuck });

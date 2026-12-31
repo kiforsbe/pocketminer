@@ -17,15 +17,15 @@ Most of phases 1 to 7 can be played, from the first shift to selling the mine an
 - **Volume.** Sliders for music and sounds, and a key that silences both.
 - **Power:** eleven upgrades, five big skills and five bombs. Dolly is one of them and goes where she likes.
 - **Creatures:** ore grubs, a family of four giant grubs, and small animals that only live there.
-- **Selling the mine:** the Bailiff has to stamp the papers, a weasel offers three mines with odd twists, and six perks last for ever.
+- **Selling the mine:** the Bailiff has to stamp the papers, a weasel offers three mines of different sizes with odd twists, and nine perks last for ever. Their shop is only open right after a sale.
 - **Four regions:** grasslands, desert, frozen peaks and fungal jungle. Each has its own rock, plants, ruins, animals, pools, falls and three large landmarks.
 - **All your mines:** sold mines are kept and can be visited, and the agent shows the next offers in advance.
 - **The shop:** the Mole stands beside every page and explains what he sells. He is ticklish.
 
 **Changed from the plan**
 
-- **Gold teeth replace deeds.** There is one rare currency. Bosses, golden chests and the estate agent pay in it, and it buys skills and perks.
-- **The first mortgage is 500,000€**, not 15,000€. Chests and relics made the ground much richer, and the simulated player was done after 6 shifts. Now it takes about 26.
+- **Gold teeth replace deeds.** The estate agent pays in them, and they buy perks. Finding one in a mine is rare. Diamonds from chests and bosses buy the big skills, which start over with every mine.
+- **The first mortgage is 500,000€**, not 15,000€. Chests and relics made the ground much richer, and the simulated player was done after 6 shifts. Now it takes about 28.
 - **Upgrade prices grow by 35 to 40% a level**, not 15%, for the same reason.
 - **There are hearts after all.** Without hearts the shift ends, but it never costs more than half the bag.
 - **The regions differ in looks and twists only.** Pouring sand, slippery ice and bouncing mushrooms are not built yet.

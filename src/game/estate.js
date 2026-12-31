@@ -88,9 +88,10 @@
   const isPerkMaxed = (economy, id) => economy.perkLevels[id] >= (PERKS[id].maxLevel ?? Infinity);
 
   // A head start bought right after the sale still counts for the new mine: he has not carried
-  // his things in yet. Nothing he already has gets lost.
+  // his things in yet. Nothing he already has gets lost. (A password opens the shop in the
+  // middle of a mine; he has unpacked there long ago, and gets no diamonds twice.)
   function unpack(economy) {
-    if (economy.prestigeOpen) {
+    if (economy.prestigeOpen && economy.shiftsHere === 0) {
       economy.diamonds = Math.max(economy.diamonds, perkEffect(economy, "geology"));
       for (const [id, level] of Object.entries(startingLevels(economy))) {
         economy.levels[id] = Math.max(economy.levels[id], level);
@@ -169,8 +170,13 @@
   // The sum of two grades. Three thirds make exactly one, whatever the computer thinks.
   const addGrades = (grade, more) => Math.round((grade + more) * 3) / 3;
 
+  // By the third mine the charm perk has begun to double what ore pays with every grade. The loan
+  // has to follow, or late mines are paid after two shifts. The second one stays affordable.
+  const CHARM_IN_LOAN = 2;
+  const loanScale = (grade) => gradeScale(grade) * CHARM_IN_LOAN ** Math.max(0, grade - 1);
+
   // What a mine of this grade costs, in whole euros and with few digits.
-  const mortgageFor = (grade, twist) => Number((STARTING_MORTGAGE * gradeScale(grade) * (twistOf({ twist }).mortgage ?? 1)).toPrecision(2 + Number(Number.isInteger(grade))));
+  const mortgageFor = (grade, twist) => Number((STARTING_MORTGAGE * loanScale(grade) * (twistOf({ twist }).mortgage ?? 1)).toPrecision(2 + Number(Number.isInteger(grade))));
 
   const MINE_NAMES = Object.freeze([
     "Mole End", "Shaft Happens", "The Money Pit", "Dunroamin' Deep", "Rock Bottom", "Pit Happens", "Ore Else", "Hole Foods", "The Big Nope", "Chez Debris", "Gravel Gables",
@@ -235,15 +241,13 @@
   // What stays in the mine when he leaves it, for moveInto.
   const leaveBehind = (economy) => structuredClone(Object.fromEntries(Object.entries(economy).filter(([field]) => !HIS_OWN.includes(field))));
 
-  // Makes `economy` that of another of his mines, as he left it. Mines left before skills
-  // belonged to them have theirs under `skillLevels`.
-  function moveInto(economy, { skillLevels = {}, ...here }) {
+  // Makes `economy` that of another of his mines, as he left it.
+  function moveInto(economy, here) {
     const own = Object.fromEntries(HIS_OWN.map((field) => [field, economy[field]]));
-    const skills = { ...skillLevels, ...here.skills };
     const fresh = createEconomy();
     const left = structuredClone(here);
     // He may have left it before some upgrade existed, so its level starts at 0.
-    Object.assign(economy, fresh, left, own, { skills, levels: { ...fresh.levels, ...left.levels } });
+    Object.assign(economy, fresh, left, own, { levels: { ...fresh.levels, ...left.levels } });
     economy.arrears = fairArrears(economy);
     if (!economy.skills[economy.chosenSkill]) {
       PocketMiner.nextSkill(economy);

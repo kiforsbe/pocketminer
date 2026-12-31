@@ -6,7 +6,7 @@
 // sounds from session.js, and the cards' places from src/game/menus.js. This file only
 // paints.
 (() => {
-  const { CHEST_SHOW, COLOURS, FUSIONS, GOODS_SIZE, RELICS, TITLE_STYLE, UPGRADES, box, drawBrackets, drawButton, drawGoods, drawHints, drawPlate, drawText, effectOf, prizeCards, relicLevel, textWidth, wrapText } = PocketMiner;
+  const { CHEST_SHOW, COLOURS, FUSIONS, GOODS_SIZE, RELICS, TITLE_STYLE, UPGRADES, box, drawBrackets, drawButton, drawGoods, drawHints, drawPlate, drawText, effectOf, formatCount, prizeCards, relicLevel, textWidth, wrapText } = PocketMiner;
 
   const CARD_RISE = 0.35; // seconds a card takes to jump out of the chest
   const CARD_DELAY = 0.09;
@@ -188,7 +188,7 @@
   const RAINBOW = Object.freeze(["#ff5a6e", "#ff9a2e", "#ffe27a", "#8df25a", "#5ac8ff", "#c9a8ff"]);
 
   function drawPrizes(context, { art, device, items, session, time, width, height }, after, floor) {
-    const { options, all } = session.shift.choice;
+    const { options, all, picks = 1, teeth = 0 } = session.shift.choice;
     const melts = options.some((option) => option.fusion);
     const middle = width / 2;
     drawFountain(context, middle, floor - 40, after + 2);
@@ -200,7 +200,10 @@
     } else {
       drawText(context, melts ? "FUSION!" : "Finders keepers!", middle, top - 58, { ...TITLE_STYLE, scale: 4, align: "center", ...(melts ? { color: RAINBOW[Math.floor(time * 10) % RAINBOW.length], shade: null } : {}) });
     }
-    drawText(context, all ? "The chest was in a good mood. Do not ask questions." : melts ? "Two of your things have fallen in love." : "Take one. The lid will not wait for the others.", middle, top - 21, { align: "center" });
+    drawText(context, all ? "The chest was in a good mood. Do not ask questions." : melts ? "Two of your things have fallen in love." : picks > 1 ? "Sticky fingers! Take two." : options.length < 3 ? "One more. Nobody is looking." : "Take one. The lid will not wait for the others.", middle, top - 21, { align: "center" });
+    if (teeth > 0) {
+      drawText(context, `And in the dust below: ${teeth === 1 ? "A GOLD TOOTH!" : `${formatCount(teeth)} GOLD TEETH!`}`, middle, top + tall + 38, { ...TITLE_STYLE, align: "center" });
+    }
     const chosen = (card) => all || card.id === session.selected;
     cards.sort((a, b) => Number(chosen(a)) - Number(chosen(b))); // the chosen card last, so its gold corners lie on top
     for (const card of cards) {

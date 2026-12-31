@@ -100,9 +100,10 @@ stateDiagram-v2
   shop --> agent: Sell the mine
   agent --> shop: No thanks
   agent --> perks: signed, a new mine
-  shop --> perks: Perks
-  perks --> shop: Back
-  perks --> shift: Go dig!
+  perks --> keepsakes: he may keep relics
+  keepsakes --> perks: Back
+  perks --> shop: To my new mine
+  keepsakes --> shop: To my new mine
   shop --> skills: Special skills
   skills --> shop: Back
   skills --> shift: Go dig!
@@ -116,11 +117,13 @@ stateDiagram-v2
 
 "Leave the shift" sets the clock to zero. The shift then ends itself in the next step. `main.js` also pauses a shift when the window loses focus.
 
-"Cleared" appears once in every mine (`showUnlessCleared`), also when the game was closed before it could. The agent asks for a signature on the same screen: `session.chosenOffer` is the offer he is asked about, or null. From the mines screen he can look at the same offers before the mortgage is paid; `session.previewing` then keeps him from taking one. The shoulder buttons leaf through shop, skills, bombs, relics and, after the first sale, perks (`PAGES`).
+"Cleared" appears once in every mine (`showUnlessCleared`), also when the game was closed before it could. The agent asks for a signature on the same screen: `session.chosenOffer` is the offer he is asked about, or null. From the mines screen he can look at the same offers before the mortgage is paid; `session.previewing` then keeps him from taking one. The shoulder buttons leaf through shop, skills, bombs and relics (`PAGES`).
 
-**All his mines.** A sold mine is kept. `leaveBehind` in `estate.js` packs what belongs to a mine (money, upgrades, bombs, relics, skill levels), and `moveInto` brings back that of another; `HIS_OWN` lists what goes with the player instead. `session.album` holds the mines he has left. `economy.sold` marks one he only visits: `canSell` is false there, so it pays teeth once. The screen is `ui/mines.js`.
+**The prestige shop** is the screens `perks` and `keepsakes`. It is open while `economy.prestigeOpen` is true: `signDeal` sets it and `closePrestige` ends it for good. It is saved, and every way to the shop or into the mine leads here first (`toShop`, `play`). `economy.leftRelics` holds the relics of the sold mine until then. When he could still buy or pack something, `leavePrestige` asks first (`session.leaving`).
 
-**One shop.** Its five pages share a room: the shopkeeper on the left, tabs and purse at the top, "Call it a day" and "Go dig!" below. Only the goods on the right change, so nothing jumps when leafing. The tabs are the only way between the pages: `pageTabs` in `panels.js` places them, `menus.js` makes menu items of them (`tab`, no `label`), and Q/E or LB/RB leaf as well. What a thing does is said by him and not printed on the card. `wareOf` in `keeper.js` knows the words for every kind of thing. `speechTopic` changes whenever anybody begins to say something new; both his voice (`feedback.js`) and the letters in the bubble start again when it does.
+**All his mines.** A sold mine is kept. `leaveBehind` in `estate.js` packs what belongs to a mine (money, upgrades, diamonds, skills, bombs, relics), and `moveInto` brings back that of another; `HIS_OWN` lists what goes with the player instead. `session.album` holds the mines he has left. `economy.sold` marks one he only visits: `canSell` is false there, so it pays teeth once. The screen is `ui/mines.js`.
+
+**One shop.** Its four pages and the prestige shop share a room: the shopkeeper on the left, tabs and purse at the top, "Call it a day" and "Go dig!" below. Only the goods on the right change, so nothing jumps when leafing. The tabs are the only way between the pages: `pageTabs` in `panels.js` places them, `menus.js` makes menu items of them (`tab`, no `label`), and Q/E or LB/RB leaf as well. What a thing does is said by him and not printed on the card. `wareOf` in `keeper.js` knows the words for every kind of thing. `speechTopic` changes whenever anybody begins to say something new; both his voice (`feedback.js`) and the letters in the bubble start again when it does.
 
 **Credits.** `game/credits.js` holds the text as a list of blocks, works out where each lies and rolls them; `session.credits` is how far they have come. `ui/credits.js` draws them, with the cast from the sheets of the game. The facts must agree with `CREDITS.md`.
 
@@ -136,7 +139,7 @@ Menus are lists of buttons with a place on the picture (`game/menus.js`). The dr
 
 ## Mines, regions and twists
 
-`game/estate.js` holds everything about selling: where a mine can be (`REGIONS`), what is odd about it (`TWISTS`), the permanent upgrades (`PERKS`), the three offers and the deal. `signDeal` starts a fresh economy and carries over only the fields in `KEPT`, so a new field is lost with the mine unless it is named there.
+`game/estate.js` holds everything about selling: where a mine can be (`REGIONS`), what is odd about it (`TWISTS`), the permanent upgrades (`PERKS`), the three offers with their sizes (`SIZES`) and the deal. `game/luck.js` knows the chances of finding chips of diamond and gold teeth: whatever gives way calls `tryLuck`. `signDeal` starts a fresh economy and carries over only the fields in `KEPT`, so a new field is lost with the mine unless it is named there.
 
 Three functions know the numbers, and everything else must ask them: `oreValue` (euros for a nugget), `digPower` (a swing of the pick) and `mine.toughnessAt` (rock, in which a boss counts as well).
 

@@ -1,0 +1,13 @@
+# Result: assets/sprites/things/diamond.png (source/diamond.png)
+# Image 1: source/icons-small.png
+# Model: gpt-6.3-astra
+# Afterwards: make-perks.py
+# Outcome: Used, at the first try.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one square image with ONE small game icon in the middle.
+Image 1: PIXEL DENSITY AND STYLE REFERENCE from the same game. Match its block size, thin near-black outlines and shading exactly. Do not draw these subjects.
+Primary request: one big cut diamond seen from the front, the classic brilliant shape: a flat table on top, slanted crown facets, a long point below. Icy white and pale cyan with clearly separate facets down to clear mid blue, two near-white facets at the upper left. Nothing else.
+The icon is 21 by 19 LARGE square blocks, no more, so every block is about 50 image pixels wide, on a perfectly even square pixel grid. Outline one block thick, near-black. Five shades from white to blue. Clean clusters, no stray specks.
+Constraints: no anti-aliasing, no blur, no glow, no letters or digits, no shadow, no sparkles beside it.
+Background: flat solid magenta #FF00FF everywhere, so no pink or magenta in the icon.

@@ -62,13 +62,14 @@ Sizes are in pixels. Cells are read left to right, then top to bottom.
 | `sprites/shop/goods`, `goods-big` | 528x48, 1056x96 | The eleven upgrades in the order of `icons`, standing on the last row |
 | `sprites/things/chest` | 128x24 | 4x1 of 32x24: wooden closed, open, golden closed, open |
 | `sprites/creatures/boss` | 864x432 | 6x4 of 144x108: walk 1, walk 2, crouch, leap, dizzy, asleep; rows Gary, Dad, Mum, Grandma |
-| `sprites/things/tooth` | 24x24 | Gold tooth |
+| `sprites/things/tooth` | 24x24 | Gold tooth, what perks cost |
+| `sprites/things/diamond` | 24x24 | Diamond, what big skills cost |
 | `sprites/shop/skills`, `skill-icons` | 320x64, 120x24 | 5x1: flop, punch, pick, shout, drill |
 | `sprites/shop/relics`, `relic-icons` | 896x64, 336x24 | 14x1: canary, matches, magnet, echo, springs, cat, moustache, slippers, sneeze, espresso, kevin, clock, doorknob, lunchbox. New ones go to the right end |
 | `sprites/shop/chest-big` | 640x144 | 4x1 of 160x144: closed, rattling, half open, wide open; the same from row 81 down |
 | `sprites/creatures/kevin`, `kevin-pilot` | 128x32 | 4x1 of 32x32: fly 1, fly 2, biting, happy |
 | `sprites/shop/fusions`, `fusion-icons` | 560x80, 168x24 | 7x1: Grandma's Revenge, Black Hole Cat, Meteor Boots, Kevin's Squadron, Midas Flu, the Bailiff's Day Off, Revolving Door |
-| `sprites/shop/perks` | 480x80 | 6x1 of 80x80: biceps, charm, luggage, lift, tube, lawyer |
+| `sprites/shop/perks` | 720x80 | 9x1 of 80x80: biceps, charm, luggage, lift, tube, lawyer, keepsake, geology, fingers |
 | `sprites/shop/perk-icons` | 168x24 | 7x1 of 24x24: biceps, charm, luggage, lift, tube, lawyer, then a deed |
 | `sprites/shop/bombs-big`, `bomb-icons` | 480x96, 120x24 | 5x1: dynamite, Dolly, gum, melon, the Really Big One. The big ones stand on the last row |
 | `sprites/things/bombs` | 96x120 | 4x5 of 24x24, on the last row; rows as above, row 1 is empty because Dolly has her own sheet. Columns: fuse burning 1, 2, 3, white and red flash. Gum in column 2 clings to a wall at the right edge of its cell, so it only burns in 0 and 1 |
@@ -188,7 +189,7 @@ Most pictures are drawn by scripts that always give the same result. They need P
 | `tools/art/make-shop.py` | Chests, goods, `shopkeeper-big`, big lantern and counter |
 | `tools/art/make-people.py` | `shopkeeper-huge`, `agent-big`, `bailiff-stamp-big` |
 | `tools/art/make-skills.py` | Bosses, tooth, skill emblems, the miner's punch, flop, shout and drill sheets |
-| `tools/art/make-perks.py` | The emblems of the perks |
+| `tools/art/make-perks.py` | The emblems of the perks, and the diamond |
 | `tools/art/make-relics.py` | Relics, fusions and their icons, the big chest, Kevin |
 | `tools/art/make-bombs.py` | The five bombs, large and small, Dolly the sheep, melon slices, the blast |
 | `tools/art/make-monsters.py` | Cave slug, rat, pitcher plant, mimic, ghost, traps, finds, hearts, seed and the fainting miner. `shop` adds the heart to goods and icons: run it after `make-shop.py goods` or `make-props.py`, which leave it out |

@@ -59,3 +59,12 @@ test("sticky fingers take two of the three prizes, one after the other", () => {
   assert.equal(shift.choice, null);
   assert.deepEqual([shift.economy.relics, shift.economy.levels.power], [{ magnet: 1 }, 2]);
 });
+
+test("a golden chest tells its screen about the tooth it held", () => {
+  const { spawnChests, strikeChest } = globalThis.PocketMiner;
+  const shift = withDice(0.01);
+  shift.mine.chests = [{ column: 20, row: 20, kind: "gold", opened: false, room: [] }];
+  spawnChests(shift);
+  strikeChest(shift, shift.entities.with("treasure").at(-1), Infinity);
+  assert.equal(shift.choice.teeth, 1);
+});

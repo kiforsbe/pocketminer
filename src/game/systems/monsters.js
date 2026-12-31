@@ -437,7 +437,7 @@
     const own = monster.loot.length ? [] : Array.from({ length: KINDS[monster.kind].drops }, (_, index) => (index % 3 === 2 ? good : medium));
     [...monster.loot, ...bonus, ...own].forEach((ore) => dropNugget(shift, ore, at.x, at.y));
     shift.emit("monsterDown", { ...at, kind: monster.kind, count: monster.loot.length });
-    tryLuck(shift, "monster", at);
+    tryLuck(shift, "monster", at, shift.monsterRandom);
   }
 
   // A swing of the pick at a monster within reach. Returns whether there was one,

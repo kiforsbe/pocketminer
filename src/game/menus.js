@@ -267,13 +267,13 @@
   // --- The prestige shop ----------------------------------------------------------------
 
   // The ways out of the prestige shop. It has no tabs: he came from a sale and goes on to his
-  // new mine. While he is asked whether he is sure, staying comes first.
+  // new mine. While he is asked whether he is sure, staying lies where the way on was, so a
+  // second click on the same spot loses nothing.
   function waysOutOfPrestige({ leaving }, width, height, [first, second]) {
-    if (leaving) {
-      return pairOfExits([{ id: "stayInPrestige", label: "Wait, not yet", important: true }, { id: "leavePrestige", label: "Leave anyway" }], estateLayout(width, height));
-    }
     const [back, on] = waysOut(width, height);
-    return [{ ...back, ...first }, { ...on, ...second }];
+    return leaving
+      ? [{ ...back, id: "leavePrestige", label: "Leave anyway" }, { ...on, id: "stayInPrestige", label: "Wait, not yet" }]
+      : [{ ...back, ...first }, { ...on, ...second }];
   }
 
   const PERK_COLUMNS = 5;

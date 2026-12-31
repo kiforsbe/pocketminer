@@ -234,7 +234,7 @@
   // dearer with the depth of the lift and the grade of the mine, or it would soon cost nothing. Returns the
   // price. With the mortgage paid off it comes out of your own money, down to zero.
   function chargeLadder(economy) {
-    const price = 2 * 3 ** economy.levels.lift * gradeScale(economy.grade);
+    const price = Math.round(2 * 3 ** economy.levels.lift * gradeScale(economy.grade)); // whole euros, or cents would stay owed for ever
     if (economy.mortgage > 0) {
       economy.mortgage += price;
     } else {

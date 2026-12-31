@@ -1,0 +1,13 @@
+# Result: assets/sprites/shop/perks.png 8 (source/perks-4.png)
+# Image 1: source/perks-3.png
+# Model: gpt-6.3-astra
+# Afterwards: make-perks.py
+# Outcome: Used.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one square image with ONE item emblem for a game, in the middle.
+Image 1: PIXEL DENSITY AND STYLE REFERENCE from the same game. Match its thin near-black outlines, rich colours, shading and block size. Do not draw these subjects.
+Primary request: a rolled-out parchment diploma with a dark blue ribbon and a round red wax seal, plain wavy lines instead of writing, and in front of its lower left part one big cut diamond, icy white and pale cyan to mid blue, the classic brilliant shape with a flat top, clear facets and a point below.
+Plain, believable and instantly readable silhouettes. Each object fills a square of 62 by 62 blocks on a perfectly even square pixel grid (one block is about 16 image pixels). Outlines one block thick. Three to five shades per material, clean clusters, light from the top left, no stray specks. About 28 flat colours in total.
+Constraints: no anti-aliasing, no blur, no glow, no letters or digits, no shadow on the ground.
+Background: flat solid magenta #FF00FF everywhere, so no pink or magenta in the objects.

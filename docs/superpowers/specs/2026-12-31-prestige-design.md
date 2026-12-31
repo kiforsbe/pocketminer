@@ -1,6 +1,8 @@
 # Prestige: geodes, rare teeth and a shop that closes
 
-Status: waiting for the owner's approval. Lines marked *(call)* were filled in by the assistant.
+Status: approved and built. Two things changed while building, both by the owner: the gemstone became **diamonds**
+(5 chips make one) instead of geodes, and the first sales offer **small and medium mines** besides the large one.
+The numbers that count are in `docs/game-design.md`. Lines marked *(call)* were filled in by the assistant.
 
 ## Why
 

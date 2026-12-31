@@ -72,12 +72,12 @@ The shares are of all blocks in the layer (six mines). A few veins of the layer 
 
 | Chest | Where | Inside |
 | --- | --- | --- |
-| Wooden | On cave floors, one per 30 × 20 blocks at most, and in a small nook near every lift stop | 10 nuggets plus 3 per layer: 15% jackpot, 35% good, the rest medium |
-| Golden | In closed chambers, one per 48 × 34 blocks, and one from every beaten boss | One gold tooth (more in later mines) and a choice of three relics. In 12% of them he may keep all three |
+| Wooden | On cave floors, one per 30 × 20 blocks at most, and in a small nook near every lift stop | 10 nuggets plus 3 per layer: 15% jackpot, 35% good, the rest medium. One chip of diamond |
+| Golden | In closed chambers, one per 48 × 34 blocks, and one from every beaten boss | One diamond and a choice of three relics. In 12% of them he may keep all three |
 
 ### Relics
 
-`src/game/relics.js` and `src/game/systems/relics.js`. They cannot be bought. Finding one again makes it stronger, up to level 3. He keeps them as long as he keeps the mine. Whoever owns all of them gets free upgrade levels instead.
+`src/game/relics.js` and `src/game/systems/relics.js`. They cannot be bought. Finding one again makes it stronger, up to level 3. He keeps them as long as he keeps the mine; the perk *Sentimental value* lets him take some along. Whoever owns all of them gets free upgrade levels instead.
 
 | Relic | What it does | Level 1 | 2 | 3 |
 | --- | --- | ---: | ---: | ---: |
@@ -167,11 +167,11 @@ Effect at a level, with the price of the *next* level in brackets:
 
 A piece on credit costs 2 × 3^(lift level) and is added to the mortgage. When the mortgage is paid off, it comes out of your money instead, but never below zero.
 
-## Gold teeth and big skills
+## Diamonds and big skills
 
-`src/game/skills.js` and `src/game/systems/stunts.js`. Teeth are the only rare currency: one in every golden chest, 2, 3, 4 and 5 from the bosses of the four layers, and a handful for a sold mine. In every next mine a chest or boss has 5 times as many. They unlock skills and buy [perks](#perks). **A skill he does not have yet costs 5 times as many teeth with every mine sold**, the same factor as for the teeth in chests and bosses. All five cost 15 in the first mine, 75 in the second and 375 in the third. A sale pays about 8, 75 and 450. With fixed prices the second sale would have paid for every skill five times over; now skills and perks compete for the same teeth in every mine. Money raises a skill's level afterwards: base price × 2.2^(level − 1), and in later mines by the same factor as upgrades.
+`src/game/skills.js` and `src/game/systems/stunts.js`. Diamonds unlock skills. One lies in every golden chest, and the bosses of the four layers give 2, 3, 4 and 5. Five **chips** make a diamond. Diamonds, chips and skills belong to the mine, so in the next one he starts without them, and amounts and prices are the same everywhere. All five skills cost 15. Money raises a skill's level afterwards: base price × 2.2^(level − 1), and in later mines by the same factor as upgrades.
 
-| Skill | Teeth in the first mine | Base price | Levels | Effect at level L | Recharge |
+| Skill | Diamonds | Base price | Levels | Effect at level L | Recharge |
 | --- | ---: | ---: | ---: | --- | ---: |
 | Belly Flop | 1 | 40€ | 12 | digs 3 + L blocks straight down | 9 s |
 | Meteor Punch | 2 | 60€ | 12 | flies through 4 + L blocks: left, right, up or down. The direction can still change in the 0.4 s before he takes off | 10 s |
@@ -180,6 +180,22 @@ A piece on credit costs 2 × 3^(lift level) and is added to the mortgage. When t
 | The Drill | 6 | 250€ | 12 | 3 + 0.5 L seconds: at least 14 swings a second at 1.6 times the power; pulls him along, also upwards | 22 s |
 
 How hard they hit depends on the pick: flop and punch deal 9 swings to each quarter, the shout 6 in the middle and 3 at its edge. So no skill opens a layer he is not ready for: rock that holds stops him with a bump.
+
+### Lucky finds
+
+`src/game/luck.js`. Everything rolls once, when it gives way.
+
+| Source | A chip | A gold tooth |
+| --- | ---: | ---: |
+| Boss, the first time he beats this one | – | 100% |
+| The same boss again, in another mine | – | 50%, 25%, 12.5%, 6.25%, then 5% |
+| Golden chest | – | 2% |
+| Wooden chest | 100% | 0.5% |
+| Lost thing | 15% | 0.5% |
+| Monster | 15% | 0.2% |
+| Grub | 5% | 0.2% |
+
+A tooth from the ground counts 5 times as much per grade, rounded. The main source of teeth is a sale.
 
 ## Bombs
 
@@ -226,22 +242,30 @@ Without the lamp you see 4 blocks far instead of 7. Without trousers you are col
 `src/game/estate.js`. When the mortgage is paid the mine can be sold, now or later.
 
 - **Price**: what the mine has earned × (1 + depth record ÷ 100). It never falls.
-- **Paid in gold teeth**: the square root of price ÷ 25,000, rounded down, at least 1. A first mine gives about 8, and each next one about seven times more.
-- **Lost**: money, upgrade levels, bombs, relics, fusions, levels of big skills above 1, the sign of the doorknob and the depth record of the mine. What the Bailiff took comes back. **Kept**: teeth, perks, unlocked skills, the best depth ever.
-- **Going back**: every sold mine is kept as it was, with its money, upgrades, bombs, relics and skill levels. *Mines* on the title leads there. Money stays in its mine; teeth, perks and the skills themselves go along. A sold mine cannot be sold again, and its chests and bosses are still worth only the teeth of its grade.
+- **Paid in gold teeth**: the square root of price ÷ 25,000, rounded down, at least 1. A first mine gives about 8, and one a whole grade better about seven times more.
+- **Lost**: money, upgrade levels, bombs, diamonds, big skills, relics, fusions, the sign of the doorknob and the depth record of the mine. What the Bailiff took comes back. **Kept**: teeth, perks, the relics he chooses (see *Sentimental value*), how often he has beaten each boss, the best depth ever.
+- **Going back**: every sold mine is kept as it was, with its money, upgrades, diamonds, skills, bombs and relics. *Mines* on the title leads there. Money stays in its mine; teeth and perks go along. A sold mine cannot be sold again.
 - **Looking ahead**: *Mines* also shows all regions, and the three real offers before the mortgage is paid.
 - **Offers**: three mines, decided by the seed of the mine being sold. Leaving or reloading does not change them. At least two regions, three different twists, and a region he has never owned as long as there is one.
 
-Each next mine is one **grade** better:
+Each next mine is up to one **grade** better. The first three sales offer one of each size, later ones only large mines (`SIZES`):
+
+| Size | Grade | Ore and loan | Loan after the first mine |
+| --- | ---: | ---: | ---: |
+| Small | + 1/3 | × 3.7 | 1.8 million |
+| Medium | + 2/3 | × 13.6 | 6.8 million |
+| Large | + 1 | × 50 | 25 million |
+
+What a whole grade means:
 
 | | Factor per grade | Why |
 | --- | ---: | --- |
 | Ore, loan, bills, ladders on credit | 50 | big enough to feel like a new world |
-| Prices of upgrades, bombs and skill levels | 88, and once 0.33 from the second mine on | makes up for the perks |
-| Teeth in chests and bosses | 5 | a sale pays about 7 times more each time, so they would soon be nothing |
-| Toughness of rock | 1.4 | about what biceps gain per sale; more, and a late mine cannot be started |
+| Prices of upgrades, bombs and skill levels | @PRICE@, and once 0.33 from the second mine on | makes up for the perks |
+| Teeth found in the mine | 5 | a sale pays about 7 times more each time, so they would soon be nothing |
+| Toughness of rock | 2 | as much as one level of biceps, which every large mine pays for; more, and a late mine cannot be started |
 
-Right after signing he lands on the page with the perks, because two of them only count before the first shift. Whoever stops there comes back to it. A second press on *Sign here* does nothing for 0.6 seconds.
+Right after signing he is in the **prestige shop**, the only place that sells perks. It closes when he leaves for the new mine and opens again with the next sale. Whoever stops there comes back to it. While he could still buy a perk or pack a relic, leaving asks once more. A second press on *Sign here* does nothing for 0.6 seconds.
 
 ### Twists
 
@@ -259,20 +283,23 @@ For the simulated player all of these take about equally long: 11 to 17 shifts f
 
 ### Perks
 
-`PERKS` in `src/game/estate.js`. L is the level, prices are in gold teeth and rounded up. Luggage and the lift also count for the mine he has just bought, as long as he has not worked a shift in it.
+`PERKS` in `src/game/estate.js`. L is the level, prices are in gold teeth and rounded up. He loses everything else, so a perk must be worth it. All of them count for the mine he has just bought.
 
 | Perk | Price of the next level | Effect | Last level |
 | --- | --- | --- | ---: |
-| Family biceps | 2 × 2.5^L | digging power × 1.15^L | none |
-| Natural charm | 2 × 2.5^L | ore price × 1.15^L | none |
-| Packed luggage | 1 × 3^L | every new mine starts with 2 L levels of power, speed and bag | 4 |
+| Family biceps | 3 × @G@^L | digging power × 2^L | none |
+| Natural charm | 3 × @G@^L | ore price × 2^L | none |
+| Packed luggage | 2 × 3^L | every new mine starts with 5 L levels of power, speed and bag | 4 |
 | Lift heirloom | 3 × 20^L | every new mine starts with the lift L stops deeper | 3 |
 | Pneumatic tube | 4 × 3^L | 0.5 L nuggets a second go from the bag to the lift, from anywhere | 6 |
 | Family lawyer | 3 | the first missed bill in every mine takes no belonging. It is still owed | 1 |
+| Sentimental value | 5 × 6^L | he may keep L relics of the mine he sells, with their levels. Fusions come apart | 3 |
+| Geology degree | 2 × 3^L | every new mine starts with 3 L diamonds | 5 |
+| Sticky fingers | 25 | two of the three prizes in every golden chest | 1 |
 
 ### How long a mine takes
 
-The targets, for the simulated player: 22 to 30 shifts for the first mine, at most 65% of that for the second, 35 to 75% for mines 3 to 5, and no mine up to the eighth that cannot be finished or is over at once.
+The targets, for the simulated player: 22 to 30 shifts for the first mine, at most half of that for the second, 25 to 60% for later ones, on average never less than 5 shifts, and no mine that cannot be finished.
 
 `node tools/economy-sim.mjs 8 17-32` plays 16 games of eight mines. Average shifts to pay the mortgage:
 
@@ -317,7 +344,7 @@ Top walking speed: 92 pixels (2.9 blocks) per second at boots 0, 129 (4.0) at le
 
 **Grubs** (`systems/grubs.js`). Seven per shift, 5 to 44 blocks from the shaft. They crawl at 20 pixels per second, eat a quarter of ore in 1.6 seconds and hold up to 12. Three hits pop one, whatever the pick. It drops 1.5 times what it ate, rounded up, plus one.
 
-**Bosses** (`systems/boss.js`): Gary, Gary's Dad, Gary's Mum and Grandma Gary, one in a lair in each layer, 20 to 46 blocks from the shaft. A boss sleeps until he comes within 6.5 blocks. Then it walks at him for 1.5 seconds, crouches for 0.55, leaps, and is dizzy for 1.3 seconds, in which it takes double damage. Its health is 26 × the toughness of its layer. Walking into it throws him back; being under its leap costs a heart as well. Both shake 3 nuggets out of the bag, which can be picked up again. Being on the ground near its landing stuns him; whoever jumps feels nothing. It falls asleep, healed, when he is 15 blocks away. Beaten once, it is gone for good and leaves 16 nuggets and gold teeth.
+**Bosses** (`systems/boss.js`): Gary, Gary's Dad, Gary's Mum and Grandma Gary, one in a lair in each layer, 20 to 46 blocks from the shaft. A boss sleeps until he comes within 6.5 blocks. Then it walks at him for 1.5 seconds, crouches for 0.55, leaps, and is dizzy for 1.3 seconds, in which it takes double damage. Its health is 26 × the toughness of its layer. Walking into it throws him back; being under its leap costs a heart as well. Both shake 3 nuggets out of the bag, which can be picked up again. Being on the ground near its landing stuns him; whoever jumps feels nothing. It falls asleep, healed, when he is 15 blocks away. Beaten once, it is gone from this mine for good and leaves 16 nuggets, diamonds and perhaps a gold tooth.
 
 **The siren** (`systems/siren.js`) sounds 15 seconds before the end, however long the shift is. The last 5 seconds tick.
 
@@ -438,7 +465,7 @@ Advice:
 
 - **Toughness and ore values belong together.** A layer is about 4.5 times tougher than the one above, and its ore 7 to 8 times more valuable. That is what makes going deeper worth it.
 - **Prices**: change `basePrice` to move an upgrade earlier or later, and `growth` to make its high levels last longer. Then run the simulator, see [DEVELOPERS.md](../DEVELOPERS.md#tune-the-economy).
-- **The pace of later mines** depends on very little: at `PRICE_PER_GRADE` 95 instead of 88 the fifth mine took longer than the first.
+- **The pace of later mines** depends on very little: with 88 instead of 130 for `PRICE_PER_GRADE` and rock only 1.4 times tougher, mines 4 and 5 were over in 5 shifts.
 - **Walking and falling** must stay well below 16 pixels per step (960 per second), or bodies can pass through rock.
 - **Layers and caves**: any change moves the rock in saved mines. See [Saves](../DEVELOPERS.md#saves).
 - **Never rename** the keys of `UPGRADES` or `ORES`. Upgrade keys are stored in saves, and ore keys name colours and rows of pictures.
@@ -459,7 +486,8 @@ Advice:
 | `treasure.test.js` | A layer lacks one of its four ores, a chest floats, or a chest gives the wrong thing |
 | `relics.test.js` | A relic does not do what its card says |
 | `skills.test.js` | A skill does not do what it says, a lair has a hole, a boss breaks its rules, or a beginner cannot beat Gary |
-| `estate.test.js`, `selling.test.js` | A mine can be sold twice or too early, offers change on reload, a twist or perk does nothing, old saves change, or the same seed gives another mine |
+| `luck.test.js` | A boss does not lose its first tooth, a find is too common, chips do not add up, or sticky fingers take the wrong thing |
+| `estate.test.js`, `selling.test.js` | The prestige shop stays open, a mine can be sold twice or too early, offers change on reload, a twist or perk does nothing, old saves change, or the same seed gives another mine |
 | `tests/tools/economy-sim.test.js` | The second mine takes more than 65% of the shifts of the first, there is nothing to buy after the first shift, or a layer is reached too early |
 | `session.test.js` | Screens, saving, buying by holding the button, or the demo break |
 

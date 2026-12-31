@@ -98,16 +98,15 @@
     }
   }
 
-  // A card for a relic to keep: its name, its picture, its level and whether it comes along.
-  function drawKeepsakeCard(context, card, { selected, time, since, label, level, packed, drawPicture }) {
+  // A card for a relic to keep: its picture, its level and whether it comes along. The card is too
+  // narrow for its name, which the shopkeeper says.
+  function drawKeepsakeCard(context, card, { selected, time, since, level, packed, drawPicture }) {
     const { x, width, height } = card;
     const y = card.y - (selected ? 2 : 0);
     const middle = x + Math.round(width / 2);
     drawPlate(context, x, y, width, height, packed ? COLOURS.gold : COLOURS.ink);
     drawPlate(context, x + 1, y + 1, width - 2, height - 2, selected ? "#4a2f96" : packed ? "#2a1d5c" : "#1b1438");
-    const lines = wrapText(label, width - 6, { bold: true });
-    lines.forEach((line, index) => drawText(context, line, middle, y + (lines.length > 1 ? 4 : 10) + index * 12, { align: "center", bold: true, color: selected ? COLOURS.gold : COLOURS.text }));
-    const stage = { x: x + 4, y: y + 30, width: width - 8, height: height - 30 - 19 };
+    const stage = { x: x + 4, y: y + 4, width: width - 8, height: height - 4 - 19 };
     drawStage(context, stage, { owned: packed, selected, time });
     drawPicture(middle, stage.y + Math.floor(stage.height / 2));
     drawText(context, packed ? "PACKED" : `Lv ${level}`, middle, y + height - 14, { align: "center", bold: true, color: packed ? COLOURS.good : COLOURS.quiet });

@@ -1,0 +1,13 @@
+# Result: assets/sprites/shop/perks.png 7 and 9 (source/perks-3.png)
+# Image 1: source/shop-goods-a.png
+# Model: gpt-6.3-astra
+# Afterwards: make-perks.py
+# Outcome: Used, without the diploma in the middle: its stone became a diamond in perks-4.
+---
+Use the built-in image_gen tool exactly once. Do not run shell commands or edit files.
+Asset type: one landscape image with THREE separate item emblems for a game in one row, all equally large, wide equal gaps between them, nothing touching.
+Image 1: PIXEL DENSITY AND STYLE REFERENCE from the same game. Match its thin near-black outlines, rich colours, shading and block size. Do not draw these subjects.
+Primary request, left to right: 1 an open old wooden keepsake box with brass corners and blue velvet lining, in which lie a small yellow canary figure, a brass door knob and a red horseshoe magnet, each clearly visible above the rim; 2 a rolled-out parchment diploma with a dark blue ribbon and a round red wax seal, plain wavy lines instead of writing, and in front of its lower half a grey round stone broken open with violet crystals inside; 3 an open peach-coloured human hand seen from the palm, fingers spread, short rolled blue sleeve, thick shiny red jam on the fingertips dripping down, two gold coins stuck to it.
+Plain, believable and instantly readable silhouettes. Each object fills a square of 62 by 62 blocks on a perfectly even square pixel grid (one block is about 10 image pixels). Outlines one block thick. Three to five shades per material, clean clusters, light from the top left, no stray specks. About 28 flat colours in total.
+Constraints: no anti-aliasing, no blur, no glow, no letters or digits, no shadow on the ground.
+Background: flat solid magenta #FF00FF everywhere, so no pink or magenta in the objects.
