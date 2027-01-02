@@ -1,6 +1,6 @@
 # Languages
 
-Date: 2027-01-02. Status: waiting for approval.
+Date: 2027-01-02. Status: approved 2027-01-02.
 
 ## What and why
 
