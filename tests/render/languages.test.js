@@ -45,6 +45,7 @@ for (const [code, { name, words }] of Object.entries(LANGUAGES)) {
 
 test("the browser's languages decide until the player does", () => {
   assert.equal(pickLanguage("auto", ["pt-BR", "nn-NO"]), "nb");
+  assert.equal(pickLanguage("auto", ["sv-FI"]), "sv-FI");
   assert.equal(pickLanguage("auto", ["sv-SE"]), "sv");
   assert.equal(pickLanguage("auto", ["sv"]), "sv");
   assert.equal(pickLanguage("auto", []), "en");
