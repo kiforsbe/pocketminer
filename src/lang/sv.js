@@ -467,7 +467,7 @@
     "chest.levels": (count) => `+${count} ${count === 1 ? "nivå" : "nivåer"}`,
 
     // --- The shop --------------------------------------------------------------------
-    "shop.sign": "Mullvad & Söner",
+    "shop.sign": "Mullvad & Son",
     "shop.soldOut": "SLUTSÅLT",
     "shop.badge": (level) => `Nv ${level}`,
     "shop.bestCustomer": "Bästa kunden",

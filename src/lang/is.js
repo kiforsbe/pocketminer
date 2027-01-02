@@ -469,7 +469,7 @@
     "chest.levels": (count) => `+${count} stig`,
 
     // --- The shop --------------------------------------------------------------------
-    "shop.sign": "Moldvarpa & synir",
+    "shop.sign": "Moldvarpa & Co",
     "shop.soldOut": "UPPSELT",
     "shop.badge": (level) => `St ${level}`,
     "shop.bestCustomer": "Besti kúnninn",

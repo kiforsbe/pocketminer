@@ -555,7 +555,7 @@
     "keeper.shortDiamonds": (count) => `Te falta${count === 1 ? "" : "n"} ${count} diamante${s(count)}.`,
 
     // --- The estate agent ------------------------------------------------------------
-    "agent.sign": "Comadreja y Cía",
+    "agent.sign": "Comadreja & Co",
     "agent.region.grassland": "Césped. En el tejado. La gente paga extra.",
     "agent.region.desert": "Seco como carta del banco. Sin humedades, garantizado.",
     "agent.region.frozen": "La nevera va incluida. El invierno también.",

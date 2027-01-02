@@ -465,7 +465,7 @@
     "chest.levels": (count) => `+${count} ${count === 1 ? "Stufe" : "Stufen"}`,
 
     // --- The shop --------------------------------------------------------------------
-    "shop.sign": "Maulwurf & Söhne",
+    "shop.sign": "Maulwurf & Co",
     "shop.soldOut": "AUS",
     "shop.badge": (level) => `St ${level}`,
     "shop.bestCustomer": "Bester Kunde",

@@ -597,3 +597,10 @@ inEveryLanguage("the words in the shop's ledger fit beside its buttons", () => {
   assert.ok(textWidth(offer) <= inside - 178, offer); // up to "Sell the mine", the only button then
 
 });
+
+inEveryLanguage("the signs over the counters fit between the edge and the post", () => {
+  const { keeper } = shopLayout(...PICTURES[0]);
+  for (const key of ["shop.sign", "agent.sign", "bank.sign"]) {
+    assert.ok(textWidth(say(key), { scale: 3 }) <= keeper.width - 12, `${say(key)}: ${textWidth(say(key), { scale: 3 })}`);
+  }
+});

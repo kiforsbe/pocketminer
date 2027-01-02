@@ -466,7 +466,7 @@
     "chest.levels": (count) => `+${count} ${many(count, "taso", "tasoa")}`,
 
     // --- The shop --------------------------------------------------------------------
-    "shop.sign": "Kontiainen & pojat",
+    "shop.sign": "Myyrä & pojat",
     "shop.soldOut": "LOPPU",
     "shop.badge": (level) => `Ts ${level}`,
     "shop.bestCustomer": "Paras asiakas",
