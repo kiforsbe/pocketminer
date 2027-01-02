@@ -249,6 +249,87 @@ o     p     q     r    s    t    u     v     w       x     y     z
 ..###. #...# ...#... ...#... ..#.. ..#.. ... #.#.# #...# #...# .###. .#### .#### .###.
 `];
 
+  // Letters of other languages that cannot be put together from the ones above: laid out
+  // like the sheets, but each block as high as it needs, from the top row down.
+  const BODY_EXTRA = [`
+Æ           Ø        Ð         Þ        Œ            ß       ¿       ¡  «        »
+..######### .######. .######.. ##...... .########## .####.. ...##.. ## ........ ........
+.########## ######## ########. ##...... ########### ##..##. ...##.. ## ........ ........
+###..##.... ##...### .##...### #######. ##...##.... ##..##. ....... .. ...##.## ##.##...
+##...##.... ##..#### .##....## ######## ##...##.... ##..##. ...##.. ## ..##.##. .##.##..
+##...###### ##.##.## ####...## ##....## ##...###### ##.##.. ...##.. ## .##.##.. ..##.##.
+########### ##.##.## ####...## ##....## ##...###### ##..##. ..##... ## .##.##.. ..##.##.
+########... ####..## .##....## ######## ##...##.... ##...## .##.... ## ..##.##. .##.##..
+##...##.... ###...## .##...### #######. ##...##.... ##...## ##...## ## ...##.## ##.##...
+##...###### ######## ########. ##...... ########### ##.#### ####### ## ........ ........
+##...###### .######. .######.. ##...... .########## ##.###. .#####. ## ........ ........
+`, `
+æ          ø        ð       þ       œ
+.......... ....... .##.##. ##..... ..........
+.......... ....... ..###.. ##..... ..........
+.......... ....... .##.##. ##..... ..........
+.###..###. .#####. .###### ######. .###..###.
+########## ####### ####### ####### ##########
+....##..## ##..### ##...## ##...## ##..##..##
+.######### ##.#.## ##...## ##...## ##..######
+##..##.... ###..## ##...## ##...## ##..##....
+########## ####### ####### ####### ##########
+.###..###. .#####. .#####. ######. .###..###.
+.......... ....... ....... ##..... ..........
+.......... ....... ....... ##..... ..........
+.......... ....... ....... ##..... ..........
+`, `
+„     “     ”     ’
+..... ##.## ##.## ##
+..... #..#. ##.## ##
+..... ##.## #..#. #.
+..... ..... ..... ..
+..... ..... ..... ..
+..... ..... ..... ..
+..... ..... ..... ..
+##.## ..... ..... ..
+##.## ..... ..... ..
+#..#. ..... ..... ..
+`];
+
+  const HEADLINE_EXTRA = [`
+Æ       Ø     Ð      Þ     Œ       ß    ¿   ¡ «     »     „   “   ”   ’
+.###### .###. .###.. #.... .###### .##. .#. # ..... ..... ... #.# #.# #
+#..#... #..## .#..#. ####. #..#... #..# ... . ..#.# #.#.. ... #.# #.# #
+#..#... #.#.# .#...# #...# #..#... #.#. .#. # .#.#. .#.#. ... ... ... .
+####### #.#.# ###..# #...# #..#### #..# #.. # #.#.. ..#.# ... ... ... .
+#..#... ##..# .#...# ####. #..#... #..# #.. # .#.#. .#.#. ... ... ... .
+#..#... #...# .#..#. #.... #..#... #.#. #.# # ..#.# #.#.. #.# ... ... .
+#..#### .###. .###.. #.... .###### #... .#. # ..... ..... #.# ... ... .
+`, `
+æ       ø     ð     þ     œ
+....... ..... .#.#. #.... .......
+....... ..... ..#.. #.... .......
+.##.##. .###. .###. ####. .##.##.
+...#..# #..## ...## #...# #..#..#
+.###### #.#.# .#### #...# #..####
+#..#... ##..# #...# #...# #..#...
+.##.### .###. .###. ####. .##.###
+....... ..... ..... #.... .......
+....... ..... ..... #.... .......
+`];
+
+  // The marks put on letters, and the letters that get them. The body's capitals are 10
+  // rows high, so a marked one is drawn 7 high under its mark, like Å.
+  const MARKS = Object.freeze({
+    body: { acute: ["..##", ".##."], grave: ["##..", ".##."], circumflex: [".##.", "#..#"], diaeresis: ["##..##", "##..##"], tilde: [".##..#", "#..##."], cedilla: [".##.", "..##", "###."] },
+    headline: { acute: [".#", "#."], grave: ["#.", ".#"], circumflex: [".#.", "#.#"], diaeresis: ["#.#", "..."], tilde: [".#.#", "#.#."], cedilla: [".#", "#."] },
+  });
+  const MARKED = Object.freeze({
+    acute: "ÁAáaÉEéeÍIíiÓOóoÚUúuÝYýy",
+    grave: "ÀAàaÈEèeÙUùu",
+    circumflex: "ÂAâaÊEêeÎIîiÔOôoÛUûu",
+    diaeresis: "ËEëeÏIïiÜUüu",
+    tilde: "ÑNñn",
+    cedilla: "ÇCçc",
+  });
+  const NO_BREAK = "\u00a0"; // a space that wrapText does not break at, as French wants before "?"
+
   const UNKNOWN = "?"; // drawn for a character the font does not have
   const KEPT_STRINGS = 400; // enough for the fullest screen several times over
 
@@ -262,15 +343,79 @@ o     p     q     r    s    t    u     v     w       x     y     z
       const [names, ...rows] = block.trim().split("\n").map((line) => line.trim().split(/\s+/));
       names.forEach((name, index) => {
         const picture = rows.map((row) => row[index]);
-        letters.set(name, { width: picture[0].length, runs: picture.flatMap(inkRuns) });
+        letters.set(name, { width: picture[0].length, runs: picture.flatMap(inkRuns), picture });
       });
     }
     return letters;
   }
 
+  // A letter `by` rows lower: rows are dropped where the one above looks the same, from the
+  // longest such run first, so the shape survives.
+  function shortened(rows, by) {
+    const left = [...rows];
+    for (let dropped = 0; dropped < by; dropped += 1) {
+      let best = { at: 1, run: 0 };
+      for (let at = 1, run = 0; at < left.length; at += 1) {
+        run = left[at] === left[at - 1] ? run + 1 : 0;
+        if (run > best.run) {
+          best = { at, run };
+        }
+      }
+      left.splice(best.at, 1);
+    }
+    return left;
+  }
+
+  // Both strings in the middle of the wider one's width, as {padded, width}.
+  function centred(parts) {
+    const width = Math.max(...parts.map((rows) => rows[0].length));
+    return parts.map((rows) => {
+      const left = Math.floor((width - rows[0].length) / 2);
+      return rows.map((row) => ".".repeat(left) + row + ".".repeat(width - row.length - left));
+    });
+  }
+
+  // The letter `plain` with a mark: above it, or for a cedilla hanging from it.
+  function markedRows(plain, mark, { height, capital, smallTop }) {
+    const blank = ".".repeat(plain[0].length);
+    if (mark === "cedilla") {
+      const [letter, hook] = centred([plain.slice(0, height), MARKS[height > 7 ? "body" : "headline"].cedilla]);
+      return [...letter, ...hook];
+    }
+    const marks = MARKS[height > 7 ? "body" : "headline"][mark];
+    const gap = height > 7 ? [blank] : [];
+    const top = marks.length + gap.length;
+    // A small letter has room above it already; only the dot of the "i" must go.
+    const body = capital ? shortened(plain.slice(0, height), top) : plain.slice(smallTop, height);
+    const empty = ".".repeat(marks[0].length);
+    const over = [...marks, ...gap.map(() => empty), ...Array(height - top - body.length).fill(empty)];
+    const [above, below] = centred([over, [...body, ...plain.slice(height)]]);
+    return [...above, ...below];
+  }
+
+  // Adds the letters of other languages to an alphabet read from its sheet.
+  function addLetters({ letters, height }, extra, smallTop) {
+    for (const [name, letter] of readLetters(extra, 0)) {
+      if (name !== " ") {
+        letters.set(name, letter);
+      }
+    }
+    for (const [mark, pairs] of Object.entries(MARKED)) {
+      for (let index = 0; index < pairs.length; index += 2) {
+        const [name, base] = [pairs[index], pairs[index + 1]];
+        const rows = markedRows(letters.get(base).picture, mark, { height, capital: base !== base.toLowerCase(), smallTop });
+        letters.set(name, { width: rows[0].length, runs: rows.flatMap(inkRuns) });
+      }
+    }
+    letters.set(NO_BREAK, letters.get(" "));
+  }
+
   // `height` is the letter itself and `below` the rows a "g" hangs under the line.
   const BODY = { letters: readLetters(BODY_SHEET, 4), height: 10, below: 3 };
   const HEADLINE = { letters: readLetters(HEADLINE_SHEET, 3), height: 7, below: 2 };
+  // The number is the first row of a small letter, above which only dots and marks go.
+  addLetters(BODY, BODY_EXTRA, 3);
+  addLetters(HEADLINE, HEADLINE_EXTRA, 2);
 
   // What each `scale` means: an alphabet and how many times it is enlarged. The steps are
   // deliberately smaller than the numbers say: letters of 10, 14, 20 and 30 pixels.
@@ -281,7 +426,7 @@ o     p     q     r    s    t    u     v     w       x     y     z
   const letterOf = (size, character) => size.letters.get(character) ?? size.letters.get(UNKNOWN);
 
   // Bold letters are one font pixel wider: every stroke is drawn thicker sideways.
-  const advanceOf = (size, character, bold) => letterOf(size, character).width + 1 + (bold && character !== " " ? 1 : 0);
+  const advanceOf = (size, character, bold) => letterOf(size, character).width + 1 + (bold && character !== " " && character !== NO_BREAK ? 1 : 0);
 
   // The width before enlarging, without a gap after the last letter.
   function plainWidth(text, size, bold) {
@@ -447,7 +592,7 @@ o     p     q     r    s    t    u     v     w       x     y     z
     }
     if (amount >= 10 ** (MONEY_UNITS.length * 3)) {
       const zeros = Math.floor(Math.log10(amount) + 1e-9);
-      return `${sign}${(Math.floor((amount / 10 ** zeros) * 10 + 1e-6) / 10).toFixed(1)}e${zeros}€`;
+      return `${sign}${PocketMiner.decimal(Math.floor((amount / 10 ** zeros) * 10 + 1e-6) / 10)}e${zeros}€`;
     }
     let unit = 0;
     let size = 1;
@@ -459,7 +604,7 @@ o     p     q     r    s    t    u     v     w       x     y     z
     const decimals = value < 10 ? 2 : value < 100 ? 1 : 0;
     // The tiny extra repairs divisions like 1.15 becoming 1.1499999.
     const short = Math.floor(value * 10 ** decimals + 1e-6) / 10 ** decimals;
-    return `${sign}${short}${MONEY_UNITS[unit]}€`;
+    return `${sign}${PocketMiner.written(short)}${MONEY_UNITS[unit]}€`;
   }
 
   // The same for things that are not euros, such as gold teeth: 87, 12.3k.

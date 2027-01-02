@@ -70,9 +70,12 @@
     return FALLBACK;
   }
 
+  // What the language setting can be: "auto", then every language in the order of index.html.
+  const languageChoices = () => ["auto", ...Object.keys(LANGUAGES)];
+
   // A number written with the language's decimal mark, as it is or with a fixed count of decimals.
   const written = (value) => String(value).replace(".", language()?.decimal ?? ".");
   const decimal = (value, digits = 1) => written(value.toFixed(digits));
 
-  Object.assign(PocketMiner, { LANGUAGES, decimal, language, live, pickLanguage, say, setLanguage, worded, wordedTable, written });
+  Object.assign(PocketMiner, { LANGUAGES, decimal, language, languageChoices, live, pickLanguage, say, setLanguage, worded, wordedTable, written });
 })();

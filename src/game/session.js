@@ -16,7 +16,7 @@
 // there is a mine to save. The mines he has left are under ALBUM_KEY, as [{ here (see
 // leaveBehind), mine }], because they are large and seldom change.
 (() => {
-  const { say } = PocketMiner;
+  const { languageChoices, pickLanguage, say, setLanguage } = PocketMiner;
   const { CHOICES, LAYERS, LIFT_STOPS, Mine, PERKS, REGIONS, STEP, TWISTS, MOST_VOLUME, USUAL_VOLUME, volumeAt, autopilotControls, bankHaul, buyBomb, buyPerk, buySkill, buyUpgrade, canSell, createCodeListener, createDemo, createEconomy, createShift, demoSpeech, canBuyPerk, closePrestige, fairArrears, hearKeys, keepsakesLeft, isOnTalker, leaveBehind, menuItems, passwordPaper, mineOffers, moveInto, moveSelection, nextPayment, payMortgage, perkEffect, poke, PASSWORD_LENGTH, cleanPassword, readPassword, writePassword, rollCredits, settlePayment, signDeal, startCredits, takeChestPrize, toggleKeepsake, updateShift, withoutPresses } = PocketMiner;
 
   const SAVE_KEY = "pocket-miner";
@@ -43,7 +43,7 @@
   const FASTEST_REPEAT = 0.035;
 
   // `monitor` (how strong the old screen is), `tube` (its kind) and `edges` are numbers of words in CHOICES (menus.js).
-  const DEFAULT_SETTINGS = Object.freeze({ music: 6, sound: USUAL_VOLUME, vibration: true, shake: true, effects: true, monitor: 0, tube: 0, edges: 0 });
+  const DEFAULT_SETTINGS = Object.freeze({ music: 6, sound: USUAL_VOLUME, vibration: true, shake: true, effects: true, monitor: 0, tube: 0, edges: 0, language: "auto" });
 
   // `storage` is localStorage or anything with getItem and setItem. The session:
   //   screen, selected     the screen showing and the id of the chosen button
@@ -79,19 +79,21 @@
   //                        the page can do that, and only right after a key press
   //   picture              size of the picture in pixels; main.js keeps it up to date
   //                        so the menus know where their buttons are
-  function createSession({ storage, seed = Date.now() }) {
+  function createSession({ storage, seed = Date.now(), locales = [] }) {
     const saved = load(storage);
     const album = saved ? loadAlbum(storage) : [];
     if (saved?.beforeDiamonds) {
       bringUpToDate(saved.economy, album);
     }
+    const settings = loadSettings(storage);
+    setLanguage(pickLanguage(settings.language, locales));
     return {
-      storage, seed,
+      storage, seed, locales,
       screen: "title",
       hasSave: Boolean(saved),
       economy: saved?.economy ?? createEconomy(),
       mine: saved ? Mine.fromSave(saved.mine) : null,
-      settings: loadSettings(storage),
+      settings,
       shift: null, demo: null, speech: null, result: null,
       offers: null, chosenOffer: null, sale: null, leaving: false, previewing: false, agentFrom: "shop",
       album, newAlbum: !saved || saved.beforeDiamonds, minesPage: 0,
@@ -115,9 +117,24 @@
       for (const [name, words] of Object.entries(CHOICES)) {
         settings[name] = words[settings[name]] ? Number(settings[name]) : DEFAULT_SETTINGS[name];
       }
+      settings.language = languageChoices().includes(settings.language) ? settings.language : DEFAULT_SETTINGS.language;
       return settings;
     } catch {
       return { ...DEFAULT_SETTINGS };
+    }
+  }
+
+  // Turns the language button `by` steps. It goes round when `around`, else stops at the ends.
+  function chooseLanguage(session, by, around) {
+    const choices = languageChoices();
+    const at = choices.indexOf(session.settings.language) + by;
+    const next = choices[around ? (at + choices.length) % choices.length : Math.max(0, Math.min(choices.length - 1, at))];
+    if (next !== session.settings.language) {
+      session.settings.language = next;
+      setLanguage(pickLanguage(next, session.locales));
+      session.notice = null; // it is in the old language
+      session.sounds.push("move");
+      saveSettings(session);
     }
   }
 
@@ -646,6 +663,8 @@
       const setting = id.slice(7);
       session.settings[setting] = !session.settings[setting];
       saveSettings(session);
+    } else if (id === "turn:language") {
+      chooseLanguage(session, 1, true);
     } else if (id.startsWith("turn:")) { // the button of a choice: the next word, and round again
       const words = CHOICES[id.slice(5)].length;
       choose(session, id, (session.settings[id.slice(5)] + 1) % words);
@@ -678,7 +697,9 @@
     }
     const slider = items.find((item) => item.id === session.selected && item.level !== undefined);
     const choice = items.find((item) => item.id === session.selected && item.choice !== undefined && !item.disabled);
-    if (choice && menu.x) {
+    if (choice?.id === "turn:language" && menu.x) {
+      chooseLanguage(session, Math.sign(menu.x), false);
+    } else if (choice && menu.x) {
       choose(session, choice.id, session.settings[choice.id.slice(5)] + Math.sign(menu.x));
     } else if (slider && menu.x) {
       setVolume(session, slider.id, slider.level + Math.sign(menu.x));

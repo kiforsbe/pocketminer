@@ -3,7 +3,7 @@
 // Starts the game and keeps it running: reads the controls, moves the game on
 // in fixed steps, lets it be heard and felt, and draws the result.
 (() => {
-  const { SOUNDS, STEP, createArt, createAudio, createFeedback, createInput, createScreen, createSession, createWorldView, centreOf, drawHud, drawMapScreen, drawNotice, drawScreen, drawSpeechBubble, drawText, inGroups, say, updateSession } = PocketMiner;
+  const { LANGUAGES, SOUNDS, STEP, language, createArt, createAudio, createFeedback, createInput, createScreen, createSession, createWorldView, centreOf, drawHud, drawMapScreen, drawNotice, drawScreen, drawSpeechBubble, drawText, inGroups, say, updateSession } = PocketMiner;
 
   const MOST_STEPS = 5; // after a hiccup, skip time rather than race to catch up
   const DRAWN_OVER_WORLD = Object.freeze(["shift", "demo", "pause", "result", "map", "chest"]);
@@ -18,7 +18,8 @@
   const art = createArt();
   const world = createWorldView(art);
   const feedback = createFeedback(audio);
-  const session = createSession({ storage: safeStorage() });
+  const session = createSession({ storage: safeStorage(), locales: navigator.languages ?? [] });
+  let shownLanguage = null; // the one the page itself was last told about
   let latest = null; // the most recent state of the controls
   let previousTime = null;
   let waiting = 0; // seconds not yet simulated
@@ -117,7 +118,18 @@
     }
   }
 
+  // Tells the page which language it is in, for screen readers and the browser.
+  function tellPage() {
+    if (language() !== shownLanguage) {
+      shownLanguage = language();
+      const [code] = Object.entries(LANGUAGES).find(([, entry]) => entry === shownLanguage);
+      document.documentElement.lang = code;
+      canvas.setAttribute("aria-label", say("game.label"));
+    }
+  }
+
   function frame(now) {
+    tellPage();
     const seconds = previousTime === null ? 0 : (now - previousTime) / 1000;
     previousTime = now;
     waiting = Math.min(waiting + seconds, MOST_STEPS * STEP);

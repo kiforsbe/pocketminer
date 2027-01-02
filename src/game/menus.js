@@ -7,7 +7,7 @@
 // word chosen from a few, `disabled` for something that cannot be
 // bought now, `important` for the button that moves the game on.
 (() => {
-  const { say, worded } = PocketMiner;
+  const { LANGUAGES, say, worded } = PocketMiner;
   const { BOMBS, PERKS, FUSIONS, REGIONS, SKILLS, UPGRADES, canBuyBomb, canBuySkill, canBuyPerk, canSell, isMaxed, keepsakesLeft, nextPayment, upgradePrice, PASSWORD_LETTERS } = PocketMiner;
 
   // Buttons below each other in the middle of the picture. `lower` moves them
@@ -68,6 +68,9 @@
     { id: "volume:sound", label: say("menu.sounds"), level: settings.sound },
     { id: "toggle:vibration", label: say("menu.vibration"), on: settings.vibration },
   ];
+
+  // Every language is shown by its own name, so it can be found from any other.
+  const languageItem = ({ settings: { language: chosen } }) => ({ id: "turn:language", label: say("menu.language"), choice: chosen === "auto" ? say("choice.auto") : LANGUAGES[chosen].name });
 
   const SHOP_HEADER = 32; // the beam, the sign and the money
   const KEEPER_ROOM = 230; // the left side belongs to the shopkeeper and what he says
@@ -352,7 +355,7 @@
       }
       return titleItems(session, width, height);
     },
-    options: (session, width, height) => column([...settingItems(session), { id: "toPassword", label: say("menu.password") }, { id: "closeOptions", label: say("menu.back") }], width, height, { lower: 10 }),
+    options: (session, width, height) => column([...settingItems(session), languageItem(session), { id: "toPassword", label: say("menu.password") }, { id: "closeOptions", label: say("menu.back") }], width, height, { lower: 10 }),
     picture: (session, width, height) => column(pictureItems(session), width, height, { lower: 10 }),
     password: (session, width, height) => column([
       session.password.own && { id: "copyPassword", label: say("menu.copy") }, { id: "enterPassword", label: say("menu.enterPassword") }, { id: "leavePassword", label: say("menu.back") },

@@ -21,7 +21,9 @@
 
   // The main resonance of each vowel in Hz. Mouth and nose shape "oo" and "ah"
   // differently, and this is what makes the grunts sound like words.
-  const VOWELS = Object.freeze({ a: 720, e: 560, i: 430, o: 480, u: 340, y: 430 });
+  const VOWELS = Object.freeze({ a: 720, e: 560, i: 430, o: 480, u: 340, y: 430, å: 500, ä: 640, ö: 500, æ: 640, ø: 500, œ: 500 });
+  // The resonance of a letter that is a vowel, or undefined. "é" or "ü" sound as "e" or "u".
+  const vowelOf = (letter = "") => VOWELS[letter] ?? VOWELS[letter.normalize("NFD")[0]];
 
   const plans = new Map(); // few lines exist, and the screens ask for one every frame
 
@@ -70,24 +72,25 @@
   // A syllable starts at the first vowel of a group. A silent "e" at the end of a word
   // does not count, unless it is the only vowel, as in "the".
   function startsSyllable(text, index) {
-    const isVowel = (at) => text[at] !== undefined && text[at] in VOWELS;
+    const isVowel = (at) => vowelOf(text[at]) !== undefined;
     if (!isVowel(index) || isVowel(index - 1)) {
       return false;
     }
-    const isLetter = (at) => /[a-z]/.test(text[at] ?? "");
-    const silentE = text[index] === "e" && !isLetter(index + 1);
+    const isLetter = (at) => /\p{L}/u.test(text[at] ?? "");
+    const silentE = PocketMiner.language().silentE && text[index] === "e" && !isLetter(index + 1);
     if (!silentE) {
       return true;
     }
-    const word = text.slice(0, index).match(/[a-z]*$/)[0];
-    return ![...word].some((letter) => letter in VOWELS);
+    const word = text.slice(0, index).match(/\p{L}*$/u)[0];
+    return ![...word].some((letter) => vowelOf(letter) !== undefined);
   }
 
   // The tune of a sentence: it wanders, falls towards a full stop and rises towards a
   // question mark.
   function gruntFor(text, index, at, voice) {
     const end = text.slice(index).search(/[.!?\n]/);
-    const last = end >= 0 && !/[aeiouy]/i.test(text.slice(index + 1, index + end).replace(/e$/i, "").slice(1));
+    const rest = text.slice(index + 1, index + end);
+    const last = end >= 0 && ![...(PocketMiner.language().silentE ? rest.replace(/e$/i, "") : rest).slice(1)].some((letter) => vowelOf(letter.toLowerCase()) !== undefined);
     const asking = last && text[index + end] === "?";
     const wander = PITCH_STEPS[(text.charCodeAt(index) * 7 + index * 3) % PITCH_STEPS.length];
     const steps = asking ? 6 : last ? -5 : wander;
@@ -95,7 +98,7 @@
       at, seconds: last ? voice.grunt * 1.4 : voice.grunt,
       pitch: voice.pitch * 2 ** (steps / 12),
       bend: asking ? 1.25 : 0.82, // grunts sag a little, like a sigh
-      resonance: VOWELS[text[index].toLowerCase()] * voice.mouth,
+      resonance: vowelOf(text[index].toLowerCase()) * voice.mouth,
     };
   }
 
