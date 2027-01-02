@@ -9,6 +9,7 @@
 // pay slip appeared. They are remembered here, beside the session, so
 // the game's own data stays free of them.
 (() => {
+  const { say, worded } = PocketMiner;
   const {
     COLOURS, INK_TONES, MAP_COLOURS, ORES, TITLE_STYLE, box, drawAgent, drawBombShelf, drawButton, drawChestChoice, drawCleared, drawCredits, drawHints, drawKeepsakeShelf, drawMines, drawPanel, drawPaper, drawPerkShelf, drawPlate, drawRelicShelf, drawShop, drawSkillShelf, drawText, formatMoney, menuItems, nextPayment, textWidth,
   } = PocketMiner;
@@ -63,16 +64,14 @@
     ["#0a4fe0", "#1c6cf0", "#3f8ff5", "#6fb4fa"].forEach((color, index) => box(context, color, 0, index * band, width, band));
     box(context, "#5cb832", 0, ground, width, 10);
     box(context, "#5e3a20", 0, ground + 10, width, height - ground - 10);
-    drawText(context, "POCKET", width / 2, 50, { ...TITLE_STYLE, scale: 4, align: "center" });
-    drawText(context, "MINER", width / 2, 90, { ...TITLE_STYLE, scale: 4, align: "center" });
+    drawText(context, say("title.first"), width / 2, 50, { ...TITLE_STYLE, scale: 4, align: "center" });
+    drawText(context, say("title.second"), width / 2, 90, { ...TITLE_STYLE, scale: 4, align: "center" });
   }
 
   const darken = (context, width, height, amount) => box(context, `rgba(8, 5, 18, ${amount})`, 0, 0, width, height);
 
-  const TITLE_HINTS = [
-    { action: "move", text: "move" }, { action: "jump", text: "jump" }, { action: "dig", text: "dig" },
-    { action: "ladder", text: "ladder" }, { action: "use", text: "use" },
-  ];
+  const TITLE_ACTIONS = Object.freeze(["move", "jump", "dig", "ladder", "use"]);
+  const titleHints = () => TITLE_ACTIONS.map((action) => ({ action, text: say(`hint.${action}`) }));
 
   function drawTitle(context, view) {
     const { art, device, items, session, width, height } = view;
@@ -86,20 +85,20 @@
     box(context, "rgba(8, 5, 18, 0.88)", 0, top, width, height - top);
     box(context, COLOURS.ink, 0, top - 1, width, 1);
     drawButtons(context, view);
-    const waiting = "or just wait";
+    const waiting = say("title.wait");
     const room = width - textWidth(waiting) - 32;
-    drawHints(context, TITLE_HINTS, device, room / 2 + 6, height - 25, room);
+    drawHints(context, titleHints(), device, room / 2 + 6, height - 25, room);
     drawText(context, waiting, width - 14, height - 21, { align: "right", color: COLOURS.quiet });
   }
 
   function drawNewGameWarning(context, view) {
     const { art, items, session, width, height } = view;
     darken(context, width, height, 0.6);
-    const panel = drawMenuPanel(context, art, items, "Start a new hole?", { above: 76, least: 440 });
+    const panel = drawMenuPanel(context, art, items, say("newGame.heading"), { above: 76, least: 440 });
     const lines = [
-      ["This fills in your mine and takes back", COLOURS.text],
+      [say("newGame.fills"), COLOURS.text],
       [newGameLoses(session.economy), COLOURS.text],
-      ["There is no undo. Only regret.", COLOURS.bad],
+      [say("newGame.noUndo"), COLOURS.bad],
     ];
     lines.forEach(([line, color], index) => drawText(context, line, panel.x + panel.width / 2, panel.y + 58 + index * 18, { align: "center", color }));
     drawButtons(context, view);
@@ -107,9 +106,7 @@
 
   // The end of "This takes back ...", with teeth and perks only for those who have them.
   function newGameLoses({ minesSold, money, teeth }) {
-    const rest = minesSold > 0 ? ["all teeth", "all perks"] : teeth > 0 ? ["your teeth"] : [];
-    const things = ["every upgrade", `all ${formatMoney(money)}`, ...rest];
-    return `${things.slice(0, -1).join(", ")} and ${things.at(-1)}.`;
+    return say("newGame.loses", formatMoney(money), minesSold > 0, teeth > 0);
   }
 
   // A wooden panel big enough for the buttons, with a heading and `above` pixels
@@ -127,12 +124,12 @@
   function drawOptions(context, view) {
     drawBackdrop(context, view.art, view.width, view.height);
     darken(context, view.width, view.height, 0.55);
-    drawSettings(context, view, "Options", "back");
+    drawSettings(context, view, say("screen.options"), say("hint.back"));
   }
 
   function drawPause(context, view) {
     darken(context, view.width, view.height, 0.6);
-    drawSettings(context, view, "Tea break", "back to work");
+    drawSettings(context, view, say("screen.pause"), say("hint.backToWork"));
   }
 
   // Behind it is what it was opened from, less darkened than elsewhere, to see what changes.
@@ -141,25 +138,20 @@
       drawBackdrop(context, view.art, view.width, view.height);
     }
     darken(context, view.width, view.height, 0.3);
-    drawSettings(context, view, "Graphics", "back");
+    drawSettings(context, view, say("screen.graphics"), say("hint.back"));
   }
 
   function drawSettings(context, view, heading, backText) {
     const { art, device, items, session, width, height } = view;
     drawMenuPanel(context, art, items, heading);
     drawButtons(context, view);
-    const mute = device === "keyboard" ? [{ action: "mute", text: session.muted ? "sound on" : "sound off" }] : []; // the gamepad has no button left
-    drawHints(context, [{ action: "confirm", text: "choose" }, { action: "back", text: backText }, ...mute], device, width / 2, height - 28, width);
+    const mute = device === "keyboard" ? [{ action: "mute", text: say(session.muted ? "hint.soundOn" : "hint.soundOff") }] : []; // the gamepad has no button left
+    drawHints(context, [{ action: "confirm", text: say("hint.choose") }, { action: "back", text: backText }, ...mute], device, width / 2, height - 28, width);
   }
 
   // --- The pay slip -----------------------------------------------------------
 
-  const HEADINGS = Object.freeze({
-    home: ["Home in one piece!", "Look who made it!", "Paid by the lump!"],
-    missed: ["You missed the lift!", "The lift says goodbye!", "Stairs cost extra!"],
-    fainted: ["Out cold!", "Lights out!", "You saw stars. Indoors."],
-    walled: ["You are a wall now!", "Wrong door!", "Stuck. Literally."],
-  });
+  const HEADINGS = Object.freeze(worded("slip", ["home", "missed", "fainted", "walled"], {}));
 
   const LINE_SECONDS = 0.35; // how long one kind of ore takes to be counted
   const SLIP_WIDTH = 480;
@@ -184,29 +176,29 @@
   function paymentLines(payment, economy) {
     const lines = [];
     if (payment.due && !payment.missed && payment.paid === 0) {
-      lines.push({ text: "This bill was already paid. The bank is confused.", tone: "good" });
+      lines.push({ text: say("pay.alreadyPaid"), tone: "good" });
     } else if (payment.due && !payment.missed) {
-      lines.push({ text: `Mortgage payment: -${formatMoney(payment.paid)}`, tone: "plain" });
+      lines.push({ text: say("pay.payment", formatMoney(payment.paid)), tone: "plain" });
       lines.push(economy.mortgage > 0
-        ? { text: "The bank sends its love. And another bill.", tone: "quiet" }
-        : { text: "Mortgage paid off! The hole is all yours.", tone: "good" });
+        ? { text: say("pay.love"), tone: "quiet" }
+        : { text: say("pay.paidOff"), tone: "good" });
     } else if (payment.due) {
-      lines.push({ text: `You could not pay the bank's ${formatMoney(payment.amount)}.`, tone: "bad" });
+      lines.push({ text: say("pay.could", formatMoney(payment.amount)), tone: "bad" });
       if (payment.forgiven) {
-        lines.push({ text: "Your lawyer objected. The Bailiff left. The bill did not.", tone: "good" });
+        lines.push({ text: say("pay.lawyer"), tone: "good" });
       } else {
-        lines.push({ text: payment.taken ? `The Bailiff took your ${payment.taken}.` : "The Bailiff found nothing left to take.", tone: "bad" });
+        lines.push({ text: payment.taken ? say("pay.taken", payment.taken) : say("pay.nothingLeft"), tone: "bad" });
       }
     } else if (economy.mortgage > 0 && nextPayment(economy) <= 0) {
-      lines.push({ text: "The next bill is already paid. Show-off.", tone: "good" });
+      lines.push({ text: say("pay.ahead"), tone: "good" });
     } else if (economy.mortgage > 0) {
       const shifts = economy.shiftsUntilPayment;
-      lines.push({ text: `The bank wants ${formatMoney(nextPayment(economy))} ${shifts === 1 ? "after the next shift" : `in ${shifts} shifts`}.`, tone: "quiet" });
+      lines.push({ text: say("pay.wants", formatMoney(nextPayment(economy)), shifts), tone: "quiet" });
     } else {
-      lines.push({ text: "No mortgage. The hole is all yours.", tone: "good" });
+      lines.push({ text: say("pay.none"), tone: "good" });
     }
     if (payment.returned?.length) {
-      lines.push({ text: `You got your ${payment.returned.join(" and ")} back.`, tone: "good" });
+      lines.push({ text: say("pay.back", payment.returned), tone: "good" });
     }
     return lines;
   }
@@ -221,7 +213,7 @@
   const countedMoney = (lines, seconds) => lines.reduce((sum, line, index) => sum + Math.round(line.money * countedPart(index, seconds)), 0);
 
   // Who has the half of the bag that is missing.
-  const LOST_TO = Object.freeze({ fainted: "Lost when you fell", walled: "Still in the wall" });
+  const LOST_TO = Object.freeze({ fainted: "slip.lostFainted", walled: "slip.lostWalled" });
 
   // The counting is only for show: the button works from the first moment.
   function drawResult(context, view) {
@@ -232,7 +224,7 @@
     darken(context, width, height, 0.62);
     const notes = paymentLines(result.payment, economy);
     if (result.newDepth) {
-      notes.push({ text: `New record: ${result.newDepth} metres down!`, tone: "good" });
+      notes.push({ text: say("slip.record", result.newDepth), tone: "good" });
     }
     const oreRows = slipRows(result.lines) + (result.found > 0 ? 1 : 0) + (result.lost > 0 ? 1 : 0);
     const slip = { width: SLIP_WIDTH, height: SLIP_HEAD + oreRows * SLIP_LINE + SLIP_TOTAL + notes.length * NOTE_LINE + 8 };
@@ -250,13 +242,13 @@
     const left = slip.x + SLIP_SIDE;
     const right = slip.x + slip.width - SLIP_SIDE;
     const write = (text, x, y, options) => drawText(context, text, x, y, { color: COLOURS.ink, outline: null, ...options });
-    write("PAY SLIP", left, slip.y + 13, { bold: true, scale: 2 });
-    write(`Shift ${economy.shiftsWorked}`, right, slip.y + 16, { align: "right" });
+    write(say("slip.title"), left, slip.y + 13, { bold: true, scale: 2 });
+    write(say("slip.shift", economy.shiftsWorked), right, slip.y + 16, { align: "right" });
     box(context, COLOURS.ink, left, slip.y + 33, right - left, 2);
 
     let y = slip.y + SLIP_HEAD;
     if (result.lines.length === 0) {
-      write(result.found > 0 ? "No ore. Not even a pebble." : "Nothing. Not even a pebble.", left, y);
+      write(say(result.found > 0 ? "slip.noOre" : "slip.nothing"), left, y);
     }
     const rows = slipRows(result.lines);
     const between = 24; // the gap between two columns
@@ -269,17 +261,17 @@
     });
     y += rows * SLIP_LINE;
     if (result.found > 0) { // it is in his purse already
-      write("Lost and found", left, y);
+      write(say("slip.found"), left, y);
       write(formatMoney(result.found), right, y, { align: "right", bold: true });
       y += SLIP_LINE;
     }
     if (result.lost > 0) {
-      write(`${LOST_TO[result.reason] ?? "The Bailiff's half"}: ${result.lost} nugget${result.lost === 1 ? "" : "s"}`, left, y, { color: INK_TONES.bad, bold: true });
+      write(say("slip.lost", say(LOST_TO[result.reason] ?? "slip.bailiffHalf"), result.lost), left, y, { color: INK_TONES.bad, bold: true });
       y += SLIP_LINE;
     }
     box(context, COLOURS.ink, left, y, right - left, 1);
     box(context, COLOURS.ink, left, y + 3, right - left, 1);
-    write("Total", left, y + 14, { scale: 3, bold: true });
+    write(say("slip.total"), left, y + 14, { scale: 3, bold: true });
     write(formatMoney(countedMoney(result.lines, seconds) + (result.found ?? 0)), right, y + 14, { scale: 3, bold: true, align: "right", color: INK_TONES.good });
     y += SLIP_TOTAL;
     for (const { text, tone } of notes) {

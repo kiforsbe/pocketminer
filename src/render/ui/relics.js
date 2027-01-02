@@ -4,6 +4,7 @@
 // pair what the two become when they melt together. What he has not found yet is a dark
 // shape, so there is always something to wonder about. The rest of the page is in shop.js.
 (() => {
+  const { say } = PocketMiner;
   const { COLOURS, FUSIONS, RELICS, TITLE_STYLE, box, canFuse, drawBrackets, drawFusion, drawPlate, drawRelic, drawText, fusionOf, hasFusion, partnerOf, relicLevel } = PocketMiner;
 
   // Each recipe on a line: one relic, a plus, the other, an arrow and what they become. The
@@ -23,8 +24,8 @@
     const found = [...Object.keys(RELICS).filter((id) => relicLevel(economy, id)), ...Object.keys(FUSIONS).filter((id) => hasFusion(economy, id))].length;
     const last = cards.reduce((lowest, card) => (card.y > lowest.y || (card.y === lowest.y && card.x > lowest.x) ? card : lowest));
     const place = { x: last.x + last.width + RECIPE_WIDTH / 2, y: last.y + last.height / 2 };
-    drawText(context, `${found} of ${Object.keys(RELICS).length + Object.keys(FUSIONS).length}`, place.x, place.y - 14, { ...TITLE_STYLE, scale: 2, align: "center" });
-    drawText(context, "found so far", place.x, place.y + 8, { align: "center", color: COLOURS.quiet });
+    drawText(context, say("relics.found", found, Object.keys(RELICS).length + Object.keys(FUSIONS).length), place.x, place.y - 14, { ...TITLE_STYLE, scale: 2, align: "center" });
+    drawText(context, say("relics.soFar"), place.x, place.y + 8, { align: "center", color: COLOURS.quiet });
   }
 
   const RECIPE_WIDTH = 264;
@@ -59,7 +60,7 @@
   // does not own that partner: it stays a surprise.
   function meltHint(economy, relic) {
     const partner = partnerOf(relic);
-    return relicLevel(economy, partner) && !hasFusion(economy, fusionOf(relic)) ? `Melts with ${RELICS[partner].label}` : null;
+    return relicLevel(economy, partner) && !hasFusion(economy, fusionOf(relic)) ? say("relics.meltsWith", RELICS[partner].label) : null;
   }
 
   Object.assign(PocketMiner, { drawRecipes, meltHint });

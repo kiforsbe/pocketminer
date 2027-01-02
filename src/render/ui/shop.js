@@ -6,6 +6,7 @@
 // stay where they are on every page. Where cards and buttons are is decided in
 // src/game/menus.js and what he says in keeper.js; nothing here changes the game.
 (() => {
+  const { say } = PocketMiner;
   const {
     BOMBS, CHIPS_PER_DIAMOND, COLOURS, GOODS_SIZE, PERKS, SKILLS, TITLE_STYLE, UPGRADES, aboutWare, bombLevel, bombPrice, box, bubbleRoom, counterPlace, drawBar, drawBeam, drawBolt, drawBomb, drawBrackets, drawButton, drawCounter, drawEmblemCard, drawDiamond, drawGoods, drawHint, drawKeepsakeCard, drawRelic, drawIcon, drawPageTurns, drawPlaceName,
     drawPanel, drawPlate, drawRecipes, drawSkill, drawTalkBubble, drawTalker, drawText, drawTooth, formatCount, formatFullMoney, formatMoney, isMaxed, isPerkMaxed, keeperPose, keeperWords, lettersSaid, mouthOpen, nextPayment, paintCaveWall, keepsakesLeft, perkPriceOf, relicLevel,
@@ -174,7 +175,7 @@
   // The page with the relics sells nothing, so it is where he can look up his teeth.
   function drawShopHeader(context, art, economy, layout, countTeeth = false) {
     const showsTeeth = economy.prestigeOpen || countTeeth;
-    drawPlaceName(context, "Mole & Sons");
+    drawPlaceName(context, say("shop.sign"));
     const money = formatMoney(economy.money);
     const [rare, drawRare] = showsTeeth ? [formatCount(economy.teeth), drawTooth] : [formatCount(economy.diamonds), drawDiamond];
     const right = layout.left + layout.inside - 8;
@@ -228,7 +229,7 @@
 
   // How many of it he already has, on a small plate in the corner.
   function drawLevelBadge(context, x, y, level) {
-    const text = `Lv ${level}`;
+    const text = say("shop.badge", level);
     drawPlate(context, x, y, textWidth(text) + 10, BADGE_HEIGHT, COLOURS.ink);
     drawText(context, text, x + 5, y + 4, { color: COLOURS.gold, outline: null });
   }
@@ -240,7 +241,7 @@
   // "SOLD OUT": nothing left to buy. So it never depends on colour alone.
   function drawPriceTag(context, art, middle, y, { price, affordable, selected }) {
     const soldOut = price === null;
-    const text = soldOut ? "SOLD OUT" : formatMoney(price);
+    const text = soldOut ? say("shop.soldOut") : formatMoney(price);
     const coinRoom = affordable ? 20 : 0;
     const scale = soldOut || priceTagWidth(text, 2, coinRoom) > WIDEST_TAG ? 1 : 2;
     const inner = textWidth(text, { scale, bold: true });
@@ -341,8 +342,8 @@
     if (art.ready("minerWalk")) {
       context.drawImage(art.images.minerWalk, 64, 0, 32, 40, x + 16, y + height - 40, 32, 40);
     }
-    drawText(context, "Best customer", x + width / 2, y + height + 8, { align: "center", color: COLOURS.gold });
-    drawText(context, "(only)", x + width / 2, y + height + 21, { align: "center", color: COLOURS.quiet });
+    drawText(context, say("shop.bestCustomer"), x + width / 2, y + height + 8, { align: "center", color: COLOURS.gold });
+    drawText(context, say("shop.only"), x + width / 2, y + height + 21, { align: "center", color: COLOURS.quiet });
     box(context, "rgba(5, 4, 14, 0.5)", LEDGE.x, LEDGE.y + 8, LEDGE.width, 4);
     drawBeam(context, LEDGE.x, LEDGE.y, LEDGE.width, 8);
     if (art.ready("icons")) { // his coffee, an alarm clock and the till, all from the shelves
@@ -403,7 +404,7 @@
   function billWords(economy) {
     const bill = nextPayment(economy);
     const shifts = economy.shiftsUntilPayment;
-    return bill > 0 ? `Bill: ${formatMoney(bill)} ${shifts <= 1 ? "after this shift" : `in ${shifts} shifts`}` : "Next bill: paid";
+    return bill > 0 ? say("shop.bill", formatMoney(bill), shifts) : say("shop.billPaid");
   }
 
   // The mortgage: how much is left, how far he has come and what is due when. Its buttons
@@ -413,24 +414,24 @@
     const left = x + 14;
     const right = left + ledgerText;
     if (economy.sold) {
-      drawText(context, "Not your mine any more", left, y + 13, { bold: true, color: COLOURS.gold });
-      drawText(context, "You are only visiting. What you", left, y + 27);
-      drawText(context, "earn here is spent here.", left, y + 41);
+      drawText(context, say("shop.notYours"), left, y + 13, { bold: true, color: COLOURS.gold });
+      drawText(context, say("shop.visiting")[0], left, y + 27);
+      drawText(context, say("shop.visiting")[1], left, y + 41);
       return;
     }
     if (economy.mortgage <= 0) {
       const price = salePrice(economy);
       const teeth = teethFor(price);
-      drawText(context, "Paid! The hole is yours.", left, y + 13, { bold: true, color: COLOURS.good });
-      drawText(context, `Offer: ${formatMoney(price)}`, left, y + 27, { bold: true, color: COLOURS.gold });
-      drawText(context, `That is ${formatCount(teeth)} gold ${teeth === 1 ? "tooth" : "teeth"}. It grows.`, left, y + 41);
+      drawText(context, say("shop.paidYours"), left, y + 13, { bold: true, color: COLOURS.good });
+      drawText(context, say("shop.offer", formatMoney(price)), left, y + 27, { bold: true, color: COLOURS.gold });
+      drawText(context, say("shop.offerTeeth", teeth, formatCount(teeth)), left, y + 41);
       return;
     }
-    drawText(context, "Mortgage", left, y + 13, { bold: true });
+    drawText(context, say("shop.mortgage"), left, y + 13, { bold: true });
     drawText(context, formatFullMoney(economy.mortgage), right, y + 13, { bold: true, align: "right", color: COLOURS.gold });
     const taken = economy.repossessed;
     if (taken.length) { // more urgent than how far he has come
-      drawText(context, `Seized: ${taken.join(", ")}`, left, y + 27, { color: COLOURS.bad });
+      drawText(context, say("shop.seized", taken), left, y + 27, { color: COLOURS.bad });
     } else {
       drawBar(context, left, y + 27, ledgerText, 9, 1 - economy.mortgage / economy.loan, "#4fae34", "#a5ec6a");
     }
@@ -476,7 +477,7 @@
 
   function drawSkillShelf(context, view) {
     const { art, session: { economy } } = view;
-    drawEmblemPage(context, view, "Showing off", "skill",
+    drawEmblemPage(context, view, say("shop.skills"), "skill",
       (id) => (id === "gloves" ? { label: UPGRADES.gloves.label, level: economy.levels.gloves, price: isMaxed(economy, "gloves") ? null : { money: upgradePrice(economy, "gloves") } }
         : { label: SKILLS[id].label, level: skillLevel(economy, id), price: skillPrice(economy, id) }),
       (id, x, y) => (id === "gloves" ? drawGoods(context, art, id, x - 48, y - 48) : drawSkill(context, art, id, x - 32, y - 32, 64)));
@@ -484,7 +485,7 @@
 
   function drawBombShelf(context, view) {
     const { art, session: { economy } } = view;
-    drawEmblemPage(context, view, "Things that go boom", "bomb", (id) => {
+    drawEmblemPage(context, view, say("shop.bombs"), "bomb", (id) => {
       const money = bombPrice(economy, id);
       return { label: BOMBS[id].label, level: bombLevel(economy, id), price: money === null ? null : { money } };
     }, (id, x, y) => drawBomb(context, art, id, x - 48, y - 48, 96));
@@ -494,7 +495,7 @@
 
   function drawPerkShelf(context, view) {
     const { art, session: { economy } } = view;
-    drawEmblemPage(context, view, "Family matters", "perk", (id) => {
+    drawEmblemPage(context, view, say("shop.perks"), "perk", (id) => {
       const level = economy.perkLevels[id];
       return { label: PERKS[id].label, level, price: isPerkMaxed(economy, id) ? null : { teeth: perkPriceOf(id, level) } };
     }, (id, x, y) => art.ready("perks") && context.drawImage(art.images.perks, PERK_IDS.indexOf(id) * 80, 0, 80, 80, x - 40, y - 40, 80, 80));
@@ -505,7 +506,7 @@
     const { art, session, time } = view;
     const { economy } = session;
     const left = keepsakesLeft(economy);
-    drawShelfPage(context, view, left > 0 ? `Keep ${left}${Object.keys(economy.relics).length ? " more" : ""}` : "Packed and ready", (cards, memory) => {
+    drawShelfPage(context, view, left > 0 ? say("shop.keep", left, Object.keys(economy.relics).length > 0) : say("shop.packed"), (cards, memory) => {
       for (const card of cards) {
         drawKeepsakeCard(context, card, {
           level: economy.leftRelics[card.keep], packed: relicLevel(economy, card.keep) > 0,
@@ -517,7 +518,7 @@
   }
 
   function drawRelicShelf(context, view) {
-    drawShelfPage(context, view, "Things nobody sells", (cards) => drawRecipes(context, view, cards));
+    drawShelfPage(context, view, say("shop.relics"), (cards) => drawRecipes(context, view, cards));
   }
 
   Object.assign(PocketMiner, { billWords, drawBombShelf, drawKeepsakeShelf, drawPerkShelf, drawRelicShelf, drawShop, drawSkillShelf, priceTagWidth });

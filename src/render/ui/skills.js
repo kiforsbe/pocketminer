@@ -3,6 +3,7 @@
 // Pictures for the big skills: their emblems, and the card with an emblem on it that the
 // shop also uses for bombs and perks. Nothing here changes the game.
 (() => {
+  const { say } = PocketMiner;
   const { COLOURS, SKILLS, TITLE_STYLE, box, drawBrackets, drawIcon, drawPlate, drawText, textHeight, formatCount, formatMoney, textWidth, wrapText } = PocketMiner;
 
   const IDS = Object.keys(SKILLS);
@@ -20,7 +21,7 @@
     drawPlate(context, x, y, size, size, COLOURS.ink);
     drawPlate(context, x + 1, y + 1, size - 2, size - 2, "#6a3fb0");
     const scale = size === BIG ? 3 : 1;
-    drawText(context, SKILLS[id].label.replace("The ", "")[0], x + size / 2, y + size / 2 - textHeight(scale) / 2, { ...TITLE_STYLE, scale, align: "center" });
+    drawText(context, SKILLS[id].short[0], x + size / 2, y + size / 2 - textHeight(scale) / 2, { ...TITLE_STYLE, scale, align: "center" });
   }
 
   // The gold tooth, 24 x 24.
@@ -109,7 +110,7 @@
     const stage = { x: x + 4, y: y + 4, width: width - 8, height: height - 4 - 19 };
     drawStage(context, stage, { owned: packed, selected, time });
     drawPicture(middle, stage.y + Math.floor(stage.height / 2));
-    drawText(context, packed ? "PACKED" : `Lv ${level}`, middle, y + height - 14, { align: "center", bold: true, color: packed ? COLOURS.good : COLOURS.quiet });
+    drawText(context, packed ? say("card.packed") : say("shop.badge", level), middle, y + height - 14, { align: "center", bold: true, color: packed ? COLOURS.good : COLOURS.quiet });
     if (selected) {
       drawBrackets(context, x, y, width, height, time);
     }
@@ -137,17 +138,17 @@
     const foot = y + height - CARD.foot + 3;
     if (price) {
       if (!narrow) {
-        drawText(context, level ? `Lv ${level}` : "New", x + 10, foot + 9, { bold: true, color: level ? COLOURS.gold : COLOURS.quiet });
+        drawText(context, level ? say("shop.badge", level) : say("card.new"), x + 10, foot + 9, { bold: true, color: level ? COLOURS.gold : COLOURS.quiet });
       }
       const widest = narrow ? NARROW.price : WIDEST_PRICE;
       drawPricePlate(context, art, price, !card.disabled, narrow ? middle + Math.round(pricePlateWidth(price, widest) / 2) : x + width - 6, foot, widest);
     } else {
-      drawText(context, "MASTERED", middle, foot + (narrow ? 11 : 7), { align: "center", scale: narrow ? 1 : 2, bold: true, color: COLOURS.good });
+      drawText(context, say("card.mastered"), middle, foot + (narrow ? 11 : 7), { align: "center", scale: narrow ? 1 : 2, bold: true, color: COLOURS.good });
     }
     if (narrow && level > 0 && price) { // on a dark plate, because the picture reaches into the corner
-      const badge = textWidth(`Lv ${level}`, { bold: true }) + 8;
+      const badge = textWidth(say("shop.badge", level), { bold: true }) + 8;
       drawPlate(context, stage.x, stage.y, badge, 17, COLOURS.ink);
-      drawText(context, `Lv ${level}`, stage.x + 4, stage.y + 4, { bold: true, color: COLOURS.gold });
+      drawText(context, say("shop.badge", level), stage.x + 4, stage.y + 4, { bold: true, color: COLOURS.gold });
     }
     if (selected) {
       drawBrackets(context, x, y, width, height, time);

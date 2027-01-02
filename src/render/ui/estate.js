@@ -4,9 +4,10 @@
 // his three offers and his contract. Prices and offers come from src/game/estate.js, places of buttons and cards from
 // src/game/menus.js; nothing here changes the game.
 (() => {
+  const { say } = PocketMiner;
   const {
     CLEARED_SHOW, COLOURS, REGIONS, TITLE_STYLE, TWISTS, box, bubbleRoom, counterPlace, drawBeam, drawBolt, drawBrackets, drawButton, drawCounter, drawPaper, drawPlaceName, drawPlate,     drawTalkBubble, drawTalker, drawText, drawTooth, estateLayout, idleWords, formatCount, formatFullMoney, formatMoney, keeperPose, lettersSaid, mouthOpen, paintCaveWall, regional, ownedRelics, perkEffect, salePrice, showTime,
-    speckle, speechTopic, squirm, teethFor, tickleWords, textWidth, wrapText,
+    speckle, speechTopic, squirm, teethFor, tickleWords, textWidth, wrapText, mineTitle,
   } = PocketMiner;
 
   const LINE = 15; // from one line of text to the next
@@ -62,11 +63,7 @@
   const DESK = Object.freeze({ width: 240, height: 216 });
   const FLOOR = 14; // the boards his desk stands on
 
-  const BAILIFF_WORDS = Object.freeze({
-    toAgent: "Hrrrng... paid. In full. I have never been so disappointed.",
-    toShop: "You want to STAY? Then I shall keep visiting. Out of habit.",
-  });
-  const bailiffWords = (session) => tickleWords(session) ?? idleWords(session) ?? BAILIFF_WORDS[session.selected] ?? BAILIFF_WORDS.toAgent;
+  const bailiffWords = (session) => tickleWords(session) ?? idleWords(session) ?? say(session.selected === "toShop" ? "bailiff.on.toShop" : "bailiff.on.toAgent");
 
   function drawCleared(context, view) {
     const { art, session, time, width, height } = view;
@@ -74,7 +71,7 @@
     const since = session.time - session.shownAt - CLEARED_SHOW.stamps;
     const jolt = since >= 0 && since < 0.15 ? 2 : 0; // the whole desk feels it
     context.drawImage(officePicture(art, layout, width, height), 0, 0);
-    drawPlaceName(context, "The Bank");
+    drawPlaceName(context, say("bank.sign"));
     drawBeam(context, 0, height - FLOOR, width, FLOOR);
     const [deskX, deskY] = [layout.keeper.width / 2 - DESK.width / 2 + squirm(session), height - FLOOR - DESK.height + 2 + jolt];
     if (!drawHatOff(context, art, deskX, deskY, showTime(session))) {
@@ -125,13 +122,13 @@
     drawPaper(context, paper);
     const [left, right] = [paper.x + 26, paper.x + paper.width - 26];
     const middle = paper.x + paper.width / 2;
-    drawText(context, "MORTGAGE", left, paper.y + 18, { ...INK, bold: true, scale: 3 });
-    drawText(context, `No. ${economy.minesSold + 1}`, right, paper.y + 25, { ...INK, align: "right" });
+    drawText(context, say("receipt.title"), left, paper.y + 18, { ...INK, bold: true, scale: 3 });
+    drawText(context, say("receipt.number", economy.minesSold + 1), right, paper.y + 25, { ...INK, align: "right" });
     box(context, COLOURS.ink, left, paper.y + 46, right - left, 2);
     const rows = [
-      ["Lent to a man with a shovel", formatFullMoney(economy.loan)],
-      ["Dug up here so far", formatMoney(economy.earnedHere)],
-      ["Still owed", formatFullMoney(economy.mortgage)],
+      [say("receipt.lent"), formatFullMoney(economy.loan)],
+      [say("receipt.dug"), formatMoney(economy.earnedHere)],
+      [say("receipt.owed"), formatFullMoney(economy.mortgage)],
     ];
     rows.forEach(([text, value], index) => {
       drawText(context, text, left, paper.y + 60 + index * 20, INK);
@@ -143,8 +140,8 @@
     const stamp = stampPicture();
     const foot = paper.y + paper.height - 46;
     context.drawImage(stamp, Math.round(middle - stamp.width / 2), Math.round((paper.y + 118 + foot - stamp.height) / 2));
-    drawText(context, "The hole is yours. All of it. Even the damp.", middle, foot, { ...INK, bold: true, align: "center" });
-    drawText(context, `An agent would give ${formatMoney(salePrice(economy))} for it. He pays in teeth.`, middle, foot + 19, { ...QUIET_INK, align: "center" });
+    drawText(context, say("receipt.yours"), middle, foot, { ...INK, bold: true, align: "center" });
+    drawText(context, say("receipt.agent", formatMoney(salePrice(economy))), middle, foot + 19, { ...QUIET_INK, align: "center" });
   }
 
   // Big worn letters in red ink, made of single pixels like everything else. Each letter is
@@ -192,25 +189,8 @@
 
   // --- The estate agent -------------------------------------------------------------
 
-  const REGION_WORDS = Object.freeze({
-    grassland: "Grass. On the roof. People pay extra for that.",
-    desert: "Dry as a letter from the bank. No damp, guaranteed.",
-    frozen: "The fridge is included. So is the winter.",
-    jungle: "Everything grows there. Give it time and so will you.",
-  });
-  const SIZE_NAMES = Object.freeze({ small: "Small", middling: "Medium", large: "Large" });
-  // What the size of a mine means for him.
-  const SIZE_WORDS = Object.freeze({
-    small: "Small, cheap, few teeth.",
-    middling: "Medium in every way.",
-    large: "Large, dear, many teeth.",
-  });
-  const AGENT_WORDS = Object.freeze({
-    toShop: "Stay? In THAT hole? As you wish. It only gets dearer.",
-    leaveAgent: "Do come back. With money. Mostly with money.",
-    unsign: "Take your time. I already counted to three.",
-    sign: "Sign here and here, and do not read there. I pay in gold teeth. Do not ask whose.",
-  });
+  // The buttons the agent has a word of his own for, as "agent.on.…".
+  const AGENT_ASIDES = Object.freeze(["toShop", "leaveAgent", "unsign", "sign"]);
 
   const AGENT_TALL = 216; // pixels from the floor to just above his hair and the bubble's tail
 
@@ -223,9 +203,9 @@
     }
     const offer = selected?.startsWith("offer:") ? offers?.[Number(selected.slice(6))] : null;
     if (offer && session.previewing) {
-      return `${REGION_WORDS[offer.region]} Not yours yet, though. Pay off your mine first.`;
+      return `${say(`agent.region.${offer.region}`)} ${say("agent.notYet")}`;
     }
-    return offer ? `${REGION_WORDS[offer.region]} ${SIZE_WORDS[offer.size]}` : AGENT_WORDS[selected] ?? AGENT_WORDS.toShop;
+    return offer ? `${say(`agent.region.${offer.region}`)} ${say(`agent.size.${offer.size}`)}` : say(`agent.on.${AGENT_ASIDES.includes(selected) ? selected : "toShop"}`);
   }
 
   // Coins in his eyes at the signature, a straight look while the customer hesitates, a wink
@@ -251,7 +231,7 @@
     const { art, session, time, width, height } = view;
     const layout = estateLayout(width, height);
     context.drawImage(officePicture(art, layout, width, height), 0, 0);
-    drawPlaceName(context, "Weasel & Co");
+    drawPlaceName(context, say("agent.sign"));
     const seconds = secondsSpeaking(session, time);
     const { counterY, floor } = counterPlace(height);
     if (art.ready("agent")) {
@@ -300,8 +280,8 @@
   function drawPrice(context, art, economy, { left, inside, price: { y, height } }) {
     const price = salePrice(economy);
     drawPlate(context, left + 4, y, inside - 8, height, "rgba(12, 12, 34, 0.86)");
-    drawText(context, "For the hole you have now", left + 16, y + 8, { bold: true });
-    drawText(context, `${formatMoney(economy.earnedHere)} dug up, ${economy.depthRecord} m deep`, left + 16, y + 24, { color: COLOURS.quiet });
+    drawText(context, say("price.forHole"), left + 16, y + 8, { bold: true });
+    drawText(context, say("price.dug", formatMoney(economy.earnedHere), economy.depthRecord), left + 16, y + 24, { color: COLOURS.quiet });
     const teeth = formatCount(teethFor(price));
     const right = left + inside - 18;
     const teethLeft = right - textWidth(teeth, { scale: 3, bold: true });
@@ -314,8 +294,8 @@
   function drawNotYet(context, session, { left, inside, price: { y, height } }) {
     const { mortgage } = PocketMiner.minesOf(session)[0]; // the newest mine is the one he owns
     drawPlate(context, left + 4, y, inside - 8, height, "rgba(12, 12, 34, 0.86)");
-    drawText(context, "Your next mine is one of these", left + 16, y + 8, { bold: true });
-    drawText(context, mortgage > 0 ? `Pay off the mortgage first: ${formatFullMoney(mortgage)} to go` : "Go back to your own mine to sell it", left + 16, y + 24, { color: COLOURS.quiet });
+    drawText(context, say("price.next"), left + 16, y + 8, { bold: true });
+    drawText(context, mortgage > 0 ? say("price.payFirst", formatFullMoney(mortgage)) : say("price.goBack"), left + 16, y + 24, { color: COLOURS.quiet });
   }
 
   const PREVIEW = Object.freeze({ least: 84, words: 199 }); // of a card: the smallest picture, and the room its words take
@@ -331,7 +311,7 @@
     const picture = { width: width - 8, height: Math.max(PREVIEW.least, height - PREVIEW.words) };
     context.drawImage(regionPicture(art, offer.region, picture.width, picture.height), x + 4, y + 4);
     const top = y + picture.height + 8;
-    const names = wrapText(offer.name, width - 10, { bold: true, scale: 2 });
+    const names = wrapText(mineTitle(offer.name), width - 10, { bold: true, scale: 2 });
     names.forEach((line, index) => drawText(context, line, middle, top + (names.length === 1 ? 8 : 0) + index * 17, { ...TITLE_STYLE, scale: 2, align: "center" }));
     let at = top + 40;
     const write = (text, options, more = 0) => {
@@ -341,13 +321,13 @@
       }
       at += more;
     };
-    write(`${SIZE_NAMES[offer.size]} mine, ${REGIONS[offer.region].label.toLowerCase()}`, { bold: true });
+    write(say("offer.title", offer.size, offer.region), { bold: true });
     write(`"${pitch}"`, { color: COLOURS.quiet }, 3);
     box(context, "#4a5aa8", x + 14, at - 2, width - 28, 1);
     at += 4;
     write(label, { bold: true, color: COLOURS.amber });
     write(truth, { color: COLOURS.text });
-    drawText(context, `Mortgage ${formatMoney(offer.mortgage)}`, middle, y + height - 17, { align: "center", bold: true, color: "#ffb09a" });
+    drawText(context, say("offer.mortgage", formatMoney(offer.mortgage)), middle, y + height - 17, { align: "center", bold: true, color: "#ffb09a" });
     if (selected) {
       drawBrackets(context, x, y, width, height, time);
     }
@@ -422,8 +402,8 @@
     const teeth = teethFor(salePrice(economy));
     const keeps = Math.min(perkEffect(economy, "keepsake"), ownedRelics(economy).length);
     return {
-      lost: ["this mine, ladders and all", `your money: ${formatMoney(economy.money)}`, "all upgrades and bombs", "all relics but keepsakes", "big skills and diamonds"],
-      kept: [`${formatCount(economy.teeth)} gold teeth, and ${formatCount(teeth)} more`, "your perks, for ever", keeps ? `${keeps} relic${keeps === 1 ? "" : "s"} you choose` : "your memories of the relics", "your trousers, wherever they are"],
+      lost: say("contract.lost", formatMoney(economy.money)),
+      kept: say("contract.kept", formatCount(economy.teeth), formatCount(teeth), keeps),
     };
   }
 
@@ -431,8 +411,8 @@
     const offer = offers[chosenOffer];
     drawPaper(context, paper);
     const [left, right] = [paper.x + 20, paper.x + paper.width - 20];
-    drawText(context, "CONTRACT", left, paper.y + 14, { ...INK, bold: true, scale: 3 });
-    drawText(context, "in three copies, all of them his", right, paper.y + 21, { ...QUIET_INK, align: "right" });
+    drawText(context, say("contract.title"), left, paper.y + 14, { ...INK, bold: true, scale: 3 });
+    drawText(context, say("contract.copies"), right, paper.y + 21, { ...QUIET_INK, align: "right" });
     box(context, COLOURS.ink, left, paper.y + 40, right - left, 2);
     const picture = { width: 164, height: Math.max(96, paper.height - 254) }; // a taller picture shows deeper rock
     const top = paper.y + 52;
@@ -445,14 +425,14 @@
         at += step;
       }
     };
-    write(offer.name, { bold: true, scale: 2 }, 20);
+    write(mineTitle(offer.name), { bold: true, scale: 2 }, 20);
     write(`${REGIONS[offer.region].label}. ${TWISTS[offer.twist].label}.`, { bold: true, color: "#8a3d08" });
     write(TWISTS[offer.twist].truth);
-    write(`New mortgage: ${formatFullMoney(offer.mortgage)}`, { bold: true, color: BAD_INK });
+    write(say("contract.mortgage", formatFullMoney(offer.mortgage)), { bold: true, color: BAD_INK });
     const { lost, kept } = contractTerms(economy);
     const columns = top + picture.height + 16;
     const half = Math.round((right - left) / 2);
-    [["Stays here", lost, BAD_INK, left], ["You keep", kept, GOOD_INK, left + half + 6]].forEach(([heading, lines, color, x]) => {
+    [[say("contract.stays"), lost, BAD_INK, left], [say("contract.keep"), kept, GOOD_INK, left + half + 6]].forEach(([heading, lines, color, x]) => {
       drawText(context, heading, x, columns, { ...INK, bold: true, scale: 2, color });
       lines.forEach((line, index) => {
         box(context, color, x + 1, columns + 27 + index * 17, 5, 5);
@@ -460,7 +440,7 @@
       });
     });
     box(context, COLOURS.paperDark, left + half - 6, columns, 1, 24 + lost.length * 17);
-    drawText(context, "Small print: you may visit. You may not sell it twice.", (left + right) / 2, paper.y + paper.height - 18, { ...QUIET_INK, align: "center" });
+    drawText(context, say("contract.small"), (left + right) / 2, paper.y + paper.height - 18, { ...QUIET_INK, align: "center" });
   }
 
   Object.assign(PocketMiner, { agentWords, bailiffWords, contractTerms, drawAgent, drawCleared, drawOffice, regionPicture });

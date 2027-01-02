@@ -5,29 +5,32 @@
 // rock and ore are in the same order. Moving a layer's border changes saved mines,
 // so raise SAVE_VERSION in session.js with it.
 (() => {
+  const { live, say, wordedTable } = PocketMiner;
   // toRow is the first block row that no longer belongs to the layer. hitSound names
   // a sound. The music is in estate.js, because it depends on the region.
   // Each layer is about 4.5 times tougher than the one above, so a new layer feels
   // like a wall until the pick has been upgraded.
   // Toughness is how much digging power one 16-pixel quarter takes.
   const LAYERS = Object.freeze([
-    { name: "Topsoil Vein", toRow: 40, toughness: 10, hitSound: "miningHitDirt" },
-    { name: "Shale Shelf", toRow: 86, toughness: 45, hitSound: "miningHitSoft" },
-    { name: "Basalt Forge", toRow: 134, toughness: 200, hitSound: "miningHit" },
-    { name: "Abyssal Crown", toRow: Infinity, toughness: 900, hitSound: "miningHit" },
+    { toRow: 40, toughness: 10, hitSound: "miningHitDirt" },
+    { toRow: 86, toughness: 45, hitSound: "miningHitSoft" },
+    { toRow: 134, toughness: 200, hitSound: "miningHit" },
+    { toRow: Infinity, toughness: 900, hitSound: "miningHit" },
   ]);
+  // Layers are called what they are called in the grasslands.
+  LAYERS.forEach((layer, index) => live(layer, "name", () => say("region.grassland.layers")[index]));
 
   // Values are euros per nugget; a full block holds four nuggets. `layer` is the
   // layer an ore is mainly found in, as an index into LAYERS.
-  const ORES = Object.freeze({
-    coal: { label: "Coal", value: 1, layer: 0 },
-    copper: { label: "Copper", value: 2, layer: 0 },
-    tin: { label: "Tin", value: 8, layer: 1 },
-    iron: { label: "Iron", value: 14, layer: 1 },
-    silver: { label: "Silver", value: 64, layer: 2 },
-    gold: { label: "Gold", value: 110, layer: 2 },
-    ruby: { label: "Ruby", value: 500, layer: 3 },
-    sapphire: { label: "Sapphire", value: 850, layer: 3 },
+  const ORES = wordedTable("ore", ["label"], {
+    coal: { value: 1, layer: 0 },
+    copper: { value: 2, layer: 0 },
+    tin: { value: 8, layer: 1 },
+    iron: { value: 14, layer: 1 },
+    silver: { value: 64, layer: 2 },
+    gold: { value: 110, layer: 2 },
+    ruby: { value: 500, layer: 3 },
+    sapphire: { value: 850, layer: 3 },
   });
 
   // What each layer offers, by layer: a junk ore that is everywhere, a medium ore, a good

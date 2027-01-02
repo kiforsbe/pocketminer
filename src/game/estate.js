@@ -5,6 +5,7 @@
 // of economy.js. Nothing here knows about screens, shifts or drawing. The numbers were
 // found with tools/economy-sim.mjs and are explained in docs/game-design.md.
 (() => {
+  const { LANGUAGES, live, say, wordedTable, written } = PocketMiner;
   const { LAYERS, LIFT_STOPS, STARTING_MORTGAGE, UPGRADES, createEconomy, createRandom, fairArrears, gradeScale } = PocketMiner;
 
   // The music of each layer from top to bottom, as names in assets/music. A layer may have
@@ -19,11 +20,11 @@
   // Where a mine can be. Regions differ in looks, names and music only: `layers` are the names
   // of LAYERS there, from top to bottom, and `tunes` their music. The keys are stored in saves and are part of
   // the names of pictures: never rename one.
-  const REGIONS = Object.freeze({
-    grassland: { label: "Grasslands", layers: LAYERS.map((layer) => layer.name), tunes: TUNES.grassland },
-    desert: { label: "Desert", layers: ["Sand, Mostly", "Sandwich Stone", "Mummy's Cellar", "The Hot Bit"], tunes: TUNES.desert },
-    frozen: { label: "Frozen peaks", layers: ["Yellow Snow", "Permafrown", "Mammoth Freezer", "Absolute Zero"], tunes: TUNES.frozen },
-    jungle: { label: "Fungal jungle", layers: ["Mushroom Mulch", "Damp Cellar", "Spore Loser", "The Big Fungus"], tunes: TUNES.jungle },
+  const REGIONS = wordedTable("region", ["label", "layers"], {
+    grassland: { tunes: TUNES.grassland },
+    desert: { tunes: TUNES.desert },
+    frozen: { tunes: TUNES.frozen },
+    jungle: { tunes: TUNES.jungle },
   });
 
   // What is odd about a mine. `pitch` is what the agent says, `truth` what it means.
@@ -38,14 +39,14 @@
   //   ores        { ore: factor on the number of its veins }
   // Each one is a trade: for the simulated player all take about equally long. The
   // keys are stored in saves: never rename one.
-  const TWISTS = Object.freeze({
-    ordinary: { label: "Nothing special", pitch: "A timeless classic.", truth: "No surprises. We checked twice." },
-    grubs: { label: "Pets included", pitch: "Comes with friendly pets.", truth: "3 times the grubs. They eat ore, but pay it back with interest.", grubs: 3 },
-    solid: { label: "Very solid walls", pitch: "They built to last back then.", truth: "Rock is 60% tougher. Ore pays 30% more.", toughness: 1.6, value: 1.3 },
-    airy: { label: "Open-plan living", pitch: "Bright, airy and flowing.", truth: "Twice the caves. Less to dig, but less ore too.", caves: 2 },
-    hurried: { label: "A short commute", pitch: "Be home before you know it.", truth: "Shifts are 10 seconds shorter. Ore pays 20% more.", seconds: -10, value: 1.2 },
-    bank: { label: "Close to the bank", pitch: "Handy for all your banking.", truth: "The Bailiff is 40% faster. The mortgage is 25% smaller.", bailiff: 1.4, mortgage: 0.75 },
-    fixer: { label: "Has potential", pitch: "Bring your imagination.", truth: "Half the coal. 50% more silver, gold and gems.", ores: { coal: 0.5, silver: 1.5, gold: 1.5, ruby: 1.5, sapphire: 1.5 } },
+  const TWISTS = wordedTable("twist", ["label", "pitch", "truth"], {
+    ordinary: {  },
+    grubs: { grubs: 3 },
+    solid: { toughness: 1.6, value: 1.3 },
+    airy: { caves: 2 },
+    hurried: { seconds: -10, value: 1.2 },
+    bank: { bailiff: 1.4, mortgage: 0.75 },
+    fixer: { ores: { coal: 0.5, silver: 1.5, gold: 1.5, ruby: 1.5, sapphire: 1.5 } },
   });
 
   // Permanent upgrades, the same shape as UPGRADES but priced in gold teeth. The keys are
@@ -57,19 +58,18 @@
   // the sale of a large mine brings eight or nine times the teeth of the last one, as much
   // dearer as the next level is, so it pays for one more doubling of both. The others end, because a
   // head start that keeps growing would leave nothing to do in a new mine.
-  const PERKS = Object.freeze({
-    biceps: { label: "Family biceps", joke: "Handed down. Hardly used.", basePrice: 3, growth: 8.5, effect: (level) => 2 ** level, show: (value) => `${times(value)} digging power` },
-    charm: { label: "Natural charm", joke: "He practised on the mirror.", basePrice: 3, growth: 8.5, effect: (level) => 2 ** level, show: (value) => `${times(value)} ore price` },
-    luggage: { label: "Packed luggage", joke: "Mostly socks. And a pickaxe.", basePrice: 2, growth: 3, maxLevel: 4, effect: (level) => level * 5, show: (value) => (value ? `${value} free levels per mine` : "nothing packed") },
-    lift: { label: "Lift heirloom", joke: "Grandpa's rope. Still smells.", basePrice: 3, growth: 20, maxLevel: 3, effect: (level) => level, show: (value) => `lift starts at stop ${value + 1}` },
-    tube: { label: "Pneumatic tube", joke: "Do not send the lunch.", basePrice: 4, growth: 3, maxLevel: 6, effect: (level) => level * 0.5, show: (value) => (value ? `${value} nugget${value === 1 ? "" : "s"} a second` : "no tube") },
-    lawyer: { label: "Family lawyer", joke: "He objects to everything.", basePrice: 3, maxLevel: 1, effect: (level) => level, show: (value) => (value ? "first missed bill is free" : "no lawyer") },
-    keepsake: { label: "Sentimental value", joke: "He gets attached to things. And birds.", basePrice: 5, growth: 6, maxLevel: 3, effect: (level) => level, show: (value) => (value ? `keep ${value} relic${value === 1 ? "" : "s"} when selling` : "keep no relics") },
-    geology: { label: "Geology degree", joke: "He went for the free samples.", basePrice: 2, growth: 3, maxLevel: 5, effect: (level) => level * 3, show: (value) => (value ? `${value} diamonds in every new mine` : "no diamonds to begin with") },
-    fingers: { label: "Sticky fingers", joke: "It is only jam. Mostly.", basePrice: 25, maxLevel: 1, effect: (level) => level, show: (value) => `${value ? "two prizes" : "one prize"} per golden chest` },
+  const PERKS = wordedTable("perk", ["label", "joke"], {
+    biceps: { basePrice: 3, growth: 8.5, effect: (level) => 2 ** level, show: (value) => say("perk.biceps.show", PocketMiner.formatCount(value)) },
+    charm: { basePrice: 3, growth: 8.5, effect: (level) => 2 ** level, show: (value) => say("perk.charm.show", PocketMiner.formatCount(value)) },
+    luggage: { basePrice: 2, growth: 3, maxLevel: 4, effect: (level) => level * 5, show: (value) => say("perk.luggage.show", value) },
+    lift: { basePrice: 3, growth: 20, maxLevel: 3, effect: (level) => level, show: (value) => say("perk.lift.show", value + 1) },
+    tube: { basePrice: 4, growth: 3, maxLevel: 6, effect: (level) => level * 0.5, show: (value) => say("perk.tube.show", value, written(value)) },
+    lawyer: { basePrice: 3, maxLevel: 1, effect: (level) => level, show: (value) => say("perk.lawyer.show", value) },
+    keepsake: { basePrice: 5, growth: 6, maxLevel: 3, effect: (level) => level, show: (value) => say("perk.keepsake.show", value) },
+    geology: { basePrice: 2, growth: 3, maxLevel: 5, effect: (level) => level * 3, show: (value) => say("perk.geology.show", value) },
+    fingers: { basePrice: 25, maxLevel: 1, effect: (level) => level, show: (value) => say("perk.fingers.show", value) },
   });
 
-  const times = (factor) => `×${PocketMiner.formatCount(factor)}`; // read late: the font comes after this file
 
   const LUGGAGE = ["power", "speed", "bag"]; // what the luggage perk fills
   const DEEPER_IS_DEARER = 100; // rows of depth record that add the full earnings once more
@@ -179,10 +179,10 @@
   // What a mine of this grade costs, in whole euros and with few digits.
   const mortgageFor = (grade, twist) => Number((STARTING_MORTGAGE * loanScale(grade) * (twistOf({ twist }).mortgage ?? 1)).toPrecision(2 + Number(Number.isInteger(grade))));
 
-  const MINE_NAMES = Object.freeze([
-    "Mole End", "Shaft Happens", "The Money Pit", "Dunroamin' Deep", "Rock Bottom", "Pit Happens", "Ore Else", "Hole Foods", "The Big Nope", "Chez Debris", "Gravel Gables",
-    "Vein Hope", "Cave Inn", "Bedrock & Breakfast", "Little Digging", "The Dentist's Dream", "Fool's Folly", "Seams Legit", "Boulder Dash It", "Coal Comfort", "Tunnel Vision",
-  ]);
+  // Saved games keep a mine's English name, so this list is the key to it.
+  const MINE_NAMES = Object.freeze(LANGUAGES.en.words["mine.names"]);
+  // What a saved name is called now. A name the list does not know stays as it is.
+  const mineTitle = (name) => say("mine.names")[MINE_NAMES.indexOf(name)] ?? name;
 
   // Takes `count` different items out of a list, in random order.
   function pickSome(random, items, count) {
@@ -278,6 +278,6 @@
   }
 
   Object.assign(PocketMiner, {
-    PERKS, MINE_NAMES, REGIONS, TWISTS, buyPerk, canBuyPerk, canSell, closePrestige, keepsakesLeft, leaveBehind, moveInto, perkEffect, perkPriceOf, teethFor, teethFound, isPerkMaxed, mineOffers, mortgageFor, regionOf, salePrice, signDeal, toggleKeepsake, twistOf,
+    PERKS, MINE_NAMES, mineTitle, REGIONS, TWISTS, buyPerk, canBuyPerk, canSell, closePrestige, keepsakesLeft, leaveBehind, moveInto, perkEffect, perkPriceOf, teethFor, teethFound, isPerkMaxed, mineOffers, mortgageFor, regionOf, salePrice, signDeal, toggleKeepsake, twistOf,
   });
 })();

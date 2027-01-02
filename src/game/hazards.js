@@ -7,6 +7,7 @@
 // The only thing here that changes the rock are the old shafts under rotten boards. A mine
 // saved before they existed is rebuilt without them (`oldShafts: false`, see mine.js).
 (() => {
+  const { wordedTable } = PocketMiner;
   const { LAYERS, createRandom } = PocketMiner;
 
   const WHOLE = 15; // all four quarters of a block
@@ -14,18 +15,18 @@
   // What people lose in mines, in the order of the picture. `worth` is in pieces of the
   // layer's ordinary ore, so a find is welcome at any depth; `often` weighs the dice. A
   // sandwich gives a heart back instead.
-  const FINDS = Object.freeze({
-    coins: { label: "Loose change", worth: 3, often: 6 },
-    wallet: { label: "Somebody's wallet", worth: 8, often: 3 },
-    watch: { label: "Pocket watch, still ticking", worth: 12, often: 2 },
-    spoon: { label: "The good spoon", worth: 4, often: 4 },
-    portrait: { label: "The Bailiff's portrait", worth: 9, often: 2 },
-    dentures: { label: "Second-hand teeth", worth: 6, often: 3 },
-    duck: { label: "Rubber duck", worth: 20, often: 1 },
-    sandwich: { label: "Sandwich, hardly used", worth: 0, often: 3, heals: true },
+  const FINDS = wordedTable("find", ["label"], {
+    coins: { worth: 3, often: 6 },
+    wallet: { worth: 8, often: 3 },
+    watch: { worth: 12, often: 2 },
+    spoon: { worth: 4, often: 4 },
+    portrait: { worth: 9, often: 2 },
+    dentures: { worth: 6, often: 3 },
+    duck: { worth: 20, often: 1 },
+    sandwich: { worth: 0, often: 3, heals: true },
   });
   // Two things that grow or lie there anyway, see FLOOR_KINDS.
-  const NATURAL_FINDS = Object.freeze({ crystals: { label: "Crystals", worth: 2 }, bones: { label: "Old bones, for the museum", worth: 1.5 } });
+  const NATURAL_FINDS = wordedTable("find", ["label"], { crystals: { worth: 2 }, bones: { worth: 1.5 } });
 
   const FIND_SHARE = 0.14; // of the places where one could lie
   const NEAR_SHAFT = 7; // blocks around the lift without traps

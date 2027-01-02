@@ -4,6 +4,7 @@
 // is saved as it is. Nothing here knows about screens or shifts. The numbers and
 // how to tune them are explained in docs/game-design.md.
 (() => {
+  const { decimal, say, wordedTable } = PocketMiner;
   const { ORES } = PocketMiner;
 
   const STARTING_MORTGAGE = 500000; // euros
@@ -35,12 +36,12 @@
   const HIGHER = 3.6; // pixels per level
   const showLegs = (height) => {
     const load = Math.round(loadSlowdown((height - FIRST_HOP) / HIGHER) * 100);
-    const jump = height < 35 ? `${Math.round((height / 32) * 100)}% of a block` : `jumps ${(height / 32).toFixed(1)} blocks`;
-    return `${jump}, ${load ? `full bag: ${load}% slower` : "no bag too heavy"}`;
+    const blocks = height < 35 ? null : decimal(height / 32);
+    return say("upgrade.jump.show", Math.round((height / 32) * 100), blocks, load);
   };
 
   // What the shop sells, in shop order (the icons picture uses the same order).
-  //   label, joke   shown on the card
+  //   label, joke   shown on the card; their words are "upgrade.<id>.…" in src/lang
   //   basePrice     euros for the first level
   //   growth        price factor per level, PRICE_GROWTH if left out
   //   maxLevel      last level, endless if left out
@@ -50,18 +51,18 @@
   // Units of effect: power = digging power per swing, speed = swings per second,
   // bag = nuggets, value = price factor, boots = pixels per second, jump = pixels,
   // time = seconds, lift = index into LIFT_STOPS.
-  const UPGRADES = Object.freeze({
-    power: { label: "Pick power", joke: "Hit it. But more.", basePrice: 12, growth: 1.35, effect: (level) => 10 * (1 + level * 0.25) * doublings(level), show: (value) => `${Math.round(value)} per swing` },
-    speed: { label: "Swing speed", joke: "Coffee, mostly.", basePrice: 14, maxLevel: 40, effect: (level) => 3 * (1 + level * 0.06), show: (value) => `${value.toFixed(1)} swings a second` },
-    bag: { label: "Bag size", joke: "Deeper pockets, literally.", basePrice: 6, effect: (level) => Math.round((24 + level * 5) * doublings(level)), show: (value) => `${value} nuggets` },
-    value: { label: "Haggling", joke: "Sigh loudly at every offer.", basePrice: 40, growth: 1.35, effect: (level) => (1 + level * 0.1) * doublings(level), show: (value) => `${value.toFixed(1)} times ore price` },
-    boots: { label: "Boots", joke: "Now with both soles.", basePrice: 15, maxLevel: 20, effect: (level) => BARE_FEET * (1 + level * 0.04), show: (value) => `${Math.round((value / BARE_FEET) * 100)}% speed` },
-    ladders: { label: "Ladders", joke: "The real career ladder.", basePrice: 20, maxLevel: 30, effect: (level) => 12 + level * 3, show: (value) => `${value} pieces a shift` },
-    jump: { label: "Strong Legs", joke: "Previous owner: a goat.", basePrice: 30, growth: 1.5, maxLevel: 10, effect: (level) => FIRST_HOP + level * HIGHER, show: showLegs },
-    gloves: { label: "Climbing gloves", joke: "Walls hate him.", basePrice: 600, growth: 2.5, maxLevel: 2, effect: (level) => level, show: (value) => ["no climbing", "climb rock: hold up at a wall", "climb rock, and jump off walls"][value] },
-    time: { label: "Shift length", joke: "Unpaid overtime, but yours.", basePrice: 20, maxLevel: 20, effect: (level) => 60 + level * 3, show: (value) => `${value} seconds` },
-    lift: { label: "Lift depth", joke: "Going down?", basePrice: 250, growth: 6.5, maxLevel: 8, effect: (level) => level, show: (value) => `stop ${value + 1}` },
-    hearts: { label: "Extra heart", joke: "Second-hand. Beats like new.", basePrice: 90, growth: 4, maxLevel: 5, effect: (level) => 3 + level, show: (value) => `${value} hearts` },
+  const UPGRADES = wordedTable("upgrade", ["label", "joke"], {
+    power: { basePrice: 12, growth: 1.35, effect: (level) => 10 * (1 + level * 0.25) * doublings(level), show: (value) => say("upgrade.power.show", Math.round(value)) },
+    speed: { basePrice: 14, maxLevel: 40, effect: (level) => 3 * (1 + level * 0.06), show: (value) => say("upgrade.speed.show", decimal(value)) },
+    bag: { basePrice: 6, effect: (level) => Math.round((24 + level * 5) * doublings(level)), show: (value) => say("upgrade.bag.show", value) },
+    value: { basePrice: 40, growth: 1.35, effect: (level) => (1 + level * 0.1) * doublings(level), show: (value) => say("upgrade.value.show", decimal(value)) },
+    boots: { basePrice: 15, maxLevel: 20, effect: (level) => BARE_FEET * (1 + level * 0.04), show: (value) => say("upgrade.boots.show", Math.round((value / BARE_FEET) * 100)) },
+    ladders: { basePrice: 20, maxLevel: 30, effect: (level) => 12 + level * 3, show: (value) => say("upgrade.ladders.show", value) },
+    jump: { basePrice: 30, growth: 1.5, maxLevel: 10, effect: (level) => FIRST_HOP + level * HIGHER, show: showLegs },
+    gloves: { basePrice: 600, growth: 2.5, maxLevel: 2, effect: (level) => level, show: (value) => say("upgrade.gloves.show", value) },
+    time: { basePrice: 20, maxLevel: 20, effect: (level) => 60 + level * 3, show: (value) => say("upgrade.time.show", value) },
+    lift: { basePrice: 250, growth: 6.5, maxLevel: 8, effect: (level) => level, show: (value) => say("upgrade.lift.show", value + 1) },
+    hearts: { basePrice: 90, growth: 4, maxLevel: 5, effect: (level) => 3 + level, show: (value) => say("upgrade.hearts.show", value) },
   });
 
   // A new game. New fields need a value here: saves from before they existed get it

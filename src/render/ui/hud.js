@@ -4,6 +4,7 @@
 // ladders, mortgage, small map, the arrow back to the lift, and hints about
 // which button to press. It only reads the session and never changes it.
 (() => {
+  const { mineTitle, say } = PocketMiner;
   const {
     BLOCK, BUTTON_MARKS, COLOURS, HINT_LINE, FUSIONS, ORES, RELICS, TITLE_STYLE, bagCount, bagSize, centreOf, drawArrow, drawBar, drawHints, drawIcon, drawMark, drawPlate, drawSlots, drawText,
     effectOf, formatMoney, fusionOf, hasFusion, hintLines, inLift, inShaft, knobRestShare, layerIndexAtRow, nextPayment, oreValue, ownedRelics, regionOf, relicLevel, sirenOn, textWidth, twistOf, usableSkills, wrapText,
@@ -123,7 +124,7 @@
     const lines = wrapText(truth, WELCOME_WIDTH - 24);
     const top = EDGE + 56;
     drawPlate(context, Math.round((width - WELCOME_WIDTH) / 2), top, WELCOME_WIDTH, 54 + lines.length * 15);
-    drawText(context, economy.mineName, width / 2, top + 8, { ...TITLE_STYLE, scale: 2, align: "center" });
+    drawText(context, mineTitle(economy.mineName), width / 2, top + 8, { ...TITLE_STYLE, scale: 2, align: "center" });
     drawText(context, `${regionOf(economy).label}. ${label}.`, width / 2, top + 29, { align: "center", bold: true });
     lines.forEach((line, index) => drawText(context, line, width / 2, top + 46 + index * 15, { align: "center" }));
   }
@@ -142,7 +143,7 @@
     drawPlate(context, x - 8, y - 7, BOSS_BAR + 16, 42);
     drawText(context, name, x, y, { ...TITLE_STYLE });
     if (mood === "dizzy") {
-      drawText(context, "Dizzy! Double damage!", x + BOSS_BAR, y, { align: "right", bold: true, color: time % 0.4 < 0.2 ? "#ffffff" : COLOURS.good });
+      drawText(context, say("hud.dizzy"), x + BOSS_BAR, y, { align: "right", bold: true, color: time % 0.4 < 0.2 ? "#ffffff" : COLOURS.good });
     }
     drawBar(context, x, y + 15, BOSS_BAR, 14, health / most, "#d23a4a", "#ff8a8a");
   }
@@ -159,7 +160,7 @@
     drawText(context, text, width / 2, EDGE + 4, { scale: 4, bold: true, align: "center", color: last ? "#ffffff" : COLOURS.text });
     if (last) {
       const shake = beat ? 1 : -1;
-      drawText(context, "LAST CALL!", width / 2 + shake, EDGE + 44, { ...TITLE_STYLE, scale: 2, align: "center" });
+      drawText(context, say("hud.lastCall"), width / 2 + shake, EDGE + 44, { ...TITLE_STYLE, scale: 2, align: "center" });
     }
   }
 
@@ -182,13 +183,13 @@
     drawBag(context, art, shift, x, y, time);
     drawIcon(context, art, "ladders", x + 2, y + ROW + 1);
     const none = shift.ladders <= 0;
-    const ladders = none ? "credit" : `×${shift.ladders}`;
+    const ladders = none ? say("hud.credit") : `×${shift.ladders}`;
     drawText(context, ladders, x + 31, y + ROW + 8, { color: none ? COLOURS.bad : COLOURS.text });
     if (device) {
       drawMark(context, BUTTON_MARKS[device].ladder[0], x + 37 + textWidth(ladders), y + ROW + 4);
     }
     if (bill > 0) {
-      drawText(context, `${formatMoney(bill)} due today`, x + 6, y + ROW * 2 + 3, { color: COLOURS.bad, bold: true });
+      drawText(context, say("hud.due", formatMoney(bill)), x + 6, y + ROW * 2 + 3, { color: COLOURS.bad, bold: true });
     }
   }
 
@@ -200,7 +201,7 @@
     drawIcon(context, art, "bag", x + 2, y + 1);
     const barWidth = PLATE_WIDTH - 42;
     drawBar(context, x + 31, y + 5, barWidth, 17, count / size, full ? (blink ? "#ff8a3a" : COLOURS.alarm) : "#e08a22", full ? "#ffb08a" : "#ffc65a");
-    drawText(context, full ? "BAG FULL" : `${count}/${size}`, x + 31 + barWidth / 2, y + 8, { align: "center", bold: true });
+    drawText(context, full ? say("hud.bagFull") : `${count}/${size}`, x + 31 + barWidth / 2, y + 8, { align: "center", bold: true });
   }
 
   // Top right: the small map, how deep he is and what that place is called.
@@ -212,7 +213,7 @@
     const { miner } = shift;
     const depth = Math.max(0, Math.floor((miner.position.y + miner.size.height) / BLOCK));
     const top = EDGE + size.height;
-    const name = depth === 0 ? "Fresh air" : regionOf(shift.mine).layers[layerIndexAtRow(depth)];
+    const name = depth === 0 ? say("hud.freshAir") : regionOf(shift.mine).layers[layerIndexAtRow(depth)];
     const plate = Math.max(size.width, textWidth(name) + 12); // some places have long names
     drawPlate(context, x + size.width - plate, top, plate, 36);
     const middle = x + size.width - plate / 2;
@@ -256,7 +257,7 @@
     drawArrow(context, pointer.x + Math.round(pointer.dx * push), pointer.y + Math.round(pointer.dy * push), pointer.dx, pointer.dy, COLOURS.gold);
     // The writing goes on the side of the arrow where there is room for it.
     const middle = Math.max(44, Math.min(width - 44, pointer.x));
-    drawText(context, `Lift ${metres} m`, middle, pointer.y + 19, { align: "center", bold: true });
+    drawText(context, say("hud.lift", metres), middle, pointer.y + 19, { align: "center", bold: true });
   }
 
   // --- Hints ------------------------------------------------------------------
@@ -276,36 +277,36 @@
     const delivered = bagCount(shift.delivered);
     const home = inLift(shift, miner);
     if (home && carrying === 0 && delivered > 0) {
-      return [{ action: "use", text: "end the shift" }];
+      return [{ action: "use", text: say("hint.endShift") }];
     }
     if (economy.chosenSkill && !economy.skillUsed) {
-      return [{ action: "skill", text: "show off" }, ...(usableSkills(economy).length > 1 ? [{ action: "switchSkill", text: "switch" }] : [])];
+      return [{ action: "skill", text: say("hint.showOff") }, ...(usableSkills(economy).length > 1 ? [{ action: "switchSkill", text: say("hint.switch") }] : [])];
     }
     const knob = relicLevel(economy, "doorknob");
     if (knob > 1 && !economy.signKnown && !inShaft(shift, miner)) {
-      return [{ action: "knob", text: "hold: put up a sign here" }];
+      return [{ action: "knob", text: say("hint.putSign") }];
     }
     if (knob && !economy.knobKnown && !home) {
-      return [{ action: "knob", text: "turn the doorknob" }];
+      return [{ action: "knob", text: say("hint.turnKnob") }];
     }
     if (!economy.bombKnown && !home && Object.values(shift.bombs).some((left) => left > 0)) {
-      return [{ action: "use", text: "throw a bomb" }, ...(Object.keys(shift.bombs).length > 1 ? [{ action: "switchBomb", text: "switch" }] : [])];
+      return [{ action: "use", text: say("hint.throwBomb") }, ...(Object.keys(shift.bombs).length > 1 ? [{ action: "switchBomb", text: say("hint.switch") }] : [])];
     }
     if (economy.shiftsWorked >= LEARNING_SHIFTS) {
       return [];
     }
     if (nearChest(shift)) {
-      return [{ action: "dig", text: "break it open" }];
+      return [{ action: "dig", text: say("hint.breakOpen") }];
     }
     if (carrying === 0 && delivered === 0) {
-      const dig = { action: "dig", text: "hold to dig" };
-      return home ? [{ action: "ride", text: "ride the lift" }, { action: "move", text: "walk out" }, dig] : [dig, { action: "jump", text: "jump" }];
+      const dig = { action: "dig", text: say("hint.holdDig") };
+      return home ? [{ action: "ride", text: say("hint.rideLift") }, { action: "move", text: say("hint.walkOut") }, dig] : [dig, { action: "jump", text: say("hint.jump") }];
     }
     if (carrying >= bagSize(shift)) {
-      return [{ action: "map", text: "find the lift" }];
+      return [{ action: "map", text: say("hint.findLift") }];
     }
     if (!inShaft(shift, miner) && shift.ladders === effectOf("ladders", economy.levels.ladders)) {
-      return [{ action: "ladder", text: "put up a ladder" }];
+      return [{ action: "ladder", text: say("hint.putLadder") }];
     }
     return [];
   }
@@ -320,9 +321,9 @@
   }
 
   function drawDemoSign(context, session, width, height, time) {
-    drawText(context, `Demonstration: ${session.demo.stage.name}`, width / 2, height - 24, { align: "center", bold: true });
+    drawText(context, say("hud.demo", session.demo.stage.name), width / 2, height - 24, { align: "center", bold: true });
     if (time % 1.2 < 0.8) {
-      drawText(context, "Press any button", width / 2, height - 50, { ...TITLE_STYLE, scale: 2, align: "center" });
+      drawText(context, say("hud.pressAny"), width / 2, height - 50, { ...TITLE_STYLE, scale: 2, align: "center" });
     }
   }
 

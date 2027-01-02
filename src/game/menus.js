@@ -7,6 +7,7 @@
 // word chosen from a few, `disabled` for something that cannot be
 // bought now, `important` for the button that moves the game on.
 (() => {
+  const { say, worded } = PocketMiner;
   const { BOMBS, PERKS, FUSIONS, REGIONS, SKILLS, UPGRADES, canBuyBomb, canBuySkill, canBuyPerk, canSell, isMaxed, keepsakesLeft, nextPayment, upgradePrice, PASSWORD_LETTERS } = PocketMiner;
 
   // Buttons below each other in the middle of the picture. `lower` moves them
@@ -26,11 +27,11 @@
   // game is above them and the miner's face is in the middle.
   function titleItems({ hasSave }, width, height) {
     const buttons = [
-      { id: "play", label: hasSave ? "Continue" : "Play", important: true },
-      hasSave && { id: "askNewGame", label: "New game" },
-      { id: "toMines", label: "Mines" },
-      { id: "options", label: "Options" },
-      { id: "toCredits", label: "Credits" },
+      { id: "play", label: say(hasSave ? "menu.continue" : "menu.play"), important: true },
+      hasSave && { id: "askNewGame", label: say("menu.newGame") },
+      { id: "toMines", label: say("menu.mines") },
+      { id: "options", label: say("menu.options") },
+      { id: "toCredits", label: say("menu.credits") },
     ].filter(Boolean);
     const top = height - TITLE_FOOTER - buttons.length * (TITLE_BUTTON.height + TITLE_BUTTON.gap);
     return buttons.map((button, index) => ({
@@ -46,26 +47,26 @@
   const volumeAt = (item, x) => Math.max(0, Math.min(MOST_VOLUME, Math.round(((x - (item.x + item.width - SLIDER.right - SLIDER.width)) / SLIDER.width) * MOST_VOLUME)));
 
   // Settings with a few words to choose from. The setting itself is the number of the word.
-  const CHOICES = Object.freeze({ monitor: ["Off", "Light", "Medium", "Strong"], tube: ["Monitor", "Television"], edges: ["Sharp", "Smooth"] });
+  const CHOICES = Object.freeze(worded("choice", ["monitor", "tube", "edges"], {}));
   const choiceItem = (name, label, settings) => ({ id: `turn:${name}`, label, choice: CHOICES[name][settings[name]] });
 
   // How the picture looks. A page of its own, because the break has no room for more buttons.
   // `picture.isPlain`: this computer cannot do what needs the graphics card (engine/glass.js).
   const pictureItems = ({ settings, picture: { isPlain } }) => [
-    { id: "fullScreen", label: "Full screen" },
-    { ...choiceItem("monitor", "Old screen", settings), ...(isPlain && { choice: "Not here", disabled: true }) },
-    { ...choiceItem("tube", "Kind of screen", settings), disabled: Boolean(isPlain) || settings.monitor === 0 }, // only an old one has a kind
-    choiceItem("edges", "Pixel edges", settings),
-    { id: "toggle:effects", label: "Effects", on: settings.effects && !isPlain, disabled: Boolean(isPlain) },
-    { id: "toggle:shake", label: "Screen shake", on: settings.shake },
-    { id: "leavePicture", label: "Back" },
+    { id: "fullScreen", label: say("menu.fullScreen") },
+    { ...choiceItem("monitor", say("menu.oldScreen"), settings), ...(isPlain && { choice: say("menu.notHere"), disabled: true }) },
+    { ...choiceItem("tube", say("menu.screenKind"), settings), disabled: Boolean(isPlain) || settings.monitor === 0 }, // only an old one has a kind
+    choiceItem("edges", say("menu.pixelEdges"), settings),
+    { id: "toggle:effects", label: say("menu.effects"), on: settings.effects && !isPlain, disabled: Boolean(isPlain) },
+    { id: "toggle:shake", label: say("menu.shake"), on: settings.shake },
+    { id: "leavePicture", label: say("menu.back") },
   ];
 
   const settingItems = ({ settings }) => [
-    { id: "toPicture", label: "Graphics" },
-    { id: "volume:music", label: "Music", level: settings.music },
-    { id: "volume:sound", label: "Sounds", level: settings.sound },
-    { id: "toggle:vibration", label: "Vibration", on: settings.vibration },
+    { id: "toPicture", label: say("menu.graphics") },
+    { id: "volume:music", label: say("menu.music"), level: settings.music },
+    { id: "volume:sound", label: say("menu.sounds"), level: settings.sound },
+    { id: "toggle:vibration", label: say("menu.vibration"), on: settings.vibration },
   ];
 
   const SHOP_HEADER = 32; // the beam, the sign and the money
@@ -124,8 +125,8 @@
     const digX = left + EXIT.leave + EXIT.gap;
     const place = { y: exits, height: EXIT.height };
     return [
-      { id: "toTitle", label: "Call it a day", x: left, width: EXIT.leave, ...place },
-      { id: "nextShift", label: "Go dig!", important: true, x: digX, width: left + inside - digX, ...place },
+      { id: "toTitle", label: say("menu.callItADay"), x: left, width: EXIT.leave, ...place },
+      { id: "nextShift", label: say("menu.goDig"), important: true, x: digX, width: left + inside - digX, ...place },
     ];
   }
 
@@ -140,10 +141,10 @@
     const payAllX = left + inside - LEDGER.side - PAY.all;
     return [
       ...shopCards(economy, layout),
-      economy.mortgage > 0 && bill > 0 && { id: "payNext", label: `Pay ${formatMoney(Math.min(bill, economy.money || bill))}`, x: payAllX - PAY.gap - PAY.next, width: PAY.next, ...pay },
-      economy.mortgage > 0 && { id: "payAll", label: "Pay all I have", x: payAllX, width: PAY.all, ...pay },
-      economy.sold && { id: "toHome", label: "Back to my mine", important: true, x: payAllX, width: PAY.all, ...pay, disabled: false },
-      canSell(economy) && { id: "toAgent", label: "Sell the mine", important: true, x: payAllX, width: PAY.all, ...pay, disabled: false },
+      economy.mortgage > 0 && bill > 0 && { id: "payNext", label: say("menu.pay", formatMoney(Math.min(bill, economy.money || bill))), x: payAllX - PAY.gap - PAY.next, width: PAY.next, ...pay },
+      economy.mortgage > 0 && { id: "payAll", label: say("menu.payAll"), x: payAllX, width: PAY.all, ...pay },
+      economy.sold && { id: "toHome", label: say("menu.backToMyMine"), important: true, x: payAllX, width: PAY.all, ...pay, disabled: false },
+      canSell(economy) && { id: "toAgent", label: say("menu.sellMine"), important: true, x: payAllX, width: PAY.all, ...pay, disabled: false },
       ...waysOut(width, height), ...tabItems(session),
     ].filter(Boolean);
   }
@@ -169,7 +170,7 @@
   }
 
   const clearedItems = (_, width, height) => pairOfExits([
-    { id: "toAgent", label: "See the agent", important: true }, { id: "toShop", label: "Keep digging here" },
+    { id: "toAgent", label: say("menu.seeAgent"), important: true }, { id: "toShop", label: say("menu.keepDigging") },
   ], estateLayout(width, height));
 
   const STAY_WIDTH = 260;
@@ -179,12 +180,12 @@
   function agentItems({ offers, chosenOffer, agentFrom }, width, height) {
     const layout = estateLayout(width, height);
     if (chosenOffer !== null) {
-      return pairOfExits([{ id: "unsign", label: "Let me think" }, { id: "sign", label: "Sign here", important: true }], layout);
+      return pairOfExits([{ id: "unsign", label: say("menu.letMeThink") }, { id: "sign", label: say("menu.signHere"), important: true }], layout);
     }
     const { left, inside, exits, cards } = layout;
     return [
       ...(offers ?? []).map((offer, index) => ({ id: `offer:${index}`, label: offer.name, offer, x: left + index * (cards.width + OFFER_GAP), y: cards.y, width: cards.width, height: cards.height })),
-      { ...(agentFrom === "mines" ? { id: "leaveAgent", label: "Back to the mines" } : { id: "toShop", label: "No thanks, I like my hole" }), x: left + Math.round((inside - STAY_WIDTH) / 2), y: exits, width: STAY_WIDTH, height: EXIT.height },
+      { ...(agentFrom === "mines" ? { id: "leaveAgent", label: say("menu.backToMines") } : { id: "toShop", label: say("menu.noThanks") }), x: left + Math.round((inside - STAY_WIDTH) / 2), y: exits, width: STAY_WIDTH, height: EXIT.height },
     ];
   }
 
@@ -219,8 +220,8 @@
       ...owned.slice(page * across, (page + 1) * across).map((mine, index) => ({ id: `mine:${mine.number}`, mine, ...place(index, second) })),
       page > 0 && { id: "newerMines", label: "<", x: left + inside - turn * 2 - 4, ...small },
       page < pages - 1 && { id: "olderMines", label: ">", x: left + inside - turn, ...small },
-      { id: "leaveMines", label: "Back", x: left, width: EXIT.leave, ...foot },
-      owned.length ? { id: "lookAtOffers", label: canSell(session.economy) ? "Sell my mine" : "What is for sale?", ...go } : { id: "play", label: "Go dig!", ...go },
+      { id: "leaveMines", label: say("menu.back"), x: left, width: EXIT.leave, ...foot },
+      owned.length ? { id: "lookAtOffers", label: say(canSell(session.economy) ? "menu.sellMyMine" : "menu.whatForSale"), ...go } : { id: "play", label: say("menu.goDig"), ...go },
     ].filter(Boolean);
   }
 
@@ -272,7 +273,7 @@
   function waysOutOfPrestige({ leaving }, width, height, [first, second]) {
     const [back, on] = waysOut(width, height);
     return leaving
-      ? [{ ...back, id: "leavePrestige", label: "Leave anyway" }, { ...on, id: "stayInPrestige", label: "Wait, not yet" }]
+      ? [{ ...back, id: "leavePrestige", label: say("menu.leaveAnyway") }, { ...on, id: "stayInPrestige", label: say("menu.waitNotYet") }]
       : [{ ...back, ...first }, { ...on, ...second }];
   }
 
@@ -283,7 +284,7 @@
     const toRelics = economy.perkLevels.keepsake > 0 && Object.keys(economy.leftRelics).length > 0;
     return [
       ...emblemCards("perk", Object.keys(PERKS), (id) => canBuyPerk(economy, id), width, height, PERK_COLUMNS),
-      ...waysOutOfPrestige(session, width, height, [{}, { id: "leavePrestige", label: toRelics ? "Choose relics to keep" : "To my new mine" }]),
+      ...waysOutOfPrestige(session, width, height, [{}, { id: "leavePrestige", label: toRelics ? say("menu.chooseRelics") : say("menu.toNewMine") }]),
     ];
   }
 
@@ -295,7 +296,7 @@
     const full = keepsakesLeft(economy) <= 0;
     return [
       ...emblemCards("keep", Object.keys(economy.leftRelics), (id) => Boolean(economy.relics[id]) || !full, width, height, KEEPSAKE_COLUMNS),
-      ...waysOutOfPrestige(session, width, height, [{ id: "backToPerks", label: "Back to the perks" }, { id: "leavePrestige", label: "To my new mine" }]),
+      ...waysOutOfPrestige(session, width, height, [{ id: "backToPerks", label: say("menu.backToPerks") }, { id: "leavePrestige", label: say("menu.toNewMine") }]),
     ];
   }
 
@@ -320,7 +321,7 @@
       ];
     });
     return session.relicsFrom === "pause"
-      ? [...things, { id: "leaveRelics", label: "Back", x: left, y: exits, width: EXIT.leave, height: EXIT.height }]
+      ? [...things, { id: "leaveRelics", label: say("menu.back"), x: left, y: exits, width: EXIT.leave, height: EXIT.height }]
       : [...things, ...waysOut(width, height), ...tabItems(session)];
   }
 
@@ -341,34 +342,34 @@
   function chestItems({ shift: { choice } }, width, height) {
     const cards = prizeCards(choice.options, width, height);
     const below = cards[0].y + PRIZE_CARD.height + 12;
-    return choice.all ? [{ id: "pick:all", label: "Take them ALL", important: true, x: Math.round(width / 2) - 120, y: below, width: 240, height: 34 }] : cards;
+    return choice.all ? [{ id: "pick:all", label: say("menu.takeAll"), important: true, x: Math.round(width / 2) - 120, y: below, width: 240, height: 34 }] : cards;
   }
 
   const MENUS = {
     title(session, width, height) {
       if (session.confirmingNewGame) {
-        return column([{ id: "cancelNewGame", label: "Keep my mine" }, { id: "newGame", label: "Start over, lose everything" }], width, height, { lower: 56 });
+        return column([{ id: "cancelNewGame", label: say("menu.keepMine") }, { id: "newGame", label: say("menu.startOver") }], width, height, { lower: 56 });
       }
       return titleItems(session, width, height);
     },
-    options: (session, width, height) => column([...settingItems(session), { id: "toPassword", label: "Password" }, { id: "closeOptions", label: "Back" }], width, height, { lower: 10 }),
+    options: (session, width, height) => column([...settingItems(session), { id: "toPassword", label: say("menu.password") }, { id: "closeOptions", label: say("menu.back") }], width, height, { lower: 10 }),
     picture: (session, width, height) => column(pictureItems(session), width, height, { lower: 10 }),
     password: (session, width, height) => column([
-      session.password.own && { id: "copyPassword", label: "Copy it" }, { id: "enterPassword", label: "Enter a password" }, { id: "leavePassword", label: "Back" },
+      session.password.own && { id: "copyPassword", label: say("menu.copy") }, { id: "enterPassword", label: say("menu.enterPassword") }, { id: "leavePassword", label: say("menu.back") },
     ].filter(Boolean), width, height, { lower: 104 }),
     enterPassword: letterItems,
-    replaceGame: (session, width, height) => column([{ id: "keepGame", label: "Keep my mine" }, { id: "usePassword", label: "Use the password" }], width, height, { lower: 76 }),
+    replaceGame: (session, width, height) => column([{ id: "keepGame", label: say("menu.keepMine") }, { id: "usePassword", label: say("menu.usePassword") }], width, height, { lower: 76 }),
     // Giving up costs the same as missing the lift, so the button says so.
     pause: (session, width, height) => column([
-      { id: "resume", label: "Back to work", important: true }, { id: "toRelics", label: "Relics" }, ...settingItems(session), { id: "giveUp", label: "Give up, lose half the bag" },
+      { id: "resume", label: say("menu.backToWork"), important: true }, { id: "toRelics", label: say("menu.relics") }, ...settingItems(session), { id: "giveUp", label: say("menu.giveUp") },
     ], width, height, { lower: 10 }),
-    result: (session, width, height) => [{ id: "toShop", label: "To the shop", important: true, x: Math.round(width / 2) - 125, y: height - 50, width: 250, height: 40 }],
+    result: (session, width, height) => [{ id: "toShop", label: say("menu.toShop"), important: true, x: Math.round(width / 2) - 125, y: height - 50, width: 250, height: 40 }],
     shop: shopItems,
     chest: chestItems,
     skills: skillItems,
     bombs: bombItems,
     relics: relicItems,
-    credits: (session, width, height) => [{ id: "leaveCredits", label: "Back", x: width - 104, y: height - 32, width: 92, height: 28 }], // only the mouse needs it
+    credits: (session, width, height) => [{ id: "leaveCredits", label: say("menu.back"), x: width - 104, y: height - 32, width: 92, height: 28 }], // only the mouse needs it
     cleared: clearedItems, agent: agentItems, mines: minesItems, perks: perkItems, keepsakes: keepsakeItems,
   };
 
@@ -385,7 +386,7 @@
     const y = letters.at(-1).y + LETTER.height + 10;
     const wide = Math.round((across - LETTER.gap * 2) / 3);
     return [...letters, ...[
-      { id: "eraseLetter", label: "Erase", disabled: !password.text }, { id: "loadPassword", label: "Load", important: true, disabled: !password.text }, { id: "leaveLetters", label: "Back" },
+      { id: "eraseLetter", label: say("menu.erase"), disabled: !password.text }, { id: "loadPassword", label: say("menu.load"), important: true, disabled: !password.text }, { id: "leaveLetters", label: say("menu.back") },
     ].map((button, index) => ({ ...button, x: left + index * (wide + LETTER.gap), y, width: wide, height: 34 }))];
   }
 

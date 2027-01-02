@@ -9,10 +9,10 @@
 // into one only shoves him back; being under a leap costs a heart. Both shake loose a few
 // nuggets, which lie around and can be picked up again.
 (() => {
+  const { say } = PocketMiner;
   const { BLOCK, GRAVITY, LAYERS, LAYER_ORES, STEP, bagCount, centreOf, digPower, dropBossChest, dropNugget, hurt, moveSideways, moveVertically, bossToothChance, maybeTooth } = PocketMiner;
 
-  const NAMES = Object.freeze(["Gary", "Gary's Dad", "Gary's Mum", "Grandma Gary"]);
-  const SIZE = Object.freeze({ width: 93, height: 66 }); // about three blocks wide: he should gulp
+    const SIZE = Object.freeze({ width: 93, height: 66 }); // about three blocks wide: he should gulp
   const TOUGHNESS = 26; // swings of a pick that breaks this layer in one blow
   const WAKES_AT = 6.5 * BLOCK;
   const GIVES_UP_AT = 15 * BLOCK; // then it goes back to sleep and feels better at once
@@ -44,7 +44,7 @@
           size: { ...SIZE },
           velocity: { x: 0, y: 0 },
           contact: { grounded: true, climbsLedges: true, stepOffset: 0, sinceGround: 0 },
-          boss: { lair, name: NAMES[lair.layer], layer: lair.layer, mood: "asleep", moodLeft: 0, health: most, most, flash: 0, facing: -1, walked: 0, untilTouch: 0 },
+          boss: { lair, name: say("boss.names")[lair.layer], layer: lair.layer, mood: "asleep", moodLeft: 0, health: most, most, flash: 0, facing: -1, walked: 0, untilTouch: 0 },
         });
       }
     }

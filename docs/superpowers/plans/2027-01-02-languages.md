@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans. Steps use checkbox (`- [ ]`) syntax.
 
-**Goal:** Pocket Miner in nine languages, following the browser unless chosen in Options.
+**Goal:** Pocket Miner in ten languages, following the browser unless chosen in Options.
 
 **Architecture:** `src/engine/language.js` looks words up by key in `src/lang/<code>.js`, falling
 back to English. Tables that held words get getters that look them up, so their users do not change.
@@ -12,7 +12,7 @@ back to English. Tables that held words get getters that look them up, so their 
 ## Global Constraints
 
 - Plain scripts on `PocketMiner`; no build step, modules, `getImageData` or `fetch`; no `document` at load.
-- Codes: `en sv nb da fi is de fr es`. `SAVE_VERSION` stays 1.
+- Codes: `en sv sv-FI nb da fi is de fr es`. `SAVE_VERSION` stays 1.
 - English looks and sounds exactly as before. Signs and the "PAID" stamp stay English.
 - All text fits at 768x432, 768x480, 768x576 in every language.
 - Jokes are rewritten, not translated literally.
@@ -62,7 +62,7 @@ Options item `{ id: "turn:language", label, choice }` above Password; `mineTitle
 
 ### Tasks 3 to 5: Translations
 
-**Files:** `src/lang/{sv,nb,da}.js`, `src/lang/{fi,is}.js`, `src/lang/{de,fr,es}.js`; `index.html`.
+**Files:** `src/lang/{sv,sv-FI,nb,da}.js`, `src/lang/{fi,is}.js`, `src/lang/{de,fr,es}.js`; `index.html`.
 
 - [ ] One agent per group writes its files from `en.js`, each with a glossary comment on top.
 - [ ] Run `node --test tests/render/languages.test.js tests/render/ui.test.js`; shorten what does not fit. Commit per group.

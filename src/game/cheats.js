@@ -4,6 +4,7 @@
 // typed. session.js listens on every screen but the demo, and saves and announces the result;
 // nothing here draws or plays sound.
 (() => {
+  const { say } = PocketMiner;
   const { BOMBS, SKILLS, UPGRADES } = PocketMiner;
 
   const MOST_BETWEEN = 0.75; // seconds between two keys of a code
@@ -35,22 +36,22 @@
   const CHEATS = Object.freeze([
     { keys: letters("ROSEBUD"), apply({ economy }) {
       economy.money += 10000;
-      return "ROSEBUD: 10,000€ found under the bed.";
+      return say("cheat.rosebud");
     } },
     { keys: letters("MOTHERLODE"), apply({ economy }) {
       economy.money += 50000;
-      return "MOTHERLODE: 50,000€. It fell off a lift.";
+      return say("cheat.motherlode");
     } },
     { keys: letters("IDFA"), apply({ economy }) {
       economy.money += 25000;
       raiseUpgrades(economy, 5);
-      return "IDFA: 25,000€ and 5 levels of everything. The Mole is counting his shelves.";
+      return say("cheat.idfa");
     } },
     { keys: letters("IDKFA"), apply({ economy }) {
       economy.money += 25000;
       raiseUpgrades(economy, 10);
       unlockEverything(economy);
-      return "IDKFA: 25,000€, 10 levels of everything, all bombs and all big skills. No receipt.";
+      return say("cheat.idkfa");
     } },
     // The hearts themselves are the business of the shift; this is only the switch.
     { keys: letters("IDDQD"), apply(session) {
@@ -58,14 +59,14 @@
       if (session.shift) {
         session.shift.unhurt = session.unhurt; // at once, not from the next shift on
       }
-      return session.unhurt ? "IDDQD: nothing can hurt you now. Except the bank." : "IDDQD: you can be hurt again. Welcome back.";
+      return say(session.unhurt ? "cheat.unhurt" : "cheat.hurt");
     } },
     { keys: Object.freeze([...DANCE, "B", "A"]), apply({ economy }) {
       economy.teeth += 30;
       economy.diamonds += 15;
-      return "30 gold teeth and 15 diamonds. Somebody is going to have soup tonight.";
+      return say("cheat.teeth");
     } },
-    { keys: Object.freeze([...DANCE, "A", "B"]), apply: () => "Nothing happens. The Bailiff says he has written that down." },
+    { keys: Object.freeze([...DANCE, "A", "B"]), apply: () => say("cheat.dance") },
   ]);
 
   const LONGEST = Math.max(...CHEATS.map(({ keys }) => keys.length));

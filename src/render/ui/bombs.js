@@ -2,6 +2,7 @@
 
 // Pictures and words for the bombs. The shelf that sells them is in shop.js. Nothing here changes the game.
 (() => {
+  const { decimal, say } = PocketMiner;
   const { BOMBS, TITLE_STYLE, bombLevel, drawPlate, drawText } = PocketMiner;
 
   const IDS = Object.keys(BOMBS);
@@ -20,7 +21,7 @@
   }
 
   // How many and how big, in words.
-  const strengthOf = (id, level) => `${BOMBS[id].count(level)} a shift, ${BOMBS[id].radius(level).toFixed(1)} blocks around`;
+  const strengthOf = (id, level) => say("bomb.strength", BOMBS[id].count(level), decimal(BOMBS[id].radius(level)));
 
   function bombFacts(economy, id) {
     const level = bombLevel(economy, id);

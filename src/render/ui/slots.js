@@ -5,6 +5,7 @@
 // how ready it is; the button to switch stands at the other end. The buttons are those of the
 // device used last. It only reads the shift and never changes it.
 (() => {
+  const { say } = PocketMiner;
   const {
     BOMBS, BUTTON_MARKS, COLOURS, RELICS, SKILLS, drawBar, drawBomb, drawMark, drawPlate, drawSkill, drawText, hasSkill, inLift, knobRestShare, markWidth, relicLevel, usableSkills,
   } = PocketMiner;
@@ -21,8 +22,8 @@
     if (skill && hasSkill(economy, skill)) {
       const share = 1 - (recharge[skill] ?? 0) / SKILLS[skill].recharge;
       slots.push({
-        action: "skill", switchAction: usableSkills(economy).length > 1 ? "switchSkill" : null, name: SKILLS[skill].label.replace("The ", ""),
-        state: "ready!", share, usable: share >= 1 || Boolean(miner.stunt), drawIcon: (context, art, x, y) => drawSkill(context, art, skill, x, y, ICON),
+        action: "skill", switchAction: usableSkills(economy).length > 1 ? "switchSkill" : null, name: SKILLS[skill].short,
+        state: say("slot.ready"), share, usable: share >= 1 || Boolean(miner.stunt), drawIcon: (context, art, x, y) => drawSkill(context, art, skill, x, y, ICON),
       });
     }
     const bomb = economy.chosenBomb;
@@ -30,15 +31,15 @@
       const left = bombs[bomb] ?? 0;
       const home = inLift(shift, miner); // there the same button ends the shift
       slots.push({
-        action: "use", switchAction: Object.keys(bombs).length > 1 ? "switchBomb" : null, name: BOMBS[bomb].label.replace("The ", ""),
-        state: left === 0 ? "none left" : home ? `×${left} outside` : `×${left}`, share: 1, usable: left > 0 && !home, drawIcon: (context, art, x, y) => drawBomb(context, art, bomb, x, y, ICON),
+        action: "use", switchAction: Object.keys(bombs).length > 1 ? "switchBomb" : null, name: BOMBS[bomb].short,
+        state: left === 0 ? say("slot.none") : home ? say("slot.outside", left) : `×${left}`, share: 1, usable: left > 0 && !home, drawIcon: (context, art, x, y) => drawBomb(context, art, bomb, x, y, ICON),
       });
     }
     const knob = relicLevel(economy, "doorknob");
     if (knob) {
       const share = 1 - knobRestShare(shift);
       slots.push({
-        action: "knob", switchAction: null, name: "Doorknob", state: knob > 1 ? "hold: sign" : "somewhere!", share, usable: share >= 1,
+        action: "knob", switchAction: null, name: say("slot.doorknob"), state: say(knob > 1 ? "slot.holdSign" : "slot.somewhere"), share, usable: share >= 1,
         drawIcon: (context, art, x, y) => art.ready("relicIcons") && context.drawImage(art.images.relicIcons, Object.keys(RELICS).indexOf("doorknob") * ICON, 0, ICON, ICON, x, y, ICON, ICON),
       });
     }

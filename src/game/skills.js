@@ -7,17 +7,18 @@
 // raises its level, like any upgrade in the shop. Skills and diamonds belong to the mine: in the
 // next one he starts without them, so prices in diamonds are the same everywhere.
 (() => {
+  const { decimal, say, wordedTable } = PocketMiner;
   const PRICE_GROWTH = 2.2; // steeper than ordinary upgrades: each level is felt
 
   // diamonds: price to unlock. basePrice: euros from level 1 to 2 in the first mine. recharge: seconds until it
   // can be used again. effect(level) starts at level 1; show turns it into words.
   // `always` marks a skill that works by itself and is never put on the button.
-  const SKILLS = Object.freeze({
-    flop: { label: "Belly Flop", joke: "Gravity does the work. He supplies the belly.", diamonds: 1, basePrice: 40, maxLevel: 12, recharge: 9, effect: (level) => 3 + level, show: (value) => `${value} blocks straight down` },
-    punch: { label: "Meteor Punch", joke: "No tools. Just feelings.", diamonds: 2, basePrice: 60, maxLevel: 12, recharge: 10, effect: (level) => 4 + level, show: (value) => `${value} blocks, any way you aim` },
-    pick: { label: "The Big Pick", joke: "Hits what you meant, and its neighbours.", diamonds: 2, basePrice: 80, maxLevel: 8, always: true, effect: (level) => 0.3 + level * 0.1, show: (value) => `${Math.round(value * 100)}% to the rock around` },
-    shout: { label: "The Big Shout", joke: "He read the bill out loud.", diamonds: 4, basePrice: 150, maxLevel: 10, recharge: 15, effect: (level) => 2.6 + level * 0.4, show: (value) => `${value.toFixed(1)} blocks all around` },
-    drill: { label: "The Drill", joke: "Borrowed. The dentist has not noticed.", diamonds: 6, basePrice: 250, maxLevel: 12, recharge: 22, effect: (level) => 3 + level * 0.5, show: (value) => `${value.toFixed(1)} seconds of brrrrr` },
+  const SKILLS = wordedTable("skill", ["label", "short", "joke"], {
+    flop: { diamonds: 1, basePrice: 40, maxLevel: 12, recharge: 9, effect: (level) => 3 + level, show: (value) => say("skill.flop.show", value) },
+    punch: { diamonds: 2, basePrice: 60, maxLevel: 12, recharge: 10, effect: (level) => 4 + level, show: (value) => say("skill.punch.show", value) },
+    pick: { diamonds: 2, basePrice: 80, maxLevel: 8, always: true, effect: (level) => 0.3 + level * 0.1, show: (value) => say("skill.pick.show", Math.round(value * 100)) },
+    shout: { diamonds: 4, basePrice: 150, maxLevel: 10, recharge: 15, effect: (level) => 2.6 + level * 0.4, show: (value) => say("skill.shout.show", decimal(value)) },
+    drill: { diamonds: 6, basePrice: 250, maxLevel: 12, recharge: 22, effect: (level) => 3 + level * 0.5, show: (value) => say("skill.drill.show", decimal(value)) },
   });
 
   const skillLevel = (economy, id) => economy.skills[id] ?? 0;

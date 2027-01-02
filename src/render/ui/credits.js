@@ -4,6 +4,7 @@
 // everybody in the cast is there in person, at his real size. Who is in them and where each
 // block lies is decided in src/game/credits.js; nothing here changes anything.
 (() => {
+  const { say } = PocketMiner;
   const {
     COLOURS, CREDITS_ROLL, TITLE_STYLE, box, drawBeam, drawButton, drawHints, drawText,
   } = PocketMiner;
@@ -129,7 +130,7 @@
     line: (context, { text }, y, { middle }) => drawText(context, text, middle, y, { align: "center" }),
     song(context, { title, maker }, y, { middle }) {
       drawText(context, title, middle, y, { align: "center", bold: true, color: COLOURS.gold });
-      drawText(context, `Written and performed by ${maker}`, middle, y + ROW, { align: "center", color: COLOURS.quiet });
+      drawText(context, say("credits.performed", maker), middle, y + ROW, { align: "center", color: COLOURS.quiet });
     },
     cast(context, { figure, tall, name, as, notes, onRight }, y, { art, middle, time }) {
       const side = onRight ? 1 : -1;
@@ -159,7 +160,7 @@
   };
 
   // Who stands on the left and who on the right, taking turns.
-  const ROLL = CREDITS_ROLL.map((block, index) => ({ ...block, onRight: CREDITS_ROLL.slice(0, index).filter(({ kind }) => kind === "cast").length % 2 === 1 }));
+  const ROLL = CREDITS_ROLL.map((block, index) => Object.assign(block, { onRight: CREDITS_ROLL.slice(0, index).filter(({ kind }) => kind === "cast").length % 2 === 1 }));
 
   // --- The cave behind them ---------------------------------------------------
 
@@ -187,7 +188,7 @@
     box(context, "rgba(8, 5, 18, 0.42)", 0, 0, width, height); // last, so the beams stay behind the words
   }
 
-  const HINTS = [{ action: "ride", text: "scroll" }, { action: "confirm", text: "hold: faster" }, { action: "back", text: "leave" }];
+  const HINTS = [["ride", "hint.scroll"], ["confirm", "hint.faster"], ["back", "hint.leave"]];
 
   // The whole screen. The roll has whole pixels, or its letters would swim.
   function drawCredits(context, view) {
@@ -202,7 +203,7 @@
     }
     box(context, "#0a0714", 0, height - STRIP, width, STRIP);
     box(context, COLOURS.ink, 0, height - STRIP - 1, width, 1);
-    drawHints(context, HINTS, device, width / 2, height - 27, width);
+    drawHints(context, HINTS.map(([action, key]) => ({ action, text: say(key) })), device, width / 2, height - 27, width);
     if (device !== "gamepad") {
       items.forEach((item) => drawButton(context, item, { selected: false, time })); // for the mouse
     }

@@ -7,7 +7,8 @@ Date: 2027-01-02. Status: approved 2027-01-02.
 Pocket Miner speaks only English. It gets more languages "because why not". It follows the
 browser's language, and the player can pick another one in Options.
 
-**Languages:** English (`en`, the main one and the fallback), Swedish (`sv`), Norwegian
+**Languages:** English (`en`, the main one and the fallback), Swedish (`sv`), Finland Swedish (`sv-FI`, with the
+words used there, such as "limsa" for a soft drink), Norwegian
 Bokmål (`nb`), Danish (`da`), Finnish (`fi`), Icelandic (`is`), German (`de`), French (`fr`)
 and Spanish (`es`).
 
@@ -41,7 +42,7 @@ the page only inside functions. Saved games keep working and `SAVE_VERSION` does
    One place per language, English included. Costs a large mechanical change.
 2. **The English sentence as the key.** Less change, but correcting English breaks every
    translation, short words such as "Back" are ambiguous, and English is not in one place.
-3. **Translated fields inside each table** (`label: { en, sv, ... }`). Nine languages in
+3. **Translated fields inside each table** (`label: { en, sv, ... }`). Ten languages in
    every table, and no one place per language.
 
 ## Design
@@ -67,7 +68,7 @@ looked up when it is drawn, never stored when a script loads.
 
 - A new setting `language`: `"auto"` or a code, saved with the other settings as a string.
   An unknown value becomes `"auto"`.
-- `auto` takes the first of `navigator.languages` that we have, by its first two letters;
+- `auto` takes the first of `navigator.languages` that we have, by country if we have that (`sv-FI`), else by its first two letters;
   `no`, `nb` and `nn` are `nb`. None: English. `main.js` reads the browser and passes the
   list to `createSession`, so the tests can pass their own.
 - A "Language" button on the Options screen, above Password. It works like the other

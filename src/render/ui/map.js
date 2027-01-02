@@ -8,6 +8,7 @@
 // done a few times a second. In between, the moving marks (the miner and the
 // lift) are drawn on top of the finished picture.
 (() => {
+  const { say } = PocketMiner;
   const { BLOCK, COLOURS, HINT_LINE, LAYERS, LIFT_STOPS, ORES, TITLE_STYLE, box, drawHints, drawPanel, drawText, regionOf, textWidth } = PocketMiner;
 
   const REFRESH_SECONDS = 0.25;
@@ -221,16 +222,16 @@
 
     const rowY = (row) => map.y + (row - map.row) * map.zoom;
     const record = Math.max(economy.depthRecord, shift.deepestRow);
-    drawText(context, "Where the money is", width / 2, map.y - FRAME - 28, { ...TITLE_STYLE, scale: 3, align: "center" });
-    drawText(context, `You: ${depth} m`, 16, 14, { bold: true });
-    drawText(context, `Record: ${record} m`, width - 16, 14, { bold: true, align: "right", color: COLOURS.gold });
+    drawText(context, say("map.title"), width / 2, map.y - FRAME - 28, { ...TITLE_STYLE, scale: 3, align: "center" });
+    drawText(context, say("map.you", depth), 16, 14, { bold: true });
+    drawText(context, say("map.record", record), width - 16, 14, { bold: true, align: "right", color: COLOURS.gold });
     drawLayerNames(context, mine, map, rowY);
     drawLiftStops(context, map, rowY, economy.levels.lift);
     if (record > map.row && record < map.row + map.rows) {
       drawRecordLine(context, map, rowY(record));
     }
     drawLegend(context, width, map.y + map.height + FRAME + 6);
-    drawHints(context, [{ action: "map", text: "back to digging" }], device, width / 2, height - HINT_LINE + 2, width);
+    drawHints(context, [{ action: "map", text: say("hint.backToDigging") }], device, width / 2, height - HINT_LINE + 2, width);
   }
 
   // Each layer's name stands beside the top of its part of the map, with a line
@@ -247,14 +248,14 @@
       }
       box(context, rockOnMap(mine.region, index), right + 1, top + 1, 5, bottom - top - 2);
       drawText(context, names[index], right - 6, top + 4, { align: "right", bold: true });
-      drawText(context, Number.isFinite(toRow) ? `${fromRow}-${toRow} m` : `below ${fromRow} m`, right - 6, top + 20, { align: "right", color: COLOURS.quiet });
+      drawText(context, say("map.rows", fromRow, Number.isFinite(toRow) ? toRow : null), right - 6, top + 20, { align: "right", color: COLOURS.quiet });
     });
   }
 
   // Bought stops are gold and ticked off with a dot; the next ones are only a promise.
   function drawLiftStops(context, map, rowY, level) {
     const left = map.x + map.width + FRAME + 8;
-    drawText(context, "Lift stops", left, map.y - 8, { bold: true });
+    drawText(context, say("map.liftStops"), left, map.y - 8, { bold: true });
     LIFT_STOPS.forEach((row, index) => {
       const reached = index <= level;
       const y = rowY(row);
@@ -262,7 +263,7 @@
         return; // out of view, or under the heading
       }
       box(context, reached ? COLOURS.gold : "#4b4866", left, y, reached ? 10 : 6, 2);
-      drawText(context, `${row} m${index === level ? " ← now" : ""}`, left + 15, y - 4, { color: reached ? COLOURS.gold : COLOURS.quiet });
+      drawText(context, index === level ? say("map.now", row) : `${row} m`, left + 15, y - 4, { color: reached ? COLOURS.gold : COLOURS.quiet });
     });
   }
 
@@ -277,8 +278,8 @@
   // Only ore he has seen is named; the rest is something to look forward to.
   function drawLegend(context, width, y) {
     const entries = [
-      ["open", "tunnel"], ["ladder", "ladder"], ["shaft", "lift shaft"], ["chest", "chest"], ["boss", "big grub"],
-      ...Object.entries(ORES).map(([ore, { label }]) => (painted.ores.has(ore) ? [ore, label.toLowerCase()] : ["unseen", "???"])),
+      ["open", say("map.tunnel")], ["ladder", say("map.ladder")], ["shaft", say("map.shaft")], ["chest", say("map.chest")], ["boss", say("map.boss")],
+      ...Object.keys(ORES).map((ore) => (painted.ores.has(ore) ? [ore, say("map.ore", ore)] : ["unseen", "???"])),
     ];
     const gap = 14;
     const sizeOf = (label) => 16 + textWidth(label) + gap; // the coloured square, its name and a gap

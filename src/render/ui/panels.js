@@ -6,6 +6,7 @@
 // Pictures come from art.js. Any of them may be missing, so each function here
 // asks `art.ready` first and otherwise paints something simple of the same size.
 (() => {
+  const { live, say, worded } = PocketMiner;
   const { MOST_VOLUME, SLIDER, UPGRADES, drawText, textHeight, textWidth, wrapText } = PocketMiner;
 
   // One set of colours for the whole display, so the screens belong together.
@@ -275,7 +276,7 @@
 
   // An on/off switch, 72 pixels wide with its word: the knob moves, and the word is written beside it.
   function drawSwitch(context, x, y, on) {
-    drawText(context, on ? "ON" : "OFF", x + 28, y + 4, { align: "right", bold: true, color: on ? COLOURS.good : COLOURS.quiet });
+    drawText(context, say(on ? "switch.on" : "switch.off"), x + 28, y + 4, { align: "right", bold: true, color: on ? COLOURS.good : COLOURS.quiet });
     box(context, COLOURS.ink, x + 34, y, 38, SWITCH_HEIGHT);
     box(context, on ? "#3fa52c" : "#4b4866", x + 35, y + 1, 36, SWITCH_HEIGHT - 2);
     box(context, COLOURS.metalLight, x + (on ? 55 : 35), y + 1, 16, SWITCH_HEIGHT - 2);
@@ -287,16 +288,17 @@
   const round = (letter) => ({ round: letter });
   const key = (label) => ({ key: label });
   const mouse = (side) => ({ mouse: side });
+  const named = (id) => live({}, "key", () => say(`key.${id}`)); // a key whose name is a word
 
   // What to press for each action. Keep this in step with src/engine/input.js.
   const BUTTON_MARKS = Object.freeze({
     gamepad: {
       jump: [round("A")], dig: [round("X"), key("RT")], ladder: [round("Y")], use: [round("B")], skill: [key("RB")], switchSkill: [key("LB")], knob: [key("LT")], switchBomb: [key("R3")], map: [key("View")], pause: [key("Menu")],
-      ride: [key("↑"), key("↓")], move: [key("Stick")], confirm: [round("A")], back: [round("B")], pageBack: [key("LB")], pageOn: [key("RB")],
+      ride: [key("↑"), key("↓")], move: [named("stick")], confirm: [round("A")], back: [round("B")], pageBack: [key("LB")], pageOn: [key("RB")],
     },
     keyboard: {
-      jump: [key("Space")], dig: [key("J"), mouse("left")], ladder: [key("Q"), mouse("right")], use: [key("E")], skill: [key("K")], switchSkill: [key("R")], knob: [key("T")], switchBomb: [key("G")], mute: [key("N")], map: [key("M")], pause: [key("Esc")],
-      ride: [key("↑"), key("↓")], move: [key("WASD")], confirm: [key("Enter")], back: [key("Esc")], pageBack: [key("Q")], pageOn: [key("E")],
+      jump: [named("space")], dig: [key("J"), mouse("left")], ladder: [key("Q"), mouse("right")], use: [key("E")], skill: [key("K")], switchSkill: [key("R")], knob: [key("T")], switchBomb: [key("G")], mute: [key("N")], map: [key("M")], pause: [named("esc")],
+      ride: [key("↑"), key("↓")], move: [key("WASD")], confirm: [named("enter")], back: [named("esc")], pageBack: [key("Q")], pageOn: [key("E")],
     },
   });
   // The colours printed on the usual controller.
@@ -340,7 +342,7 @@
     drawText(context, hint.text, left + 3, y + 4);
   }
 
-  const PAGE_NAMES = Object.freeze({ shop: "Shop", skills: "Skills", bombs: "Bombs", relics: "Relics" });
+  const PAGE_NAMES = Object.freeze(worded("page", ["shop", "skills", "bombs", "relics"], {}));
 
   const TABS = Object.freeze({ middle: 396, y: 6, height: 20, air: 9 }); // right of the shopkeeper's sign, left of the purse
 

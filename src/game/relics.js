@@ -7,46 +7,39 @@
 // He keeps them as long as he keeps the mine. Finding one again makes it stronger, up to
 // MOST_LEVELS.
 (() => {
+  const { say, wordedTable, written } = PocketMiner;
   const MOST_LEVELS = 3;
-  const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
-
-  // The doorknob does something else at every level.
-  const KNOB_TELLS = Object.freeze([
-    "Throws you to some free spot nearby. Or into a wall",
-    "Throws you close to the lift, or close to your sign",
-    "Takes you to the lift and back to your sign",
-  ]);
 
   // `levels` holds the strength at level 1, 2 and 3; `tell` says what that means. The
   // order is the order of the pictures. Never rename a key: it is stored in saves.
-  const RELICS = Object.freeze({
-    canary: { label: "Nervous Canary", joke: "Panics near treasure. And spoons.", levels: [18, 26, 40], tell: (blocks) => `Shows chests and lairs within ${blocks} blocks on the map` },
-    matches: { label: "Grandma's Matches", joke: "She used them for the oven. Mostly.", levels: [14, 10, 6], tell: (breaks) => `Every ${breaks}th piece of rock explodes` },
-    magnet: { label: "Fridge Magnet", joke: "Smells of cheese. Attracts gold.", levels: [1.8, 2.6, 3.6], tell: (times) => `Ore flies to you from ${times} times as far` },
-    echo: { label: "Echo Pick", joke: "Hits things you did not even look at.", levels: [8, 16, 40], tell: (pieces) => `Breaking ore also breaks ${pieces} pieces of the same vein` },
-    springs: { label: "Bouncy Boots", joke: "Property of a castle. A bouncy one.", levels: [1, 2, 3], tell: (jumps) => `${plural(jumps, "extra jump")} in mid-air` },
-    cat: { label: "Lucky Cat", joke: "It waves. Things happen.", levels: [0.12, 0.24, 0.4], tell: (chance) => `${Math.round(chance * 100)}% luck: ore counts twice` },
-    moustache: { label: "Fake Moustache", joke: "'I am looking for a man WITHOUT a moustache.'", levels: [6, 9, 14], tell: (seconds) => `Fools the Bailiff for ${seconds} seconds` },
-    slippers: { label: "Lead Slippers", joke: "Comfortable. Deadly for floors.", levels: [1, 3, 5], tell: (blocks) => `A long fall smashes ${plural(blocks, "block")} of floor` },
-    sneeze: { label: "Alchemist's Sneeze", joke: "Bless you. No, really.", levels: [0.1, 0.18, 0.3], tell: (chance) => `${Math.round(chance * 100)}% of ore turns into something better` },
-    espresso: { label: "Mine Espresso", joke: "Legal in most countries.", levels: [0.6, 1, 1.6], tell: (faster) => `Collecting ore makes you dig up to ${Math.round(faster * 100)}% faster` },
-    kevin: { label: "Kevin", joke: "Gary's nephew. We do not talk about Gary.", levels: [2.4, 1.6, 0.9], tell: (seconds) => `A tame grub fetches ore every ${seconds} seconds` },
-    clock: { label: "Broken Clock", joke: "Wrong twice a day. In your favour.", levels: [1, 2, 3], tell: (times) => `+${times * 2} s for a grub, +${times * 4} for a chest, +${times * 10} for a boss` },
-    doorknob: { label: "Dodgy Doorknob", joke: "Opens every door. Even where there is none.", levels: [1, 2, 3], tell: (level) => KNOB_TELLS[level - 1] },
-    lunchbox: { label: "Bottomless Lunchbox", joke: "The sandwich fell in years ago.", levels: [0.12, 0.22, 0.35], tell: (chance) => `${Math.round(chance * 100)}% of ore drops straight into the lift` },
+  const RELICS = wordedTable("relic", ["label", "joke"], {
+    canary: { levels: [18, 26, 40], tell: (blocks) => say("relic.canary.tell", blocks) },
+    matches: { levels: [14, 10, 6], tell: (breaks) => say("relic.matches.tell", breaks) },
+    magnet: { levels: [1.8, 2.6, 3.6], tell: (times) => say("relic.magnet.tell", written(times)) },
+    echo: { levels: [8, 16, 40], tell: (pieces) => say("relic.echo.tell", pieces) },
+    springs: { levels: [1, 2, 3], tell: (jumps) => say("relic.springs.tell", jumps) },
+    cat: { levels: [0.12, 0.24, 0.4], tell: (chance) => say("relic.cat.tell", Math.round(chance * 100)) },
+    moustache: { levels: [6, 9, 14], tell: (seconds) => say("relic.moustache.tell", seconds) },
+    slippers: { levels: [1, 3, 5], tell: (blocks) => say("relic.slippers.tell", blocks) },
+    sneeze: { levels: [0.1, 0.18, 0.3], tell: (chance) => say("relic.sneeze.tell", Math.round(chance * 100)) },
+    espresso: { levels: [0.6, 1, 1.6], tell: (faster) => say("relic.espresso.tell", Math.round(faster * 100)) },
+    kevin: { levels: [2.4, 1.6, 0.9], tell: (seconds) => say("relic.kevin.tell", written(seconds)) },
+    clock: { levels: [1, 2, 3], tell: (times) => say("relic.clock.tell", times * 2, times * 4, times * 10) },
+    doorknob: { levels: [1, 2, 3], tell: (level) => say("relic.doorknob.tell", level) },
+    lunchbox: { levels: [0.12, 0.22, 0.35], tell: (chance) => say("relic.lunchbox.tell", Math.round(chance * 100)) },
   });
 
   // Two relics that melt into something far bigger. It takes one of them at level 3 and the
   // other at any level; then the next golden chest offers the fusion. Both parts count as
   // level 3 from then on. `tell` says what comes on top of them.
-  const FUSIONS = Object.freeze({
-    revenge: { label: "Grandma's Revenge", joke: "She said NOT to touch the matches.", parts: ["matches", "echo"], tell: "Every piece an echo breaks explodes as well" },
-    blackhole: { label: "Black Hole Cat", joke: "It waves goodbye to physics.", parts: ["magnet", "cat"], tell: "Every 5 seconds it sucks the ore around you out of the rock" },
-    meteor: { label: "Meteor Boots", joke: "The dinosaurs would like a word.", parts: ["springs", "slippers"], tell: "Jump, fall, crater: 3 blocks all around" },
-    squadron: { label: "Kevin's Squadron", joke: "Kevin made friends. They have goggles.", parts: ["kevin", "canary"], tell: "Three Kevins, in formation" },
-    midas: { label: "Midas Flu", joke: "Highly contagious. Highly profitable.", parts: ["sneeze", "espresso"], tell: "While you are buzzing, 60% of ore turns into something better" },
-    dayoff: { label: "The Bailiff's Day Off", joke: "He sends a postcard. With an invoice.", parts: ["moustache", "clock"], tell: "The Bailiff only waves, and the last 15 seconds last 25" },
-    revolving: { label: "Revolving Door", joke: "Please do not go round twice.", parts: ["doorknob", "lunchbox"], tell: "Your sign is a door to the lift. Ore goes through by itself" },
+  const FUSIONS = wordedTable("fusion", ["label", "joke", "tell"], {
+    revenge: { parts: ["matches", "echo"] },
+    blackhole: { parts: ["magnet", "cat"] },
+    meteor: { parts: ["springs", "slippers"] },
+    squadron: { parts: ["kevin", "canary"] },
+    midas: { parts: ["sneeze", "espresso"] },
+    dayoff: { parts: ["moustache", "clock"] },
+    revolving: { parts: ["doorknob", "lunchbox"] },
   });
 
   const hasFusion = (economy, id) => Boolean(economy.fusions[id]);

@@ -3,7 +3,7 @@
 // Starts the game and keeps it running: reads the controls, moves the game on
 // in fixed steps, lets it be heard and felt, and draws the result.
 (() => {
-  const { SOUNDS, STEP, createArt, createAudio, createFeedback, createInput, createScreen, createSession, createWorldView, centreOf, drawHud, drawMapScreen, drawNotice, drawScreen, drawSpeechBubble, drawText, inGroups, updateSession } = PocketMiner;
+  const { SOUNDS, STEP, createArt, createAudio, createFeedback, createInput, createScreen, createSession, createWorldView, centreOf, drawHud, drawMapScreen, drawNotice, drawScreen, drawSpeechBubble, drawText, inGroups, say, updateSession } = PocketMiner;
 
   const MOST_STEPS = 5; // after a hiccup, skip time rather than race to catch up
   const DRAWN_OVER_WORLD = Object.freeze(["shift", "demo", "pause", "result", "map", "chest"]);
@@ -43,12 +43,12 @@
   // Puts the password on the clipboard, if the browser lets us.
   function copyPassword(letters) {
     const tell = (text) => { session.notice = { text, until: session.time + 4 }; };
-    const refused = () => tell("The browser will not copy it. Paper still works.");
+    const refused = () => tell(say("notice.noCopy"));
     if (!navigator.clipboard?.writeText) {
       refused();
       return;
     }
-    navigator.clipboard.writeText(inGroups(letters)).then(() => tell("Copied. Keep it somewhere dry."), refused);
+    navigator.clipboard.writeText(inGroups(letters)).then(() => tell(say("notice.copied")), refused);
   }
 
   // While the mouse button is down he digs where the mouse points.
@@ -97,7 +97,7 @@
     }
     if (audio.blocked && SOUND_HINT_ON.includes(session.screen)) {
       const { width, height } = session.picture;
-      drawText(context, "No sound yet: click once or press a key", Math.round(width / 2), height - 46, { align: "center", color: "#ffe27a" });
+      drawText(context, say("notice.noSound"), Math.round(width / 2), height - 46, { align: "center", color: "#ffe27a" });
     }
     drawNotice(context, session);
     canvas.style.cursor = session.screen === "shift" && input.device === "gamepad" ? "none" : "crosshair";
@@ -142,7 +142,7 @@
 
   // Browsers keep the bytes of files from a page that is a file itself.
   if (window.location.protocol === "file:") {
-    session.notice = { text: "Opened as a file: no music, no effects. See the README.", until: session.time + 8 };
+    session.notice = { text: say("notice.asFile"), until: session.time + 8 };
   }
   audio.preload();
   canvas.focus();

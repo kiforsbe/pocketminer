@@ -6,6 +6,7 @@
 // sounds from session.js, and the cards' places from src/game/menus.js. This file only
 // paints.
 (() => {
+  const { say } = PocketMiner;
   const { CHEST_SHOW, COLOURS, FUSIONS, GOODS_SIZE, RELICS, TITLE_STYLE, UPGRADES, box, drawBrackets, drawButton, drawGoods, drawHints, drawPlate, drawText, effectOf, formatCount, prizeCards, relicLevel, textWidth, wrapText } = PocketMiner;
 
   const CARD_RISE = 0.35; // seconds a card takes to jump out of the chest
@@ -128,7 +129,7 @@
     const x = width / 2;
     const frame = age < opens * 0.45 ? 0 : age < opens ? 1 : age < opens + 0.14 ? 2 : 3;
     const jolt = age < opens ? (Math.floor(age * 28) % 3) - 1 : 0;
-    drawText(context, age < opens ? "What is in there..." : "Ooooh!", x, 20, { ...TITLE_STYLE, scale: 3, align: "center" });
+    drawText(context, say(age < opens ? "chest.whatIsIn" : "chest.ooh"), x, 20, { ...TITLE_STYLE, scale: 3, align: "center" });
     if (age > opens) {
       drawFountain(context, x, floor - 80, age);
     }
@@ -196,13 +197,13 @@
     const [{ y: top, height: tall }] = cards;
     if (all) {
       const loud = time % 0.3 < 0.15;
-      drawText(context, "ALL THREE!", middle, top - 58, { ...TITLE_STYLE, scale: 4, align: "center", color: loud ? "#ffffff" : COLOURS.gold });
+      drawText(context, say("chest.allThree"), middle, top - 58, { ...TITLE_STYLE, scale: 4, align: "center", color: loud ? "#ffffff" : COLOURS.gold });
     } else {
-      drawText(context, melts ? "FUSION!" : "Finders keepers!", middle, top - 58, { ...TITLE_STYLE, scale: 4, align: "center", ...(melts ? { color: RAINBOW[Math.floor(time * 10) % RAINBOW.length], shade: null } : {}) });
+      drawText(context, say(melts ? "chest.fusion" : "chest.finders"), middle, top - 58, { ...TITLE_STYLE, scale: 4, align: "center", ...(melts ? { color: RAINBOW[Math.floor(time * 10) % RAINBOW.length], shade: null } : {}) });
     }
-    drawText(context, all ? "The chest was in a good mood. Do not ask questions." : melts ? "Two of your things have fallen in love." : picks > 1 ? "Sticky fingers! Take two." : options.length < 3 ? "One more. Nobody is looking." : "Take one. The lid will not wait for the others.", middle, top - 21, { align: "center" });
+    drawText(context, say(all ? "chest.goodMood" : melts ? "chest.inLove" : picks > 1 ? "chest.takeTwo" : options.length < 3 ? "chest.oneMore" : "chest.takeOne"), middle, top - 21, { align: "center" });
     if (teeth > 0) {
-      drawText(context, `And in the dust below: ${teeth === 1 ? "A GOLD TOOTH!" : `${formatCount(teeth)} GOLD TEETH!`}`, middle, top + tall + 38, { ...TITLE_STYLE, align: "center" });
+      drawText(context, say("chest.teeth", teeth, formatCount(teeth)), middle, top + tall + 38, { ...TITLE_STYLE, align: "center" });
     }
     const chosen = (card) => all || card.id === session.selected;
     cards.sort((a, b) => Number(chosen(a)) - Number(chosen(b))); // the chosen card last, so its gold corners lie on top
@@ -212,7 +213,7 @@
     if (all) {
       items.forEach((item) => drawButton(context, item, { selected: true, time }));
     } else {
-      drawHints(context, [{ action: "confirm", text: "take it" }], device, middle, top + tall + 14, width - 40);
+      drawHints(context, [{ action: "confirm", text: say("hint.takeIt") }], device, middle, top + tall + 14, width - 40);
     }
   }
 
@@ -250,7 +251,7 @@
       writeName(label);
       drawNiche(context, middle, y + 68, time);
       drawRelic(context, art, prize.relic, middle - RELIC_SIZE / 2, y + 36);
-      write(level ? `Level ${level} → ${level + 1}` : "NEW!", 110, { bold: true, color: level ? COLOURS.good : time % 0.6 < 0.3 ? "#ffffff" : COLOURS.gold });
+      write(level ? say("chest.level", level, level + 1) : say("chest.new"), 110, { bold: true, color: level ? COLOURS.good : time % 0.6 < 0.3 ? "#ffffff" : COLOURS.gold });
       const below = write(tell(levels[level]), 128, { bold: true, color: COLOURS.good });
       const hint = PocketMiner.meltHint(economy, prize.relic); // more useful than a joke
       write(hint ?? joke, below + 4, { color: hint ? COLOURS.gold : COLOURS.text });
@@ -259,7 +260,7 @@
       const now = economy.levels[prize.id];
       writeName(label);
       drawGoods(context, art, prize.id, middle - GOODS_SIZE / 2, y + 30);
-      write(`+${prize.levels} ${prize.levels === 1 ? "level" : "levels"}`, 132, { ...TITLE_STYLE, scale: 2 });
+      write(say("chest.levels", prize.levels), 132, { ...TITLE_STYLE, scale: 2 });
       write(show(effectOf(prize.id, now)), 156, { color: COLOURS.quiet });
       write(`→ ${show(effectOf(prize.id, now + prize.levels))}`, 172, { bold: true, color: COLOURS.good });
     }

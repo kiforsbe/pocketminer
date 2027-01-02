@@ -16,6 +16,7 @@
 // there is a mine to save. The mines he has left are under ALBUM_KEY, as [{ here (see
 // leaveBehind), mine }], because they are large and seldom change.
 (() => {
+  const { say } = PocketMiner;
   const { CHOICES, LAYERS, LIFT_STOPS, Mine, PERKS, REGIONS, STEP, TWISTS, MOST_VOLUME, USUAL_VOLUME, volumeAt, autopilotControls, bankHaul, buyBomb, buyPerk, buySkill, buyUpgrade, canSell, createCodeListener, createDemo, createEconomy, createShift, demoSpeech, canBuyPerk, closePrestige, fairArrears, hearKeys, keepsakesLeft, isOnTalker, leaveBehind, menuItems, passwordPaper, mineOffers, moveInto, moveSelection, nextPayment, payMortgage, perkEffect, poke, PASSWORD_LENGTH, cleanPassword, readPassword, writePassword, rollCredits, settlePayment, signDeal, startCredits, takeChestPrize, toggleKeepsake, updateShift, withoutPresses } = PocketMiner;
 
   const SAVE_KEY = "pocket-miner";
@@ -287,13 +288,13 @@
       return;
     }
     if (password.text.length < PASSWORD_LENGTH) {
-      password.problem = `${PASSWORD_LENGTH - password.text.length} more to go.`;
+      password.problem = say("password.more", PASSWORD_LENGTH - password.text.length);
       session.sounds.push("refuse");
       return;
     }
     password.found = readPassword(password.text);
     if (!password.found) {
-      password.problem = "That is no password. Look at every letter again.";
+      password.problem = say("password.wrong");
       session.sounds.push("refuse");
       return;
     }
@@ -797,7 +798,7 @@
     stepSession(session, swallow ? withoutPresses(input) : input);
     if (input.mute && session.screen !== "enterPassword") { // there it is a letter
       session.muted = !session.muted;
-      session.notice = { text: session.muted ? "Sound off. N turns it on again." : "Sound on.", until: session.time + SHORT_NOTICE };
+      session.notice = { text: say(session.muted ? "notice.soundOff" : "notice.soundOn"), until: session.time + SHORT_NOTICE };
     }
     if (cheat) {
       useCheat(session, cheat);
