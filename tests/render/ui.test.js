@@ -585,7 +585,7 @@ inEveryLanguage("the words of every button fit on it", () => {
     for (const item of menuItems(session, ...PICTURES[0]).filter((each) => each.label && !each.offer && !each.tab)) {
       const label = textWidth(item.label, { bold: true, scale: buttonScale(item) });
       // A switch, a choice and a slider share the button with what they are set to.
-      const beside = item.choice !== undefined ? textWidth(`← ${item.choice} →`, { bold: true }) + 44
+      const beside = item.choice !== undefined ? item.span + 44
         : item.level !== undefined ? 172 : item.on !== undefined ? 80 : item.id === "nextShift" ? 2 * 46 : 0;
       assert.ok(label + beside <= item.width, `${state}: ${item.label} (${label} + ${beside} > ${item.width})`);
     }

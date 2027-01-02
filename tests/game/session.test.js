@@ -181,3 +181,25 @@ test("old saves with the one pair of gloves keep their wall jumps", () => {
   storage.setItem("pocket-miner", JSON.stringify(saved));
   assert.equal(glovesAfter(), 2);
 });
+
+test("a click on a choice's left arrow turns back, and anywhere else on", () => {
+  const { createSession, menuItems, setLanguage, updateSession } = globalThis.PocketMiner;
+  const session = createSession({ storage: { getItem: () => null, setItem() {} }, seed: 1 });
+  session.screen = "options";
+  const button = () => menuItems(session, session.picture.width, session.picture.height).find((item) => item.id === "turn:language");
+  const click = (x) => {
+    const { y, height } = button();
+    updateSession(session, { menu: { x: 0, y: 0 }, controls: {}, mouse: { x, y: y + height / 2, clicked: true, down: true, moved: true } });
+    updateSession(session, { menu: { x: 0, y: 0 }, controls: {}, mouse: null });
+  };
+  const { x, width, span } = button();
+  const [leftArrow, rightArrow] = [x + width - 16 - span + 2, x + width - 18];
+  click(leftArrow);
+  assert.equal(session.settings.language, "es", "back from auto, round to the last");
+  click(rightArrow);
+  assert.equal(session.settings.language, "auto");
+  click(x + 20); // on the label
+  assert.equal(session.settings.language, "en");
+  assert.equal(button().span, span, "the arrows stay where they are");
+  setLanguage("en");
+});

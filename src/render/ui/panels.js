@@ -6,7 +6,7 @@
 // Pictures come from art.js. Any of them may be missing, so each function here
 // asks `art.ready` first and otherwise paints something simple of the same size.
 (() => {
-  const { live, say, worded } = PocketMiner;
+  const { CHOICE_RIGHT, live, say, worded } = PocketMiner;
   const { MOST_VOLUME, SLIDER, UPGRADES, drawText, textHeight, textWidth, wrapText } = PocketMiner;
 
   // One set of colours for the whole display, so the screens belong together.
@@ -245,7 +245,12 @@
       drawSlider(context, x + width - SLIDER.right - SLIDER.width, y + Math.round((height - depth) / 2), item.level);
     } else if (item.choice !== undefined) {
       drawText(context, item.label, x + 16, textY, { bold: true, color });
-      drawText(context, `← ${item.choice} →`, x + width - 16, textY, { align: "right", bold: true, color: COLOURS.good });
+      // The arrows keep their places, see spanOf in menus.js, with the word between them.
+      const right = x + width - CHOICE_RIGHT;
+      const style = { bold: true, color: COLOURS.good };
+      drawText(context, "←", right - item.span, textY, style);
+      drawText(context, item.choice, right - item.span / 2, textY, { ...style, align: "center" });
+      drawText(context, "→", right, textY, { ...style, align: "right" });
     } else if (item.on === undefined) {
       drawText(context, item.label, x + width / 2, textY, { align: "center", bold: true, color, scale });
     } else {

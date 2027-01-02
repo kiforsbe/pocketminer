@@ -48,7 +48,17 @@
 
   // Settings with a few words to choose from. The setting itself is the number of the word.
   const CHOICES = Object.freeze(worded("choice", ["monitor", "tube", "edges"], {}));
-  const choiceItem = (name, label, settings) => ({ id: `turn:${name}`, label, choice: CHOICES[name][settings[name]] });
+  // How wide the widest of the words is with its arrows. The button keeps that room, so the
+  // arrows do not move under the mouse while the words change.
+  const spanOf = (words) => Math.max(...words.map((word) => PocketMiner.textWidth(`← ${word} →`, { bold: true }))); // read late: the font comes after this file
+  const choiceItem = (name, label, settings) => ({ id: `turn:${name}`, label, choice: CHOICES[name][settings[name]], span: spanOf([...CHOICES[name], say("menu.notHere")]) });
+  const CHOICE_RIGHT = 16; // from the button's right edge to the right arrow's
+
+  // Which way a click at `x` turns a choice: back on the left half of its arrows, on anywhere else.
+  const choiceStep = (item, x) => {
+    const left = item.x + item.width - CHOICE_RIGHT - item.span;
+    return x >= left - 10 && x < left + item.span / 2 ? -1 : 1;
+  };
 
   // How the picture looks. A page of its own, because the break has no room for more buttons.
   // `picture.isPlain`: this computer cannot do what needs the graphics card (engine/glass.js).
@@ -70,7 +80,10 @@
   ];
 
   // Every language is shown by its own name, so it can be found from any other.
-  const languageItem = ({ settings: { language: chosen } }) => ({ id: "turn:language", label: say("menu.language"), choice: chosen === "auto" ? say("choice.auto") : LANGUAGES[chosen].name });
+  const languageItem = ({ settings: { language: chosen } }) => {
+    const nameOf = (code) => (code === "auto" ? say("choice.auto") : LANGUAGES[code].name);
+    return { id: "turn:language", label: say("menu.language"), choice: nameOf(chosen), span: spanOf(PocketMiner.languageChoices().map(nameOf)) };
+  };
 
   const SHOP_HEADER = 32; // the beam, the sign and the money
   const KEEPER_ROOM = 230; // the left side belongs to the shopkeeper and what he says
@@ -400,5 +413,5 @@
 
   const menuItems = (session, width, height) => MENUS[session.screen]?.(session, width, height) ?? [];
 
-  Object.assign(PocketMiner, { CHOICES, MOST_VOLUME, SLIDER, USUAL_VOLUME, volumeAt, estateLayout, menuItems, minesLayout, passwordPaper, prizeCards, shopLayout });
+  Object.assign(PocketMiner, { CHOICE_RIGHT, choiceStep, CHOICES, MOST_VOLUME, SLIDER, USUAL_VOLUME, volumeAt, estateLayout, menuItems, minesLayout, passwordPaper, prizeCards, shopLayout });
 })();

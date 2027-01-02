@@ -48,6 +48,7 @@ The game is made for a gamepad, but everything also works with keyboard and mous
 | Map | View | `M` or `Tab` |
 | Pause | Menu | `Esc` or `P` |
 | Choose in a menu | `A` | `Enter`, `Space` or click |
+| A setting with arrows | Left and right | Left and right, or click an arrow |
 | Back in a menu | `B` | `Esc` or `Backspace` |
 | Go dig, from the shop | `B` | `Esc` or `Backspace` |
 | Shop, skills, bombs, relics: next and previous page | `RB` and `LB` | `E` and `Q` |

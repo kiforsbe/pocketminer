@@ -17,7 +17,7 @@
 // leaveBehind), mine }], because they are large and seldom change.
 (() => {
   const { languageChoices, pickLanguage, say, setLanguage } = PocketMiner;
-  const { CHOICES, LAYERS, LIFT_STOPS, Mine, PERKS, REGIONS, STEP, TWISTS, MOST_VOLUME, USUAL_VOLUME, volumeAt, autopilotControls, bankHaul, buyBomb, buyPerk, buySkill, buyUpgrade, canSell, createCodeListener, createDemo, createEconomy, createShift, demoSpeech, canBuyPerk, closePrestige, fairArrears, hearKeys, keepsakesLeft, isOnTalker, leaveBehind, menuItems, passwordPaper, mineOffers, moveInto, moveSelection, nextPayment, payMortgage, perkEffect, poke, PASSWORD_LENGTH, cleanPassword, readPassword, writePassword, rollCredits, settlePayment, signDeal, startCredits, takeChestPrize, toggleKeepsake, updateShift, withoutPresses } = PocketMiner;
+  const { CHOICES, choiceStep, LAYERS, LIFT_STOPS, Mine, PERKS, REGIONS, STEP, TWISTS, MOST_VOLUME, USUAL_VOLUME, volumeAt, autopilotControls, bankHaul, buyBomb, buyPerk, buySkill, buyUpgrade, canSell, createCodeListener, createDemo, createEconomy, createShift, demoSpeech, canBuyPerk, closePrestige, fairArrears, hearKeys, keepsakesLeft, isOnTalker, leaveBehind, menuItems, passwordPaper, mineOffers, moveInto, moveSelection, nextPayment, payMortgage, perkEffect, poke, PASSWORD_LENGTH, cleanPassword, readPassword, writePassword, rollCredits, settlePayment, signDeal, startCredits, takeChestPrize, toggleKeepsake, updateShift, withoutPresses } = PocketMiner;
 
   const SAVE_KEY = "pocket-miner";
   const ALBUM_KEY = "pocket-miner-mines";
@@ -722,7 +722,12 @@
     const held = menu.confirmHeld || Boolean(under && mouse.down);
     if (pressed && session.selected) {
       session.holding = { id: session.selected, wait: FIRST_REPEAT, every: FIRST_REPEAT, bought: 1 };
-      chooseInMenu(session, session.selected);
+      const turned = under?.choice !== undefined && mouse.clicked && !under.disabled && choiceStep(under, mouse.x) < 0;
+      if (turned) {
+        turnBack(session, under.id);
+      } else {
+        chooseInMenu(session, session.selected);
+      }
     } else if (held && session.holding?.id === session.selected && REPEATED.includes(purchasePrefix(session.selected))) {
       keepBuying(session);
     } else if (!held) {
@@ -767,6 +772,16 @@
       session.settings[name] = number;
       session.sounds.push("move");
       saveSettings(session);
+    }
+  }
+
+  // A click on the left arrow of a choice: the word before, and round again.
+  function turnBack(session, id) {
+    if (id === "turn:language") {
+      chooseLanguage(session, -1, true);
+    } else {
+      const words = CHOICES[id.slice(5)].length;
+      choose(session, id, (session.settings[id.slice(5)] + words - 1) % words);
     }
   }
 
