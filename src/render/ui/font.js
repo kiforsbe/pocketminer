@@ -314,17 +314,17 @@ o     p     q     r    s    t    u     v     w       x     y     z
 ....... ..... ..... #.... .......
 `];
 
-  // The marks put on letters, and the letters that get them. The body's capitals are 10
-  // rows high, so a marked one is drawn 7 high under its mark, like Å.
+  // The marks put on letters, and the letters that get them. A marked capital is drawn
+  // shorter under its mark, like Å. Ä and Ö of the sheets are replaced by these.
   const MARKS = Object.freeze({
-    body: { acute: ["..##", ".##."], grave: ["##..", ".##."], circumflex: [".##.", "#..#"], diaeresis: ["##..##", "##..##"], tilde: [".##..#", "#..##."], cedilla: [".##.", "..##", "###."] },
-    headline: { acute: [".#", "#."], grave: ["#.", ".#"], circumflex: [".#.", "#.#"], diaeresis: ["#.#", "..."], tilde: [".#.#", "#.#."], cedilla: [".#", "#."] },
+    body: { acute: ["..##", ".##."], grave: ["##..", ".##."], circumflex: [".##.", "#..#"], diaeresis: ["##..##"], tilde: [".##..#", "#..##."], cedilla: [".##.", "..##", "###."] },
+    headline: { acute: [".#", "#."], grave: ["#.", ".#"], circumflex: [".#.", "#.#"], diaeresis: ["#.#"], tilde: [".#.#", "#.#."], cedilla: [".#", "#."] },
   });
   const MARKED = Object.freeze({
     acute: "ÁAáaÉEéeÍIíiÓOóoÚUúuÝYýy",
     grave: "ÀAàaÈEèeÙUùu",
     circumflex: "ÂAâaÊEêeÎIîiÔOôoÛUûu",
-    diaeresis: "ËEëeÏIïiÜUüu",
+    diaeresis: "ÄAäaËEëeÏIïiÖOöoÜUüu",
     tilde: "ÑNñn",
     cedilla: "ÇCçc",
   });
@@ -383,7 +383,9 @@ o     p     q     r    s    t    u     v     w       x     y     z
       return [...letter, ...hook];
     }
     const marks = MARKS[height > 7 ? "body" : "headline"][mark];
-    const gap = height > 7 ? [blank] : [];
+    // A capital should stay taller than a small letter, so there is a gap only under the dots,
+    // which would grow into the letter without one.
+    const gap = mark === "diaeresis" ? [blank] : [];
     const top = marks.length + gap.length;
     // A small letter has room above it already; only the dot of the "i" must go.
     const body = capital ? shortened(plain.slice(0, height), top) : plain.slice(smallTop, height);

@@ -467,7 +467,7 @@
     "chest.levels": (count) => `+${count} ${count === 1 ? "niveau" : "niveauer"}`,
 
     // --- The shop --------------------------------------------------------------------
-    "shop.sign": "Muldvarp & Søn",
+    "shop.sign": "Muld & Søn",
     "shop.soldOut": "UDSOLGT",
     "shop.badge": (level) => `Nv ${level}`,
     "shop.bestCustomer": "Bedste kunde",

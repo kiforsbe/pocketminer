@@ -248,8 +248,10 @@
     drawOffice(context, view, { words: agentWords(session) });
     if (session.chosenOffer === null) {
       session.previewing ? drawNotYet(context, session, layout) : drawPrice(context, art, session.economy, layout);
-      for (const card of chosenLast(items.filter((item) => item.offer), session)) {
-        drawOfferCard(context, art, card, { selected: card.id === session.selected, time });
+      const cards = items.filter((item) => item.offer);
+      const tall = cards.length ? offerPicture(cards.map(({ offer }) => offer), cards[0].width, cards[0].height) : 0;
+      for (const card of chosenLast(cards, session)) {
+        drawOfferCard(context, art, card, { selected: card.id === session.selected, time, tall });
       }
     } else {
       drawContract(context, art, session, { x: layout.left + 6, y: 18, width: layout.inside - 12, height: layout.exits - 18 - 14 });
@@ -298,17 +300,30 @@
     drawText(context, mortgage > 0 ? say("price.payFirst", formatFullMoney(mortgage)) : say("price.goBack"), left + 16, y + 24, { color: COLOURS.quiet });
   }
 
-  const PREVIEW = Object.freeze({ least: 84, words: 199 }); // of a card: the smallest picture, and the room its words take
+  // Of a card: the room its words usually take, what is there besides the lines of text, and
+  // the smallest picture.
+  const PREVIEW = Object.freeze({ words: 199, around: 72, least: 60 });
+
+  // How high the pictures of the offer cards are: the usual, or less when a language needs
+  // more lines for one of the three. All three are alike.
+  function offerPicture(offers, width, height) {
+    const count = (text, options) => wrapText(text, width - 14, options).length;
+    const lines = offers.map(({ size, region, twist }) => {
+      const { label, pitch, truth } = TWISTS[twist];
+      return count(say("offer.title", size, region), { bold: true }) + count(`"${pitch}"`) + count(label, { bold: true }) + count(truth);
+    });
+    return Math.max(PREVIEW.least, Math.min(height - PREVIEW.words, height - PREVIEW.around - Math.max(...lines) * LINE));
+  }
 
   // One mine for sale: what it looks like, what he says about it and what is true.
-  function drawOfferCard(context, art, card, { selected, time }) {
+  function drawOfferCard(context, art, card, { selected, time, tall }) {
     const { offer, x, width, height } = card;
     const y = card.y - (selected ? 2 : 0);
     const { label, pitch, truth } = TWISTS[offer.twist];
     const middle = x + Math.round(width / 2);
     drawPlate(context, x, y, width, height, COLOURS.ink);
     drawPlate(context, x + 1, y + 1, width - 2, height - 2, selected ? "#2b3f8f" : "#18204c");
-    const picture = { width: width - 8, height: Math.max(PREVIEW.least, height - PREVIEW.words) };
+    const picture = { width: width - 8, height: tall };
     context.drawImage(regionPicture(art, offer.region, picture.width, picture.height), x + 4, y + 4);
     const top = y + picture.height + 8;
     const names = wrapText(mineTitle(offer.name), width - 10, { bold: true, scale: 2 });
@@ -443,5 +458,5 @@
     drawText(context, say("contract.small"), (left + right) / 2, paper.y + paper.height - 18, { ...QUIET_INK, align: "center" });
   }
 
-  Object.assign(PocketMiner, { agentWords, bailiffWords, contractTerms, drawAgent, drawCleared, drawOffice, regionPicture });
+  Object.assign(PocketMiner, { agentWords, bailiffWords, contractTerms, offerPicture, drawAgent, drawCleared, drawOffice, regionPicture });
 })();

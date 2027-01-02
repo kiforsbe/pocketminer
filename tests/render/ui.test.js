@@ -8,7 +8,7 @@ const {
   MINE_NAMES, NARROW_PRICE, PERKS, REGIONS, isNarrow, priceOf, priceTagWidth, TWISTS, agentWords, bailiffWords, contractTerms, isWelcome, mineOffers, newGameLoses, rockOnMap, speechPlan,
   BOMBS, BUTTON_MARKS, SKILLS, aboutWare, billWords, buttonScale, createEconomy, bubbleRoom, keeperPose, measureTalkBubble,
   LAYERS, MAP_COLOURS, Mine, ORES, UPGRADES, chooseInMenu, countedMoney, createSession, formatClock, formatFullMoney, formatMoney, fullMapLayout, hasLetter, haulValue, hintLines, hudHints,
-  LANGUAGES, say, setLanguage, keeperWords, liftPointer, mapMark, menuItems, miniMapView, nextMilestone, paymentLines, placeBubble, saidLines, shopLayout, smoothInk, textHeight, textWidth, wareFacts, speechTopic, pricePlateWidth, wrapText,
+  LANGUAGES, offerPicture, say, setLanguage, keeperWords, liftPointer, mapMark, menuItems, miniMapView, nextMilestone, paymentLines, placeBubble, saidLines, shopLayout, smoothInk, textHeight, textWidth, wareFacts, speechTopic, pricePlateWidth, wrapText,
 } = loadGame();
 
 // The three shapes from src/engine/screen.js.
@@ -312,9 +312,17 @@ inEveryLanguage("every twist and name fits on an offer card and in the contract"
     const lines = wrapText(name, card.width - 10, { bold: true, scale: 2 });
     assert.ok(lines.length <= 2 && lines.every((line) => textWidth(line, { bold: true, scale: 2 }) <= card.width - 6), name);
   }
-  for (const { label, pitch, truth } of Object.values(TWISTS)) {
-    const lines = 1 + rows(`"${pitch}"`) + rows(label, { bold: true }) + rows(truth);
-    assert.ok(84 + 8 + 40 + 7 + lines * 15 <= card.height - 17, `${label}: ${lines} lines`);
+  // Every twist in every size and region: the picture must be able to give up the room the
+  // words need. 72 is what else is on the card, see offerPicture in ui/estate.js.
+  for (const twist of Object.keys(TWISTS)) {
+    for (const region of Object.keys(REGIONS)) {
+      for (const size of ["small", "middling", "large"]) {
+        const { pitch, label, truth } = TWISTS[twist];
+        const lines = rows(say("offer.title", size, region), { bold: true }) + rows(`"${pitch}"`) + rows(label, { bold: true }) + rows(truth);
+        const tall = offerPicture([{ size, region, twist }], card.width, card.height);
+        assert.ok(tall + 72 + lines * 15 <= card.height, `${label}: ${lines} lines, ${truth}`);
+      }
+    }
   }
   for (const line of Object.values(contractTerms({ ...createEconomy(), money: 4.56e20, teeth: 1.23e8, earnedHere: 1e21 })).flat()) {
     assert.ok(textWidth(line) <= 226, line);
@@ -601,7 +609,7 @@ inEveryLanguage("the words in the shop's ledger fit beside its buttons", () => {
 inEveryLanguage("the signs over the counters fit between the edge and the post", () => {
   const { keeper } = shopLayout(...PICTURES[0]);
   for (const key of ["shop.sign", "agent.sign", "bank.sign"]) {
-    assert.ok(textWidth(say(key), { scale: 3 }) <= keeper.width - 12, `${say(key)}: ${textWidth(say(key), { scale: 3 })}`);
+    assert.ok(textWidth(say(key), { scale: 3 }) <= keeper.width - 22, `${say(key)}: ${textWidth(say(key), { scale: 3 })}`);
   }
 });
 

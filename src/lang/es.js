@@ -203,7 +203,7 @@
     "twist.ordinary.truth": "Sin sorpresas. Lo miramos dos veces.",
     "twist.grubs.label": "Con mascotas",
     "twist.grubs.pitch": "Incluye simpáticos animalitos.",
-    "twist.grubs.truth": "El triple de gusanos. Comen mineral, pero lo devuelven con intereses.",
+    "twist.grubs.truth": "Triple de gusanos. Comen mineral y lo devuelven con intereses.",
     "twist.solid.label": "Paredes macizas",
     "twist.solid.pitch": "Antes se construía para siempre.",
     "twist.solid.truth": "La roca es un 60% más dura. El mineral paga un 30% más.",
@@ -555,7 +555,7 @@
     "keeper.shortDiamonds": (count) => `Te falta${count === 1 ? "" : "n"} ${count} diamante${s(count)}.`,
 
     // --- The estate agent ------------------------------------------------------------
-    "agent.sign": "Comadreja & Co",
+    "agent.sign": "Comadreja SA",
     "agent.region.grassland": "Césped. En el tejado. La gente paga extra.",
     "agent.region.desert": "Seco como carta del banco. Sin humedades, garantizado.",
     "agent.region.frozen": "La nevera va incluida. El invierno también.",

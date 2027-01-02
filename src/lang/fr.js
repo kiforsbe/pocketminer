@@ -204,7 +204,7 @@
     "twist.ordinary.truth": "Aucune surprise. On a vérifié deux fois.",
     "twist.grubs.label": "Animaux inclus",
     "twist.grubs.pitch": "Livrée avec de gentilles bêtes.",
-    "twist.grubs.truth": "3 fois plus d'asticots. Ils mangent le minerai, mais le rendent avec intérêts.",
+    "twist.grubs.truth": "Triple d'asticots. Minerai mangé, puis rendu plus gros.",
     "twist.solid.label": "Murs très solides",
     "twist.solid.pitch": "On construisait solide, à l'époque.",
     "twist.solid.truth": "Roche 60% plus dure. Le minerai paie 30% de plus.",

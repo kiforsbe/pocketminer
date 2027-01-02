@@ -210,7 +210,7 @@
     "twist.solid.truth": "Kivi on 60% sitkeämpää. Malmista 30% enemmän.",
     "twist.airy.label": "Avara pohja",
     "twist.airy.pitch": "Valoisa, ilmava ja avoin.",
-    "twist.airy.truth": "Tuplasti luolia. Vähemmän kaivettavaa, mutta myös malmia.",
+    "twist.airy.truth": "Tuplaluolat. Vähemmän kaivettavaa ja malmia.",
     "twist.hurried.label": "Lyhyt työmatka",
     "twist.hurried.pitch": "Olet kotona ennen kuin huomaatkaan.",
     "twist.hurried.truth": "Vuorot 10 sekuntia lyhyempiä. Malmista 20% enemmän.",
