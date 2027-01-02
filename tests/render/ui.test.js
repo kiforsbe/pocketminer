@@ -8,12 +8,29 @@ const {
   MINE_NAMES, NARROW_PRICE, PERKS, REGIONS, isNarrow, priceOf, priceTagWidth, TWISTS, agentWords, bailiffWords, contractTerms, isWelcome, mineOffers, newGameLoses, rockOnMap, speechPlan,
   BOMBS, BUTTON_MARKS, SKILLS, aboutWare, billWords, buttonScale, createEconomy, bubbleRoom, keeperPose, measureTalkBubble,
   LAYERS, MAP_COLOURS, Mine, ORES, UPGRADES, chooseInMenu, countedMoney, createSession, formatClock, formatFullMoney, formatMoney, fullMapLayout, hasLetter, haulValue, hintLines, hudHints,
-  keeperWords, liftPointer, mapMark, menuItems, miniMapView, nextMilestone, paymentLines, placeBubble, saidLines, shopLayout, smoothInk, textHeight, textWidth, wareFacts, speechTopic, pricePlateWidth, wrapText,
+  LANGUAGES, say, setLanguage, keeperWords, liftPointer, mapMark, menuItems, miniMapView, nextMilestone, paymentLines, placeBubble, saidLines, shopLayout, smoothInk, textHeight, textWidth, wareFacts, speechTopic, pricePlateWidth, wrapText,
 } = loadGame();
 
 // The three shapes from src/engine/screen.js.
 const PICTURES = [[768, 432], [768, 480], [768, 576]];
-const newSession = () => createSession({ storage: { getItem: () => null, setItem() {} }, seed: 5 });
+let spoken = "en"; // the language the test at hand is about
+const newSession = () => createSession({ storage: { getItem: () => null, setItem() {} }, seed: 5, locales: [spoken] });
+
+// A test of whether words fit, once for each language.
+function inEveryLanguage(name, check) {
+  for (const code of Object.keys(LANGUAGES)) {
+    test(`${name} [${code}]`, () => {
+      spoken = code;
+      setLanguage(code);
+      try {
+        check();
+      } finally {
+        spoken = "en";
+        setLanguage("en");
+      }
+    });
+  }
+}
 
 test("the font has every letter the game may write", () => {
   const ascii = Array.from({ length: 95 }, (_, index) => String.fromCharCode(32 + index));
@@ -123,7 +140,7 @@ const MENU_STATES = {
   "rich shop": (session) => { session.screen = "shop"; session.economy.money = 1e9; },
 };
 
-test("buttons stay inside the picture and never overlap", () => {
+inEveryLanguage("buttons stay inside the picture and never overlap", () => {
   for (const [state, prepare] of Object.entries(MENU_STATES)) {
     for (const [width, height] of PICTURES) {
       const session = newSession();
@@ -144,7 +161,7 @@ test("buttons stay inside the picture and never overlap", () => {
   }
 });
 
-test("labels and upgrade texts fit on their buttons and cards", () => {
+inEveryLanguage("labels and upgrade texts fit on their buttons and cards", () => {
   for (const [width, height] of PICTURES) {
     const session = newSession();
     session.screen = "shop";
@@ -170,14 +187,14 @@ test("labels and upgrade texts fit on their buttons and cards", () => {
   }
 });
 
-test("money can be read however rich he gets", () => {
+inEveryLanguage("money can be read however rich he gets", () => {
   for (let power = 0; power < 100; power += 1) {
     assert.ok(textWidth(formatMoney(3.21 * 10 ** power), { bold: true }) <= 66, formatMoney(3.21 * 10 ** power));
   }
-  assert.equal(formatMoney(4.779e39), "4.7e39€");
+  assert.equal(formatMoney(4.779e39), `4${LANGUAGES[spoken].decimal}7e39€`);
 });
 
-test("the mortgage box has room for its words beside the buttons", () => {
+inEveryLanguage("the mortgage box has room for its words beside the buttons", () => {
   const { ledgerText } = shopLayout(...PICTURES[0]);
   for (let paymentsAsked = 0; paymentsAsked < 40; paymentsAsked += 1) {
     for (const shiftsUntilPayment of [1, 5]) {
@@ -185,7 +202,7 @@ test("the mortgage box has room for its words beside the buttons", () => {
       assert.ok(textWidth(words) <= ledgerText, words);
     }
   }
-  assert.ok(textWidth("Seized: lamp, trousers") <= ledgerText);
+  assert.ok(textWidth(say("shop.seized", ["lamp", "trousers"])) <= ledgerText, say("shop.seized", ["lamp", "trousers"]));
 });
 
 // Every thing on the special shelves, at every level it can have, with an empty purse.
@@ -215,7 +232,7 @@ function* wares() {
   }
 }
 
-test("what the shopkeeper says about skills, bombs, perks and relics fits above his hat", () => {
+inEveryLanguage("what the shopkeeper says about skills, bombs, perks and relics fits above his hat", () => {
   const [width, height] = PICTURES[0];
   const { keeper, header } = shopLayout(width, height);
   const { top, bottom } = bubbleRoom(header, height);
@@ -230,7 +247,7 @@ test("what the shopkeeper says about skills, bombs, perks and relics fits above 
   }
 });
 
-test("names, levels and prices fit on the cards with emblems", () => {
+inEveryLanguage("names, levels and prices fit on the cards with emblems", () => {
   const session = newSession();
   session.economy.minesSold = 1;
   for (const [screen, kind, table] of [["skills", "skill", SKILLS], ["bombs", "bomb", BOMBS], ["perks", "perk", PERKS]]) {
@@ -264,7 +281,7 @@ test("somebody who only looks gets talked to, and is left alone in the end", () 
   assert.equal(keeperWords({ ...looking, time: 399 }), first);
 });
 
-test("the shop's buttons have room for their words once there are perks", () => {
+inEveryLanguage("the shop's buttons have room for their words once there are perks", () => {
   const session = newSession();
   session.screen = "shop";
   Object.assign(session.economy, { mortgage: 0, minesSold: 1 });
@@ -274,7 +291,7 @@ test("the shop's buttons have room for their words once there are perks", () => 
   }
 });
 
-test("price tags stay as wide as their card, even in the twelfth mine", () => {
+inEveryLanguage("price tags stay as wide as their card, even in the twelfth mine", () => {
   for (let grade = 0; grade < 12; grade += 1) {
     for (const [id, { maxLevel = 26 }] of Object.entries(UPGRADES)) {
       for (const level of [0, 9, 24].map((wanted) => Math.min(wanted, maxLevel - 1))) {
@@ -285,7 +302,7 @@ test("price tags stay as wide as their card, even in the twelfth mine", () => {
   }
 });
 
-test("every twist and name fits on an offer card and in the contract", () => {
+inEveryLanguage("every twist and name fits on an offer card and in the contract", () => {
   const session = newSession();
   session.screen = "agent";
   session.offers = mineOffers(session.economy, 5);
@@ -304,7 +321,7 @@ test("every twist and name fits on an offer card and in the contract", () => {
   }
 });
 
-test("the names of all layers fit beside the map", () => {
+inEveryLanguage("the names of all layers fit beside the map", () => {
   const map = fullMapLayout(new Mine({ seed: 3 }), ...PICTURES[0]);
   for (const name of Object.values(REGIONS).flatMap(({ layers }) => layers)) {
     assert.ok(textWidth(name, { bold: true }) <= map.x - 26, name);
@@ -323,7 +340,7 @@ test("on the map the rock of every region differs from every ore", () => {
   }
 });
 
-test("everybody who speaks has a voice of his own, and a line for every button", () => {
+inEveryLanguage("everybody who speaks has a voice of his own, and a line for every button", () => {
   const session = newSession();
   const text = "Sign here and here, and do not read there.";
   const [mole, agent, bailiff] = ["mole", "agent", "bailiff"].map((voice) => speechPlan(text, voice));
@@ -356,7 +373,7 @@ test("a new mine introduces itself in its first seconds only", () => {
   assert.equal(isWelcome({ ...shift, economy: { minesSold: 0, shiftsHere: 0 } }), false);
 });
 
-test("every character the game writes is in the font", () => {
+inEveryLanguage("every character the game writes is in the font", () => {
   const { UPGRADES: upgrades } = globalThis.PocketMiner;
   const texts = [
     ...Object.values(upgrades).flatMap(({ label, joke, show, effect }) => [label, joke, show(effect(3))]),
@@ -450,7 +467,7 @@ test("hints teach digging, then ladders, then how to end the shift", () => {
   assert.deepEqual(actions(), []);
 });
 
-test("hints are divided over lines that fit", () => {
+inEveryLanguage("hints are divided over lines that fit", () => {
   const hints = ["move", "jump", "dig", "ladder", "use"].map((action) => ({ action, text: action }));
   for (const device of ["gamepad", "keyboard"]) {
     const lines = hintLines(hints, device, 260);
@@ -470,7 +487,7 @@ test("the arrow to the lift shows only when the lift is out of sight, and points
   }
 });
 
-test("speech bubbles stay inside the picture", () => {
+inEveryLanguage("speech bubbles stay inside the picture", () => {
   const picture = { width: 600, height: 300 };
   for (const [x, y] of [[0, 0], [599, 5], [300, 150], [599, 299]]) {
     const bubble = placeBubble("The siren will be on your invoice, and so will the invoice.", x, y, picture);
@@ -493,7 +510,7 @@ test("the shopkeeper breathes, looks up, twitches and cheers after a sale", () =
 });
 
 
-test("skill, bomb and doorknob show their buttons, and everything fits in their slots", () => {
+inEveryLanguage("skill, bomb and doorknob show their buttons, and everything fits in their slots", () => {
   const { BUTTON_MARKS: marks, createShift, RELICS: relics, relicLevel, slotTextRoom, slotsOf } = globalThis.PocketMiner;
   const session = newSession();
   chooseInMenu(session, "play");
@@ -523,7 +540,7 @@ test("skill, bomb and doorknob show their buttons, and everything fits in their 
   }
 });
 
-test("every page of the shop has the same buttons below, and its tabs lead to all the others", () => {
+inEveryLanguage("every page of the shop has the same buttons below, and its tabs lead to all the others", () => {
   for (const minesSold of [0, 1]) {
     const session = newSession();
     session.economy.minesSold = minesSold;
@@ -550,4 +567,33 @@ test("relics looked at during a break have no tabs, only the way back", () => {
   session.screen = "relics";
   session.relicsFrom = "pause";
   assert.deepEqual(menuItems(session, ...PICTURES[0]).filter(({ tab, label }) => tab || label).map(({ id }) => id), ["leaveRelics"]);
+});
+
+inEveryLanguage("the words of every button fit on it", () => {
+  for (const [state, prepare] of Object.entries(MENU_STATES)) {
+    const session = newSession();
+    session.screen = state;
+    prepare(session);
+    for (const item of menuItems(session, ...PICTURES[0]).filter((each) => each.label && !each.offer && !each.tab)) {
+      const label = textWidth(item.label, { bold: true, scale: buttonScale(item) });
+      // A switch, a choice and a slider share the button with what they are set to.
+      const beside = item.choice !== undefined ? textWidth(`← ${item.choice} →`, { bold: true }) + 44
+        : item.level !== undefined ? 172 : item.on !== undefined ? 80 : item.id === "nextShift" ? 2 * 46 : 0;
+      assert.ok(label + beside <= item.width, `${state}: ${item.label} (${label} + ${beside} > ${item.width})`);
+    }
+  }
+});
+
+inEveryLanguage("the words in the shop's ledger fit beside its buttons", () => {
+  const { ledgerText, inside } = shopLayout(...PICTURES[0]);
+  for (const line of say("shop.visiting")) {
+    assert.ok(textWidth(line) <= inside - 28, line);
+  }
+  const bold = [say("shop.notYours"), say("shop.paidYours"), say("shop.offer", "999M€")];
+  for (const line of bold) {
+    assert.ok(textWidth(line, { bold: true }) <= ledgerText, line);
+  }
+  const offer = say("shop.offerTeeth", 99, "99.9k");
+  assert.ok(textWidth(offer) <= inside - 178, offer); // up to "Sell the mine", the only button then
+
 });
