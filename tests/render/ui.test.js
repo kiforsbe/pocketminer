@@ -8,7 +8,7 @@ const {
   MINE_NAMES, NARROW_PRICE, PERKS, REGIONS, isNarrow, priceOf, priceTagWidth, TWISTS, agentWords, bailiffWords, contractTerms, isWelcome, mineOffers, newGameLoses, rockOnMap, speechPlan,
   BOMBS, BUTTON_MARKS, SKILLS, aboutWare, billWords, buttonScale, createEconomy, bubbleRoom, keeperPose, measureTalkBubble,
   LAYERS, MAP_COLOURS, Mine, ORES, UPGRADES, chooseInMenu, countedMoney, createSession, formatClock, formatFullMoney, formatMoney, fullMapLayout, hasLetter, haulValue, hintLines, hudHints,
-  LANGUAGES, offerPicture, say, setLanguage, keeperWords, liftPointer, mapMark, menuItems, miniMapView, nextMilestone, paymentLines, placeBubble, saidLines, shopLayout, smoothInk, textHeight, textWidth, wareFacts, speechTopic, pricePlateWidth, wrapText,
+  LANGUAGES, offerPicture, pageTabs, say, setLanguage, keeperWords, liftPointer, mapMark, menuItems, miniMapView, nextMilestone, paymentLines, placeBubble, saidLines, shopLayout, smoothInk, textHeight, textWidth, wareFacts, speechTopic, pricePlateWidth, wrapText,
 } = loadGame();
 
 // The three shapes from src/engine/screen.js.
@@ -350,7 +350,7 @@ test("on the map the rock of every region differs from every ore", () => {
 
 inEveryLanguage("everybody who speaks has a voice of his own, and a line for every button", () => {
   const session = newSession();
-  const text = "Sign here and here, and do not read there.";
+  const text = say("demo.bailiff")[1];
   const [mole, agent, bailiff] = ["mole", "agent", "bailiff"].map((voice) => speechPlan(text, voice));
   assert.ok(agent.grunts[0].pitch > mole.grunts[0].pitch && mole.grunts[0].pitch > bailiff.grunts[0].pitch);
   assert.ok(agent.seconds < mole.seconds && agent.snuffles.length === 0);
@@ -476,7 +476,7 @@ test("hints teach digging, then ladders, then how to end the shift", () => {
 });
 
 inEveryLanguage("hints are divided over lines that fit", () => {
-  const hints = ["move", "jump", "dig", "ladder", "use"].map((action) => ({ action, text: action }));
+  const hints = ["move", "jump", "dig", "ladder", "use"].map((action) => ({ action, text: say(`hint.${action}`) }));
   for (const device of ["gamepad", "keyboard"]) {
     const lines = hintLines(hints, device, 260);
     assert.ok(lines.length > 1 && lines.every((line) => line.width <= 260));
@@ -498,7 +498,7 @@ test("the arrow to the lift shows only when the lift is out of sight, and points
 inEveryLanguage("speech bubbles stay inside the picture", () => {
   const picture = { width: 600, height: 300 };
   for (const [x, y] of [[0, 0], [599, 5], [300, 150], [599, 299]]) {
-    const bubble = placeBubble("The siren will be on your invoice, and so will the invoice.", x, y, picture);
+    const bubble = placeBubble(say("demo.bailiff").join(" "), x, y, picture);
     assert.ok(bubble.lines.length > 1);
     assert.ok(bubble.x >= 0 && bubble.y >= 0 && bubble.x + bubble.width <= 600 && bubble.y + bubble.height <= 300);
   }
@@ -640,4 +640,17 @@ inEveryLanguage("lines that do not wrap fit their places", () => {
       assert.ok(textWidth(line, style) <= room, `${line}: ${textWidth(line, style)} > ${room}`);
     }
   }
+});
+
+inEveryLanguage("the names on the region cards, the tabs and the bill on the purse fit", () => {
+  const session = newSession();
+  session.screen = "mines";
+  for (const card of menuItems(session, ...PICTURES[0]).filter((item) => item.region)) {
+    const name = REGIONS[card.region].label;
+    assert.ok(textWidth(name, { bold: true }) <= card.width - 10, name);
+  }
+  session.screen = "shop";
+  const tabs = pageTabs(session);
+  assert.ok(tabs[0].x >= 240 && tabs.at(-1).x + tabs.at(-1).width <= 568, `tabs from ${tabs[0].x} to ${tabs.at(-1).x + tabs.at(-1).width}`);
+  assert.ok(textWidth(say("hud.due", "999M€"), { bold: true }) <= 158, say("hud.due", "999M€"));
 });

@@ -40,7 +40,7 @@
   // Each one is a trade: for the simulated player all take about equally long. The
   // keys are stored in saves: never rename one.
   const TWISTS = wordedTable("twist", ["label", "pitch", "truth"], {
-    ordinary: {  },
+    ordinary: {},
     grubs: { grubs: 3 },
     solid: { toughness: 1.6, value: 1.3 },
     airy: { caves: 2 },

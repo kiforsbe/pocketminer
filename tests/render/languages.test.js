@@ -37,11 +37,22 @@ for (const [code, { name, words }] of Object.entries(LANGUAGES)) {
     assert.ok([...name].every(hasLetter), name);
     for (const [key, text] of spoken(words)) {
       assert.equal(typeof text, "string", key);
+      assert.doesNotMatch(text, /undefined|NaN|\[object/, key);
       const missing = [...text].filter((character) => character !== "\n" && !hasLetter(character));
       assert.deepEqual(missing, [], `${key}: ${text}`);
     }
   });
 }
+
+test("lists that functions build are as long as English's, and a jump under one block has words", () => {
+  for (const [code, { words }] of Object.entries(LANGUAGES)) {
+    for (const [key, args] of [["contract.lost", ["5€"]], ["contract.kept", ["1", "2", 2]], ["newGame.loses", ["5€", true, true]]]) {
+      const [own, english] = [words[key](...args), LANGUAGES.en.words[key](...args)];
+      assert.equal([own].flat().length, [english].flat().length, `${code} ${key}`);
+    }
+    assert.doesNotMatch(words["upgrade.jump.show"](69, null, 12), /null|undefined/, code);
+  }
+});
 
 test("the browser's languages decide until the player does", () => {
   assert.equal(pickLanguage("auto", ["pt-BR", "nn-NO"]), "nb");

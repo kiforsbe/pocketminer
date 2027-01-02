@@ -12,7 +12,7 @@
   const { say } = PocketMiner;
   const { BLOCK, GRAVITY, LAYERS, LAYER_ORES, STEP, bagCount, centreOf, digPower, dropBossChest, dropNugget, hurt, moveSideways, moveVertically, bossToothChance, maybeTooth } = PocketMiner;
 
-    const SIZE = Object.freeze({ width: 93, height: 66 }); // about three blocks wide: he should gulp
+  const SIZE = Object.freeze({ width: 93, height: 66 }); // about three blocks wide: he should gulp
   const TOUGHNESS = 26; // swings of a pick that breaks this layer in one blow
   const WAKES_AT = 6.5 * BLOCK;
   const GIVES_UP_AT = 15 * BLOCK; // then it goes back to sleep and feels better at once

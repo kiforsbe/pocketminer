@@ -261,8 +261,8 @@
       writeName(label);
       drawGoods(context, art, prize.id, middle - GOODS_SIZE / 2, y + 30);
       write(say("chest.levels", prize.levels), 132, { ...TITLE_STYLE, scale: 2 });
-      write(show(effectOf(prize.id, now)), 156, { color: COLOURS.quiet });
-      write(`→ ${show(effectOf(prize.id, now + prize.levels))}`, 172, { bold: true, color: COLOURS.good });
+      const below = write(show(effectOf(prize.id, now)), 156, { color: COLOURS.quiet }); // two lines for some
+      write(`→ ${show(effectOf(prize.id, now + prize.levels))}`, Math.max(172, below), { bold: true, color: COLOURS.good });
     }
     if (selected && brackets) {
       drawBrackets(context, x, y, width, height, time);

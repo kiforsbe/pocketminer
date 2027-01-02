@@ -136,8 +136,7 @@
     const [missing, short] = price?.teeth ? [price.teeth - economy.teeth, (count) => say("keeper.shortTeeth", count, formatCount(count))]
       : price?.diamonds ? [price.diamonds - economy.diamonds, (count) => say("keeper.shortDiamonds", count)]
       : [Math.ceil((price?.money ?? 0) - economy.money), (count) => say("keeper.shortMoney", formatMoney(count))];
-    return missing > 0 ? `${joke}
-${short(missing)}` : joke;
+    return missing > 0 ? `${joke}\n${short(missing)}` : joke;
   }
 
   // What the chosen thing does now and after buying, as lines for the bubble. Empty for

@@ -344,7 +344,9 @@
 
   const PAGE_NAMES = Object.freeze(worded("page", ["shop", "skills", "bombs", "relics"], {}));
 
-  const TABS = Object.freeze({ middle: 396, y: 6, height: 20, air: 9 }); // right of the shopkeeper's sign, left of the purse
+  // Right of the shopkeeper's sign and left of the purse. Where the words are long, the tabs
+  // get less air, so as to stay `widest`.
+  const TABS = Object.freeze({ middle: 396, y: 6, height: 20, air: 9, least: 4, widest: 300 });
 
   // Where the tabs of the shop's pages are: [{ page, name, x, y, width, height }], or nothing on
   // a screen without them. The same on every page and for every device, so nothing moves while
@@ -353,7 +355,9 @@
     if (!PocketMiner.pagesAround(session)) {
       return [];
     }
-    const tabs = PocketMiner.PAGES.map((page) => ({ page, name: PAGE_NAMES[page], width: Math.ceil(textWidth(PAGE_NAMES[page], { bold: true })) + TABS.air * 2 }));
+    const words = PocketMiner.PAGES.map((page) => Math.ceil(textWidth(PAGE_NAMES[page], { bold: true })));
+    const air = Math.max(TABS.least, Math.min(TABS.air, Math.floor((TABS.widest - words.reduce((sum, width) => sum + width, 0)) / (words.length * 2))));
+    const tabs = PocketMiner.PAGES.map((page, index) => ({ page, name: PAGE_NAMES[page], width: words[index] + air * 2 }));
     let x = TABS.middle - Math.round(tabs.reduce((sum, { width }) => sum + width, 0) / 2);
     return tabs.map((tab) => {
       const placed = { ...tab, x, y: TABS.y, height: TABS.height };

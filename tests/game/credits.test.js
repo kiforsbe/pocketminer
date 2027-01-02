@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { ROOT, loadGame } from "../helpers/loadGame.js";
 import { memoryStorage, step } from "../helpers/session.js";
 
-const { CREDITS_ROLL, STEP, chooseInMenu, createSession, hasLetter, lastScroll, menuItems, textWidth } = loadGame();
+const { LANGUAGES, setLanguage, CREDITS_ROLL, STEP, chooseInMenu, createSession, hasLetter, lastScroll, menuItems, textWidth } = loadGame();
 
 function rolling() {
   const session = createSession({ storage: memoryStorage(), seed: 5 });
@@ -73,6 +73,14 @@ test("the last words stay for a while, then the title comes back", () => {
 });
 
 test("the blocks lie below each other, and every line fits and can be written", () => {
+  for (const code of Object.keys(LANGUAGES)) {
+    setLanguage(code);
+    checkRoll(code);
+  }
+  setLanguage("en");
+});
+
+function checkRoll(code) {
   let y = 0;
   for (const block of CREDITS_ROLL) {
     assert.equal(block.y, y);
@@ -80,7 +88,7 @@ test("the blocks lie below each other, and every line fits and can be written", 
     y += block.height;
     const { text = "", below = "", job = "", names = [], title = "", maker = "", name = "", as = "", notes = [], kind } = block;
     const all = [text, below, job, ...names, title, maker, name, as, ...notes];
-    assert.ok([...all.join("")].every(hasLetter), all.join(" "));
+    assert.ok([...all.join("")].every(hasLetter), `${code}: ${all.join(" ")}`);
     const scale = { logo: 4, heading: 3 }[kind] ?? 1;
     assert.ok(textWidth(text, { scale, bold: scale > 1 }) <= 740, text);
     [below, title].forEach((line) => assert.ok(textWidth(line, { bold: true }) <= 740, line));
@@ -89,7 +97,7 @@ test("the blocks lie below each other, and every line fits and can be written", 
     [as, ...notes].forEach((line) => assert.ok(textWidth(line) <= 410, line));
     assert.ok(textWidth(name, { scale: 2, bold: true }) <= 410, name);
   }
-});
+}
 
 test("the credits and CREDITS.md name the same tunes and makers", () => {
   const rows = readFileSync(`${ROOT}CREDITS.md`, "utf8").split("\n");
