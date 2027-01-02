@@ -29,7 +29,8 @@ node --test tests/game/shift.test.js   # one file, while working on it
 
 ```text
 index.html          the page: one canvas and the list of scripts, in order
-src/engine/         input, screen, sound, random numbers, entities
+src/engine/         input, screen, sound, random numbers, entities, words
+src/lang/           every word the player reads, one file per language
 src/game/           the rules: rock, mine, money, shifts, menus, saving
 src/game/systems/   one rule each: digging, movement, grubs, the siren...
 src/ai/             the miner who plays the demo, and what he says
@@ -62,6 +63,22 @@ Every file is a plain script. It takes what it needs from the global `PocketMine
 ```
 
 ## Recipes
+
+### Add a word or a line
+
+Put the English in `src/lang/en.js` under a new key and look it up with `say("key")` where it is drawn. A sentence with a number or a name in it is a function there, so that each language can order its words as it likes; never join pieces of a sentence in the code. Then add the key to every other file in `src/lang/`. Until then that language shows the English, but `tests/render/languages.test.js` fails.
+
+Look words up when they are needed, never when a script loads, or they stay in one language. Tables such as `UPGRADES` do this with `wordedTable`, see `src/engine/language.js`.
+
+### Add a language
+
+1. Copy `src/lang/en.js` to `src/lang/<code>.js` (`pt` for Portuguese, `sv-FI` for a language as one country speaks it). At the foot, register it as `PocketMiner.LANGUAGES.<code>` with its own `name`, its `decimal` mark and `silentE: false` (only English has letters that are written and not said).
+2. Translate `words`. Keep the keys, and the length of every list. Rewrite the jokes so that they are funny, not literal, and note the names you gave everybody at the top of the file. Do not translate names of people, songs and tools, cheat codes or password letters. `mine.names` must keep its order, because saves hold the English name.
+3. Add the script to `index.html`, after `en.js`. That order is the order of the *Language* button.
+4. Run `node --test tests/render/languages.test.js tests/render/ui.test.js`. They say which letters the font lacks and which lines are too long. Shorten the words rather than changing a screen.
+5. Look at the screens in the game: a test only measures the places somebody thought of.
+
+A letter the font lacks goes into `src/render/ui/font.js`: an accented one usually only into `MARKED`, which puts a mark on a letter that is there; any other is drawn in `BODY_EXTRA` and `HEADLINE_EXTRA`. Alphabets other than the Latin one would need far more than that.
 
 ### Add an upgrade
 
@@ -303,10 +320,10 @@ Music is a file `assets/music/<name>-loop.mp3`. Use the name as in [Add or chang
 
 Say, a button on the result screen that goes back to the title.
 
-1. `src/game/menus.js`: add its id and its text to the screen.
+1. `src/game/menus.js`: add its id and its text to the screen. The text is a key, `say("menu.enough")`, with its words in `src/lang/`.
 
    ```js
-   result: (session, width, height) => centred([["toShop", "To the shop"], ["toTitle", "Enough for today"]], width, height - 70),
+   result: (session, width, height) => centred([["toShop", say("menu.toShop")], ["toTitle", say("menu.enough")]], width, height - 70),
    ```
 
 2. `src/game/session.js`: say what it does, in `ACTIONS`.
@@ -331,9 +348,9 @@ To show a line of your own over any screen, set `session.notice = { text, until 
 
 ### Add something to say
 
-What the shopkeeper says is in `src/render/ui/keeper.js`: `OTHER_WORDS` for buttons, `IDLE_WORDS` for customers who only look, for everybody behind a counter. A test checks that his bubble never covers his hat.
+The words are in `src/lang/`, see *Add a word or a line*. What the shopkeeper says about buttons is under `keeper.on.…` (list the button in `REMARKED` in `src/render/ui/keeper.js`), and what everybody behind a counter says to customers who only look under `keeper.idle`, `agent.idle` and `bailiff.idle`. A test checks that the shopkeeper's bubble never covers his hat.
 
-Lines for the demo are in `LINES` in `src/ai/demo.js`. Add a line to any group and it will be used. To react to another event, add a group, and connect the event to it in `REACTIONS`:
+Lines for the demo are the `demo.…` groups. Add a line to any group, in every language, and it will be used. To react to another event, add a group, and connect the event to it in `REACTIONS` in `src/ai/demo.js`:
 
 ```js
 squeak: "rat",
@@ -399,6 +416,7 @@ localStorage.removeItem("pocket-miner");      // forget the save, then reload
 - Data and functions. No inheritance; build things from components.
 - The rules never draw, play sound or touch the page.
 - All drawing is on the canvas. No HTML buttons or text.
+- No words for the player in the code: they are in `src/lang/`.
 - Gamepad first, always with full keyboard and mouse support.
 - Use `Math.random` only for looks and sound, never in the rules.
 - Give numbers a name and, where it is not obvious, a unit and a reason.

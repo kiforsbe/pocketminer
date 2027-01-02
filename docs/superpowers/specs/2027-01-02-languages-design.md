@@ -108,7 +108,8 @@ translation turns out to need is added the same way.
 ### Fitting
 
 In this order: choose shorter words; let a card name take two lines; only then change a
-layout, and not so that English looks different.
+layout, and not so that English looks different. Two layouts did change: the agent's cards
+give up some of their picture, and the new game warning grows with its longest line.
 
 ### Words in pictures and drawn shapes
 

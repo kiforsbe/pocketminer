@@ -58,6 +58,8 @@ The game is made for a gamepad, but everything also works with keyboard and mous
 
 Under *Options → Graphics*, also during a break, you can turn the screen into an old one (light, medium or strong), either a monitor or a television with round corners, choose sharp or smooth pixel edges, and switch the effects off. Strong with smooth edges is the full trip back to the nineties.
 
+The game speaks English, Swedish, Finland Swedish, Norwegian (Bokmål), Danish, Finnish, Icelandic, German, French and Spanish. It starts in your browser's language if it is one of these, and in English if not. Choose another under *Options → Language*. The title, the words on the signs in the mine and the "PAID" stamp stay English. Corrections from people who speak the languages are very welcome.
+
 Everything you can set off during a shift shows its button on the screen, for the gamepad or the keyboard, whichever you used last.
 
 Good to know:

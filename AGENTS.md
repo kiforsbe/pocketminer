@@ -34,6 +34,7 @@ Nothing needs to be installed or built. Run `node tools/play.mjs` and open <http
 
 **Game**
 
+- Every word the player reads is in `src/lang/`, English first and then every other language, see *Add a word or a line* in DEVELOPERS.md.
 - Everything is drawn on the canvas. No HTML user interface.
 - Gamepad first, but everything must also work with keyboard and mouse.
 - Keep it funny, and never end the game as a punishment.

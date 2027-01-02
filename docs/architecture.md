@@ -59,7 +59,9 @@ Sharp and without the monitor, the result is the same to the pixel as without th
 
 It costs next to nothing with a graphics card: about 2 to 3 ms for a whole frame with and without it, at 1080p and 4K (measured in Edge on an RTX 5060 Ti; weaker cards are not measured). Without a card a frame went from 11 to 36 ms, or 58 with the monitor, so there it is not used at all.
 
-**Two alphabets.** All text is painted by `render/ui/font.js`. `scale: 1` is the normal text, 10 pixels high. Scales 2, 3 and 4 are 14, 20 and 30 pixels high, for headings and numbers; their corners are rounded in single pixels, so big letters have as much detail as the rest of the picture.
+**Two alphabets.** All text is painted by `render/ui/font.js`. `scale: 1` is the normal text, 10 pixels high. Scales 2, 3 and 4 are 14, 20 and 30 pixels high, for headings and numbers; their corners are rounded in single pixels, so big letters have as much detail as the rest of the picture. Both have the letters of the languages in `src/lang/`; most accented ones are put together from a letter and a mark.
+
+**Words.** `engine/language.js` holds the language in use and looks words up by key (`say`), falling back to English. Every file in `src/lang/` is one language. Text is looked up when it is drawn, so a change in the Options shows at once. The setting is `"auto"` (the browser's languages) or a code. Saved games never hold words to be read: a mine keeps its English name as the key to it (`mineTitle`).
 
 ## Screens
 
@@ -237,7 +239,7 @@ The game is meant for a web server. It must still start with a double-click on `
 
 The price is that order matters: a script can only use what was loaded before it. The order in `index.html` is:
 
-1. `engine/`
+1. `engine/`, with `language.js` and then `lang/` right after `ecs.js`
 2. `game/`: blocks, generate, decor, hazards, mine, economy, skills, relics, estate
 3. `game/systems/`: collision first, as it holds `STEP` and the helpers for bodies
 4. `game/shift.js`
