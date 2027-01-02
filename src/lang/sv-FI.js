@@ -367,6 +367,7 @@
     "notice.asFile": "Öppnat som fil: ingen musik, inga effekter. Se README.",
     "notice.copied": "Kopierat. Förvara det torrt.",
     "notice.noCopy": "Webbläsaren vägrar kopiera. Papper funkar än.",
+    "notice.noLanguage": "Språket kom aldrig fram. Försök på nytt.",
     "notice.soundOff": "Ljudet av. N slår på det igen.",
     "notice.soundOn": "Ljudet på.",
     "game.label": "Pocket Miner, ett grävspel",

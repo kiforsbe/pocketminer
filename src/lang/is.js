@@ -361,6 +361,7 @@
     "notice.asFile": "Opnað sem skrá: engin tónlist, engar brellur. Sjá README.",
     "notice.copied": "Afritað. Geymist á þurrum stað.",
     "notice.noCopy": "Vafrinn vill ekki afrita. Blað virkar enn.",
+    "notice.noLanguage": "Tungumálið barst ekki. Reyndu aftur.",
     "notice.soundOff": "Hljóð af. N kveikir aftur.",
     "notice.soundOn": "Hljóð á.",
     "game.label": "Pocket Miner, graftarleikur",

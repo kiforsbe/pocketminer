@@ -12,7 +12,7 @@ Every picture, sound effect and language loaded when the page opened. Only music
 |---|---|---|
 | Languages | English, and the one in use before the first picture | The others once Options is open |
 | Pictures | When first drawn | Once the title picture is there: all plain ones and the player's region. All regions at the estate agent |
-| Sound effects | When first played | After the first picture, one after another, menu sounds first |
+| Sound effects | When first played | Once the pictures are here, one after another, menu sounds first |
 | Music | One tune at a time, as before | The tune likely to come next |
 
 Code is all loaded up front: splitting it gains little and complicates the load order.

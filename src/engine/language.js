@@ -13,7 +13,7 @@
   const ALIASES = Object.freeze({ no: "nb", nn: "nb" }); // Norway gets one language here
   let current = FALLBACK;
   let wanted = FALLBACK; // the language asked for, which may still be on its way
-  let arriving = Promise.resolve(); // settles when the latest one asked for has come, or failed
+  let arriving = Promise.resolve(true); // settles when the latest one asked for has come, or failed
   const loading = new Map(); // code -> promise of whether its file came
 
   // What stands under `key`, in the current language or else in English. A function is
@@ -64,12 +64,14 @@
       loading.set(code, new Promise((resolve) => {
         const script = document.createElement("script");
         script.src = `src/lang/${code}.js`;
-        script.onload = () => resolve(true);
-        script.onerror = () => {
+        const failed = () => {
           loading.delete(code); // so that it can be tried again
           script.remove();
           resolve(false);
         };
+        // A server may answer with a page of its own, which loads and brings no language.
+        script.onload = () => (Object.hasOwn(LANGUAGES, code) ? resolve(true) : failed());
+        script.onerror = failed;
         document.head.append(script);
       }));
     }
@@ -77,25 +79,28 @@
   }
 
   // Changes to a language: at once if it is loaded, else when its file has come. Until then,
-  // and if it never comes, the language stays what it was. Resolves when that is settled.
+  // and if it never comes, the language stays what it was. Resolves when that is settled, to
+  // false if the file did not come and nothing else has been asked for since.
   function setLanguage(code) {
     wanted = isKnown(code) ? code : FALLBACK;
     if (Object.hasOwn(LANGUAGES, wanted)) {
       current = wanted;
-      arriving = Promise.resolve();
+      arriving = Promise.resolve(true);
     } else {
       const asked = wanted;
       arriving = fetchLanguage(asked).then((came) => {
         if (came && wanted === asked) {
           current = asked;
         }
+        return came || wanted !== asked;
       });
     }
     return arriving;
   }
 
-  // Resolves when the language last asked for is the one spoken, or cannot be.
-  const whenSpoken = () => arriving;
+  // Resolves when the language last asked for is the one spoken, or cannot be, or at the
+  // latest after `patience` milliseconds, if given. A late one is still spoken when it comes.
+  const whenSpoken = (patience) => (patience === undefined ? arriving : Promise.race([arriving, new Promise((resolve) => setTimeout(resolve, patience))]));
 
   // The entry of LANGUAGES in use.
   const language = () => LANGUAGES[current];

@@ -1,6 +1,7 @@
 "use strict";
 
-// Decides which tune a layer of the mine plays, and when it is time for another one. A layer
+// Decides which tune a layer of the mine plays, and when it is time for another one, and can
+// say beforehand which one that will be. A layer
 // may have any number of tunes, listed in REGIONS in estate.js; with one it just goes on.
 // Nothing here makes sound: feedback.js asks every step and tells the player.
 //
@@ -21,24 +22,45 @@
   // long as nobody knows.
   const turnOf = ({ rounds, seconds }, length) => Math.min(LONGEST_TURN, Math.max(seconds, length ? length.intro + length.loop * rounds : 0));
 
-  // `random` returns a number from 0 to 1. Returns { next(place, tunes, options) }.
+  // `random` returns a number from 0 to 1. Returns { next(place, tunes, options),
+  // peek(place, tunes) }.
   function createPlaylist(random = Math.random) {
     const turns = new Map(); // place -> { tune, heard: seconds }
     const lastTurn = new Map(); // tune -> number of its last turn, so the longest unheard come first
+    const planned = new Map(); // place -> the tune told by peek, until its turn begins
     let count = 0;
 
-    function begin(place, tunes) {
+    // A tune for a new turn: one not heard there last, the longest unheard first.
+    function choose(place, tunes) {
       const before = turns.get(place)?.tune;
       const others = tunes.filter((tune) => tune !== before);
       const waiting = [...(others.length ? others : tunes)].sort((a, b) => (lastTurn.get(a) ?? 0) - (lastTurn.get(b) ?? 0));
       const never = waiting.filter((tune) => !lastTurn.has(tune)).length;
-      const tune = waiting[Math.floor(random() * (never || Math.ceil(waiting.length / 2)))];
+      return waiting[Math.floor(random() * (never || Math.ceil(waiting.length / 2)))];
+    }
+
+    function begin(place, tunes) {
+      const told = planned.get(place);
+      planned.delete(place);
+      const tune = tunes.includes(told) && (tunes.length < 2 || told !== turns.get(place)?.tune) ? told : choose(place, tunes);
       count += 1;
       lastTurn.set(tune, count);
       turns.set(place, { tune, heard: 0 });
     }
 
     return {
+      // The tune that will be heard when he comes to `place`, unless its turn is over by then.
+      peek(place, tunes) {
+        const playing = turns.get(place)?.tune;
+        if (tunes.includes(playing)) {
+          return playing;
+        }
+        if (!tunes.includes(planned.get(place))) {
+          planned.set(place, choose(place, tunes));
+        }
+        return planned.get(place);
+      },
+
       // Call it for every step in which the music of a layer is heard. `place` is any name for
       // the layer, `tunes` what it can play. `seconds` is the length of the step, `starts`
       // true when he has just come here, `mayChange` false when a change would be bad now, and

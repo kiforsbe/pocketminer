@@ -131,8 +131,12 @@
     const next = choices[around ? (at + choices.length) % choices.length : Math.max(0, Math.min(choices.length - 1, at))];
     if (next !== session.settings.language) {
       session.settings.language = next;
-      setLanguage(pickLanguage(next, session.locales));
       session.notice = null; // it is in the old language
+      setLanguage(pickLanguage(next, session.locales)).then((spoken) => {
+        if (!spoken) {
+          session.notice = { text: say("notice.noLanguage"), until: session.time + NOTICE_SECONDS };
+        }
+      });
       session.sounds.push("move");
       saveSettings(session);
     }

@@ -358,6 +358,7 @@
     "notice.asFile": "Ouvert en fichier : ni musique ni effets. Voir le README.",
     "notice.copied": "Copié. Garde-le au sec.",
     "notice.noCopy": "Le navigateur refuse de copier. Le papier marche.",
+    "notice.noLanguage": "La langue n'est pas arrivée. Réessaie.",
     "notice.soundOff": "Son coupé. N le remet.",
     "notice.soundOn": "Son activé.",
     "game.label": "Pocket Miner, un jeu où l'on creuse",

@@ -17,7 +17,7 @@
   const RATE_GLIDE = 1.2; // seconds to speed up when the siren sounds
   const FIRST_RETRY = 5; // seconds until a tune that did not load is asked for again; each time twice as long
   const MOST_TUNES = 4; // decoded tunes are large, so only the latest are kept
-  const MOST_FILES = 8; // tunes kept as they came, about a megabyte each
+  const MOST_FILES = 6; // tunes kept as they came, about two megabytes each
 
   // Returns:
   //   play(name, { rate, calm, resume, seam, loopOnly })  keeps this tune going; null is silence. Meant
@@ -67,7 +67,13 @@
           lengths.set(name, { intro: intro.duration, loop: loop.duration });
           return { intro, loop, outro };
         });
-        tune.catch(() => tunes.get(name) === tune && tunes.delete(name)); // so that it can be tried again
+        // So that it can be tried again, from the start: what came may be damaged.
+        tune.catch(() => {
+          if (tunes.get(name) === tune) {
+            tunes.delete(name);
+            files.delete(name);
+          }
+        });
         tunes.set(name, tune);
         for (const old of [...tunes.keys()].slice(0, -MOST_TUNES)) {
           tunes.delete(old); // what is playing keeps its own buffers
@@ -277,7 +283,12 @@
         }
       },
       lengthOf: (name) => lengths.get(name) ?? null,
-      prefetch: (names) => names.forEach((name) => bytesOf(name).catch(() => {})), // playing it tries again
+      // A page opened as a file cannot fetch at all. A tune that fails here is tried when played.
+      prefetch(names) {
+        if (window.location?.protocol !== "file:") {
+          names.forEach((name) => bytesOf(name).catch(() => {}));
+        }
+      },
       duck(part) {
         if (part !== level) {
           level = part;

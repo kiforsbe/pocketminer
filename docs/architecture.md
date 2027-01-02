@@ -233,11 +233,11 @@ Nothing is loaded before it is wanted, and what is likely to be wanted soon is f
 | What | Loaded | Fetched ahead |
 | --- | --- | --- |
 | Pictures (`render/art.js`) | When first drawn or asked about | Once the title picture is there: all that look the same everywhere and those of the player's region; every region at the agent |
-| Sounds (`engine/audio.js`) | When first played | After the first picture, one after another, menu sounds first |
-| Music (`engine/music.js`) | One tune at a time | The tunes likely next (`game/feedback.js`) |
+| Sounds (`engine/audio.js`) | When first played | Once those pictures are here, one after another, menu sounds first |
+| Music (`engine/music.js`) | One tune at a time | The tunes likely next (`game/feedback.js`), not before the sounds |
 | Languages (`engine/language.js`) | English and the one in use | The others once the Options are open |
 
-The scripts of the game itself are all on the page.
+`engine/lookahead.js` decides when. The first picture waits at most three seconds for the language. The scripts of the game itself are all on the page.
 
 ## Why plain scripts?
 

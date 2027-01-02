@@ -358,6 +358,7 @@
     "notice.asFile": "Avattu tiedostona: ei musiikkia eikä tehosteita. Katso README.",
     "notice.copied": "Kopioitu. Säilytä kuivassa.",
     "notice.noCopy": "Selain ei suostu kopioimaan. Paperi toimii yhä.",
+    "notice.noLanguage": "Kieli ei saapunut. Yritä uudelleen.",
     "notice.soundOff": "Äänet pois. N palauttaa ne.",
     "notice.soundOn": "Äänet päällä.",
     "game.label": "Pocket Miner, kaivuupeli",

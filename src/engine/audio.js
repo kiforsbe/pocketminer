@@ -11,14 +11,16 @@
 
   // Copies of each sound, so quick repeats overlap instead of cutting each other off.
   const VOICES = 4;
-  const PRELOAD_GAP = 40; // milliseconds between two sounds fetched ahead
+  const MOST_WAIT = 3000; // milliseconds a sound fetched ahead may keep the next one waiting
+  const HAVE_ENOUGH = 4; // the readyState of a sound that can be played to its end
   const SPEECH_VOLUME = 0.85; // the filters take away most of a grunt's strength
 
   // `sounds` maps a name to { src, volume }. Returns:
   //   settings            { sound, music }: how loud, 0 is off and 1 as they were made; whoever
   //                       owns the options sets them
   //   preload(first)      fetches the sounds ahead, one after another, those named in `first`
-  //                       before the rest; a sound played before then is fetched at once
+  //                       before the rest; a sound played before then is fetched at once.
+  //                       Tunes asked for with prefetchMusic wait until this is called
   //   play(name, { rate, volume })   unknown names are ignored; rate also shifts the pitch
   //   stop(name)          cuts a long sound short
   //   playMusic(name, { rate, calm }), duckMusic(level), lengthOf(name), prefetchMusic(names)
@@ -33,6 +35,8 @@
     const settings = { sound: 1, music: 1 };
     const speech = createMumbler();
     let blocked = false;
+    let mayFetchAhead = false; // see preload
+    let tunesAhead = [];
 
     // Browsers refuse all sound until a key press or click; gamepad buttons do not count.
     function start(element) {
@@ -63,11 +67,29 @@
         pools.forEach(({ elements }) => elements.forEach((element) => element.pause()));
       },
       preload(first = []) {
+        mayFetchAhead = true;
+        music.prefetch(tunesAhead);
         const names = [...new Set([...first, ...Object.keys(sounds)])].filter((name) => sounds[name]);
+        // The next one only when this one is here or cannot be had, or a while has passed.
         const next = (index) => {
-          if (index < names.length) {
-            voicesFor(names[index]);
-            setTimeout(next, PRELOAD_GAP, index + 1);
+          if (index >= names.length) {
+            return;
+          }
+          const [element] = voicesFor(names[index]).elements;
+          let moved = false;
+          const on = () => {
+            if (!moved) {
+              moved = true;
+              clearTimeout(patience);
+              setTimeout(next, 0, index + 1);
+            }
+          };
+          const patience = setTimeout(on, MOST_WAIT);
+          if (element.readyState >= HAVE_ENOUGH) {
+            on();
+          } else {
+            element.addEventListener?.("canplaythrough", on, { once: true });
+            element.addEventListener?.("error", on, { once: true });
           }
         };
         next(0);
@@ -92,7 +114,12 @@
         music.play(name, options);
       },
       duckMusic: music.duck,
-      prefetchMusic: music.prefetch,
+      prefetchMusic(names) {
+        tunesAhead = names;
+        if (mayFetchAhead) {
+          music.prefetch(names);
+        }
+      },
       lengthOf: music.lengthOf,
     };
   }

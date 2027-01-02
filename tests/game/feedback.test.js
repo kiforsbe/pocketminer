@@ -126,3 +126,42 @@ test("the music changes only well inside another layer, and the same on the way 
   assert.equal(stayAt(border - 4, 20), second);
   assert.equal(stayAt(border - 7), first);
 });
+
+test("the tunes likely next are fetched ahead, once for each change", () => {
+  const audio = fakeAudio();
+  let asked = 0;
+  audio.prefetchMusic = (names) => {
+    audio.ahead = names;
+    asked += 1;
+  };
+  audio.settings.music = 1;
+  const feedback = createFeedback(audio);
+  const session = shiftSession();
+  feedback.update(session, null, STEP);
+  feedback.update(session, null, STEP);
+  assert.equal(asked, 1);
+  const [boss, layerTune, slip, shop] = audio.ahead;
+  assert.ok(BOSS_MUSIC[0].includes(boss), boss);
+  assert.ok(REGIONS.grassland.tunes[1].includes(layerTune), layerTune);
+  assert.deepEqual([slip, shop], ["Pickaxe_Waltz", "Underground_Hearth"]);
+  // What was fetched for the fight and the next layer is what is played there.
+  const entity = session.shift.entities.with("boss").find(({ boss: one }) => one.layer === 0);
+  entity.boss.mood = "walking";
+  feedback.update(session, null, STEP);
+  assert.equal(audio.music.name, boss);
+});
+
+test("after a menu it is the tune that will be heard first in the mine", () => {
+  for (let time = 0; time < 8; time += 1) {
+    const audio = fakeAudio();
+    audio.settings.music = 1;
+    const feedback = createFeedback(audio);
+    const session = createSession({ storage: { getItem: () => null, setItem() {} }, seed: 5 });
+    session.screen = "title";
+    feedback.update(session, null, STEP);
+    const told = audio.ahead[1];
+    updateSession(session, { ...NOTHING, menu: { x: 0, y: 0, confirm: true } });
+    feedback.update(session, null, STEP);
+    assert.equal(audio.music.name, told);
+  }
+});

@@ -5,7 +5,7 @@
 // The rules of the game only leave events behind; this file decides how they
 // sound and feel. Pictures are the business of src/render/effects.js.
 (() => {
-  const { LAYERS, SIREN_SECONDS, USUAL_VOLUME, centreOf, isFainting, layerAt, rumble, speechPlan, createPlaylist, regionOf } = PocketMiner;
+  const { LIFT_STOPS, LAYERS, SIREN_SECONDS, USUAL_VOLUME, centreOf, isFainting, layerAt, rumble, speechPlan, createPlaylist, regionOf } = PocketMiner;
 
   const sfx = (file, volume) => Object.freeze({ src: `assets/sfx/${file}.wav`, volume });
   const SOUNDS = Object.freeze({
@@ -330,13 +330,20 @@
       }
     }
 
+    // The tune of the next fight with the boss of a layer. The first one is drawn by lot.
+    function bossTune(layer) {
+      const tunes = BOSS_MUSIC[layer];
+      if (!turns.has(layer)) {
+        turns.set(layer, Math.floor(Math.random() * tunes.length));
+      }
+      return tunes[turns.get(layer) % tunes.length];
+    }
+
     // One boss keeps his tune for the whole shift, also when he dozes off in between.
     function fightTune(boss) {
       if (fight.boss !== boss) {
-        const tunes = BOSS_MUSIC[boss.layer];
-        const turn = turns.get(boss.layer) ?? Math.floor(Math.random() * tunes.length);
-        turns.set(boss.layer, turn + 1);
-        fight = { boss, tune: tunes[turn % tunes.length] };
+        fight = { boss, tune: bossTune(boss.layer) };
+        turns.set(boss.layer, turns.get(boss.layer) + 1);
       }
       return fight.tune;
     }
@@ -351,13 +358,21 @@
       }
     }
 
+    // A place in the playlist, and the tune that will be heard there.
+    const placeOf = (economy, layer) => `${economy.region} ${layer}`;
+    const tuneAhead = (economy, layer) => playlist.peek(placeOf(economy, layer), regionOf(economy).tunes[layer]);
+
     // What may come after a screen with music of its own: the demo after the title, the top
     // of the mine after everything else.
-    const afterMenu = ({ screen, economy }) => [screen === "title" ? MUSIC.demo : MUSIC.shop, regionOf(economy).tunes[0][0]];
+    // The layer is the one the lift goes to first, where his next shift starts.
+    function afterMenu({ screen, economy }) {
+      const layer = layerIndexAt(LIFT_STOPS[economy.levels.lift]);
+      return [screen === "title" ? MUSIC.demo : MUSIC.shop, tuneAhead(economy, layer)];
+    }
 
     // From the mine: the boss of this layer, the next layer, and the pay slip and shop after.
-    function afterLayer(region, layer) {
-      return [BOSS_MUSIC[layer][0], ...(region.tunes[layer + 1] ? [region.tunes[layer + 1][0]] : []), MUSIC.result, MUSIC.shop];
+    function afterLayer(economy, layer) {
+      return [bossTune(layer), ...(regionOf(economy).tunes[layer + 1] ? [tuneAhead(economy, layer + 1)] : []), MUSIC.result, MUSIC.shop];
     }
 
     // Menus change tunes quickly. In the mine the tune follows the layer, but only when he is
@@ -394,9 +409,9 @@
       // shift. When its turn is over in the middle of a shift, it ends with its loop.
       const starts = begins || trackLayer !== before;
       const region = regionOf(shift.economy);
-      const { tune: name, fresh } = playlist.next(`${region.label} ${trackLayer}`, region.tunes[trackLayer], { seconds, starts, mayChange: rate === 1, lengthOf: audio.lengthOf });
+      const { tune: name, fresh } = playlist.next(placeOf(shift.economy, trackLayer), region.tunes[trackLayer], { seconds, starts, mayChange: rate === 1, lengthOf: audio.lengthOf });
       audio.playMusic(name, { rate, calm: !begins, resume: !fresh, seam: fresh && !starts });
-      fetchAhead(afterLayer(region, trackLayer));
+      fetchAhead(afterLayer(shift.economy, trackLayer));
     }
 
     return {

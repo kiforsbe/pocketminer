@@ -363,6 +363,7 @@
     "notice.asFile": "Opened as a file: no music, no effects. See the README.",
     "notice.copied": "Copied. Keep it somewhere dry.",
     "notice.noCopy": "The browser will not copy it. Paper still works.",
+    "notice.noLanguage": "That language did not come. Try again.",
     "notice.soundOff": "Sound off. N turns it on again.",
     "notice.soundOn": "Sound on.",
     "game.label": "Pocket Miner, a digging game",

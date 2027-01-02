@@ -357,6 +357,7 @@
     "notice.asFile": "Als Datei geöffnet: keine Musik, keine Effekte. Siehe README.",
     "notice.copied": "Kopiert. Trocken lagern.",
     "notice.noCopy": "Der Browser will nicht kopieren. Papier geht noch.",
+    "notice.noLanguage": "Die Sprache kam nicht an. Nochmal versuchen.",
     "notice.soundOff": "Ton aus. N schaltet ihn wieder ein.",
     "notice.soundOn": "Ton an.",
     "game.label": "Pocket Miner, ein Buddelspiel",

@@ -359,6 +359,7 @@
     "notice.asFile": "Åbnet som fil: ingen musik, ingen effekter. Se README.",
     "notice.copied": "Kopieret. Opbevares tørt.",
     "notice.noCopy": "Browseren vil ikke kopiere. Papir virker stadig.",
+    "notice.noLanguage": "Sproget kom aldrig frem. Prøv igen.",
     "notice.soundOff": "Lyd fra. N tænder den igen.",
     "notice.soundOn": "Lyd til.",
     "game.label": "Pocket Miner, et gravespil",

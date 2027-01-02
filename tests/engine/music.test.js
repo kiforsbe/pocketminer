@@ -231,3 +231,34 @@ test("a tune fetched ahead is not fetched again when it is played", async () => 
   assert.equal(asked.filter((address) => address.includes("/one-")).length, 3);
   assert.equal(started.length, 2);
 });
+
+test("a tune that came damaged is fetched anew", async () => {
+  const { asked } = pretendBrowser();
+  let damaged = true;
+  globalThis.AudioContext.prototype.decodeAudioData = async () => {
+    if (damaged) {
+      throw new Error("not a tune");
+    }
+    return { duration: 1 };
+  };
+  const music = createMusic();
+  music.play("one");
+  await settle();
+  damaged = false;
+  music.play(null);
+  music.play("one");
+  await settle();
+  assert.equal(asked.filter((address) => address.includes("/one-")).length, 6);
+});
+
+test("a page opened as a file fetches nothing ahead, and only a few tunes are kept", async () => {
+  const { asked } = pretendBrowser();
+  globalThis.window.location = { protocol: "file:" };
+  createMusic().prefetch(["one"]);
+  assert.equal(asked.length, 0);
+  delete globalThis.window.location;
+  const music = createMusic();
+  music.prefetch(["a", "b", "c", "d", "e", "f", "g"]);
+  music.prefetch(["g", "a"]);
+  assert.equal(asked.length, 8 * 3, "the first one was let go of, the last one not");
+});

@@ -132,9 +132,11 @@
     ...regions.flatMap((region) => (REGIONS_WITH_ART.includes(region) ? REGION_PICTURES.map((name) => regional(name, region)) : [])),
   ];
 
-  // Returns { images, ready, preload }. A picture starts to load the first time it is looked
-  // up in `images` or asked about with `ready`. `preload(names)` fetches some ahead, in that
-  // order. A missing picture never stops the game; whoever draws it asks `ready` first.
+  // Returns { images, ready, settled, idle, preload }. A picture starts to load the first time
+  // it is looked up in `images` or asked about. `preload(names)` fetches some ahead, in that
+  // order, and `idle()` tells that none of those is still on its way. A missing picture never
+  // stops the game: whoever draws it asks `ready` first, which is false for a name that has
+  // no picture. `settled` is true once it is known whether a picture comes or not.
   function createArt() {
     const asked = new Map(); // name -> Image
     function load(name) {
@@ -170,7 +172,10 @@
 
     return {
       images,
-      ready: (name) => load(name).complete && load(name).naturalWidth > 0,
+      // Not every sheet has a version for every occasion: there is no fainting without trousers.
+      ready: (name) => Object.hasOwn(PICTURES, name) && load(name).complete && load(name).naturalWidth > 0,
+      settled: (name) => load(name).complete,
+      idle: () => busy === 0 && waiting.length === 0,
       preload(names) {
         waiting.push(...names);
         next();
@@ -178,5 +183,5 @@
     };
   }
 
-  Object.assign(PocketMiner, { PICTURES, createArt, picturesFor, regional });
+  Object.assign(PocketMiner, { PICTURES, REGIONS_WITH_ART, createArt, picturesFor, regional });
 })();
