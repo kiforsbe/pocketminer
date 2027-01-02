@@ -604,3 +604,32 @@ inEveryLanguage("the signs over the counters fit between the edge and the post",
     assert.ok(textWidth(say(key), { scale: 3 }) <= keeper.width - 12, `${say(key)}: ${textWidth(say(key), { scale: 3 })}`);
   }
 });
+
+// Lines that are drawn as they are, without wrapping, and how wide each place for them is.
+const ONE_LINERS = [
+  [700, {}, () => [say("newGame.fills"), say("newGame.loses", "999M€", true, true), say("newGame.noUndo")]], // the warning's panel grows with them
+  [432, {}, () => [ // the pay slip, 480 with its margins
+    say("pay.alreadyPaid"), say("pay.payment", "999M€"), say("pay.love"), say("pay.paidOff"), say("pay.could", "999M€"), say("pay.lawyer"), say("pay.taken", "trousers"), say("pay.nothingLeft"),
+    say("pay.ahead"), say("pay.wants", "999M€", 1), say("pay.wants", "999M€", 5), say("pay.none"), say("pay.back", ["lamp", "trousers"]), say("slip.record", 9999), say("slip.noOre"), say("slip.nothing"),
+    say("slip.lost", say("slip.bailiffHalf"), 99), say("slip.lost", say("slip.lostFainted"), 99), say("slip.lost", say("slip.lostWalled"), 99),
+  ]],
+  [740, { scale: 4, bold: true }, () => ["home", "missed", "fainted", "walled"].flatMap((how) => say(`slip.${how}`))],
+  [480, {}, () => [say("password.sixteen"), say("password.copyHint"), say("password.remembers"), say("password.holes"), say("password.sold"), say("password.noGame"), say("password.goBack"), say("password.digFirst"), say("password.wrong"), say("password.more", 16), say("password.type"), say("password.fours")]],
+  [488, {}, () => [say("password.inIt"), say("password.takesPlace"), say("password.allMines"), say("password.found", "frozen", 99, "999M€")]],
+  [480, {}, () => [say("receipt.yours"), say("receipt.agent", "999M€")]],
+  [470, {}, () => [say("contract.small")]],
+  [420, { bold: true }, () => [say("price.forHole"), say("price.next")]],
+  [420, {}, () => [say("price.payFirst", "99 000 000€"), say("price.goBack"), say("price.dug", "999M€", 9999)]],
+  [500, {}, () => [say("chest.goodMood"), say("chest.inLove"), say("chest.takeTwo"), say("chest.oneMore"), say("chest.takeOne")]],
+  [740, { scale: 4 }, () => [say("chest.allThree"), say("chest.fusion"), say("chest.finders"), say("chest.whatIsIn")]],
+  [520, { scale: 2, bold: true }, () => [say("shop.skills"), say("shop.bombs"), say("shop.perks"), say("shop.relics"), say("shop.packed"), say("mines.whereDig"), say("mines.yours")]],
+  [720, {}, () => [say("notice.noSound"), say("notice.asFile"), say("notice.copied"), say("notice.noCopy"), say("notice.soundOff")]],
+];
+
+inEveryLanguage("lines that do not wrap fit their places", () => {
+  for (const [room, style, lines] of ONE_LINERS) {
+    for (const line of lines()) {
+      assert.ok(textWidth(line, style) <= room, `${line}: ${textWidth(line, style)} > ${room}`);
+    }
+  }
+});

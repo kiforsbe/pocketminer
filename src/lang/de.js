@@ -382,7 +382,7 @@
     "pay.love": "Die Bank grüßt herzlich. Mit neuer Rechnung.",
     "pay.paidOff": "Hypothek abbezahlt! Das Loch ist ganz deins.",
     "pay.could": (money) => `Die ${money} für die Bank hattest du nicht.`,
-    "pay.lawyer": "Dein Anwalt erhob Einspruch. Der Vollzieher ging. Die Rechnung blieb.",
+    "pay.lawyer": "Einspruch vom Anwalt. Der Vollzieher ging. Die Rechnung blieb.",
     "pay.taken": (item) => `Der Gerichtsvollzieher hat ${yours(item)} gepfändet.`,
     "pay.nothingLeft": "Der Gerichtsvollzieher fand nichts mehr.",
     "pay.ahead": "Nächste Rate schon bezahlt. Angeber.",

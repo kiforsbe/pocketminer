@@ -94,12 +94,14 @@
   function drawNewGameWarning(context, view) {
     const { art, items, session, width, height } = view;
     darken(context, width, height, 0.6);
-    const panel = drawMenuPanel(context, art, items, say("newGame.heading"), { above: 76, least: 440 });
     const lines = [
       [say("newGame.fills"), COLOURS.text],
       [newGameLoses(session.economy), COLOURS.text],
       [say("newGame.noUndo"), COLOURS.bad],
     ];
+    // As wide as its longest line, which in some languages is the list of what is lost.
+    const least = Math.max(440, ...lines.map(([line]) => textWidth(line) + 40));
+    const panel = drawMenuPanel(context, art, items, say("newGame.heading"), { above: 76, least });
     lines.forEach(([line, color], index) => drawText(context, line, panel.x + panel.width / 2, panel.y + 58 + index * 18, { align: "center", color }));
     drawButtons(context, view);
   }
