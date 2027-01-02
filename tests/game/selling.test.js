@@ -245,7 +245,7 @@ test("the new buttons stay inside every picture and do not overlap", () => {
 });
 
 test("sound and music work on the new screens, also right after opening the game", () => {
-  const audio = { settings: {}, played: [], play: (name) => audio.played.push(name), playMusic() {}, duckMusic() {}, stop() {}, speak() {}, hush() {} };
+  const audio = { settings: {}, played: [], play: (name) => audio.played.push(name), playMusic() {}, prefetchMusic() {}, duckMusic() {}, stop() {}, speak() {}, hush() {} };
   const feedback = createFeedback(audio);
   for (const screen of ["cleared", "agent", "perks", "password", "enterPassword", "replaceGame"]) {
     const session = createSession({ storage: memoryStorage(), seed: 5 });

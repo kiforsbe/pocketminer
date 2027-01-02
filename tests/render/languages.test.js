@@ -3,9 +3,10 @@
 // checked in ui.test.js.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loadGame } from "../helpers/loadGame.js";
+import { readdirSync } from "node:fs";
+import { ROOT, loadGame } from "../helpers/loadGame.js";
 
-const { LANGUAGES, MINE_NAMES, createSession, hasLetter, language, mineTitle, pickLanguage, say, setLanguage } = loadGame();
+const { LANGUAGES, LANGUAGE_NAMES, MINE_NAMES, createSession, hasLetter, language, mineTitle, pickLanguage, say, setLanguage } = loadGame();
 
 // Arguments that will do for any function: a count, and what some of them get instead.
 const ARGUMENTS = { "pay.taken": ["lamp"], "pay.back": [["lamp", "trousers"]], "shop.seized": [["lamp"]], "offer.title": ["small", "desert"], "password.found": ["desert", 3, "5€"], "mines.which": [2, "desert"], "map.ore": ["coal"], "map.rows": [1, null] };
@@ -51,6 +52,14 @@ test("lists that functions build are as long as English's, and a jump under one 
       assert.equal([own].flat().length, [english].flat().length, `${code} ${key}`);
     }
     assert.doesNotMatch(words["upgrade.jump.show"](69, null, 12), /null|undefined/, code);
+  }
+});
+
+test("the list of languages names every file, each by its own name", () => {
+  const files = readdirSync(`${ROOT}src/lang`).map((file) => file.replace(".js", "")).filter((code) => code !== "list");
+  assert.deepEqual(Object.keys(LANGUAGE_NAMES).sort(), files.sort());
+  for (const [code, name] of Object.entries(LANGUAGE_NAMES)) {
+    assert.equal(LANGUAGES[code].name, name, code);
   }
 });
 

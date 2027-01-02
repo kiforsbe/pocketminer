@@ -16,12 +16,21 @@ export function scriptList() {
   return [...page.matchAll(/<script src="([^"]+)"/g)].map((match) => match[1]);
 }
 
-// Returns a fresh PocketMiner. main.js is left out because it starts the game.
+const run = (file) => vm.runInThisContext(readFileSync(`${ROOT}${file}`, "utf8"), { filename: file });
+
+// Returns a fresh PocketMiner. main.js is left out because it starts the game. Every language
+// is loaded, which the page does only as they are wanted.
 export function loadGame({ skip = ["src/main.js"] } = {}) {
   globalThis.PocketMiner = {};
-  for (const file of scriptList()) {
+  const scripts = scriptList();
+  for (const file of scripts) {
     if (!skip.includes(file)) {
-      vm.runInThisContext(readFileSync(`${ROOT}${file}`, "utf8"), { filename: file });
+      run(file);
+    }
+  }
+  for (const code of Object.keys(globalThis.PocketMiner.LANGUAGE_NAMES)) {
+    if (!scripts.includes(`src/lang/${code}.js`)) {
+      run(`src/lang/${code}.js`);
     }
   }
   return globalThis.PocketMiner;

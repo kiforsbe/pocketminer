@@ -7,7 +7,7 @@
 // word chosen from a few, `disabled` for something that cannot be
 // bought now, `important` for the button that moves the game on.
 (() => {
-  const { LANGUAGES, say, worded } = PocketMiner;
+  const { LANGUAGE_NAMES, say, worded } = PocketMiner;
   const { BOMBS, PERKS, FUSIONS, REGIONS, SKILLS, UPGRADES, canBuyBomb, canBuySkill, canBuyPerk, canSell, isMaxed, keepsakesLeft, nextPayment, upgradePrice, PASSWORD_LETTERS } = PocketMiner;
 
   // Buttons below each other in the middle of the picture. `lower` moves them
@@ -81,7 +81,7 @@
 
   // Every language is shown by its own name, so it can be found from any other.
   const languageItem = ({ settings: { language: chosen } }) => {
-    const nameOf = (code) => (code === "auto" ? say("choice.auto") : LANGUAGES[code].name);
+    const nameOf = (code) => (code === "auto" ? say("choice.auto") : LANGUAGE_NAMES[code]);
     return { id: "turn:language", label: say("menu.language"), choice: nameOf(chosen), span: spanOf(PocketMiner.languageChoices().map(nameOf)) };
   };
 

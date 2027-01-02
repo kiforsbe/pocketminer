@@ -341,6 +341,25 @@
       return fight.tune;
     }
 
+    // Fetches the tunes likely to be wanted after this one, so they do not start late.
+    let fetchedAhead = "";
+    function fetchAhead(tunes) {
+      const key = tunes.join(" ");
+      if (audio.settings.music && key !== fetchedAhead) {
+        fetchedAhead = key;
+        audio.prefetchMusic(tunes);
+      }
+    }
+
+    // What may come after a screen with music of its own: the demo after the title, the top
+    // of the mine after everything else.
+    const afterMenu = ({ screen, economy }) => [screen === "title" ? MUSIC.demo : MUSIC.shop, regionOf(economy).tunes[0][0]];
+
+    // From the mine: the boss of this layer, the next layer, and the pay slip and shop after.
+    function afterLayer(region, layer) {
+      return [BOSS_MUSIC[layer][0], ...(region.tunes[layer + 1] ? [region.tunes[layer + 1][0]] : []), MUSIC.result, MUSIC.shop];
+    }
+
     // Menus change tunes quickly. In the mine the tune follows the layer, but only when he is
     // well inside it and stays, so digging along a border does not make it flicker. An
     // awake boss has a tune of its own.
@@ -353,6 +372,7 @@
       if (tune) {
         trackShift = null;
         audio.playMusic(tune);
+        fetchAhead(afterMenu(session));
         return;
       }
       const row = Math.floor(shift.miner.position.y / 32);
@@ -376,6 +396,7 @@
       const region = regionOf(shift.economy);
       const { tune: name, fresh } = playlist.next(`${region.label} ${trackLayer}`, region.tunes[trackLayer], { seconds, starts, mayChange: rate === 1, lengthOf: audio.lengthOf });
       audio.playMusic(name, { rate, calm: !begins, resume: !fresh, seam: fresh && !starts });
+      fetchAhead(afterLayer(region, trackLayer));
     }
 
     return {

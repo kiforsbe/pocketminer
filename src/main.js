@@ -3,7 +3,7 @@
 // Starts the game and keeps it running: reads the controls, moves the game on
 // in fixed steps, lets it be heard and felt, and draws the result.
 (() => {
-  const { LANGUAGES, SOUNDS, STEP, language, createArt, createAudio, createFeedback, createInput, createScreen, createSession, createWorldView, centreOf, drawHud, drawMapScreen, drawNotice, drawScreen, drawSpeechBubble, drawText, inGroups, say, updateSession } = PocketMiner;
+  const { LANGUAGES, LANGUAGE_NAMES, SOUNDS, STEP, language, createArt, createAudio, createFeedback, createInput, createScreen, createSession, createWorldView, centreOf, fetchLanguage, drawHud, drawMapScreen, drawNotice, drawScreen, drawSpeechBubble, drawText, inGroups, picturesFor, say, updateSession, whenSpoken } = PocketMiner;
 
   const MOST_STEPS = 5; // after a hiccup, skip time rather than race to catch up
   const DRAWN_OVER_WORLD = Object.freeze(["shift", "demo", "pause", "result", "map", "chest"]);
@@ -128,6 +128,28 @@
     }
   }
 
+  const FIRST_SOUNDS = Object.freeze(["tick", "coin", "cashRegister"]); // what a menu makes
+  const ALL_REGIONS_AT = Object.freeze(["agent", "mines"]); // there he sees the others
+  let picturesAsked = ""; // the regions whose pictures have been asked for ahead
+  let languagesAsked = false;
+
+  // Fetches what will be wanted soon, once what is wanted now has been asked for.
+  function lookAhead() {
+    if (!art.ready("title")) {
+      return;
+    }
+    const regions = ALL_REGIONS_AT.includes(session.screen) ? ["desert", "frozen", "jungle"] : [session.economy.region, session.demo?.economy.region].filter(Boolean);
+    const key = regions.join(" ");
+    if (key !== picturesAsked) {
+      picturesAsked = key;
+      art.preload(picturesFor(regions));
+    }
+    if (session.screen === "options" && !languagesAsked) {
+      languagesAsked = true; // he may be about to change
+      Object.keys(LANGUAGE_NAMES).reduce((before, code) => before.then(() => fetchLanguage(code)), Promise.resolve());
+    }
+  }
+
   function frame(now) {
     tellPage();
     const seconds = previousTime === null ? 0 : (now - previousTime) / 1000;
@@ -140,6 +162,7 @@
       step();
     }
     draw(Math.min(seconds, 0.1));
+    lookAhead();
     requestAnimationFrame(frame);
   }
 
@@ -152,12 +175,15 @@
   // Nobody should lose a shift because a message popped up.
   window.addEventListener("blur", () => { lostFocus = true; });
 
-  // Browsers keep the bytes of files from a page that is a file itself.
-  if (window.location.protocol === "file:") {
-    session.notice = { text: say("notice.asFile"), until: session.time + 8 };
-  }
-  audio.preload();
   canvas.focus();
-  requestAnimationFrame(frame);
+  // The first picture waits for the language, so nobody sees a flash of another one.
+  whenSpoken().then(() => {
+    // Browsers keep the bytes of files from a page that is a file itself.
+    if (window.location.protocol === "file:") {
+      session.notice = { text: say("notice.asFile"), until: session.time + 8 };
+    }
+    requestAnimationFrame(frame);
+    audio.preload(FIRST_SOUNDS);
+  });
   PocketMiner.session = session; // handy in the browser's console when debugging
 })();

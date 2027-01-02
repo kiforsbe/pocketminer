@@ -61,7 +61,7 @@ It costs next to nothing with a graphics card: about 2 to 3 ms for a whole frame
 
 **Two alphabets.** All text is painted by `render/ui/font.js`. `scale: 1` is the normal text, 10 pixels high. Scales 2, 3 and 4 are 14, 20 and 30 pixels high, for headings and numbers; their corners are rounded in single pixels, so big letters have as much detail as the rest of the picture. Both have the letters of the languages in `src/lang/`; most accented ones are put together from a letter and a mark.
 
-**Words.** `engine/language.js` holds the language in use and looks words up by key (`say`), falling back to English. Every file in `src/lang/` is one language. Text is looked up when it is drawn, so a change in the Options shows at once. The setting is `"auto"` (the browser's languages) or a code. Saved games never hold words to be read: a mine keeps its English name as the key to it (`mineTitle`).
+**Words.** `engine/language.js` holds the language in use and looks words up by key (`say`), falling back to English. Every file in `src/lang/` is one language. Text is looked up when it is drawn, so a change in the Options shows at once. The setting is `"auto"` (the browser's languages) or a code. Only English and the language in use are loaded: `lang/list.js` names them all, and choosing another adds its script to the page. The first picture waits for it. Saved games never hold words to be read: a mine keeps its English name as the key to it (`mineTitle`).
 
 ## Screens
 
@@ -226,6 +226,19 @@ The rock is not stored. It is built again from the seed. `blocks` has one letter
 
 It is written after every shift, purchase, payment and changed setting. A save that cannot be read counts as no save. What to do when the format changes is in [DEVELOPERS.md](../DEVELOPERS.md#saves).
 
+## What is loaded when
+
+Nothing is loaded before it is wanted, and what is likely to be wanted soon is fetched ahead.
+
+| What | Loaded | Fetched ahead |
+| --- | --- | --- |
+| Pictures (`render/art.js`) | When first drawn or asked about | Once the title picture is there: all that look the same everywhere and those of the player's region; every region at the agent |
+| Sounds (`engine/audio.js`) | When first played | After the first picture, one after another, menu sounds first |
+| Music (`engine/music.js`) | One tune at a time | The tunes likely next (`game/feedback.js`) |
+| Languages (`engine/language.js`) | English and the one in use | The others once the Options are open |
+
+The scripts of the game itself are all on the page.
+
 ## Why plain scripts?
 
 The game is meant for a web server. It must still start with a double-click on `index.html`, though with less. A page opened like that (`file://`) is restricted by the browser:
@@ -239,7 +252,7 @@ The game is meant for a web server. It must still start with a double-click on `
 
 The price is that order matters: a script can only use what was loaded before it. The order in `index.html` is:
 
-1. `engine/`, with `language.js` and then `lang/` right after `ecs.js`
+1. `engine/`, with `language.js`, `lang/list.js` and `lang/en.js` right after `ecs.js`
 2. `game/`: blocks, generate, decor, hazards, mine, economy, skills, relics, estate
 3. `game/systems/`: collision first, as it holds `STEP` and the helpers for bodies
 4. `game/shift.js`

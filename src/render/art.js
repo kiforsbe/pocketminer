@@ -1,6 +1,6 @@
 "use strict";
 
-// Loads every picture the game draws and lists where each one lives.
+// Lists every picture the game draws and loads each when it is wanted.
 //
 // All art follows one rule: one art pixel is one image pixel, and a pixel is
 // either solid or fully transparent. Sizes and frame layouts are written down
@@ -123,18 +123,60 @@
     lanternBig: "assets/ui/lantern-big.png", // 32x64, the big one in wide shops
   });
 
-  // A missing picture never stops the game; whoever draws it asks `ready` first.
+  const AT_A_TIME = 4; // pictures fetched ahead at once, so that one wanted now is not held up
+
+  // The pictures worth fetching ahead: all that look the same everywhere, and those of the
+  // regions named. The title is asked for by the title screen itself.
+  const picturesFor = (regions) => [
+    ...Object.keys(PICTURES).filter((name) => !name.includes(":")),
+    ...regions.flatMap((region) => (REGIONS_WITH_ART.includes(region) ? REGION_PICTURES.map((name) => regional(name, region)) : [])),
+  ];
+
+  // Returns { images, ready, preload }. A picture starts to load the first time it is looked
+  // up in `images` or asked about with `ready`. `preload(names)` fetches some ahead, in that
+  // order. A missing picture never stops the game; whoever draws it asks `ready` first.
   function createArt() {
-    const images = {};
-    for (const [name, source] of Object.entries(PICTURES)) {
-      images[name] = new Image();
-      images[name].src = source;
+    const asked = new Map(); // name -> Image
+    function load(name) {
+      if (!asked.has(name)) {
+        const image = new Image();
+        image.src = PICTURES[name];
+        asked.set(name, image);
+      }
+      return asked.get(name);
     }
+    const images = {};
+    for (const name of Object.keys(PICTURES)) {
+      Object.defineProperty(images, name, { enumerable: true, get: () => load(name) });
+    }
+
+    const waiting = [];
+    let busy = 0;
+    function next() {
+      while (busy < AT_A_TIME && waiting.length) {
+        const name = waiting.shift();
+        if (!asked.has(name)) {
+          busy += 1;
+          const done = () => {
+            busy -= 1;
+            next();
+          };
+          const image = load(name);
+          image.addEventListener("load", done, { once: true });
+          image.addEventListener("error", done, { once: true });
+        }
+      }
+    }
+
     return {
       images,
-      ready: (name) => images[name].complete && images[name].naturalWidth > 0,
+      ready: (name) => load(name).complete && load(name).naturalWidth > 0,
+      preload(names) {
+        waiting.push(...names);
+        next();
+      },
     };
   }
 
-  Object.assign(PocketMiner, { PICTURES, createArt, regional });
+  Object.assign(PocketMiner, { PICTURES, createArt, picturesFor, regional });
 })();

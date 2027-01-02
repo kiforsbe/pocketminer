@@ -17,6 +17,7 @@
   const RATE_GLIDE = 1.2; // seconds to speed up when the siren sounds
   const FIRST_RETRY = 5; // seconds until a tune that did not load is asked for again; each time twice as long
   const MOST_TUNES = 4; // decoded tunes are large, so only the latest are kept
+  const MOST_FILES = 8; // tunes kept as they came, about a megabyte each
 
   // Returns:
   //   play(name, { rate, calm, resume, seam, loopOnly })  keeps this tune going; null is silence. Meant
@@ -26,6 +27,7 @@
   //                   one was left the last time. loopOnly is for a fight: the tune fades in at
   //                   the top of its loop and later fades out of it, without intro and outro
   //   lengthOf(name)  { intro, loop } in seconds, or null before the tune was loaded once
+  //   prefetch(names)  fetches tunes that may be wanted soon, without playing them
   //   duck(level)     lowers the music to this part of its volume; 1 is normal
   //   setVolume(part)  the volume in the options: 0 is off, 1 normal
   //   blocked         true while the browser waits for a key press or click
@@ -37,6 +39,7 @@
     let playing = null; // the deck that is heard, see startDeck
     let leaving = null; // the deck before it while it still finishes its loop: { deck, outro, until }
     const lengths = new Map(); // name -> { intro, loop } in seconds
+    const files = new Map(); // name -> promise of the bytes of [intro, loop, outro], the latest used last
     const places = new Map(); // name -> seconds into the loop where the tune was left
     let request = 0; // counts the changes, so that one overtaken by another while loading does nothing
     let retry = null; // { at, wait } in seconds after the wanted tune did not load
@@ -59,7 +62,8 @@
 
     function load(name) {
       if (!tunes.has(name)) {
-        const tune = Promise.all(["intro", "loop", "outro"].map((part) => loadSound(`assets/music/${name}-${part}.mp3`))).then(([intro, loop, outro]) => {
+        // Decoding empties what it is given, so it gets a copy.
+        const tune = bytesOf(name).then((parts) => Promise.all(parts.map((bytes) => context.decodeAudioData(bytes.slice(0))))).then(([intro, loop, outro]) => {
           lengths.set(name, { intro: intro.duration, loop: loop.duration });
           return { intro, loop, outro };
         });
@@ -72,12 +76,26 @@
       return tunes.get(name);
     }
 
-    async function loadSound(address) {
+    async function loadFile(address) {
       const answer = await fetch(encodeURI(address));
       if (!answer.ok) {
         throw new Error(`${address}: ${answer.status}`);
       }
-      return context.decodeAudioData(await answer.arrayBuffer());
+      return answer.arrayBuffer();
+    }
+
+    function bytesOf(name) {
+      let parts = files.get(name);
+      if (!parts) {
+        parts = Promise.all(["intro", "loop", "outro"].map((part) => loadFile(`assets/music/${name}-${part}.mp3`)));
+        parts.catch(() => files.get(name) === parts && files.delete(name)); // so that it can be tried again
+      }
+      files.delete(name); // and back in as the latest used
+      files.set(name, parts);
+      for (const old of [...files.keys()].slice(0, -MOST_FILES)) {
+        files.delete(old);
+      }
+      return parts;
     }
 
     function source(buffer, gain, rate = 1) {
@@ -259,6 +277,7 @@
         }
       },
       lengthOf: (name) => lengths.get(name) ?? null,
+      prefetch: (names) => names.forEach((name) => bytesOf(name).catch(() => {})), // playing it tries again
       duck(part) {
         if (part !== level) {
           level = part;

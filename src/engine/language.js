@@ -1,7 +1,8 @@
 "use strict";
 
-// Which language the game speaks, and looking words up in it. Each language is a file in
-// src/lang/ that puts itself into LANGUAGES. This file knows no words of its own.
+// Which language the game speaks, loading it, and looking words up in it. Each language is a
+// file in src/lang/ that puts itself into LANGUAGES, named in src/lang/list.js. This file
+// knows no words of its own.
 //
 // Words are looked up when they are wanted, never when a script loads, so the player can
 // change language at any time. The language is one for the whole page.
@@ -11,6 +12,9 @@
   const FALLBACK = "en";
   const ALIASES = Object.freeze({ no: "nb", nn: "nb" }); // Norway gets one language here
   let current = FALLBACK;
+  let wanted = FALLBACK; // the language asked for, which may still be on its way
+  let arriving = Promise.resolve(); // settles when the latest one asked for has come, or failed
+  const loading = new Map(); // code -> promise of whether its file came
 
   // What stands under `key`, in the current language or else in English. A function is
   // called with `args`. A key nobody has comes back as itself, which a test forbids.
@@ -44,9 +48,54 @@
     return Object.freeze(table);
   }
 
-  function setLanguage(code) {
-    current = Object.hasOwn(LANGUAGES, code) ? code : FALLBACK;
+  const isKnown = (code) => Object.hasOwn(PocketMiner.LANGUAGE_NAMES, code);
+
+  // Adds the script of a language to the page, once, which works for a page opened as a file
+  // too. Resolves to whether the language is there. Without a page, as in the tests, which
+  // load the files themselves, nothing is added.
+  function fetchLanguage(code) {
+    if (Object.hasOwn(LANGUAGES, code)) {
+      return Promise.resolve(true);
+    }
+    if (!isKnown(code) || typeof document === "undefined") {
+      return Promise.resolve(false);
+    }
+    if (!loading.has(code)) {
+      loading.set(code, new Promise((resolve) => {
+        const script = document.createElement("script");
+        script.src = `src/lang/${code}.js`;
+        script.onload = () => resolve(true);
+        script.onerror = () => {
+          loading.delete(code); // so that it can be tried again
+          script.remove();
+          resolve(false);
+        };
+        document.head.append(script);
+      }));
+    }
+    return loading.get(code);
   }
+
+  // Changes to a language: at once if it is loaded, else when its file has come. Until then,
+  // and if it never comes, the language stays what it was. Resolves when that is settled.
+  function setLanguage(code) {
+    wanted = isKnown(code) ? code : FALLBACK;
+    if (Object.hasOwn(LANGUAGES, wanted)) {
+      current = wanted;
+      arriving = Promise.resolve();
+    } else {
+      const asked = wanted;
+      arriving = fetchLanguage(asked).then((came) => {
+        if (came && wanted === asked) {
+          current = asked;
+        }
+      });
+    }
+    return arriving;
+  }
+
+  // Resolves when the language last asked for is the one spoken, or cannot be.
+  const whenSpoken = () => arriving;
 
   // The entry of LANGUAGES in use.
   const language = () => LANGUAGES[current];
@@ -55,7 +104,7 @@
   // (as in navigator.languages) that we have, else English. A language with a file for one
   // country, such as "sv-FI", is chosen for that country only.
   function pickLanguage(preference, locales = []) {
-    const codes = Object.keys(LANGUAGES);
+    const codes = Object.keys(PocketMiner.LANGUAGE_NAMES);
     if (codes.includes(preference)) {
       return preference;
     }
@@ -70,12 +119,12 @@
     return FALLBACK;
   }
 
-  // What the language setting can be: "auto", then every language in the order of index.html.
-  const languageChoices = () => ["auto", ...Object.keys(LANGUAGES)];
+  // What the language setting can be: "auto", then every language in the order of list.js.
+  const languageChoices = () => ["auto", ...Object.keys(PocketMiner.LANGUAGE_NAMES)];
 
   // A number written with the language's decimal mark, as it is or with a fixed count of decimals.
   const written = (value) => String(value).replace(".", language()?.decimal ?? ".");
   const decimal = (value, digits = 1) => written(value.toFixed(digits));
 
-  Object.assign(PocketMiner, { LANGUAGES, decimal, language, languageChoices, live, pickLanguage, say, setLanguage, worded, wordedTable, written });
+  Object.assign(PocketMiner, { LANGUAGES, decimal, fetchLanguage, language, languageChoices, live, pickLanguage, say, setLanguage, whenSpoken, worded, wordedTable, written });
 })();

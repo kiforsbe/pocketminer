@@ -9,7 +9,7 @@ const { MOST_VOLUME, SLIDER, SOUNDS, USUAL_VOLUME, chooseInMenu, createFeedback,
 const atOptions = (storage = memoryStorage()) => { const session = createSession({ storage, seed: 5 }); chooseInMenu(session, "options"); step(session); return session; };
 
 function heardIn(session) {
-  const audio = { settings: {}, play() {}, playMusic() {}, duckMusic() {}, stop() {}, speak() {}, hush() {}, silence() {} };
+  const audio = { settings: {}, play() {}, playMusic() {}, prefetchMusic() {}, duckMusic() {}, stop() {}, speak() {}, hush() {}, silence() {} };
   createFeedback(audio).update(session, null, 1 / 60);
   return audio.settings;
 }
@@ -70,7 +70,7 @@ test("only a click takes hold of a slider, and then no other one moves", () => {
 
 test("muting also cuts off what has begun, once", () => {
   let cuts = 0;
-  const audio = { settings: {}, silence() { cuts += 1; }, play() {}, playMusic() {}, duckMusic() {}, stop() {}, speak() {}, hush() {} };
+  const audio = { settings: {}, silence() { cuts += 1; }, play() {}, playMusic() {}, prefetchMusic() {}, duckMusic() {}, stop() {}, speak() {}, hush() {} };
   const feedback = createFeedback(audio);
   const session = atOptions();
   feedback.update(session, null, 1 / 60);

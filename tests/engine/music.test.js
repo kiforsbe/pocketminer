@@ -218,3 +218,16 @@ test("the siren may sound in the moment a fight begins, and while the browser st
   assert.equal(started.length, 1);
   assert.equal(started[0].playbackRate.value, 1.2);
 });
+
+test("a tune fetched ahead is not fetched again when it is played", async () => {
+  const { started, asked } = pretendBrowser();
+  const music = createMusic();
+  music.prefetch(["one", "Some missing tune"]);
+  await settle();
+  assert.equal(started.length, 0, "only fetched");
+  assert.equal(asked.filter((address) => address.includes("/one-")).length, 3);
+  music.play("one");
+  await settle();
+  assert.equal(asked.filter((address) => address.includes("/one-")).length, 3);
+  assert.equal(started.length, 2);
+});

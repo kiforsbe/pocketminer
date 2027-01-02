@@ -11,15 +11,18 @@
 
   // Copies of each sound, so quick repeats overlap instead of cutting each other off.
   const VOICES = 4;
+  const PRELOAD_GAP = 40; // milliseconds between two sounds fetched ahead
   const SPEECH_VOLUME = 0.85; // the filters take away most of a grunt's strength
 
   // `sounds` maps a name to { src, volume }. Returns:
   //   settings            { sound, music }: how loud, 0 is off and 1 as they were made; whoever
   //                       owns the options sets them
-  //   preload()           makes every element now, so the first play is not late
+  //   preload(first)      fetches the sounds ahead, one after another, those named in `first`
+  //                       before the rest; a sound played before then is fetched at once
   //   play(name, { rate, volume })   unknown names are ignored; rate also shifts the pitch
   //   stop(name)          cuts a long sound short
-  //   playMusic(name, { rate, calm }), duckMusic(level), lengthOf(name)   see music.js
+  //   playMusic(name, { rate, calm }), duckMusic(level), lengthOf(name), prefetchMusic(names)
+  //                       see music.js
   //   speak(plan)         mumbles a plan from src/game/speech.js, cutting off the last one
   //   hush()              stops talking
   //   silence()           cuts off sounds and speech that have begun
@@ -59,7 +62,16 @@
         speech.hush();
         pools.forEach(({ elements }) => elements.forEach((element) => element.pause()));
       },
-      preload: () => Object.keys(sounds).forEach(voicesFor),
+      preload(first = []) {
+        const names = [...new Set([...first, ...Object.keys(sounds)])].filter((name) => sounds[name]);
+        const next = (index) => {
+          if (index < names.length) {
+            voicesFor(names[index]);
+            setTimeout(next, PRELOAD_GAP, index + 1);
+          }
+        };
+        next(0);
+      },
       play(name, { rate = 1, volume = 1 } = {}) {
         if (!settings.sound || !sounds[name]) {
           return;
@@ -80,6 +92,7 @@
         music.play(name, options);
       },
       duckMusic: music.duck,
+      prefetchMusic: music.prefetch,
       lengthOf: music.lengthOf,
     };
   }

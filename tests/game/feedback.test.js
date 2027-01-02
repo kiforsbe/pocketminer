@@ -8,7 +8,7 @@ const NOTHING = { controls: { moveX: 0, moveY: 0, aimX: 0, aimY: 0 }, menu: { x:
 // Writes down what would have been heard.
 function fakeAudio() {
   const heard = [];
-  const audio = { settings: {}, heard, music: null, spoken: 0, quiet: 0, speak: () => { audio.spoken += 1; }, hush: () => { audio.quiet += 1; }, play: (name, options = {}) => heard.push({ name, ...options }), stop() {}, duckMusic() {}, playMusic: (name, options = {}) => { audio.music = { name, rate: 1, ...options }; } };
+  const audio = { settings: {}, heard, music: null, spoken: 0, quiet: 0, speak: () => { audio.spoken += 1; }, hush: () => { audio.quiet += 1; }, play: (name, options = {}) => heard.push({ name, ...options }), stop() {}, duckMusic() {}, prefetchMusic(names) { audio.ahead = names; }, playMusic: (name, options = {}) => { audio.music = { name, rate: 1, ...options }; } };
   return audio;
 }
 

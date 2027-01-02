@@ -74,7 +74,7 @@ Look words up when they are needed, never when a script loads, or they stay in o
 
 1. Copy `src/lang/en.js` to `src/lang/<code>.js` (`pt` for Portuguese, `sv-FI` for a language as one country speaks it). At the foot, register it as `PocketMiner.LANGUAGES.<code>` with its own `name`, its `decimal` mark and `silentE: false` (only English has letters that are written and not said).
 2. Translate `words`. Keep the keys, and the length of every list. Rewrite the jokes so that they are funny, not literal, and note the names you gave everybody at the top of the file. Do not translate names of people, songs and tools, cheat codes or password letters. `mine.names` must keep its order, because saves hold the English name.
-3. Add the script to `index.html`, after `en.js`. That order is the order of the *Language* button.
+3. Add its code and name to `src/lang/list.js`. That order is the order of the *Language* button. Do not add it to `index.html`: a language is loaded when it is wanted.
 4. Run `node --test tests/render/languages.test.js tests/render/ui.test.js`. They say which letters the font lacks and which lines are too long. Shorten the words rather than changing a screen.
 5. Look at the screens in the game: a test only measures the places somebody thought of.
 
@@ -361,7 +361,7 @@ Keep lines short enough to read in under three seconds.
 ### Add a picture
 
 1. Draw it, or make it with the tools in [tools/art](tools/art/README.md). Follow [docs/art-guide.md](docs/art-guide.md): one art pixel is one picture pixel, solid or fully transparent.
-2. Add it to `PICTURES` in `src/render/art.js`, with its size and frames in a comment.
+2. Add it to `PICTURES` in `src/render/art.js`, with its size and frames in a comment. It is fetched ahead with the others once the title shows; draw it only when `art.ready` says so.
 3. Draw it with whole numbers for the position, or it gets blurred:
 
    ```js

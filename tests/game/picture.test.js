@@ -87,7 +87,7 @@ test("back leads to where it was opened, with that button chosen", () => {
 test("in a break the tune of the mine goes on softly; in the options it is that of the title", () => {
   const played = [];
   let level = 1;
-  const audio = { settings: {}, play() {}, playMusic: (name) => played.push(name), duckMusic: (part) => { level = part; }, stop() {}, speak() {}, hush() {}, silence() {}, lengthOf: () => 60 };
+  const audio = { settings: {}, play() {}, playMusic: (name) => played.push(name), prefetchMusic() {}, duckMusic: (part) => { level = part; }, stop() {}, speak() {}, hush() {}, silence() {}, lengthOf: () => 60 };
   createFeedback(audio).update(atPicture(), null, 1 / 60);
   assert.deepEqual([played.at(-1), level], ["Pocket Miner Theme", 1]);
 

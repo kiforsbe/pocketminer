@@ -8,9 +8,10 @@ import { ROOT, loadGame, scriptList } from "../helpers/loadGame.js";
 const { BOSS_MUSIC, LAYERS, MUSIC, PICTURES, REGIONS, SOUNDS } = loadGame();
 const missing = (files) => files.filter((file) => !existsSync(`${ROOT}${file}`));
 
+// All but the languages that are loaded only when wanted, which languages.test.js checks.
 test("every script on the page exists, and every script is on the page", () => {
   const onPage = scriptList();
-  const onDisk = readdirSync(`${ROOT}src`, { recursive: true }).map((file) => `src/${file.replaceAll("\\", "/")}`).filter((file) => file.endsWith(".js"));
+  const onDisk = readdirSync(`${ROOT}src`, { recursive: true }).map((file) => `src/${file.replaceAll("\\", "/")}`).filter((file) => file.endsWith(".js") && (!file.startsWith("src/lang/") || onPage.includes(file)));
   assert.deepEqual([...onPage].sort(), onDisk.sort());
 });
 
