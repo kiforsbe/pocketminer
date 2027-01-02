@@ -4,7 +4,7 @@
 // the rest of the game. The keys follow en.js, which also says who is who.
 //
 // Glossary, to stay consistent:
-//   the miner = kaivaja            the shopkeeper = kontiainen (a mole)
+//   the miner = kaivaja            the shopkeeper = myyrä (a mole)
 //   the estate agent = lumikko, välittäjä        the Bailiff = Vouti
 //   Gary = Gary; Garyn isä, Garyn äiti, Gary-mummo        grub = toukka
 //   mortgage = laina      shift = vuoro      lift = hissi       ore = malmi
@@ -297,7 +297,7 @@
     "menu.takeAll": "Ota KAIKKI",
     "menu.keepMine": "Pidä kaivos",
     "menu.startOver": "Alusta, menetä kaikki",
-    "menu.usePassword": "Käytä salasana",
+    "menu.usePassword": "Ota käyttöön",
     "menu.copy": "Kopioi",
     "menu.enterPassword": "Anna salasana",
     "menu.erase": "Pyyhi",
@@ -313,7 +313,7 @@
     "key.space": "Väli",
     "key.enter": "Enter",
     "key.esc": "Esc",
-    "key.stick": "Tatti",
+    "key.stick": "Sauva",
     "hint.move": "liiku",
     "hint.jump": "hyppy",
     "hint.dig": "kaiva",
@@ -471,7 +471,7 @@
     "shop.badge": (level) => `Ts ${level}`,
     "shop.bestCustomer": "Paras asiakas",
     "shop.only": "(ainoa)",
-    "shop.bill": (money, shifts) => `Lasku: ${money} ${shifts <= 1 ? "vuoron jälkeen" : `${shifts} vuorossa`}`,
+    "shop.bill": (money, shifts) => `Lasku: ${money}${shifts <= 1 ? "" : ","} ${shifts <= 1 ? "vuoron jälkeen" : `${shifts} vuoroa`}`,
     "shop.billPaid": "Seuraava: maksettu",
     "shop.notYours": "Ei enää sinun",
     "shop.visiting": ["Olet vain käymässä. Mitä täällä", "ansaitset, se kulutetaan täällä."],
@@ -658,7 +658,7 @@
       "HAHAHA! HAMPAANI! Kukaan ei liiku! Se on eläkkeeni!",
     ],
     "tickled.bailiff": [
-      "EN ole kutiava.",
+      "Minä EN kutia.",
       "Pfff. Hrm. Se oli yskäisy.",
       "Hnnngh. Pykälä 12: virkamiestä ei tökitä.",
       "Hih. Ei. Se oli tuoli.",
@@ -716,10 +716,10 @@
     // --- Cheats ----------------------------------------------------------------------
     "cheat.rosebud": "ROSEBUD: sängyn alta löytyi 10 000€.",
     "cheat.motherlode": "MOTHERLODE: 50 000€. Putosi hissin kyydistä.",
-    "cheat.idfa": "IDFA: 25 000€ ja 5 tasoa kaikkea. Kontiainen laskee hyllyjään.",
+    "cheat.idfa": "IDFA: 25 000€ ja 5 tasoa kaikkea. Myyrä laskee hyllyjään.",
     "cheat.idkfa": "IDKFA: 25 000€, 10 tasoa kaikkea, kaikki pommit ja isot taidot. Ei kuittia.",
     "cheat.unhurt": "IDDQD: mikään ei satuta sinua. Paitsi pankki.",
-    "cheat.hurt": "IDDQD: sinua voi taas sattua. Tervetuloa takaisin.",
+    "cheat.hurt": "IDDQD: sinuun sattuu taas. Tervetuloa takaisin.",
     "cheat.teeth": "30 kultahammasta ja 15 timanttia. Joku syö tänään keittoa.",
     "cheat.dance": "Mitään ei tapahdu. Vouti sanoo kirjanneensa sen.",
 
@@ -802,7 +802,7 @@
     "credits.role.prompt": "Kehoteinsinööri",
     "credits.scripts": "ja kasa skriptejä",
     "credits.cast.miner": ["Kaivaja", "itsenään", "Teki itse kaikki stuntit.", "Katuu useimpia."],
-    "credits.cast.mole": ["Kontiainen", "kauppiaana", "Kutiava. Et kuullut meiltä."],
+    "credits.cast.mole": ["Myyrä", "kauppiaana", "Kutiava. Et kuullut meiltä."],
     "credits.cast.bailiff": ["Vouti", "seurauksina", "Kävelee seinien läpi.", "Ei ole käyttänyt ovea."],
     "credits.cast.agent": ["Välittäjä", "lumikkona", "On lumikko."],
     "credits.cast.gary": ["Gary", "isona ongelmana", "Terveisiä äidille."],

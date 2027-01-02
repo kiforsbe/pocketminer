@@ -17,8 +17,8 @@
 
   const ITEMS = { lamp: "lámpara", trousers: "pantalones" };
   const YOURS = { lamp: "tu lámpara", trousers: "tus pantalones" };
-  const REGIONS = { grassland: "pradera", desert: "desierto", frozen: "picos helados", jungle: "selva de hongos" };
-  const REGIONS_IN = { grassland: "en la pradera", desert: "en el desierto", frozen: "en los picos helados", jungle: "en la selva de hongos" };
+  const REGIONS = { grassland: "pradera", desert: "desierto", frozen: "picos helados", jungle: "selva de setas" };
+  const REGIONS_IN = { grassland: "en la pradera", desert: "en el desierto", frozen: "en los picos helados", jungle: "en la selva de setas" };
   const SIZES = { small: "pequeña", middling: "mediana", large: "grande" };
 
   const words = {
@@ -113,7 +113,7 @@
     "relic.springs.label": "Botas muelle",
     "relic.springs.joke": "Propiedad de un castillo. Hinchable.",
     "relic.springs.tell": (jumps) => `${jumps} salto${s(jumps)} extra en el aire`,
-    "relic.cat.label": "Gato suerte",
+    "relic.cat.label": "Gato chino",
     "relic.cat.joke": "Saluda. Pasan cosas.",
     "relic.cat.tell": (percent) => `${percent}% de suerte: el mineral vale doble`,
     "relic.moustache.label": "Bigote falso",
@@ -190,7 +190,7 @@
     "region.desert.layers": ["Arena, sobre todo", "Piedra de bocata", "Sótano de momia", "La parte caliente"],
     "region.frozen.label": "Picos helados",
     "region.frozen.layers": ["Nieve amarilla", "Permafrío", "Congelamamuts", "Cero absoluto"],
-    "region.jungle.label": "Selva de hongos",
+    "region.jungle.label": "Selva de setas",
     "region.jungle.layers": ["Puré de setas", "Sótano húmedo", "Espora dañina", "El Gran Hongo"],
 
     "mine.names": [
@@ -203,7 +203,7 @@
     "twist.ordinary.truth": "Sin sorpresas. Lo miramos dos veces.",
     "twist.grubs.label": "Con mascotas",
     "twist.grubs.pitch": "Incluye simpáticos animalitos.",
-    "twist.grubs.truth": "Triple de gusanos. Comen mineral y lo devuelven con intereses.",
+    "twist.grubs.truth": "Gusanos ×3. Comen mineral y lo devuelven con intereses.",
     "twist.solid.label": "Paredes macizas",
     "twist.solid.pitch": "Antes se construía para siempre.",
     "twist.solid.truth": "La roca es un 60% más dura. El mineral paga un 30% más.",
@@ -211,7 +211,7 @@
     "twist.airy.pitch": "Luminoso, aireado y fluido.",
     "twist.airy.truth": "El doble de cuevas. Menos que cavar, pero menos mineral.",
     "twist.hurried.label": "Trayecto corto",
-    "twist.hurried.pitch": "En casa antes de darte cuenta.",
+    "twist.hurried.pitch": "En casa antes de darse cuenta.",
     "twist.hurried.truth": "Turnos 10 segundos más cortos. El mineral paga un 20% más.",
     "twist.bank.label": "Junto al banco",
     "twist.bank.pitch": "Comodísimo para sus gestiones.",
@@ -245,7 +245,7 @@
     "perk.geology.label": "Geólogo",
     "perk.geology.joke": "Estudió por las muestras gratis.",
     "perk.geology.show": (count) => (count ? `${count} diamantes en cada mina nueva` : "sin diamantes al empezar"),
-    "perk.fingers.label": "Manos largas",
+    "perk.fingers.label": "Pringoso",
     "perk.fingers.joke": "Solo es mermelada. Casi toda.",
     "perk.fingers.show": (level) => `${level ? "dos premios" : "un premio"} por cofre dorado`,
 
@@ -274,7 +274,7 @@
     "menu.relics": "Reliquias",
     "menu.giveUp": "Rendirse, pierdes media bolsa",
     "menu.toShop": "A la tienda",
-    "menu.callItADay": "Dar de mano",
+    "menu.callItADay": "Fin del día",
     "menu.goDig": "¡A cavar!",
     "menu.pay": (money) => `Pagar ${money}`,
     "menu.payAll": "Pagar todo",
@@ -336,7 +336,7 @@
     "hint.throwBomb": "tirar bomba",
     "hint.breakOpen": "abrir a golpes",
     "hint.holdDig": "mantén: cavar",
-    "hint.rideLift": "subir",
+    "hint.rideLift": "bajar",
     "hint.walkOut": "salir",
     "hint.findLift": "busca el ascensor",
     "hint.putLadder": "poner escalera",
@@ -456,7 +456,7 @@
     "chest.finders": "¡Santa Rita, Rita!",
     "chest.goodMood": "El cofre estaba de buenas. No preguntes.",
     "chest.inLove": "Dos de tus cosas se han enamorado.",
-    "chest.takeTwo": "¡Manos largas! Coge dos.",
+    "chest.takeTwo": "¡Pringoso! Coge dos.",
     "chest.oneMore": "Una más. Nadie mira.",
     "chest.takeOne": "Coge una. La tapa no espera.",
     "chest.teeth": (count, written) => `Y bajo el polvo: ${count === 1 ? "¡UN DIENTE DE ORO!" : `¡${written} DIENTES DE ORO!`}`,
@@ -476,7 +476,7 @@
     "shop.visiting": ["Solo estás de visita. Lo que", "ganes aquí, aquí se gasta."],
     "shop.paidYours": "¡Pagado! El hoyo es tuyo.",
     "shop.offer": (money) => `Oferta: ${money}`,
-    "shop.offerTeeth": (count, written) => `Son ${written} ${dientesOro(count)}. Crece.`,
+    "shop.offerTeeth": (count, written) => `${count === 1 ? "Es" : "Son"} ${written} ${dientesOro(count)}. Crece.`,
     "shop.mortgage": "Hipoteca",
     "shop.seized": (items) => `Embargado: ${items.map((item) => ITEMS[item]).join(", ")}`,
     "shop.skills": "Para lucirse",
@@ -548,7 +548,7 @@
       "Vale. Volveré a contar las escaleras.",
     ],
     "keeper.sold": (money, count, written) => `¡Vendida por ${money}! Pagó ${written} ${dientesOro(count)}. ${count === 1 ? "Aún está calentito" : "Algunos aún están calientes"}.`,
-    "keeper.teethLeft": (count, written) => `Aún tienes ${written} ${dientes(count)} por gastar. Aguantan hasta la próxima venta.`,
+    "keeper.teethLeft": (count, written) => `Aún tienes ${written} ${dientes(count)} por gastar. ${count === 1 ? "Aguanta" : "Aguantan"} hasta la próxima venta.`,
     "keeper.couldPack": "Aún puedes guardar algo. Luego se pierde.",
     "keeper.shortMoney": (money) => `Te faltan ${money}.`,
     "keeper.shortTeeth": (count, written) => `Te falta${count === 1 ? "" : "n"} ${written} ${dientes(count)}.`,
@@ -595,8 +595,8 @@
     // --- All the mines ---------------------------------------------------------------
     "mines.region.grassland": "Un clásico. Lombrices, raíces y una cuchara perdida.",
     "mines.region.desert": "Ojo con la momia. Debe varios alquileres.",
-    "mines.region.frozen": "Lleva abrigo. Y un abrigo para el abrigo.",
-    "mines.region.jungle": "Las setas llegaron antes. No paran de recordártelo.",
+    "mines.region.frozen": "Lleve abrigo. Y un abrigo para el abrigo.",
+    "mines.region.jungle": "Las setas llegaron antes. No paran de recordarlo.",
     "mines.unnamed": "Una mina",
     "mines.firstHole": "El primer hoyo",
     "mines.start": "Empiezas aquí",
@@ -675,7 +675,7 @@
     "demo.chestOpen": ["Tesoro ajeno. Era.", "Ya estaba así cuando llegué.", "¿Piratas? ¿Aquí? Qué bien."],
     "demo.teleport": ["Odio esa parte.", "¿Traigo las dos piernas?"],
     "demo.walled": ["Mmmpf mmpf. ¡Mmpf!"],
-    "demo.throwDolly": ["Vamos, chica. Dame orgullo.", "Dolly, no. Dolly, SÍ."],
+    "demo.throwDolly": ["Vamos, chica. Déjame bien.", "Dolly, no. Dolly, SÍ."],
     "demo.blown": ["Eso era a propósito.", "Creo que puedo vo-", "¡Viaje gratis!"],
     "demo.wildDolly": ["¿Por qué hay una oveja en la caja?"],
     "demo.hotFeet": ["Es lava. Lo he mirado.", "El suelo es lava. De verdad.", "Por fin, pies calentitos."],

@@ -18,8 +18,8 @@
 
   const ITEMS = { lamp: "lampe", trousers: "pantalon" };
   const YOURS = { lamp: "ta lampe", trousers: "ton pantalon" };
-  const REGIONS = { grassland: "prairies", desert: "désert", frozen: "pics gelés", jungle: "jungle à champignons" };
-  const REGIONS_IN = { grassland: "dans les prairies", desert: "dans le désert", frozen: "sur les pics gelés", jungle: "dans la jungle à champignons" };
+  const REGIONS = { grassland: "prairies", desert: "désert", frozen: "pics gelés", jungle: "jungle à cèpes" };
+  const REGIONS_IN = { grassland: "dans les prairies", desert: "dans le désert", frozen: "sur les pics gelés", jungle: "dans la jungle à cèpes" };
   const SIZES = { small: "Petite", middling: "Moyenne", large: "Grande" }; // "mine" is feminine
 
   const words = {
@@ -162,7 +162,7 @@
     "fusion.dayoff.tell": "L'Huissier salue seulement, et les 15 dernières secondes en durent 25",
     "fusion.revolving.label": "Porte tambour",
     "fusion.revolving.joke": "Merci de ne pas faire deux tours.",
-    "fusion.revolving.tell": "Ton panneau est une porte vers l'ascenseur. Le minerai y passe tout seul",
+    "fusion.revolving.tell": "Ton panneau mène à l'ascenseur. Le minerai y passe tout seul",
 
     // --- Ore and what lies about ---------------------------------------------------
     "ore.coal.label": "Charbon",
@@ -191,8 +191,8 @@
     "region.desert.layers": ["Sable, surtout", "Pierre à sandwich", "Cave de la momie", "Le coin chaud"],
     "region.frozen.label": "Pics gelés",
     "region.frozen.layers": ["Neige jaune", "Permafroid", "Congélo à mammouth", "Zéro absolu"],
-    "region.jungle.label": "Jungle à champignons",
-    "region.jungle.layers": ["Purée de cèpes", "Cave humide", "Spore d'équipe", "Le Grand Mycose"],
+    "region.jungle.label": "Jungle à cèpes",
+    "region.jungle.layers": ["Purée de cèpes", "Cave humide", "Spore d'équipe", "Grande Mycose"],
 
     "mine.names": [
       "Chez Taupin", "Puits c'est tout", "Le Gouffre à sous", "Sam Creuse", "Le Fin Fond", "C'est la mine", "Minerai de rien", "Au Bon Trou", "La Grosse Tuile", "Chez Gravats", "Les Gravillons",
@@ -204,7 +204,7 @@
     "twist.ordinary.truth": "Aucune surprise. On a vérifié deux fois.",
     "twist.grubs.label": "Animaux inclus",
     "twist.grubs.pitch": "Livrée avec de gentilles bêtes.",
-    "twist.grubs.truth": "Triple d'asticots. Minerai mangé, puis rendu plus gros.",
+    "twist.grubs.truth": "Asticots ×3. Minerai mangé, puis rendu avec intérêts.",
     "twist.solid.label": "Murs très solides",
     "twist.solid.pitch": "On construisait solide, à l'époque.",
     "twist.solid.truth": "Roche 60% plus dure. Le minerai paie 30% de plus.",
@@ -235,7 +235,7 @@
     "perk.lift.joke": "Elle sent encore le papi.",
     "perk.lift.show": (stop) => `ascenseur dès l'arrêt ${stop}`,
     "perk.tube.label": "Pneumatique",
-    "perk.tube.joke": "N'y envoyez pas le déjeuner.",
+    "perk.tube.joke": "N'y envoie pas le déjeuner.",
     "perk.tube.show": (rate, written) => (rate ? `${written} pépite${s(rate)} par seconde` : "pas de tube"),
     "perk.lawyer.label": "Avocat maison",
     "perk.lawyer.joke": "Il objecte à tout.",
@@ -288,7 +288,7 @@
     "menu.backToMines": "Retour aux mines",
     "menu.noThanks": "Non, j'aime mon trou",
     "menu.sellMyMine": "Vendre ma mine",
-    "menu.whatForSale": "C'est quoi à vendre ?",
+    "menu.whatForSale": "Que vendez-vous ?",
     "menu.leaveAnyway": "Partir quand même",
     "menu.waitNotYet": "Non, attends",
     "menu.chooseRelics": "Choisir les reliques",
@@ -323,7 +323,7 @@
     "hint.back": "retour",
     "hint.backToWork": "au boulot",
     "hint.soundOn": "son oui",
-    "hint.soundOff": "son non",
+    "hint.soundOff": "muet",
     "hint.takeIt": "prendre",
     "hint.erase": "effacer",
     "hint.scroll": "défiler",
@@ -337,7 +337,7 @@
     "hint.throwBomb": "lancer une bombe",
     "hint.breakOpen": "casser",
     "hint.holdDig": "tenir : creuser",
-    "hint.rideLift": "monter",
+    "hint.rideLift": "descendre",
     "hint.walkOut": "sortir",
     "hint.findLift": "trouve l'ascenseur",
     "hint.putLadder": "poser une échelle",
@@ -596,8 +596,8 @@
     // --- All the mines ---------------------------------------------------------------
     "mines.region.grassland": "Un classique. Vers, racines et une cuillère perdue.",
     "mines.region.desert": "Gare à la momie. Elle a des loyers en retard.",
-    "mines.region.frozen": "Prends un manteau. Et un manteau au manteau.",
-    "mines.region.jungle": "Les champignons étaient là avant. Ils te le rappellent.",
+    "mines.region.frozen": "Un manteau. Et un manteau pour le manteau.",
+    "mines.region.jungle": "Les champignons étaient là avant. Et ça se sait.",
     "mines.unnamed": "Une mine",
     "mines.firstHole": "Le premier trou",
     "mines.start": "Tu démarres ici",

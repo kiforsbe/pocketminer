@@ -5,7 +5,7 @@
 //
 // Glossary: the miner = Minearbejderen. The shopkeeper = Muldvarpen (cheerful, greedy,
 // ticklish). The estate agent = Mægleren, a weasel (væsel), smooth and slippery. The
-// Bailiff = Fogeden (dry officialese). Gary stays Gary: Garys far, Garys mor, Oldemor
+// Bailiff = Fogeden (dry officialese). Gary stays Gary: Garys far, Garys mor, Farmor
 // Gary. Shift = vagt. Bag = pose. Nugget = klump. Ore = malm. Lift = elevator.
 // Mortgage = lånet. Relic = relikvie. Grub = larve. Gold tooth = guldtand.
 (() => {
@@ -130,7 +130,7 @@
     "relic.espresso.tell": (percent) => `Samler du malm, graver du op til ${percent}% hurtigere`,
     "relic.kevin.label": "Kevin",
     "relic.kevin.joke": "Garys nevø. Vi taler ikke om Gary.",
-    "relic.kevin.tell": (seconds) => `En tam larve henter malm hvert ${seconds}. sekund`,
+    "relic.kevin.tell": (seconds) => `Tam larve henter malm med ${seconds} s mellemrum`,
     "relic.clock.label": "Defekt ur",
     "relic.clock.joke": "Går forkert to gange om dagen. Til din fordel.",
     "relic.clock.tell": (grub, chest, boss) => `+${grub} s for larve, +${chest} for kiste, +${boss} for boss`,
@@ -142,7 +142,7 @@
     "relic.lunchbox.tell": (percent) => `${percent}% af malmen dumper lige ned i elevatoren`,
 
     "fusion.revenge.label": "Mormors hævn",
-    "fusion.revenge.joke": "Hun sagde IKKE pille ved tændstikkerne.",
+    "fusion.revenge.joke": "Hun sagde: RØR IKKE tændstikkerne.",
     "fusion.revenge.tell": "Hvert stykke, et ekko knuser, eksploderer også",
     "fusion.blackhole.label": "Sorthulskat",
     "fusion.blackhole.joke": "Den vinker farvel til fysikken.",
@@ -212,7 +212,7 @@
     "twist.airy.pitch": "Lyst, luftigt og frit.",
     "twist.airy.truth": "Dobbelt så mange grotter. Mindre at grave i, men mindre malm.",
     "twist.hurried.label": "Kort vej hjem",
-    "twist.hurried.pitch": "Du er hjemme, før du ved af det.",
+    "twist.hurried.pitch": "Hjemme, før De ved af det.",
     "twist.hurried.truth": "Vagterne er 10 sekunder kortere. Malmen giver 20% mere.",
     "twist.bank.label": "Tæt på banken",
     "twist.bank.pitch": "Praktisk til alle bankforretninger.",
@@ -395,7 +395,7 @@
     // --- In the mine -----------------------------------------------------------------
     "hud.lastCall": "SIDSTE OMGANG!",
     "hud.credit": "kredit",
-    "hud.due": (money) => `${money} forfalder i dag`,
+    "hud.due": (money) => `${money} forfalder nu`,
     "hud.bagFull": "FULD POSE",
     "hud.freshAir": "Frisk luft",
     "hud.lift": (metres) => `Elevator ${metres} m`,
@@ -411,7 +411,7 @@
     "demo.stage.first": "Første uge",
     "demo.stage.good": "Får taget på det",
     "demo.stage.unstoppable": "Ustoppelig",
-    "boss.names": ["Gary", "Garys far", "Garys mor", "Oldemor Gary"],
+    "boss.names": ["Gary", "Garys far", "Garys mor", "Farmor Gary"],
     "boss.awake": (name) => `${name} er vågnet!`,
 
     "map.title": "Her ligger pengene",
@@ -550,7 +550,7 @@
       "Fint. Så tæller jeg stigerne en gang til.",
     ],
     "keeper.sold": (money, count, written) => `Solgt for ${money}! Han betalte ${written} ${count === 1 ? "guldtand. Den er" : "guldtænder. Nogle er"} stadig lun${count === 1 ? "" : "e"}.`,
-    "keeper.teethLeft": (count, written) => `Du har stadig ${written} ${teeth(count)} at bruge. De holder sig til næste salg.`,
+    "keeper.teethLeft": (count, written) => `Du har stadig ${written} ${teeth(count)} at bruge. ${count === 1 ? "Den" : "De"} holder sig til næste salg.`,
     "keeper.couldPack": "Du kan nå at pakke noget. Bagefter er det væk.",
     "keeper.shortMoney": (money) => `Du mangler ${money}.`,
     "keeper.shortTeeth": (count, written) => `Du mangler ${written} ${teeth(count)}.`,
@@ -615,7 +615,7 @@
     "mines.goHome": "Gå hjem",
     "mines.digHere": "Det er her, De graver nu. Jeg kan lugte det.",
     "mines.soldNotIn": "Solgt, men den nye ejer er aldrig hjemme. Grav løs!",
-    "mines.keptWarm": "Din egen mine. Fogeden holder den varm for dig.",
+    "mines.keptWarm": "Deres egen mine. Fogeden holder den varm.",
     "mines.threeHoles": "Tre fine huller, kun til Dem. Hver mine er rigere end den forrige.",
     "mines.payAndSell": "Betal minen ud, sælg den til mig, og vælg den næste. Sådan kommer man frem.",
     "mines.everybody": "Alle starter på Sletterne. Betal ud, så skal jeg vise Dem verden.",
@@ -749,7 +749,7 @@
     "mine.gone": "Væk",
     "mine.breath": "Hhhhh...",
     "mine.swatted": "Klask!",
-    "mine.noChest": "Det er ingen kiste!",
+    "mine.noChest": "Ikke en kiste!",
     "mine.myMine": "Min mine...",
     "mine.boo": "Bøh!",
     "mine.thief": "Tyv!",
@@ -806,10 +806,10 @@
     "credits.cast.mole": ["Muldvarpen", "som købmanden", "Kilden. Du har det ikke fra os."],
     "credits.cast.bailiff": ["Fogeden", "som konsekvenserne", "Går gennem vægge.", "Har aldrig brugt en dør."],
     "credits.cast.agent": ["Mægleren", "som en væsel", "Er en væsel."],
-    "credits.cast.gary": ["Gary", "som det store problem", "Vil gerne hilse på sin mor."],
+    "credits.cast.gary": ["Gary", "som det store problem", "Vil gerne sige hej til sin mor."],
     "credits.cast.dad": ["Garys far", "som overskægget", "Sov gennem hele produktionen."],
     "credits.cast.mum": ["Garys mor", "som Garys mor", "Hilser igen."],
-    "credits.cast.grandma": ["Oldemor Gary", "som det sidste ord", "Har selv strikket sit kostume."],
+    "credits.cast.grandma": ["Farmor Gary", "som det sidste ord", "Har selv strikket sit kostume."],
     "credits.cast.kevin": ["Kevin", "som nevøen", "Vi taler stadig ikke om Gary."],
     "credits.cast.dolly": ["Dolly", "som et får med lunte", "Klarede hver scene i første hug.", "Der blev aldrig et andet."],
     "credits.cast.grub": ["En larve", "som alle larverne", "Åd manuskriptet."],
